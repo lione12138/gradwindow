@@ -16,9 +16,9 @@
 - Search, status filters, saved universities, alerts, and calendar export form one application workflow.
 - QS is the default view; THE and ARWU top-200 views are live. U.S. News coverage is not presented as live yet.
 
-**Coverage:** 305 canonical universities · 30,454 programmes · 6,640 verified exact windows
+**Coverage:** 305 canonical universities · 30,698 programmes · 6,645 verified exact windows
 
-Status date: **2026-11-22**
+Status date: **2026-12-05**
 
 > **Estimate** means the date is shifted from the latest verified cycle and is not an official forecast. Always confirm dates on the linked university source.
 
@@ -26,11 +26,11 @@ Status date: **2026-11-22**
 
 | QS | University | Coverage | Next deadline | Data | Links |
 |---:|---|---|---|---|---|
-| 1 | Massachusetts Institute of Technology (MIT) | 23 open windows | 2026-12-01 | Official | [Admissions](https://oge.mit.edu/graduate-admissions/) · [All programme details](https://gradwindow.com/?q=Massachusetts%20Institute%20of%20Technology%20%28MIT%29) |
-| =2 | Imperial College London | 184 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
+| 1 | Massachusetts Institute of Technology (MIT) | 16 open windows | 2026-12-15 | Official | [Admissions](https://oge.mit.edu/graduate-admissions/) · [All programme details](https://gradwindow.com/?q=Massachusetts%20Institute%20of%20Technology%20%28MIT%29) |
+| =2 | Imperial College London | 185 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | =2 | Stanford University | 1 open window | 2026-12-08 | Official | [Admissions](https://gradadmissions.stanford.edu/apply) · [All programme details](https://gradwindow.com/?q=Stanford%20University) |
-| 6 | University of Cambridge | 158 open windows | 2026-12-03 | Official + Estimate | [Admissions](https://www.postgraduate.study.cam.ac.uk/application-process) · [All programme details](https://gradwindow.com/?q=University%20of%20Cambridge) |
-| =8 | ETH Zurich | Institution-level window | 2026-11-30 | Estimate | [Admissions](https://ethz.ch/en/studies/master/application.html) · [All programme details](https://gradwindow.com/?q=ETH%20Zurich) |
+| 6 | University of Cambridge | 145 open windows | 2026-12-15 | Official + Estimate | [Admissions](https://www.postgraduate.study.cam.ac.uk/application-process) · [All programme details](https://gradwindow.com/?q=University%20of%20Cambridge) |
+| =8 | UCL | 82 open windows | 2027-02-26 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
 
 [View every open window on GradWindow →](https://gradwindow.com/?status=open)
 
@@ -38,10 +38,9 @@ Status date: **2026-11-22**
 
 | QS | University | Coverage | Next opening | Data | Links |
 |---:|---|---|---|---|---|
-| 14 | Tsinghua University | 18 upcoming windows | 2026-12-12 | Estimate | [Admissions](https://yz.tsinghua.edu.cn/en/) · [All programme details](https://gradwindow.com/?q=Tsinghua%20University) |
+| 14 | Tsinghua University | 121 upcoming windows | 2026-12-12 | Official + Estimate | [Admissions](https://yz.tsinghua.edu.cn/en/) · [All programme details](https://gradwindow.com/?q=Tsinghua%20University) |
 | =22 | EPFL – École polytechnique fédérale de Lausanne | 1 upcoming window | 2026-12-16 | Estimate | [Admissions](https://www.epfl.ch/education/admission/admission-2/master-admission-criteria-application/) · [All programme details](https://gradwindow.com/?q=EPFL%20%E2%80%93%20%C3%89cole%20polytechnique%20f%C3%A9d%C3%A9rale%20de%20Lausanne) |
-| 45 | University of British Columbia | 6 upcoming windows | 2026-12-01 | Official + Estimate | [Admissions](https://www.grad.ubc.ca/prospective-students/application-admission) · [All programme details](https://gradwindow.com/?q=University%20of%20British%20Columbia) |
-| 54 | National Taiwan University (NTU) | 1 upcoming window | 2026-12-01 | Estimate | [Admissions](https://admissions.ntu.edu.tw/apply/degree-students/international-students/) · [All programme details](https://gradwindow.com/?q=National%20Taiwan%20University%20%28NTU%29) |
+| 45 | University of British Columbia | 4 upcoming windows | 2026-12-12 | Official + Estimate | [Admissions](https://www.grad.ubc.ca/prospective-students/application-admission) · [All programme details](https://gradwindow.com/?q=University%20of%20British%20Columbia) |
 | 80 | University of Glasgow | 196 upcoming windows | 2026-12-18 | Estimate | [Admissions](https://www.gla.ac.uk/postgraduate/howtoapplyforataughtdegree/) · [All programme details](https://gradwindow.com/?q=University%20of%20Glasgow) |
 
 [View every upcoming window on GradWindow →](https://gradwindow.com/?status=upcoming)

@@ -1,13 +1,13 @@
 # Published data audit
 
-Generated for 2026-11-22.
+Generated for 2026-12-05.
 
-- Active issues: 710
-- Universities needing review: 11
-- Records quarantined from SEO aggregates: 507
+- Active issues: 685
+- Universities needing review: 9
+- Records quarantined from SEO aggregates: 493
 - Suspicious intake/deadline mappings: 219
-- Published records missing from a healthy current snapshot: 79
-- Published records changed from a healthy current snapshot: 406
+- Published records missing from a healthy current snapshot: 61
+- Published records changed from a healthy current snapshot: 399
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
@@ -85,9 +85,10 @@ Generated for 2026-11-22.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-03-10) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `kth-computer-science-autumn-2027` — **published-record-missing-from-snapshot** (kth-royal-institute-of-technology, Autumn 2027, closes 2027-01-15) — retire-or-correct-review
+- `mit-supply-chain-management-blended-masters-2027-round-1` — **published-record-changed-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-09) — correct-published-record-review
+- `mcgill-nursing-msca-non-thesis-2027-fall-domestic-deadline-domestic-students` — **published-record-changed-from-snapshot** (mcgill-university, Fall 2027, closes 2027-03-01) — correct-published-record-review
 - `mcgill-otolaryngology-msc-2027-fall-domestic-deadline-domestic-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-06-21) — retire-or-correct-review
 - `mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-15) — retire-or-correct-review
-- `tum-informatics-msc-summer-2027-application-period` — **published-record-missing-from-snapshot** (technical-university-of-munich, Summer 2027, closes 2026-11-30) — retire-or-correct-review
 - `cuhk-accountancy-master-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — correct-published-record-review
 - `cuhk-accountancy-master-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — correct-intake-or-document-flexible-entry
 - `cuhk-accreditation-chemistry-msc-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-31) — correct-published-record-review
@@ -104,7 +105,6 @@ Generated for 2026-11-22.
 - `cuhk-advertising-mssc-2026-final-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-01-18) — correct-intake-or-document-flexible-entry
 - `cuhk-advertising-mssc-2026-priority-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-07) — correct-published-record-review
 - `cuhk-advertising-mssc-2026-priority-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
-- `cuhk-anthropology-ma-2026-3rd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-published-record-review
 - `cuhk-anthropology-ma-2026-3rd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-intake-or-document-flexible-entry
 - `cuhk-anthropology-ma-2026-4th-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-31) — correct-published-record-review
 - `cuhk-anthropology-ma-2026-4th-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-31) — correct-intake-or-document-flexible-entry
@@ -262,7 +262,6 @@ Generated for 2026-11-22.
 - `cuhk-global-communication-ma-2026-priority-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `cuhk-global-political-economy-mssc-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-01-31) — correct-published-record-review
 - `cuhk-global-political-economy-mssc-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-01-31) — correct-intake-or-document-flexible-entry
-- `cuhk-government-and-politics-greater-china-mssc-2026-1st-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-28) — correct-published-record-review
 - `cuhk-government-and-politics-greater-china-mssc-2026-1st-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-28) — correct-intake-or-document-flexible-entry
 - `cuhk-government-and-politics-greater-china-mssc-2026-2nd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-published-record-review
 - `cuhk-government-and-politics-greater-china-mssc-2026-2nd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-intake-or-document-flexible-entry
@@ -270,11 +269,9 @@ Generated for 2026-11-22.
 - `cuhk-health-services-management-msc-2026-final-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-05-31) — correct-intake-or-document-flexible-entry
 - `cuhk-health-services-management-msc-2026-priority-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-15) — correct-published-record-review
 - `cuhk-health-services-management-msc-2026-priority-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-15) — correct-intake-or-document-flexible-entry
-- `cuhk-industrial-organizational-psychology-mssc-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-01) — correct-published-record-review
 - `cuhk-industrial-organizational-psychology-mssc-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-01) — correct-intake-or-document-flexible-entry
 - `cuhk-information-and-technology-management-part-time-mode-only-msc-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — correct-published-record-review
 - `cuhk-information-and-technology-management-part-time-mode-only-msc-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — correct-intake-or-document-flexible-entry
-- `cuhk-information-engineering-msc-2026-2nd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-published-record-review
 - `cuhk-information-engineering-msc-2026-2nd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-intake-or-document-flexible-entry
 - `cuhk-information-engineering-msc-2026-3rd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-31) — correct-published-record-review
 - `cuhk-information-engineering-msc-2026-3rd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-31) — correct-intake-or-document-flexible-entry
@@ -282,7 +279,6 @@ Generated for 2026-11-22.
 - `cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-31) — correct-intake-or-document-flexible-entry
 - `cuhk-intercultural-studies-ma-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-published-record-review
 - `cuhk-intercultural-studies-ma-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-intake-or-document-flexible-entry
-- `cuhk-japanese-studies-ma-2026-2nd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-published-record-review
 - `cuhk-japanese-studies-ma-2026-2nd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-intake-or-document-flexible-entry
 - `cuhk-japanese-studies-ma-2026-3rd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-01-31) — correct-published-record-review
 - `cuhk-japanese-studies-ma-2026-3rd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-01-31) — correct-intake-or-document-flexible-entry
@@ -361,7 +357,6 @@ Generated for 2026-11-22.
 - `cuhk-microelectronics-and-integrated-circuits-msc-2026-4th-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-01-18) — correct-intake-or-document-flexible-entry
 - `cuhk-musculoskeletal-medicine-rehabilitation-and-geriatric-orthopaedics-msc-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-05-31) — correct-published-record-review
 - `cuhk-musculoskeletal-medicine-rehabilitation-and-geriatric-orthopaedics-msc-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-05-31) — correct-intake-or-document-flexible-entry
-- `cuhk-music-ma-2026-1st-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-04) — correct-published-record-review
 - `cuhk-music-ma-2026-1st-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-04) — correct-intake-or-document-flexible-entry
 - `cuhk-music-ma-2026-2nd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-published-record-review
 - `cuhk-music-ma-2026-2nd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-intake-or-document-flexible-entry
@@ -389,13 +384,11 @@ Generated for 2026-11-22.
 - `cuhk-prehospital-and-emergency-care-msc-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-31) — correct-intake-or-document-flexible-entry
 - `cuhk-professional-accountancy-offered-in-shanghai-executive-master-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-30) — correct-published-record-review
 - `cuhk-professional-accountancy-offered-in-shanghai-executive-master-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-30) — correct-intake-or-document-flexible-entry
-- `cuhk-psychology-ma-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-01) — correct-published-record-review
 - `cuhk-psychology-ma-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-12-01) — correct-intake-or-document-flexible-entry
 - `cuhk-public-health-master-2026-final-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-05-31) — correct-published-record-review
 - `cuhk-public-health-master-2026-final-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-05-31) — correct-intake-or-document-flexible-entry
 - `cuhk-public-health-master-2026-priority-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-15) — correct-published-record-review
 - `cuhk-public-health-master-2026-priority-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-15) — correct-intake-or-document-flexible-entry
-- `cuhk-public-policy-mssc-2026-1st-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-28) — correct-published-record-review
 - `cuhk-public-policy-mssc-2026-1st-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-28) — correct-intake-or-document-flexible-entry
 - `cuhk-public-policy-mssc-2026-2nd-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-published-record-review
 - `cuhk-public-policy-mssc-2026-2nd-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-intake-or-document-flexible-entry
@@ -459,7 +452,6 @@ Generated for 2026-11-22.
 - `cuhk-teaching-english-to-speakers-of-other-languages-ma-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-intake-or-document-flexible-entry
 - `cuhk-translation-ma-2026-final-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-published-record-review
 - `cuhk-translation-ma-2026-final-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-02-28) — correct-intake-or-document-flexible-entry
-- `cuhk-translation-ma-2026-priority-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-published-record-review
 - `cuhk-translation-ma-2026-priority-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2026-11-30) — correct-intake-or-document-flexible-entry
 - `cuhk-urban-design-msc-2026-clearing-round` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-12) — correct-published-record-review
 - `cuhk-urban-design-msc-2026-clearing-round` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-12) — correct-intake-or-document-flexible-entry
@@ -685,28 +677,11 @@ Generated for 2026-11-22.
 - `polyu-urban-informatics-and-smart-cities-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-domestic-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
-- `ubc-master-of-arts-in-music-emphasis-ethnomusicology-ma-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2026-12-01) — retire-or-correct-review
-- `ubc-master-of-arts-in-music-emphasis-musicology-ma-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2026-12-01) — retire-or-correct-review
-- `ubc-master-of-arts-in-music-emphasis-theory-ma-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2026-12-01) — retire-or-correct-review
-- `ubc-master-of-data-science-in-computational-linguistics-mdscl-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-01-31) — retire-or-correct-review
-- `ubc-master-of-data-science-mds-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-01-31) — retire-or-correct-review
-- `ubc-master-of-engineering-in-biomedical-engineering-meng-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-01-15) — retire-or-correct-review
-- `ubc-master-of-engineering-in-chemical-and-biological-engineering-meng-2027-canadian-applicant-deadline-domestic-students` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-05-01) — retire-or-correct-review
-- `ubc-master-of-engineering-in-chemical-and-biological-engineering-meng-2027-international-applicant-deadline-international-students` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-04-01) — retire-or-correct-review
-- `ubc-master-of-engineering-in-electrical-and-computer-engineering-meng-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2026-12-12) — retire-or-correct-review
-- `ubc-master-of-engineering-in-geological-engineering-meng-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-01-15) — retire-or-correct-review
-- `ubc-master-of-engineering-in-mining-engineering-meng-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2027-02-05) — retire-or-correct-review
-- `ubc-master-of-music-in-conducting-emphasis-wind-conducting-mmus-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2026-12-01) — retire-or-correct-review
-- `ubc-master-of-music-in-orchestral-instrument-mmus-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-british-columbia, September 2027, closes 2026-12-01) — retire-or-correct-review
-- `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2027-02-01) — retire-or-correct-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
-- `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2026-12-07) — retire-or-correct-review
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-social-justice-and-community-action-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-20) — correct-intake-or-document-flexible-entry
-- `macau-master-of-philosophy-in-medicinal-food-and-nutrition-sciences-master-2027-1st-batch` — **published-record-missing-from-snapshot** (university-of-macau, 2027/2028 academic year, closes 2026-12-03) — retire-or-correct-review
-- `macau-master-of-philosophy-in-medicinal-food-and-nutrition-sciences-master-2027-2nd-batch` — **published-record-missing-from-snapshot** (university-of-macau, 2027/2028 academic year, closes 2027-04-30) — retire-or-correct-review
 - `penn-bioengineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `penn-chemical-biomolecular-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `penn-computer-information-science-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry

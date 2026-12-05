@@ -2,10 +2,10 @@
   "universities": {
     "university-of-montpellier": {
       "sourceUrl": "https://formations.umontpellier.fr/fr/formations/master-XB.html",
-      "checkedAt": "2026-11-22T13:06:50.004477+00:00",
-      "itemCount": 361,
+      "checkedAt": "2026-12-05T16:06:37.662461+00:00",
+      "itemCount": 372,
       "applicationOpensAt": null,
-      "catalogHash": "e34563da1ac74c018f985f40ac5bd0db4ffc1dbc0256e8784bfb918e75b31994",
+      "catalogHash": "66dc8588a98080b806396f7296a4103d273785d0a767a64473f3cd9b3117598f",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,26 +14,16 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 361,
-      "programmesNeedingReview": 361,
+      "programmesWithoutDeadlines": 372,
+      "programmesNeedingReview": 372,
       "limitationReason": "The official catalogue exposes master's mentions and routes. The national Mon Master calendar covers first-year domestic routes, while M2 and international procedures vary, so the common calendar is kept as monitored policy rather than assigned to every programme. The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-11-22T13:06:50.004477+00:00",
-      "windowFingerprint": "8190d55809d3049a948109c8adf2b7228c6ddb6ca39fe278e1c8e4c088be7396",
+      "lastSuccessfulAt": "2026-12-05T16:06:37.662461+00:00",
+      "windowFingerprint": "c2e618d9ba91271e30b36870724af78b2824f89fdb33bd4449a1faa43a23ac6d",
       "watchedWindowSourceHash": "1f89f299918ae43fbd4a5e3e7085e615f301e4938c871ed49a9f4a8d8786cf4b",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "montpellier-actuariat-master-route": {
           "name": "Actuariat",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-administration-des-etablissements-publics-de-sante-master-route": {
-          "name": "Administration des établissements publics de santé",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -52,28 +42,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-agregation-de-sciences-de-la-vie-sciences-de-la-terre-et-de-lunivers-agreg-svt-master-route": {
-          "name": "Agrégation de Sciences de la Vie / Sciences de la Terre et de l’Univers (AGREG-SVT)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-algorithmique-master-route": {
-          "name": "Algorithmique",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-aleas-geologiques-observations-mesures-modelisations-master-route": {
-          "name": "Aléas Géologiques – Observations, Mesures, Modélisations",
+        "montpellier-aleas-geologiques-master-route": {
+          "name": "Aléas Géologiques",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -102,16 +72,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-analyse-des-risques-bancaires-master-route": {
-          "name": "Analyse des Risques Bancaires",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-analyse-des-risques-de-marches-master-route": {
           "name": "Analyse des Risques de Marchés",
           "degreeType": "Master route",
@@ -122,8 +82,18 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-astrophysique-master-route": {
-          "name": "ASTROPHYSIQUE",
+        "montpellier-analyse-des-risques-et-finance-quantitative-master-route": {
+          "name": "Analyse des Risques et Finance Quantitative",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-astrophysique-cosmos-champs-et-particules-ccp-master-route": {
+          "name": "Astrophysique - Cosmos, Champs et Particules (CCP)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -152,8 +122,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-biologie-des-plantes-pour-lagro-environnement-bipa-master-route": {
-          "name": "Biologie des Plantes pour l’Agro-environnement (BiPa)",
+        "montpellier-biologie-integrative-des-interactions-b2i-master-route": {
+          "name": "Biologie Intégrative des Interactions (B2I)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -162,8 +132,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-biologie-integrative-des-interactions-b2i-master-route": {
-          "name": "Biologie Intégrative des Interactions (B2I)",
+        "montpellier-biologie-integrative-et-adaptation-des-plantes-a-l-environnement-biape-master-route": {
+          "name": "Biologie intégrative et adaptation des plantes à l'environnement (BIAPE)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -262,6 +232,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-cancer-biology-erasmus-mundus-master-route": {
+          "name": "Cancer biology - Erasmus Mundus",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-capteurs-electronique-et-objets-connectes-master-route": {
           "name": "Capteurs, Electronique et Objets Connectés",
           "degreeType": "Master route",
@@ -272,8 +252,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-capteurs-electronique-et-objets-connectes-apprentissage-master-route": {
-          "name": "Capteurs, Electronique et Objets Connectés -Apprentissage",
+        "montpellier-capteurs-electronique-et-objets-connectes-fa-master-route": {
+          "name": "Capteurs, Electronique et Objets Connectés FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -284,6 +264,16 @@
         },
         "montpellier-carrieres-superieures-de-l-etat-master-route": {
           "name": "Carrières supérieures de l'Etat",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-carrieres-superieures-de-sante-master-route": {
+          "name": "Carrières supérieures de santé",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -342,16 +332,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-chimie-medicinale-translationnelle-master-route": {
-          "name": "Chimie Médicinale Translationnelle",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-chimie-separative-materiaux-et-procedes-mat-p2-master-route": {
           "name": "Chimie séparative, matériaux et procédés (MAT P2)",
           "degreeType": "Master route",
@@ -382,8 +362,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-communication-et-education-a-la-biodiversite-master-route": {
-          "name": "Communication et Education à la Biodiversité",
+        "montpellier-communication-et-education-a-l-environnement-et-la-biodiversite-master-route": {
+          "name": "Communication et éducation à l'environnement et la biodiversité",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -392,8 +372,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-communication-et-education-a-la-biodiversite-apprentissage-master-route": {
-          "name": "Communication et Education à la Biodiversité - Apprentissage",
+        "montpellier-communication-et-education-a-l-environnement-et-la-biodiversite-fa-master-route": {
+          "name": "Communication et éducation à l'environnement et la biodiversité FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -444,16 +424,6 @@
         },
         "montpellier-contaminants-eau-et-sante-ces-master-route": {
           "name": "Contaminants, Eau et Santé (CES)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-cosmos-champs-et-particules-ccp-master-route": {
-          "name": "Cosmos, Champs et Particules (CCP)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -522,8 +492,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-double-competence-en-ecologie-et-gestion-de-la-biodiversite-biodivin-apprentissage-master-route": {
-          "name": "Double compétence en écologie et gestion de la biodiversité Biodiv’In - Apprentissage",
+        "montpellier-double-competence-en-ecologie-et-gestion-de-la-biodiversite-biodivin-fa-master-route": {
+          "name": "Double compétence en écologie et gestion de la biodiversité Biodiv’In FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -562,16 +532,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-eau-et-agriculture-ea-master-route": {
-          "name": "Eau et Agriculture (EA)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-eau-et-littoral-el-master-route": {
           "name": "Eau et LIttoral (EL)",
           "degreeType": "Master route",
@@ -582,8 +542,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-eau-et-societe-es-master-route": {
-          "name": "Eau et Société (ES)",
+        "montpellier-eau-societe-agricultures-ecosystemes-est-master-route": {
+          "name": "Eau société agricultures écosystèmes (EST)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -592,8 +552,18 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-eau-ressource-er-master-route": {
-          "name": "Eau-Ressource (ER)",
+        "montpellier-eau-hydrogeologie-environnement-master-route": {
+          "name": "Eau, hydrogéologie, environnement",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-eau-hydrologie-agrosystemes-master-route": {
+          "name": "Eau, hydrologie, agrosystèmes",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -612,8 +582,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-energie-electrique-environnement-et-fiabilite-systemes-master-route": {
-          "name": "Energie Électrique, Environnement et Fiabilité Systèmes",
+        "montpellier-energie-et-informatique-spatiale-pour-les-reseaux-insulaires-et-isoles-guyane-master-route": {
+          "name": "Energie et informatique spatiale pour les réseaux insulaires et isolés (Guyane)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -622,8 +592,28 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-energie-electrique-environnement-et-fiabilite-systemes-apprentissage-master-route": {
-          "name": "Energie Électrique, Environnement et Fiabilité Systèmes - Apprentissage",
+        "montpellier-energie-et-informatique-spatiale-pour-les-reseaux-insulaires-et-isoles-guyane-fa-master-route": {
+          "name": "Energie et informatique spatiale pour les réseaux insulaires et isolés (Guyane) FA",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-energie-electrique-environnement-et-fiabilite-des-systemes-master-route": {
+          "name": "Energie Électrique, Environnement et Fiabilité des Systèmes",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-energie-electrique-environnement-et-fiabilite-systemes-fa-master-route": {
+          "name": "Energie Électrique, Environnement et Fiabilité Systèmes - FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -644,6 +634,16 @@
         },
         "montpellier-entreprenariat-et-innovation-en-sante-numerique-esnbyum-master-route": {
           "name": "Entreprenariat et innovation en Santé Numérique- ESNbyUM",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-environmental-microbiology-envimic-idil-master-route": {
+          "name": "Environmental microbiology (ENVIMIC) - IDIL",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -682,28 +682,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-erasmus-mundus-master-programme-in-evolutionary-biology-meme-master-route": {
-          "name": "Erasmus Mundus Master Programme in Evolutionary Biology (MEME)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-etude-integrative-des-emergences-parasitaires-et-infectieuses-ei-epi-master-route": {
           "name": "Etude Intégrative des Emergences Parasitaires et Infectieuses (EI-EPI)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-expertise-en-gerontologie-trans-innov-longevite-til-master-route": {
-          "name": "Expertise en gérontologie - Trans-Innov-Longévité - TIL",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -732,8 +712,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-gestion-des-reseaux-et-energies-renouvelables-green-apprentissage-master-route": {
-          "name": "Gestion des Réseaux et Energies rENouvelables (GREEN) - Apprentissage",
+        "montpellier-gestion-des-reseaux-et-energies-renouvelables-green-fa-master-route": {
+          "name": "Gestion des Réseaux et Energies rENouvelables (GREEN) FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -764,6 +744,16 @@
         },
         "montpellier-gestion-sources-stockage-et-conversion-de-lenergie-g2sco-master-route": {
           "name": "Gestion, Sources, Stockage et Conversion de l’Énergie (G2Sco)",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-global-change-ecology-gce-idil-master-route": {
+          "name": "Global change ecology (GCE) - IDIL",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -812,8 +802,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-geologie-de-lexploration-et-des-reservoirs-master-route": {
-          "name": "Géologie de l’Exploration et des Réservoirs",
+        "montpellier-geologie-de-lexploration-et-des-ressources-master-route": {
+          "name": "Géologie de l’Exploration et des Ressources",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -842,16 +832,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-idil-chemistry-for-healthcare-protection-and-nutrition-applications-master-route": {
-          "name": "IDIL - Chemistry for healthcare, protection and nutrition applications",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-idil-earth-and-water-under-global-change-aware-earth-master-route": {
           "name": "IDIL - Earth and Water Under Global Change (AWARE) - EARTH",
           "degreeType": "Master route",
@@ -862,8 +842,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-idil-earth-and-water-under-global-change-aware-water-master-route": {
-          "name": "IDIL - Earth and Water Under Global Change - AWARE WATER",
+        "montpellier-idil-eco-epi-eco-epidemiology-of-emerging-diseases-master-route": {
+          "name": "IDIL - ECO-EPI-Eco-EPIdemiology of Emerging Diseases",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -882,38 +862,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-idil-modeling-biological-and-environmental-systems-mention-physique-master-route": {
-          "name": "IDIL - Modeling Biological and Environmental Systems - Mention PHYSIQUE",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-idil-photonics-electronics-sensors-for-environment-health-master-route": {
-          "name": "IDIL - Photonics & Electronics Sensors for Environment & Health",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-idil-quantitative-biology-molecular-mechanisms-of-living-systems-qbio-master-route": {
           "name": "IDIL - Quantitative Biology : Molecular Mechanisms of Living Systems (qBio)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-idil-quantitative-ecology-evolution-master-route": {
-          "name": "IDIL - Quantitative Ecology & Evolution",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -932,6 +882,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-idil-adaptive-water-management-under-global-change-master-route": {
+          "name": "IDIL Adaptive Water Management under Global Change",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-idil-digimove-digital-and-movements-sciences-for-health-master-route": {
           "name": "IDIL DigiMove - Digital and Movements Sciences for Health",
           "degreeType": "Master route",
@@ -942,8 +902,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-idil-eco-epidemiologie-des-maladies-emergentes-eco-epied-master-route": {
-          "name": "IDIL- Eco-EPIdémiologie des Maladies Emergentes (Eco-EPIED)",
+        "montpellier-idil-eea-photonics-and-electronics-sensors-for-environment-and-health-master-route": {
+          "name": "IDIL EEA - Photonics and Electronics Sensors for Environment and Health",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -972,16 +932,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-infection-biology-master-route": {
-          "name": "Infection Biology",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-infection-biology-one-health-iboh-idil-master-route": {
           "name": "Infection Biology One Health (IBOH) - IDIL",
           "degreeType": "Master route",
@@ -1002,8 +952,58 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-ingenierie-des-aromes-parfums-master-route": {
+          "name": "Ingénierie des arômes - parfums",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-ingenierie-des-aromes-parfums-fa-master-route": {
+          "name": "Ingénierie des arômes - parfums FA",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-ingenierie-des-cosmetiques-master-route": {
+          "name": "Ingénierie des cosmétiques",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-ingenierie-des-cosmetiques-fa-master-route": {
+          "name": "Ingénierie des cosmétiques FA",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-ingenierie-des-dispositifs-pour-la-sante-ids-master-route": {
           "name": "Ingénierie des Dispositifs pour la Santé (IDS)",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-ingenierie-des-dispositifs-pour-la-sante-fa-master-route": {
+          "name": "Ingénierie des Dispositifs pour la Santé FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1022,8 +1022,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-ingenierie-ecologique-et-gestion-de-la-biodiversite-iegb-apprentissage-master-route": {
-          "name": "Ingénierie Ecologique et Gestion de la Biodiversité IEGB - Apprentissage",
+        "montpellier-ingenierie-ecologique-et-gestion-de-la-biodiversite-iegb-fa-master-route": {
+          "name": "Ingénierie Ecologique et Gestion de la Biodiversité IEGB FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1082,6 +1082,36 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-integrative-animal-biology-iab-idil-master-route": {
+          "name": "Integrative animal biology (IAB) - IDIL",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-integrative-biology-applied-to-health-master-route": {
+          "name": "Integrative Biology applied to health",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-integrative-neuroscience-and-omics-ino-idil-master-route": {
+          "name": "Integrative Neuroscience and Omics (INO) - IDIL",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-intelligence-artificielle-master-route": {
           "name": "Intelligence artificielle",
           "degreeType": "Master route",
@@ -1124,6 +1154,16 @@
         },
         "montpellier-integration-de-competences-master-route": {
           "name": "Intégration de compétences",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-irobot-master-route": {
+          "name": "IROBOT",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1255,16 +1295,6 @@
         "montpellier-manager-de-business-unit-fonctionelle-master-route": {
           "name": "Manager de Business Unit Fonctionelle",
           "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-master-mention-comparative-politics-and-public-policy-idil-master": {
-          "name": "Master - Mention Comparative Politics And Public Policy - Idil",
-          "degreeType": "Master",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
           "parseStatus": "no-deadline",
@@ -1512,6 +1542,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-master-mention-politiques-comparees-master": {
+          "name": "Master - Mention Politiques Comparees",
+          "degreeType": "Master",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-master-mention-politiques-publiques-master": {
           "name": "Master - Mention Politiques Publiques",
           "degreeType": "Master",
@@ -1522,8 +1562,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-mention-risques-et-environnement-master": {
-          "name": "Master - Mention Risques Et Environnement",
+        "montpellier-master-mention-qualite-hygiene-securite-master": {
+          "name": "Master - Mention Qualite, Hygiene, Securite",
           "degreeType": "Master",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1552,8 +1592,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-2-droit-social-parcours-droit-du-travail-formation-continue-master-route": {
-          "name": "Master 2 Droit social, parcours Droit du travail - Formation continue",
+        "montpellier-master-1-audit-controle-et-intelligence-decisionnelle-e-learning-master-route": {
+          "name": "Master 1 Audit, contrôle et intelligence décisionnelle (e-learning)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1562,8 +1602,48 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-accompagnement-entrepreneurial-master-route": {
-          "name": "Master Accompagnement Entrepreneurial",
+        "montpellier-master-2-droit-du-travail-formation-continue-master-route": {
+          "name": "Master 2 Droit du travail - Formation continue",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-2-expertise-en-gerontologie-sous-parcours-encadrement-et-coordination-des-services-et-structures-master-route": {
+          "name": "Master 2 Expertise en Gérontologie sous parcours Encadrement et coordination des services et structures",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-2-expertise-en-gerontologie-sous-parcours-recherche-et-formateur-en-gerontologie-master-route": {
+          "name": "Master 2 Expertise en Gérontologie sous parcours Recherche et Formateur en gérontologie",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-2-radiologie-sante-numerique-master-route": {
+          "name": "Master 2 Radiologie Santé Numérique",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-accompagnement-entrepreneurial-creation-developpement-transmission-ae-master-route": {
+          "name": "Master Accompagnement Entrepreneurial : création développement transmission (AE)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1582,8 +1662,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-audit-controle-et-intelligence-decisionnelle-audit-et-controle-interne-master-route": {
-          "name": "Master Audit, Contrôle et Intelligence décisionnelle – Audit et Contrôle Interne",
+        "montpellier-master-audit-controle-et-intelligence-decisionnelle-master-route": {
+          "name": "Master Audit, contrôle et intelligence décisionnelle",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -1642,9 +1722,9 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-commerce-des-vins-cv-master-route": {
-          "name": "Master Commerce des Vins (CV)",
-          "degreeType": "Master route",
+        "montpellier-master-chimie-des-aromes-parfums-et-cosmetiques-master": {
+          "name": "Master Chimie Des Aromes, Parfums Et Cosmetiques",
+          "degreeType": "Master",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
           "parseStatus": "no-deadline",
@@ -1654,6 +1734,16 @@
         },
         "montpellier-master-commissaire-de-justice-master-route": {
           "name": "Master Commissaire de Justice",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-communication-responsable-des-organisations-core-master-route": {
+          "name": "Master Communication Responsable des Organisations (CORE)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2112,8 +2202,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-gestion-des-littoraux-et-des-mers-master-route": {
-          "name": "Master Gestion des Littoraux et des Mers",
+        "montpellier-master-gestion-des-littoraux-et-des-mers-glm-master-route": {
+          "name": "Master Gestion des Littoraux et des Mers (GLM)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2122,8 +2212,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-gestion-des-risques-securite-et-surete-master-route": {
-          "name": "Master Gestion des risques sécurité et sureté",
+        "montpellier-master-gestion-des-risques-et-des-situations-de-crise-master-route": {
+          "name": "Master Gestion des risques et des situations de crise",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2162,6 +2252,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-master-idil-management-sustainable-transition-master-route": {
+          "name": "Master IDIL – Management & Sustainable Transition",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-master-informatique-master": {
           "name": "Master Informatique",
           "degreeType": "Master",
@@ -2192,6 +2292,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-master-international-management-smes-master-route": {
+          "name": "Master International Management & SMEs",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-master-international-strategic-management-accounting-and-auditing-ismaa-master-route": {
           "name": "Master International Strategic Management Accounting and Auditing (ISMAA)",
           "degreeType": "Master route",
@@ -2205,16 +2315,6 @@
         "montpellier-master-management-master": {
           "name": "Master Management",
           "degreeType": "Master",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-master-management-and-sustainable-transition-idil-master-route": {
-          "name": "Master Management and Sustainable Transition - IDIL",
-          "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
           "parseStatus": "no-deadline",
@@ -2252,8 +2352,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-management-de-la-performance-qse-master-route": {
-          "name": "Master Management de la Performance QSE",
+        "montpellier-master-management-de-la-transition-ecologique-et-de-l-economie-circulaire-mteec-master-route": {
+          "name": "Master Management de la Transition Écologique et de l'Économie Circulaire (MTEEC)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2262,8 +2362,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-management-de-la-transition-ecologique-et-de-l-economie-circulaire-master-route": {
-          "name": "Master Management de la Transition Écologique et de l'Économie Circulaire",
+        "montpellier-master-management-de-projets-intrapreneurial-et-digital-mpid-master-route": {
+          "name": "Master Management de projets Intrapreneurial et Digital (MPID)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2272,18 +2372,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-management-de-projets-intrapreneurial-et-digital-master-route": {
-          "name": "Master Management de projets Intrapreneurial et Digital",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-master-management-des-organisations-et-developpement-responsable-modr-master-route": {
-          "name": "Master Management des Organisations et Développement Responsable (MODR)",
+        "montpellier-master-management-des-organisations-et-soutenabilites-master-route": {
+          "name": "Master Management des Organisations et Soutenabilités",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2342,16 +2432,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-management-et-business-development-mbd-en-e-learning-master-route": {
-          "name": "Master Management et Business Development (MBD) en e-learning",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-master-management-et-commerce-international-master": {
           "name": "Master Management Et Commerce International",
           "degreeType": "Master",
@@ -2362,8 +2442,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-management-international-des-pme-mipme-master-route": {
-          "name": "Master Management International des PME (MIPME)",
+        "montpellier-master-management-et-strategie-en-hotellerie-tourisme-a-l-ere-numerique-en-e-learning-master-route": {
+          "name": "Master Management et Stratégie en Hôtellerie-Tourisme à l'ère numérique en e-learning",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2384,6 +2464,16 @@
         },
         "montpellier-master-management-public-territorial-mpt-master-route": {
           "name": "Master Management Public Territorial (MPT)",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-management-qualite-securite-environnement-master-route": {
+          "name": "Master Management qualité, sécurité, environnement",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2432,8 +2522,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-management-strategique-hotellerie-tourisme-msht-en-e-learning-master-route": {
-          "name": "Master Management Stratégique Hôtellerie Tourisme (MSHT) en e-learning",
+        "montpellier-master-management-business-development-et-transformation-en-e-learning-master-route": {
+          "name": "Master Management, Business Development et transformation en e-learning",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2452,8 +2542,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-marketing-et-communication-des-organisations-mco-master-route": {
-          "name": "Master Marketing et Communication des Organisations (MCO)",
+        "montpellier-master-marketing-du-vin-mv-master-route": {
+          "name": "Master Marketing du Vin (MV)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2472,8 +2562,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-marketing-innovation-et-territoires-mit-master-route": {
-          "name": "Master Marketing, Innovation et Territoires (MIT)",
+        "montpellier-master-marketing-innovation-territoires-tourisme-et-transitions-mi3t-master-route": {
+          "name": "Master Marketing, innovation, territoires, tourisme et transitions (MI3T)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2515,6 +2605,16 @@
         "montpellier-master-metiers-de-l-enseignement-de-l-education-et-de-la-formation-pratiques-et-ingenierie-de-la-formation-master": {
           "name": "Master Metiers De L'Enseignement, De L'Education Et De La Formation, Pratiques Et Ingenierie De La Formation",
           "degreeType": "Master",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-master-modeling-biological-and-environmental-systems-physics-idil-master-route": {
+          "name": "Master Modeling Biological and Environmental Systems - Physics - IDIL",
+          "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
           "parseStatus": "no-deadline",
@@ -2622,8 +2722,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-recherche-et-etudes-en-management-rem-master-route": {
-          "name": "Master Recherche et Etudes en Management (REM)",
+        "montpellier-master-reeducation-readaptation-et-reduction-des-handicaps-associes-rehab-master-route": {
+          "name": "Master Rééducation, réadaptation et réduction des handicaps associés (REHAB)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2702,9 +2802,9 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-sns-parcours-numerique-en-odontologie-neo-master": {
-          "name": "Master Sns Parcours Numérique En Odontologie (Néo)",
-          "degreeType": "Master",
+        "montpellier-master-soin-humanites-societe-shs-master-route": {
+          "name": "Master Soin Humanités Société - SHS",
+          "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
           "parseStatus": "no-deadline",
@@ -2762,8 +2862,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-master-strategie-innovation-conseil-strat-innov-en-e-learning-master-route": {
-          "name": "Master Stratégie - Innovation - Conseil (Strat' Innov') en e-learning",
+        "montpellier-master-strategie-innovation-conseil-a-lere-numerique-en-e-learning-master-route": {
+          "name": "Master Stratégie – Innovation – Conseil à l’ère numérique en e-learning",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2792,8 +2892,18 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-materials-science-exploiting-large-scale-facilities-mamaself-mat-p3-master-route": {
-          "name": "Materials science exploiting large scale facilities – MaMaSELF (MAT P3)",
+        "montpellier-master-epidemiologie-donnees-de-sante-biostatistique-edsb-master-route": {
+          "name": "Master Épidémiologie, Données de Santé, Biostatistique - EDSB",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-materials-science-exploiting-large-scale-facilities-mamaself-erasmus-mundus-master-route": {
+          "name": "Materials science exploiting large scale facilities – MaMaSELF - ERASMUS MUNDUS",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2814,16 +2924,6 @@
         },
         "montpellier-materiaux-pour-les-revetements-la-construction-et-la-voirie-master-route": {
           "name": "Matériaux pour les revêtements, la construction et la voirie",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-materiaux-pour-les-revetements-la-construction-et-la-voirie-fa-master-route": {
-          "name": "Matériaux pour les revêtements, la construction et la voirie FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2952,8 +3052,38 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-membrane-engineering-for-sustainable-development-mesd-master-route": {
+          "name": "Membrane Engineering for Sustainable Development MESD",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-mobility-european-master-program-in-evolutionary-biology-meme-erasmus-mundus-master-route": {
+          "name": "Mobility European Master Program in Evolutionary biology (MEME) - erasmus mundus",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-modelisation-et-analyse-numerique-manu-master-route": {
           "name": "Modélisation et Analyse Numérique (MANU)",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-modelisations-et-algorithmes-pour-lintelligence-artificielle-et-la-securite-master-route": {
+          "name": "Modélisations et algorithmes pour l’intelligence artificielle et la sécurité",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -2992,8 +3122,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-mediation-animation-communication-culture-et-enseignement-en-sciences-de-la-vie-et-de-la-terre-mediacces-master-route": {
-          "name": "Médiation, Animation, Communication, Culture et Enseignement en Sciences de la Vie et de la Terre (MédiACCES)",
+        "montpellier-mediation-animation-communication-culture-et-education-sciences-de-la-vie-et-de-la-terre-mediacces-master-route": {
+          "name": "Médiation, Animation, Communication, Culture et Education Sciences de la Vie et de la Terre (MédiACCES)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3004,16 +3134,6 @@
         },
         "montpellier-nanosciences-et-technologies-quantiques-nanoquant-master-route": {
           "name": "Nanosciences et technologies Quantiques (NanoQuant)",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-neo-m1-master-route": {
-          "name": "NEO - M1",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3062,16 +3182,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-neo-m2-master-route": {
-          "name": "NÉO - M2",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-paleontologie-pal-master-route": {
           "name": "Paléontologie (PAL)",
           "degreeType": "Master route",
@@ -3082,8 +3192,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-photonique-hyperfrequences-systemes-de-communication-master-route": {
-          "name": "Photonique, Hyperfréquences & Systèmes de Communication",
+        "montpellier-parcours-numerique-en-odontologie-neo-master-route": {
+          "name": "PARCOURS NUMÉRIQUE EN ODONTOLOGIE (NéO)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3092,8 +3202,18 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-photonique-hyperfrequences-systemes-de-communication-apprentissage-master-route": {
-          "name": "Photonique, Hyperfréquences & Systèmes de Communication - Apprentissage",
+        "montpellier-photonique-radiofrequences-instrumentation-systemes-et-microondes-master-route": {
+          "name": "Photonique, radiofréquences, instrumentation, systèmes et microondes",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-photonique-radiofrequences-instrumentation-systemes-et-microondes-fa-master-route": {
+          "name": "Photonique, radiofréquences, instrumentation, systèmes et microondes - FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3112,8 +3232,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-physique-de-la-matiere-complexe-et-desordonnee-softmat-master-route": {
-          "name": "Physique de la Matière Complexe et Désordonnée (SoftMat)",
+        "montpellier-physique-biomedicale-master-route": {
+          "name": "Physique biomédicale",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3122,8 +3242,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-physique-et-ingenierie-de-la-matiere-vivante-phimv-master-route": {
-          "name": "Physique et Ingénierie de la Matière Vivante (PhIMV)",
+        "montpellier-physique-de-la-matiere-complexe-et-vivante-master-route": {
+          "name": "Physique de la matière complexe et vivante",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3142,8 +3262,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-physique-numerique-physnum-master-route": {
-          "name": "Physique Numérique (PhysNum)",
+        "montpellier-physique-et-ingenierie-pour-les-technologies-quantiques-la-microelectronique-et-les-nanotechnologies-master-route": {
+          "name": "Physique et ingénierie pour les technologies quantiques, la microélectronique et les nanotechnologies",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3152,8 +3272,28 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-physique-pour-le-medical-phymed-master-route": {
-          "name": "Physique pour le médical - PhyMed",
+        "montpellier-physique-numerique-et-intelligence-artificielle-master-route": {
+          "name": "Physique Numérique et Intelligence artificielle",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-physique-pre-agregation-master-route": {
+          "name": "Physique pré Agrégation",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-plant-system-interaction-with-environment-for-sustainable-agro-ecology-plant-wise-idil-master-route": {
+          "name": "Plant system interaction with environment for sustainable agro-ecology (Plant-Wise) - IDIL",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3192,8 +3332,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-production-et-exploitation-durables-des-bioressources-aquatiques-master-route": {
-          "name": "Production et Exploitation Durables des Bioressources Aquatiques",
+        "montpellier-production-et-gestion-durables-des-bioressources-aquatiques-master-route": {
+          "name": "Production et gestion durables des bioressources aquatiques",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3202,8 +3342,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-production-et-exploitation-durables-des-bioressources-aquatiques-apprentissage-master-route": {
-          "name": "Production et Exploitation Durables des Bioressources Aquatiques - Apprentissage",
+        "montpellier-production-et-gestion-durables-des-bioressources-aquatiques-fa-master-route": {
+          "name": "Production et gestion durables des bioressources aquatiques FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3232,6 +3372,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-preparation-a-l-agregation-de-sciences-de-la-vie-sciences-de-la-terre-et-de-l-univers-agreg-svt-master-route": {
+          "name": "Préparation à l'agrégation de sciences de la vie / sciences de la Terre et de l'univers (AGREG-SVT)",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-preparation-a-l-agregation-externe-de-mathematiques-prepa-agreg-master-route": {
           "name": "Préparation à l'agrégation externe de mathématiques (Prépa Agreg)",
           "degreeType": "Master route",
@@ -3252,6 +3402,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "montpellier-quantitative-ecology-and-evolution-qee-idil-master-route": {
+          "name": "Quantitative ecology and evolution (QEE) - IDIL",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "montpellier-radiation-and-its-effects-on-microelectronics-and-photonics-technologies-radmep-erasmus-mundus-master-route": {
           "name": "Radiation and its effects on MicroElectronics and Photonics technologies (RADMEP) - Erasmus Mundus",
           "degreeType": "Master route",
@@ -3262,8 +3422,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-recherche-appliquee-pour-conserver-la-biodiversite-rainet-master-route": {
-          "name": "Recherche appliquée pour conserver la biodiversité RAINET",
+        "montpellier-recherche-en-ecologie-et-conservation-de-la-biodiversite-master-route": {
+          "name": "Recherche en écologie et conservation de la biodiversité",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3272,8 +3432,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-recherche-appliquee-pour-conserver-la-biodiversite-rainet-apprentissage-master-route": {
-          "name": "Recherche appliquée pour conserver la biodiversité RAINET - Apprentissage",
+        "montpellier-recherche-en-ecologie-et-conservation-de-la-biodiversite-fa-master-route": {
+          "name": "Recherche en écologie et conservation de la biodiversité FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3284,16 +3444,6 @@
         },
         "montpellier-recherche-et-ingenierie-des-biomolecules-master-route": {
           "name": "Recherche et ingénierie des biomolécules",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-rehab-master-route": {
-          "name": "REHAB",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3322,8 +3472,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-robotique-apprentissage-master-route": {
-          "name": "Robotique -Apprentissage",
+        "montpellier-robotique-fa-master-route": {
+          "name": "Robotique FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3382,26 +3532,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-soin-digital-telemedecine-telesoin-sd-tt-master-route": {
-          "name": "Soin Digital- Télémédecine, Télésoin SD - TT",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-soin-humanites-societe-shs-master-route": {
-          "name": "Soin Humanités Société - SHS",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "montpellier-sport-health-artificial-intelligence-shai-master-route": {
           "name": "Sport, Health, Artificial Intelligence (SHAI)",
           "degreeType": "Master route",
@@ -3442,8 +3572,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-synthese-et-analyse-des-biomolecules-master-route": {
-          "name": "Synthèse et analyse des biomolécules",
+        "montpellier-sustainable-food-systems-fs-idil-master-route": {
+          "name": "Sustainable food systems (FS) - IDIL",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3452,8 +3582,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-synthese-et-analyse-des-biomolecules-fa-master-route": {
-          "name": "Synthèse et analyse des biomolécules FA",
+        "montpellier-synthese-et-analyse-des-biomolecules-master-route": {
+          "name": "Synthèse et analyse des biomolécules",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3472,8 +3602,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-systeme-d-information-economique-et-financier-master-route": {
-          "name": "Système d'Information Économique et Financier",
+        "montpellier-systeme-d-information-economique-et-financiere-master-route": {
+          "name": "Système d'Information Économique et Financière",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3502,8 +3632,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-systemes-electroniques-integres-et-embarques-master-route": {
-          "name": "Systèmes Electroniques Intégrés et Embarqués",
+        "montpellier-systemes-electroniques-integres-embarques-seie-master-route": {
+          "name": "Systèmes électroniques intégrés & embarqués (SEIE)",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3512,8 +3642,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "montpellier-systemes-electroniques-integres-et-embarques-apprentissage-master-route": {
-          "name": "Systèmes Electroniques Intégrés et Embarqués -Apprentissage",
+        "montpellier-systemes-electroniques-integres-embarques-seie-fa-master-route": {
+          "name": "Systèmes électroniques intégrés & embarqués (SEIE) - FA",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3544,6 +3674,16 @@
         },
         "montpellier-ecologie-fonctionnelle-et-conceptualisation-des-ecosystemes-terrestres-et-aquatiques-ecosystemes-master-route": {
           "name": "Écologie fonctionnelle et conceptualisation des écosystèmes terrestres et aquatiques (EcoSystèmes)",
+          "degreeType": "Master route",
+          "faculty": "University of Montpellier",
+          "department": "University of Montpellier",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "montpellier-economie-de-l-environnement-master-route": {
+          "name": "Économie de l'Environnement",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",
@@ -3594,36 +3734,6 @@
         },
         "montpellier-economie-numerique-master-route": {
           "name": "Économie Numérique",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-economie-publique-et-environnement-master-route": {
-          "name": "Économie Publique et Environnement",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-epidemiologie-donnees-de-sante-biostatistique-edsb-master-route": {
-          "name": "Épidémiologie, Données de Santé, Biostatistique - EDSB",
-          "degreeType": "Master route",
-          "faculty": "University of Montpellier",
-          "department": "University of Montpellier",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "montpellier-evaluation-economique-et-adaptation-changement-climatique-master-route": {
-          "name": "Évaluation Économique et Adaptation Changement Climatique",
           "degreeType": "Master route",
           "faculty": "University of Montpellier",
           "department": "University of Montpellier",

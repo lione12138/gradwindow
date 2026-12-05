@@ -2,10 +2,10 @@
   "universities": {
     "university-of-cologne": {
       "sourceUrl": "https://studieninteressierte.uni-koeln.de/range_of_courses/index_eng.html",
-      "checkedAt": "2026-11-22T12:45:42.019090+00:00",
-      "itemCount": 213,
+      "checkedAt": "2026-12-05T15:47:13.827661+00:00",
+      "itemCount": 214,
       "applicationOpensAt": null,
-      "catalogHash": "dcf351fcf295669f6057d2e519e5c0ef2a40bda41dd3c982dd63180c36478bab",
+      "catalogHash": "66e6a36c0ecce9bbae965fc6f7a8fec9490af78c67f70b7aebfd3141ff3f1ed5",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,11 +14,11 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 213,
-      "programmesNeedingReview": 213,
+      "programmesWithoutDeadlines": 214,
+      "programmesNeedingReview": 214,
       "limitationReason": "Cologne's official degree directory enumerates its master's variants. Admission procedures and dates depend on the programme and applicant background, so no common exact application window is inferred. The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-11-22T12:45:42.019090+00:00",
-      "windowFingerprint": "022482caaf241bf8db4d30ddb00dfe6e85cb3681d864a14577fdfabf9fc38b84",
+      "lastSuccessfulAt": "2026-12-05T15:47:13.827661+00:00",
+      "windowFingerprint": "a730bc5d178e24c28afbaed64edf063ef7e59aba67b3b3f1418e7fcdcfd802b4",
       "watchedWindowSourceHash": "87f7a581b6058096729421dacb2361e246cc04147c1a7af8f133f9d1b1073e1a",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -1742,6 +1742,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "cologne-public-governance-master-of-science-m-sc": {
+          "name": "Public Governance",
+          "degreeType": "Master of Science (M.Sc.)",
+          "faculty": "University of Cologne",
+          "department": "University of Cologne",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "cologne-regional-studies-china-master-of-arts-m-a": {
           "name": "Regional Studies China",
           "degreeType": "Master of Arts (M.A.)",
@@ -2168,7 +2178,7 @@
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
           "failureKinds": {
-            "blocked": 1
+            "server": 1
           }
         }
       }
