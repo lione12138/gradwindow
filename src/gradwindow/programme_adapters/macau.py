@@ -81,6 +81,14 @@ class MacauAdapter(OfficialCatalogAdapter):
             programmes=[
                 replace(
                     programme,
+                    deadline_text=(
+                        "Macau marks this programme with an asterisk, so the "
+                        "general application batches need programme-specific confirmation."
+                    ),
+                )
+                if programme.name.endswith("*")
+                else replace(
+                    programme,
                     windows=windows,
                     deadline_text=deadline_text,
                     parse_status="parsed",
@@ -117,23 +125,8 @@ class MacauAdapter(OfficialCatalogAdapter):
             programme_cell = cells[1]
             for listing in programme_cell.find_all("ul", recursive=False):
                 degree_type = _preceding_degree(listing)
-                for item in listing.find_all("li", recursive=False):
-                    links_by_url: dict[str, list[str]] = {}
-                    for link in item.select("a[href]"):
-                        source_url = str(link["href"]).rstrip("/")
-                        if not _is_macau_url(source_url):
-                            continue
-                        label = normalise(link.get_text(" ", strip=True))
-                        labels = links_by_url.setdefault(source_url, [])
-                        if label and label not in labels:
-                            labels.append(label)
-                    for source_url, labels in links_by_url.items():
-                        label = (
-                            normalise(item.get_text(" ", strip=True))
-                            if len(links_by_url) == 1
-                            else normalise(" ".join(labels))
-                        )
-                        add(label, degree_type, source_url)
+                for label, source_url in _listing_items(listing):
+                    add(label, degree_type, source_url)
             for link in programme_cell.select("a[href]"):
                 if link.find_parent("ul") is not None:
                     continue
@@ -249,8 +242,10 @@ def _listing_items(listing: Tag) -> list[tuple[str, str]]:
             if not _is_macau_url(source_url):
                 continue
             label = normalise(link.get_text(" ", strip=True))
+            if not label:
+                continue
             labels = links_by_url.setdefault(source_url, [])
-            if label and label not in labels:
+            if label not in labels:
                 labels.append(label)
         for source_url, link_labels in links_by_url.items():
             label = (

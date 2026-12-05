@@ -85,6 +85,45 @@ def test_macau_matches_official_chinese_labels_by_mirrored_catalogue_order() -> 
     }
 
 
+def test_macau_ignores_image_only_badge_links_and_holds_starred_windows() -> None:
+    english = """
+      <p>Academic Year 2027/2028</p>
+      <p>3 August 2026 – 3 December 2026 (1st batch)</p>
+      <p>4 December 2026 – 30 April 2027 (2nd batch)</p>
+      <table><tr><td>Faculty</td><td><p>Master of Science</p><ul>
+        <li><a href="https://feg.um.edu.mo/civil/">Civil Engineering</a></li>
+        <li><a href="https://feg.um.edu.mo/bme/pg-mscime/">Intelligent Medical Engineering*</a>
+            <a href="https://fmd.um.edu.mo/programmes/"><img src="/new.jpg" alt="" /></a></li>
+        <li><a href="https://feg.um.edu.mo/smart-grid/">Smart Grid</a></li>
+      </ul></td></tr></table>
+    """
+    chinese = """
+      <table><tr><td>學院</td><td><p>理學碩士</p><ul>
+        <li><a href="https://feg.um.edu.mo/zh-hant/civil/">土木工程</a></li>
+        <li><a href="https://feg.um.edu.mo/zh-hant/bme/pg-mscime/">智能醫學工程 *</a>
+            <a href="https://fll.um.edu.mo/programmes/"><img src="/new.jpg" alt="" /></a></li>
+        <li><a href="https://feg.um.edu.mo/zh-hant/smart-grid/">智能電網</a></li>
+      </ul></td></tr></table>
+    """
+
+    assert parse_official_chinese_translations(english, chinese) == {
+        "macau-civil-engineering-master-of-science": "土木工程",
+        "macau-intelligent-medical-engineering-master-of-science": "智能醫學工程 *",
+        "macau-smart-grid-master-of-science": "智能電網",
+    }
+    programmes = {
+        programme.name: programme
+        for programme in MacauAdapter(minimum_expected_programmes=1)
+        .parse_catalog(english)
+        .programmes
+    }
+    assert {name: len(programme.windows) for name, programme in programmes.items()} == {
+        "Civil Engineering": 2,
+        "Intelligent Medical Engineering*": 0,
+        "Smart Grid": 2,
+    }
+
+
 def test_weizmann_reads_the_five_named_msc_fields() -> None:
     html = "".join(
         f'<h3 class="field-of-study-wrapper">{name}</h3>'
