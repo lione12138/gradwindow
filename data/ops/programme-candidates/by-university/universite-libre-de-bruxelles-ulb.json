@@ -1,11 +1,67 @@
 {
   "items": [
     {
+      "id": "new-programme:ulb-ba-poli",
+      "type": "new-programme",
+      "status": "approved",
+      "universityId": "universite-libre-de-bruxelles-ulb",
+      "detectedAt": "2026-12-06T14:31:31.251699+00:00",
+      "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es5so",
+      "programme": {
+        "id": "ulb-ba-poli",
+        "universityId": "universite-libre-de-bruxelles-ulb",
+        "name": "Master en enseignement section 5 : Sciences sociales",
+        "degreeType": "Master",
+        "faculty": "Faculté de Philosophie et Sciences sociales | Faculté de Philosophie et Sciences sociales",
+        "applicationUrl": "https://www.ulb.be/en/enrolment",
+        "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es5so"
+      },
+      "windows": [],
+      "parseStatus": "no-deadline",
+      "reviewReason": "No application deadline was parsed.",
+      "evidenceExcerpt": "Programme found in ULB's official master programme search. The shared admissions policy is represented once at group scope; specialised-master exceptions require faculty review.",
+      "discoveryEvidence": {
+        "retrievalMethod": "official-master-programme-search",
+        "evidenceQuality": "official-full-text",
+        "documentHash": null
+      },
+      "reviewedBy": "automated-official-source-policy",
+      "reviewedAt": "2026-12-06T14:44:48.239373+00:00"
+    },
+    {
+      "id": "new-programme:ulb-ba-soca",
+      "type": "new-programme",
+      "status": "approved",
+      "universityId": "universite-libre-de-bruxelles-ulb",
+      "detectedAt": "2026-12-06T14:31:31.251699+00:00",
+      "sourceUrl": "https://www.ulb.be/fr/programme/ma60-hmusi",
+      "programme": {
+        "id": "ulb-ba-soca",
+        "universityId": "universite-libre-de-bruxelles-ulb",
+        "name": "Master en histoire de l'art et archéologie, orientation musicologie (60 crédits)",
+        "degreeType": "Master",
+        "faculty": "Faculté de Philosophie et Sciences sociales | Faculté de Philosophie et Sciences sociales",
+        "applicationUrl": "https://www.ulb.be/en/enrolment",
+        "sourceUrl": "https://www.ulb.be/fr/programme/ma60-hmusi"
+      },
+      "windows": [],
+      "parseStatus": "no-deadline",
+      "reviewReason": "No application deadline was parsed.",
+      "evidenceExcerpt": "Programme found in ULB's official master programme search. The shared admissions policy is represented once at group scope; specialised-master exceptions require faculty review.",
+      "discoveryEvidence": {
+        "retrievalMethod": "official-master-programme-search",
+        "evidenceQuality": "official-full-text",
+        "documentHash": null
+      },
+      "reviewedBy": "automated-official-source-policy",
+      "reviewedAt": "2026-12-06T14:44:48.239373+00:00"
+    },
+    {
       "id": "known-programme-recurring:ulb-standard-master-admissions",
       "type": "known-programme-recurring-policy",
       "status": "published",
       "universityId": "universite-libre-de-bruxelles-ulb",
-      "detectedAt": "2026-12-05T16:27:39.906068+00:00",
+      "detectedAt": "2026-12-06T14:31:31.251699+00:00",
       "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
       "programme": {
         "id": "ulb-standard-master-admissions",

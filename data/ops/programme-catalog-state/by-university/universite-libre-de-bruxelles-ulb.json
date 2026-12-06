@@ -2,10 +2,10 @@
   "universities": {
     "universite-libre-de-bruxelles-ulb": {
       "sourceUrl": "https://www.ulb.be/servlet/search?l=0&beanKey=beanKeyRechercheFormation&types=formation&s=FACULTE_ASC&limit=100&typeFo=MA&typeFo=MA60&page=1",
-      "checkedAt": "2026-12-05T16:27:39.906068+00:00",
-      "itemCount": 140,
+      "checkedAt": "2026-12-06T14:31:31.251699+00:00",
+      "itemCount": 141,
       "applicationOpensAt": null,
-      "catalogHash": "bbbd5acc4d144c375bfa1a43f0f5db4852312bf97282b8fc0857e72bc3a9a008",
+      "catalogHash": "00d11c34ff006e001b1f33a5ab07aa37be87271824eb888845412ecf86b220d5",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "recurring-policy-partial",
@@ -23,11 +23,11 @@
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 139,
-      "programmesNeedingReview": 139,
-      "limitationReason": "ULB notes that some specialised master's programmes use different dates. The shared policy is therefore kept at programme-group scope and marked as an official recurring policy, not an exact literal-year programme window. 2 window(s) use an official recurring day/month policy; GradWindow maps the cycle year. 139 programme(s) expose no parsed deadline.",
-      "lastSuccessfulAt": "2026-12-05T16:27:39.906068+00:00",
-      "windowFingerprint": "65294d81fd0d6decfd433a8d46fd8621860fd7643b1d48fb15bd6c30ee11c545",
+      "programmesWithoutDeadlines": 140,
+      "programmesNeedingReview": 140,
+      "limitationReason": "ULB notes that some specialised master's programmes use different dates. The shared policy is therefore kept at programme-group scope and marked as an official recurring policy, not an exact literal-year programme window. 2 window(s) use an official recurring day/month policy; GradWindow maps the cycle year. 140 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-06T14:31:31.251699+00:00",
+      "windowFingerprint": "de8b6c24fca21a5fbf15598cbb81cd79ca21c05ed0bd3376948bb8d01419b204",
       "watchedWindowSourceHash": "188fe235de1ad96f00df367a1a46e5ab602866b0fde492119a4b3165f913117a",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -66,6 +66,16 @@
           "degreeType": "Master",
           "faculty": "Faculté des Sciences",
           "department": "Faculté des Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "ulb-ma-irar": {
+          "name": "Master : ingénieur civil architecte",
+          "degreeType": "Master",
+          "faculty": "École polytechnique de Bruxelles",
+          "department": "École polytechnique de Bruxelles",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -481,16 +491,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "ulb-ma-irar": {
-          "name": "Master en enseignement section 4 : Grec ancien et latin",
-          "degreeType": "Master",
-          "faculty": "Université Libre de Bruxelles",
-          "department": "Université Libre de Bruxelles",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "ulb-ma-es4go": {
           "name": "Master en enseignement section 4 : Géographie",
           "degreeType": "Master",
@@ -801,6 +801,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "ulb-ba-poli": {
+          "name": "Master en enseignement section 5 : Sciences sociales",
+          "degreeType": "Master",
+          "faculty": "Faculté de Philosophie et Sciences sociales",
+          "department": "Faculté de Philosophie et Sciences sociales",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "ulb-ma60-es5so": {
           "name": "Master en enseignement section 5 : Sciences sociales",
           "degreeType": "Master",
@@ -891,7 +901,7 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "ulb-ma60-hmusi": {
+        "ulb-ba-soca": {
           "name": "Master en histoire de l'art et archéologie, orientation musicologie (60 crédits)",
           "degreeType": "Master",
           "faculty": "Faculté de Philosophie et Sciences sociales",

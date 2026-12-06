@@ -1,13 +1,13 @@
 # Published data audit
 
-Generated for 2026-12-05.
+Generated for 2026-12-06.
 
-- Active issues: 685
-- Universities needing review: 9
-- Records quarantined from SEO aggregates: 493
+- Active issues: 683
+- Universities needing review: 8
+- Records quarantined from SEO aggregates: 491
 - Suspicious intake/deadline mappings: 219
 - Published records missing from a healthy current snapshot: 61
-- Published records changed from a healthy current snapshot: 399
+- Published records changed from a healthy current snapshot: 397
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
@@ -85,8 +85,6 @@ Generated for 2026-12-05.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-03-10) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `kth-computer-science-autumn-2027` — **published-record-missing-from-snapshot** (kth-royal-institute-of-technology, Autumn 2027, closes 2027-01-15) — retire-or-correct-review
-- `mit-supply-chain-management-blended-masters-2027-round-1` — **published-record-changed-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-09) — correct-published-record-review
-- `mcgill-nursing-msca-non-thesis-2027-fall-domestic-deadline-domestic-students` — **published-record-changed-from-snapshot** (mcgill-university, Fall 2027, closes 2027-03-01) — correct-published-record-review
 - `mcgill-otolaryngology-msc-2027-fall-domestic-deadline-domestic-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-06-21) — retire-or-correct-review
 - `mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-15) — retire-or-correct-review
 - `cuhk-accountancy-master-2026-main-application-period` — **published-record-changed-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — correct-published-record-review
