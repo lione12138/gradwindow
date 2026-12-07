@@ -1,12 +1,12 @@
 # Published data audit
 
-Generated for 2026-12-06.
+Generated for 2026-12-07.
 
-- Active issues: 683
+- Active issues: 684
 - Universities needing review: 8
 - Records quarantined from SEO aggregates: 491
 - Suspicious intake/deadline mappings: 219
-- Published records missing from a healthy current snapshot: 61
+- Published records missing from a healthy current snapshot: 62
 - Published records changed from a healthy current snapshot: 397
 - Published records with source URL-only changes: 6
 
@@ -677,6 +677,7 @@ Generated for 2026-12-06.
 - `polyu-vision-science-and-innovation-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
+- `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2026-12-07) — retire-or-correct-review
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-social-justice-and-community-action-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-20) — correct-intake-or-document-flexible-entry

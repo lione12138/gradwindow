@@ -16,9 +16,9 @@
 - Search, status filters, saved universities, alerts, and calendar export form one application workflow.
 - QS is the default view; THE and ARWU top-200 views are live. U.S. News coverage is not presented as live yet.
 
-**Coverage:** 305 canonical universities · 30,702 programmes · 6,653 verified exact windows
+**Coverage:** 305 canonical universities · 30,710 programmes · 6,665 verified exact windows
 
-Status date: **2026-12-06**
+Status date: **2026-12-07**
 
 > **Estimate** means the date is shifted from the latest verified cycle and is not an official forecast. Always confirm dates on the linked university source.
 
@@ -30,7 +30,7 @@ Status date: **2026-12-06**
 | =2 | Imperial College London | 185 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | =2 | Stanford University | 1 open window | 2026-12-08 | Official | [Admissions](https://gradadmissions.stanford.edu/apply) · [All programme details](https://gradwindow.com/?q=Stanford%20University) |
 | 6 | University of Cambridge | 145 open windows | 2026-12-15 | Official + Estimate | [Admissions](https://www.postgraduate.study.cam.ac.uk/application-process) · [All programme details](https://gradwindow.com/?q=University%20of%20Cambridge) |
-| =8 | UCL | 90 open windows | 2027-02-26 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
+| =8 | UCL | 102 open windows | 2027-02-26 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
 
 [View every open window on GradWindow →](https://gradwindow.com/?status=open)
 
