@@ -2,10 +2,10 @@
   "universities": {
     "universite-libre-de-bruxelles-ulb": {
       "sourceUrl": "https://www.ulb.be/servlet/search?l=0&beanKey=beanKeyRechercheFormation&types=formation&s=FACULTE_ASC&limit=100&typeFo=MA&typeFo=MA60&page=1",
-      "checkedAt": "2026-12-06T14:31:31.251699+00:00",
+      "checkedAt": "2026-12-08T16:25:32.037714+00:00",
       "itemCount": 141,
       "applicationOpensAt": null,
-      "catalogHash": "00d11c34ff006e001b1f33a5ab07aa37be87271824eb888845412ecf86b220d5",
+      "catalogHash": "9f5dc74fc24880dc5c38dfaf4c72a45b0cab4a14343fa6d9eba54ae89308074f",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "recurring-policy-partial",
@@ -26,8 +26,8 @@
       "programmesWithoutDeadlines": 140,
       "programmesNeedingReview": 140,
       "limitationReason": "ULB notes that some specialised master's programmes use different dates. The shared policy is therefore kept at programme-group scope and marked as an official recurring policy, not an exact literal-year programme window. 2 window(s) use an official recurring day/month policy; GradWindow maps the cycle year. 140 programme(s) expose no parsed deadline.",
-      "lastSuccessfulAt": "2026-12-06T14:31:31.251699+00:00",
-      "windowFingerprint": "de8b6c24fca21a5fbf15598cbb81cd79ca21c05ed0bd3376948bb8d01419b204",
+      "lastSuccessfulAt": "2026-12-08T16:25:32.037714+00:00",
+      "windowFingerprint": "62303a5792cf1d0d741bc26e72425744f4bafef31a02c863a3f4fdab7d5ab672",
       "watchedWindowSourceHash": "188fe235de1ad96f00df367a1a46e5ab602866b0fde492119a4b3165f913117a",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -316,6 +316,16 @@
           "degreeType": "Master",
           "faculty": "Pôle éducation",
           "department": "Pôle éducation",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "ulb-ba-bime": {
+          "name": "Master en enseignement section 2",
+          "degreeType": "Master",
+          "faculty": "Faculté de Médecine",
+          "department": "Faculté de Médecine",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -801,16 +811,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "ulb-ba-poli": {
-          "name": "Master en enseignement section 5 : Sciences sociales",
-          "degreeType": "Master",
-          "faculty": "Faculté de Philosophie et Sciences sociales",
-          "department": "Faculté de Philosophie et Sciences sociales",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "ulb-ma60-es5so": {
           "name": "Master en enseignement section 5 : Sciences sociales",
           "degreeType": "Master",
@@ -901,7 +901,7 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "ulb-ba-soca": {
+        "ulb-ma60-hmusi": {
           "name": "Master en histoire de l'art et archéologie, orientation musicologie (60 crédits)",
           "degreeType": "Master",
           "faculty": "Faculté de Philosophie et Sciences sociales",

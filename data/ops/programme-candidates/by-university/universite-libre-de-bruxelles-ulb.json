@@ -1,6 +1,88 @@
 {
   "items": [
     {
+      "id": "new-programme:ulb-ba-bime",
+      "type": "new-programme",
+      "status": "approved",
+      "universityId": "universite-libre-de-bruxelles-ulb",
+      "detectedAt": "2026-12-08T16:25:32.037714+00:00",
+      "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es2",
+      "programme": {
+        "id": "ulb-ba-bime",
+        "universityId": "universite-libre-de-bruxelles-ulb",
+        "name": "Master en enseignement section 2",
+        "degreeType": "Master",
+        "faculty": "Faculté de Médecine | Faculté de Médecine",
+        "applicationUrl": "https://www.ulb.be/en/enrolment",
+        "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es2"
+      },
+      "windows": [],
+      "parseStatus": "no-deadline",
+      "reviewReason": "No application deadline was parsed.",
+      "evidenceExcerpt": "Programme found in ULB's official master programme search. The shared admissions policy is represented once at group scope; specialised-master exceptions require faculty review.",
+      "discoveryEvidence": {
+        "retrievalMethod": "official-master-programme-search",
+        "evidenceQuality": "official-full-text",
+        "documentHash": null
+      },
+      "reviewedBy": "automated-official-source-policy",
+      "reviewedAt": "2026-12-08T16:37:29.160826+00:00"
+    },
+    {
+      "id": "known-programme-recurring:ulb-standard-master-admissions",
+      "type": "known-programme-recurring-policy",
+      "status": "published",
+      "universityId": "universite-libre-de-bruxelles-ulb",
+      "detectedAt": "2026-12-08T16:25:32.037714+00:00",
+      "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
+      "programme": {
+        "id": "ulb-standard-master-admissions",
+        "universityId": "universite-libre-de-bruxelles-ulb",
+        "name": "Standard master's admissions",
+        "degreeType": "Master",
+        "faculty": "Université Libre de Bruxelles | Enrolment Service",
+        "applicationUrl": "https://www.ulb.be/en/enrolment",
+        "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines"
+      },
+      "windows": [
+        {
+          "intake": "2026-2027 academic year",
+          "round": "Belgian, European, EU-resident and Swiss applicants",
+          "applicantCategories": [
+            "domestic-students",
+            "eu-efta"
+          ],
+          "opensAt": "2026-04-01",
+          "opensAtBasis": "official-recurring-policy",
+          "closesAt": "2026-09-30",
+          "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
+          "scopeType": "programme-group",
+          "scopeId": "ulb-standard-master-admissions"
+        },
+        {
+          "intake": "2026-2027 academic year",
+          "round": "Non-European applicants",
+          "applicantCategories": [
+            "international-students"
+          ],
+          "opensAt": "2026-02-16",
+          "opensAtBasis": "official-recurring-policy",
+          "closesAt": "2026-03-31",
+          "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
+          "scopeType": "programme-group",
+          "scopeId": "ulb-standard-master-admissions"
+        }
+      ],
+      "parseStatus": "recurring-policy",
+      "reviewReason": "Official recurring day/month dates are published separately with a GradWindow-mapped cycle year; they are not exact official-cycle records.",
+      "evidenceExcerpt": "ULB's official 2026-2027 enrolment page and recurring submission policy publish these applicant-category periods. Specialised master's exceptions must be checked with the faculty.",
+      "discoveryEvidence": {
+        "retrievalMethod": "official-enrolment-and-recurring-deadline-policy",
+        "evidenceQuality": "official-full-text",
+        "documentHash": null
+      }
+    },
+    {
       "id": "new-programme:ulb-ba-poli",
       "type": "new-programme",
       "status": "approved",
@@ -55,60 +137,6 @@
       },
       "reviewedBy": "automated-official-source-policy",
       "reviewedAt": "2026-12-06T14:44:48.239373+00:00"
-    },
-    {
-      "id": "known-programme-recurring:ulb-standard-master-admissions",
-      "type": "known-programme-recurring-policy",
-      "status": "published",
-      "universityId": "universite-libre-de-bruxelles-ulb",
-      "detectedAt": "2026-12-06T14:31:31.251699+00:00",
-      "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
-      "programme": {
-        "id": "ulb-standard-master-admissions",
-        "universityId": "universite-libre-de-bruxelles-ulb",
-        "name": "Standard master's admissions",
-        "degreeType": "Master",
-        "faculty": "Université Libre de Bruxelles | Enrolment Service",
-        "applicationUrl": "https://www.ulb.be/en/enrolment",
-        "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines"
-      },
-      "windows": [
-        {
-          "intake": "2026-2027 academic year",
-          "round": "Belgian, European, EU-resident and Swiss applicants",
-          "applicantCategories": [
-            "domestic-students",
-            "eu-efta"
-          ],
-          "opensAt": "2026-04-01",
-          "opensAtBasis": "official-recurring-policy",
-          "closesAt": "2026-09-30",
-          "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
-          "scopeType": "programme-group",
-          "scopeId": "ulb-standard-master-admissions"
-        },
-        {
-          "intake": "2026-2027 academic year",
-          "round": "Non-European applicants",
-          "applicantCategories": [
-            "international-students"
-          ],
-          "opensAt": "2026-02-16",
-          "opensAtBasis": "official-recurring-policy",
-          "closesAt": "2026-03-31",
-          "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
-          "scopeType": "programme-group",
-          "scopeId": "ulb-standard-master-admissions"
-        }
-      ],
-      "parseStatus": "recurring-policy",
-      "reviewReason": "Official recurring day/month dates are published separately with a GradWindow-mapped cycle year; they are not exact official-cycle records.",
-      "evidenceExcerpt": "ULB's official 2026-2027 enrolment page and recurring submission policy publish these applicant-category periods. Specialised master's exceptions must be checked with the faculty.",
-      "discoveryEvidence": {
-        "retrievalMethod": "official-enrolment-and-recurring-deadline-policy",
-        "evidenceQuality": "official-full-text",
-        "documentHash": null
-      }
     },
     {
       "id": "new-programme:ulb-ma-actu",
