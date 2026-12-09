@@ -1,5 +1,11 @@
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
+from textwrap import dedent
+
+import pytest
 
 
 def _concurrency_group(workflow: str) -> str:
@@ -34,6 +40,83 @@ def test_daily_refresh_waits_for_tests_and_pages_deployment() -> None:
     assert "workflow_dispatch:" in pages_workflow
     assert "tests_run_id:" in pages_workflow
     assert "github.event.workflow_run.id || inputs.tests_run_id" in pages_workflow
+
+
+@pytest.mark.parametrize(
+    (
+        "merge_status",
+        "api_status",
+        "merged",
+        "actual_head",
+        "expected_head",
+        "calls",
+        "success",
+    ),
+    [
+        (0, 1, False, "a" * 40, "a" * 40, ["merge"], True),
+        (1, 0, True, "a" * 40, "a" * 40, ["merge", "api"], True),
+        (1, 0, True, "b" * 40, "a" * 40, ["merge", "api"], False),
+        (1, 0, False, "a" * 40, "a" * 40, ["merge", "api"], False),
+        (1, 1, True, "a" * 40, "a" * 40, ["merge", "api"], False),
+        (1, 0, True, "a" * 40, "", [], False),
+    ],
+)
+def test_merge_step_verifies_the_expected_head_after_an_error(
+    merge_status, api_status, merged, actual_head, expected_head, calls, success
+) -> None:
+    bash = shutil.which("bash")
+    if bash is None or "WindowsApps" in Path(bash).parts:
+        pytest.skip("Bash is required to exercise the GitHub Actions shell step")
+
+    workflow = Path(".github/workflows/update-data.yml").read_text(encoding="utf-8")
+    merge_step = workflow.split("- name: Merge validated data publication", 1)[1].split(
+        "- name:", 1
+    )[0]
+    assert (
+        "EXPECTED_HEAD: ${{ steps.data-pr.outputs.pull-request-head-sha }}"
+        in merge_step
+    )
+    run = dedent(merge_step.split("run: |\n", 1)[1])
+    fake_gh = """
+    gh() {
+      case "$1 $2" in
+        'pr merge')
+          echo merge >&2
+          [[ "$*" == "pr merge 259 --repo example/repo --squash --delete-branch --match-head-commit $EXPECTED_HEAD" ]] || exit 70
+          return "$MERGE_STATUS"
+          ;;
+        'api repos/example/repo/pulls/259')
+          echo api >&2
+          [[ "$3" == --jq && "$4" == 'select(.merged == true) | .head.sha' ]] || exit 70
+          if [[ "$MERGED" == True ]]; then
+            echo "$ACTUAL_HEAD"
+          fi
+          return "$API_STATUS"
+          ;;
+        *) exit 70 ;;
+      esac
+    }
+    """
+    result = subprocess.run(
+        [bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", fake_gh + run],
+        env={
+            **os.environ,
+            "GITHUB_REPOSITORY": "example/repo",
+            "PR_NUMBER": "259",
+            "EXPECTED_HEAD": expected_head,
+            "MERGE_STATUS": str(merge_status),
+            "API_STATUS": str(api_status),
+            "MERGED": str(merged),
+            "ACTUAL_HEAD": actual_head,
+        },
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert result.returncode == (0 if success else 1), result.stderr
+    assert [
+        line for line in result.stderr.splitlines() if line in {"merge", "api"}
+    ] == calls
 
 
 def test_adapter_health_issue_is_updated_before_data_pr_cleans_worktree() -> None:
