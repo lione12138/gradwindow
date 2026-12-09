@@ -16,9 +16,9 @@
 - 搜索、状态筛选、收藏、提醒和日历导出组成完整申请流程。
 - QS 是默认视图，THE 与软科前 200 视图已经上线；U.S. News 暂不标为已上线。
 
-**当前覆盖：**305 所标准化大学 · 30,718 个项目 · 6,686 条官网精确窗口
+**当前覆盖：**305 所标准化大学 · 30,722 个项目 · 6,718 条官网精确窗口
 
-状态日期：**2026-12-08**
+状态日期：**2026-12-09**
 
 > **预测参考**表示日期由最近一个官网核验周期平移一年得到，不是学校官方预测。申请前请始终核对表格中的官网来源。
 
@@ -28,9 +28,9 @@
 |---:|---|---|---|---|---|
 | 1 | Massachusetts Institute of Technology (MIT) / 麻省理工学院 | 16 个当前开放窗口 | 2026-12-15 | 官网核验 | [招生官网](https://oge.mit.edu/graduate-admissions/) · [查看全部项目](https://gradwindow.com/?q=Massachusetts%20Institute%20of%20Technology%20%28MIT%29) |
 | =2 | Imperial College London / 帝国理工学院 | 185 个当前开放窗口 | 2027-01-06 | 官网核验 + 预测参考 | [招生官网](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [查看全部项目](https://gradwindow.com/?q=Imperial%20College%20London) |
-| =2 | Stanford University / 斯坦福大学 | 1 个当前开放窗口 | 2026-12-08 | 官网核验 | [招生官网](https://gradadmissions.stanford.edu/apply) · [查看全部项目](https://gradwindow.com/?q=Stanford%20University) |
 | 6 | University of Cambridge / 剑桥大学 | 145 个当前开放窗口 | 2026-12-15 | 官网核验 + 预测参考 | [招生官网](https://www.postgraduate.study.cam.ac.uk/application-process) · [查看全部项目](https://gradwindow.com/?q=University%20of%20Cambridge) |
-| =8 | UCL / 伦敦大学学院 | 122 个当前开放窗口 | 2027-02-26 | 官网核验 + 预测参考 | [招生官网](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [查看全部项目](https://gradwindow.com/?q=UCL) |
+| =8 | UCL / 伦敦大学学院 | 156 个当前开放窗口 | 2027-02-26 | 官网核验 + 预测参考 | [招生官网](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [查看全部项目](https://gradwindow.com/?q=UCL) |
+| 10 | National University of Singapore (NUS) / 新加坡国立大学 | 24 个当前开放窗口 | 2026-12-15 | 官网核验 + 预测参考 | [招生官网](https://nusgs.nus.edu.sg/admissions/) · [查看全部项目](https://gradwindow.com/?q=National%20University%20of%20Singapore%20%28NUS%29) |
 
 [在 GradWindow 查看全部正在开放的窗口 →](https://gradwindow.com/?status=open)
 
@@ -38,7 +38,7 @@
 
 | QS | 大学 | 覆盖范围 | 最近开放 | 数据类型 | 链接 |
 |---:|---|---|---|---|---|
-| =2 | Imperial College London / 帝国理工学院 | 165 个即将开放窗口 | 2027-01-07 | 官网核验 | [招生官网](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [查看全部项目](https://gradwindow.com/?q=Imperial%20College%20London) |
+| =2 | Imperial College London / 帝国理工学院 | 185 个即将开放窗口 | 2027-01-07 | 官网核验 + 预测参考 | [招生官网](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [查看全部项目](https://gradwindow.com/?q=Imperial%20College%20London) |
 | 14 | Tsinghua University / 清华大学 | 135 个即将开放窗口 | 2026-12-12 | 官网核验 + 预测参考 | [招生官网](https://yz.tsinghua.edu.cn/en/) · [查看全部项目](https://gradwindow.com/?q=Tsinghua%20University) |
 | =22 | EPFL – École polytechnique fédérale de Lausanne / 洛桑联邦理工学院 | 1 个即将开放窗口 | 2026-12-16 | 预测参考 | [招生官网](https://www.epfl.ch/education/admission/admission-2/master-admission-criteria-application/) · [查看全部项目](https://gradwindow.com/?q=EPFL%20%E2%80%93%20%C3%89cole%20polytechnique%20f%C3%A9d%C3%A9rale%20de%20Lausanne) |
 | 45 | University of British Columbia / 不列颠哥伦比亚大学 | 6 个即将开放窗口 | 2026-12-12 | 官网核验 + 预测参考 | [招生官网](https://www.grad.ubc.ca/prospective-students/application-admission) · [查看全部项目](https://gradwindow.com/?q=University%20of%20British%20Columbia) |
