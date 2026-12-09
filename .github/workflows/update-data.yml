@@ -282,11 +282,28 @@ jobs:
           steps.data-pr.outputs.pull-request-number
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh pr merge "${{ steps.data-pr.outputs.pull-request-number }}"
-          --repo "$GITHUB_REPOSITORY"
-          --squash
-          --delete-branch
+          PR_NUMBER: ${{ steps.data-pr.outputs.pull-request-number }}
+          EXPECTED_HEAD: ${{ steps.data-pr.outputs.pull-request-head-sha }}
+        shell: bash
+        run: |
+          if [[ ! "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Missing or invalid head SHA for the validated data publication." >&2
+            exit 1
+          fi
+          if gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --squash --delete-branch --match-head-commit "$EXPECTED_HEAD"; then
+            exit 0
+          fi
+
+          # A merge can succeed even when the CLI reports an error.
+          if merged_head="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq 'select(.merged == true) | .head.sha')" &&
+            [[ "$merged_head" == "$EXPECTED_HEAD" ]]; then
+            echo "GitHub confirms the validated data head was merged."
+            exit 0
+          fi
+          echo "Unable to confirm that the validated data head was merged." >&2
+          exit 1
 
       - name: Test and deploy refreshed production site
         if: >-
