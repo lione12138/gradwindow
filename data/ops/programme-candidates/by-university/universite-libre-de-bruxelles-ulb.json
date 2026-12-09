@@ -1,39 +1,11 @@
 {
   "items": [
     {
-      "id": "new-programme:ulb-ba-bime",
-      "type": "new-programme",
-      "status": "approved",
-      "universityId": "universite-libre-de-bruxelles-ulb",
-      "detectedAt": "2026-12-08T16:25:32.037714+00:00",
-      "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es2",
-      "programme": {
-        "id": "ulb-ba-bime",
-        "universityId": "universite-libre-de-bruxelles-ulb",
-        "name": "Master en enseignement section 2",
-        "degreeType": "Master",
-        "faculty": "Faculté de Médecine | Faculté de Médecine",
-        "applicationUrl": "https://www.ulb.be/en/enrolment",
-        "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es2"
-      },
-      "windows": [],
-      "parseStatus": "no-deadline",
-      "reviewReason": "No application deadline was parsed.",
-      "evidenceExcerpt": "Programme found in ULB's official master programme search. The shared admissions policy is represented once at group scope; specialised-master exceptions require faculty review.",
-      "discoveryEvidence": {
-        "retrievalMethod": "official-master-programme-search",
-        "evidenceQuality": "official-full-text",
-        "documentHash": null
-      },
-      "reviewedBy": "automated-official-source-policy",
-      "reviewedAt": "2026-12-08T16:37:29.160826+00:00"
-    },
-    {
       "id": "known-programme-recurring:ulb-standard-master-admissions",
       "type": "known-programme-recurring-policy",
       "status": "published",
       "universityId": "universite-libre-de-bruxelles-ulb",
-      "detectedAt": "2026-12-08T16:25:32.037714+00:00",
+      "detectedAt": "2026-12-09T18:54:26.509379+00:00",
       "sourceUrl": "https://www.ulb.be/en/prepare-your-application/submission-deadlines",
       "programme": {
         "id": "ulb-standard-master-admissions",
@@ -81,6 +53,34 @@
         "evidenceQuality": "official-full-text",
         "documentHash": null
       }
+    },
+    {
+      "id": "new-programme:ulb-ba-bime",
+      "type": "new-programme",
+      "status": "approved",
+      "universityId": "universite-libre-de-bruxelles-ulb",
+      "detectedAt": "2026-12-08T16:25:32.037714+00:00",
+      "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es2",
+      "programme": {
+        "id": "ulb-ba-bime",
+        "universityId": "universite-libre-de-bruxelles-ulb",
+        "name": "Master en enseignement section 2",
+        "degreeType": "Master",
+        "faculty": "Faculté de Médecine | Faculté de Médecine",
+        "applicationUrl": "https://www.ulb.be/en/enrolment",
+        "sourceUrl": "https://www.ulb.be/fr/programme/ma60-es2"
+      },
+      "windows": [],
+      "parseStatus": "no-deadline",
+      "reviewReason": "No application deadline was parsed.",
+      "evidenceExcerpt": "Programme found in ULB's official master programme search. The shared admissions policy is represented once at group scope; specialised-master exceptions require faculty review.",
+      "discoveryEvidence": {
+        "retrievalMethod": "official-master-programme-search",
+        "evidenceQuality": "official-full-text",
+        "documentHash": null
+      },
+      "reviewedBy": "automated-official-source-policy",
+      "reviewedAt": "2026-12-08T16:37:29.160826+00:00"
     },
     {
       "id": "new-programme:ulb-ba-poli",

@@ -738,7 +738,7 @@
       "type": "new-programme",
       "status": "pending",
       "universityId": "ucl-university-college-london",
-      "detectedAt": "2026-10-11T08:59:43.629766+00:00",
+      "detectedAt": "2026-12-09T18:46:16.949660+00:00",
       "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-exercise-physiology-msc",
       "programme": {
         "id": "ucl-clinical-exercise-physiology-msc",
@@ -746,20 +746,43 @@
         "name": "Clinical Exercise Physiology MSc",
         "degreeType": "MSc",
         "faculty": "Faculty of Medical Sciences",
-        "applicationUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-exercise-physiology-msc",
+        "applicationUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-exercise-physiology-msc#apply",
         "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-exercise-physiology-msc",
         "availableIntakes": [
           "September 2027"
         ]
       },
-      "windows": [],
-      "parseStatus": "no-deadline",
-      "reviewReason": "No application deadline was parsed.",
-      "evidenceExcerpt": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
+      "windows": [
+        {
+          "intake": "September 2027",
+          "round": "Application period",
+          "applicantCategories": [
+            "does-not-require-uk-study-visa"
+          ],
+          "opensAt": "2026-10-19",
+          "opensAtBasis": "official",
+          "closesAt": "2027-08-27",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-exercise-physiology-msc"
+        },
+        {
+          "intake": "September 2027",
+          "round": "Application period",
+          "applicantCategories": [
+            "requires-uk-study-visa"
+          ],
+          "opensAt": "2026-10-19",
+          "opensAtBasis": "official",
+          "closesAt": "2027-06-25",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-exercise-physiology-msc"
+        }
+      ],
+      "parseStatus": "parsed",
+      "reviewReason": "Review the automatically discovered programme and application rounds.",
+      "evidenceExcerpt": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
       "discoveryEvidence": {
-        "retrievalMethod": "official-current-graduate-directory-html",
+        "retrievalMethod": "official-course-detail-html",
         "evidenceQuality": "official-full-text",
-        "documentHash": null
+        "documentHash": "152490039042d447e7de4b5ef41195de235d208344cf22a97c3998357e0cb995"
       }
     },
     {
