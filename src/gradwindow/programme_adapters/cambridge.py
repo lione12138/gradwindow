@@ -35,6 +35,16 @@ COURSE_DATES_RE = re.compile(
     r"(?P<starts>[A-Z][a-z]{2,}\.?\s+\d{1,2},\s+20\d{2})",
     flags=re.IGNORECASE,
 )
+CATALOG_ACADEMIC_YEAR_RE = re.compile(
+    r"\bApplications are (?:now )?open for (?:the academic year )?"
+    r"(20\d{2})[/–-](\d{2}|20\d{2})\b",
+    flags=re.IGNORECASE,
+)
+COURSE_ACADEMIC_YEAR_RE = re.compile(
+    r"\bThese deadlines apply to applications for courses starting in "
+    r"Michaelmas (20\d{2}), Lent (20\d{2}) and Easter (20\d{2})\b",
+    flags=re.IGNORECASE,
+)
 MARKDOWN_COURSE_ROW_RE = re.compile(
     r"^\|\s*Course\[(?P<title>.+?)\]\((?P<url>https?://[^)]+)\)"
     r"(?P<suffix>.*?)\|\s*Course Level\s+(?P<level>[^|]+)"
@@ -47,7 +57,6 @@ class CambridgeAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Michaelmas 2026"
 
     def __init__(
         self,
@@ -72,6 +81,7 @@ class CambridgeAdapter(BaseProgrammeAdapter):
         fetcher: Callable[[str], str],
     ) -> DiscoveredCatalog:
         first_page = self._fetch_catalog_page(self.catalog_url, fetcher)
+        academic_year = _catalog_academic_year(first_page)
         last_page = _last_page_number_from_document(first_page)
         pages = [first_page]
         pages.extend(
@@ -87,7 +97,7 @@ class CambridgeAdapter(BaseProgrammeAdapter):
             programmes = list(
                 executor.map(
                     lambda programme: self._parse_detail_from_fetcher(
-                        programme, fetcher
+                        programme, fetcher, academic_year=academic_year
                     ),
                     programmes,
                 )
@@ -259,24 +269,19 @@ class CambridgeAdapter(BaseProgrammeAdapter):
         programme: DiscoveredProgramme,
         html: str,
         *,
+        academic_year: int | None = None,
         source_url: str | None = None,
         retrieval_method: str | None = None,
     ) -> DiscoveredProgramme:
         soup = BeautifulSoup(html, "html.parser")
         text = _normalise_text(soup.get_text(" ", strip=True))
-        matches = list(COURSE_DATES_RE.finditer(text))
-        if not matches:
-            return programme
-        target_intakes = _target_cambridge_intakes(self.intake)
         parsed_windows: list[tuple[str, DiscoveredWindow, str]] = []
         seen_windows: set[tuple[str, str, str]] = set()
-        for match in matches:
+        for match in COURSE_DATES_RE.finditer(text):
             opens_at = _parse_cambridge_date(match.group("opens"))
             closes_at = _parse_cambridge_date(match.group("closes"))
             starts_at = _parse_cambridge_date(match.group("starts"))
             intake = _cambridge_intake(starts_at)
-            if intake not in target_intakes:
-                continue
             identity = (intake, opens_at, closes_at)
             if identity in seen_windows:
                 continue
@@ -294,6 +299,19 @@ class CambridgeAdapter(BaseProgrammeAdapter):
                     _normalise_text(match.group(0)),
                 )
             )
+        academic_year = academic_year or _course_academic_year(text)
+        if academic_year is None:
+            # Some source transports omit the cycle announcement. Use only terms
+            # supported by explicit course start dates from one academic year.
+            academic_year = _latest_academic_year(
+                {window.intake for _, window, _ in parsed_windows if window.intake}
+            )
+        if academic_year is None:
+            return programme
+        target_intakes = _target_cambridge_intakes(academic_year)
+        parsed_windows = [
+            item for item in parsed_windows if item[1].intake in target_intakes
+        ]
         if not parsed_windows:
             return programme
         parsed_windows.sort(key=lambda item: (item[0], item[1].closes_at))
@@ -310,6 +328,8 @@ class CambridgeAdapter(BaseProgrammeAdapter):
         self,
         programme: DiscoveredProgramme,
         fetcher: Callable[[str], str],
+        *,
+        academic_year: int | None,
     ) -> DiscoveredProgramme:
         apply_url = f"{programme.source_url.rstrip('/')}/apply"
         attempts = (
@@ -332,6 +352,7 @@ class CambridgeAdapter(BaseProgrammeAdapter):
             parsed = self._parse_detail(
                 programme,
                 html,
+                academic_year=academic_year,
                 source_url=source_url,
                 retrieval_method=retrieval_method,
             )
@@ -347,6 +368,7 @@ class CambridgeAdapter(BaseProgrammeAdapter):
             return self._parse_detail(
                 programme,
                 reader_text,
+                academic_year=academic_year,
                 source_url=apply_url,
                 retrieval_method="official-course-apply-page-via-reader",
             )
@@ -365,6 +387,7 @@ class CambridgeAdapter(BaseProgrammeAdapter):
                     return self._parse_detail(
                         programme,
                         rendered_text,
+                        academic_year=academic_year,
                         source_url=apply_url,
                         retrieval_method="cloudflare-browser-rendering",
                     )
@@ -423,13 +446,39 @@ def _cambridge_intake(course_starts_at: str) -> str:
     return f"{parsed.strftime('%B')} {parsed.year}"
 
 
-def _target_cambridge_intakes(anchor_intake: str) -> set[str]:
-    match = re.fullmatch(r"Michaelmas\s+(20\d{2})", anchor_intake)
-    if match is None:
-        raise ValueError(
-            "Cambridge target intake must use the 'Michaelmas YYYY' format"
-        )
-    academic_year = int(match.group(1))
+def _catalog_academic_year(document: str) -> int | None:
+    text = _normalise_text(
+        BeautifulSoup(document, "html.parser").get_text(" ", strip=True)
+    )
+    match = CATALOG_ACADEMIC_YEAR_RE.search(text)
+    if match:
+        year, next_year = map(int, match.groups())
+        if next_year in {year + 1, (year + 1) % 100}:
+            return year
+    return None
+
+
+def _course_academic_year(text: str) -> int | None:
+    match = COURSE_ACADEMIC_YEAR_RE.search(text)
+    if match:
+        michaelmas, lent, easter = map(int, match.groups())
+        if lent == easter == michaelmas + 1:
+            return michaelmas
+    return None
+
+
+def _latest_academic_year(intakes: set[str]) -> int | None:
+    years = []
+    for intake in intakes:
+        term, year = intake.split()
+        if term == "Michaelmas":
+            years.append(int(year))
+        elif term in {"Lent", "Easter"}:
+            years.append(int(year) - 1)
+    return max(years, default=None)
+
+
+def _target_cambridge_intakes(academic_year: int) -> set[str]:
     return {
         f"Michaelmas {academic_year}",
         f"Lent {academic_year + 1}",
