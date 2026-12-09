@@ -42,6 +42,28 @@ def test_daily_refresh_waits_for_tests_and_pages_deployment() -> None:
     assert "github.event.workflow_run.id || inputs.tests_run_id" in pages_workflow
 
 
+def test_pages_uploads_in_a_separate_job_before_deploying_and_notifying() -> None:
+    workflow = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
+    prepare, deploy = workflow.split("\n  deploy:\n")
+    assert "\n  prepare:\n" in prepare
+    assert "github.event.workflow_run.conclusion == 'success'" in prepare
+    assert "github.event.workflow_run.head_branch == 'main'" in prepare
+    assert "needs: prepare" in deploy
+    assert "name: github-pages" in deploy
+    assert "actions/upload-pages-artifact@v5" in prepare
+    assert "actions/upload-pages-artifact" not in deploy
+    for job in (prepare, deploy):
+        assert "name: site-build" in job
+        assert (
+            "run-id: ${{ github.event.workflow_run.id || inputs.tests_run_id }}" in job
+        )
+    assert deploy.index("actions/deploy-pages@v5") < deploy.index(
+        "python3 scripts/submit_indexnow.py"
+    )
+    assert "--sitemap site/sitemap.xml" in deploy
+    assert "--key-file site/" in deploy
+
+
 @pytest.mark.parametrize(
     (
         "merge_status",

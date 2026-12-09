@@ -22,18 +22,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  prepare:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main')
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out deployment utilities
-        uses: actions/checkout@v7
       - name: Download tested site artifact
         uses: actions/download-artifact@v8
         with:
@@ -48,6 +43,24 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  deploy:
+    needs: prepare
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out deployment utilities
+        uses: actions/checkout@v7
+      - name: Download tested site sitemap for IndexNow
+        uses: actions/download-artifact@v8
+        with:
+          name: site-build
+          path: site
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id || inputs.tests_run_id }}
+          github-token: ${{ github.token }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
