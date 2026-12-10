@@ -141,3 +141,55 @@ def test_melbourne_adapter_keeps_catalogue_when_application_pages_are_blocked() 
     assert catalog.programmes[0].name == "Master of Information Technology"
     assert catalog.programmes[0].parse_status == "no-deadline"
     assert "applicationPages=blocked" in adapter.catalogue_diagnostics
+
+
+def test_melbourne_adapter_keeps_february_deadline_in_the_published_intake() -> None:
+    adapter = MelbourneAdapter(minimum_expected_programmes=1, detail_workers=1)
+    application_page = IT_APPLICATION_PAGE.replace(
+        "30 November 2026", "12 February 2027"
+    )
+
+    def fetcher(url: str) -> str:
+        if url == CATALOG_FETCH_URL:
+            return PAGE_ONE.replace('<a href="/courses?page=2">2</a>', "")
+        assert url == MARKETING_PROBE_URL
+        return application_page
+
+    programme = adapter.parse_catalog_from_fetcher(fetcher).programmes[0]
+
+    assert [
+        (window.intake, window.opens_at, window.closes_at, window.applicant_categories)
+        for window in programme.windows
+    ] == [
+        ("Semester 1 2027", None, "2027-02-12", ["domestic"]),
+        ("Semester 2 2027", None, "2027-05-31", ["domestic"]),
+    ]
+
+
+def test_melbourne_adapter_reads_explicit_intake_without_scope_widening() -> None:
+    adapter = MelbourneAdapter(minimum_expected_programmes=1, detail_workers=1)
+    application_page = """<h1>Master of Education</h1>
+      <p>Domestic student Change</p>
+      <h3>Upcoming intakes and key dates</h3>
+      <ul>
+        <li>Start Year (March 2027) – Applications Due 12 February 2027</li>
+        <li>Mid-year 2027 (July) – Commonwealth Supported Place &amp; Graduate Access Melbourne applications due 31 May 2027</li>
+        <li>Mid-Year 2027 (July) – Australian full fee applications due 12 July 2027</li>
+      </ul>"""
+
+    def fetcher(url: str) -> str:
+        if url == CATALOG_FETCH_URL:
+            return PAGE_ONE.replace('<a href="/courses?page=2">2</a>', "").replace(
+                "Master of Information Technology", "Master of Education"
+            )
+        if url == MARKETING_PROBE_URL:
+            return IT_APPLICATION_PAGE
+        assert url.endswith("master-of-education/how-to-apply/")
+        return application_page
+
+    programme = adapter.parse_catalog_from_fetcher(fetcher).programmes[0]
+
+    assert [
+        (window.intake, window.opens_at, window.closes_at, window.applicant_categories)
+        for window in programme.windows
+    ] == [("Semester 1 2027", None, "2027-02-12", ["domestic"])]

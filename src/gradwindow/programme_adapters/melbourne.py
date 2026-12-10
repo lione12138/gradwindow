@@ -31,8 +31,8 @@ MARKETING_PROBE_URL = (
 )
 TAUGHT_QUALIFICATIONS = {"Masters (Coursework)", "Masters (Extended)"}
 DEADLINE_RE = re.compile(
-    r"(?P<intake>Start\s+year(?:\s*\([^)]*\))?|Mid[- ]year(?:\s*\([^)]*\))?)"
-    r"\s+applications?\s+(?:are\s+)?due\s+"
+    r"(?P<intake>(?:Start\s+year|Mid[- ]year)(?:\s+20\d{2})?(?:\s*\([^)]*\))?)"
+    r"(?:\s+|\s*[-–—]\s*)applications?\s+(?:are\s+)?due\s+"
     r"(?P<date>\d{1,2}\s+(?:January|February|March|April|May|June|July|August|"
     r"September|October|November|December)\s+20\d{2})",
     re.I,
@@ -240,10 +240,15 @@ def _add_course_deadlines(
 
 
 def _intake(label: str, deadline: str) -> str:
+    semester = 1 if label.lower().startswith("start") else 2
+    explicit_year = re.search(r"\b20\d{2}\b", label)
+    if explicit_year:
+        return f"Semester {semester} {explicit_year.group()}"
     parsed = date.fromisoformat(deadline)
-    if label.lower().startswith("start"):
-        return f"Semester 1 {parsed.year + 1}"
-    return f"Semester 2 {parsed.year}"
+    cycle_year = parsed.year
+    if semester == 1 and parsed.month > 3:
+        cycle_year += 1
+    return f"Semester {semester} {cycle_year}"
 
 
 def _date(value: str) -> str:
