@@ -819,7 +819,7 @@
       "type": "new-programme",
       "status": "pending",
       "universityId": "ucl-university-college-london",
-      "detectedAt": "2026-10-11T08:59:43.629766+00:00",
+      "detectedAt": "2026-12-10T20:23:50.994204+00:00",
       "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-writing-ma",
       "programme": {
         "id": "ucl-creative-writing-ma",
@@ -827,20 +827,43 @@
         "name": "Creative Writing MA",
         "degreeType": "MA",
         "faculty": "Faculty of Arts and Humanities",
-        "applicationUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-writing-ma",
+        "applicationUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-writing-ma#apply",
         "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-writing-ma",
         "availableIntakes": [
           "September 2027"
         ]
       },
-      "windows": [],
-      "parseStatus": "no-deadline",
-      "reviewReason": "No application deadline was parsed.",
-      "evidenceExcerpt": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
+      "windows": [
+        {
+          "intake": "September 2027",
+          "round": "Application period",
+          "applicantCategories": [
+            "does-not-require-uk-study-visa"
+          ],
+          "opensAt": "2026-10-19",
+          "opensAtBasis": "official",
+          "closesAt": "2027-08-27",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-writing-ma"
+        },
+        {
+          "intake": "September 2027",
+          "round": "Application period",
+          "applicantCategories": [
+            "requires-uk-study-visa"
+          ],
+          "opensAt": "2026-10-19",
+          "opensAtBasis": "official",
+          "closesAt": "2027-07-30",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-writing-ma"
+        }
+      ],
+      "parseStatus": "parsed",
+      "reviewReason": "Review the automatically discovered programme and application rounds.",
+      "evidenceExcerpt": "Applicants who require a visa 19 Oct 2026 - 30 Jul 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 30 Jul 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
       "discoveryEvidence": {
-        "retrievalMethod": "official-current-graduate-directory-html",
+        "retrievalMethod": "official-course-detail-html",
         "evidenceQuality": "official-full-text",
-        "documentHash": null
+        "documentHash": "d786325576908fdce842a0a47a0c9b588cccf3abc654a760b020b4be746356e9"
       }
     },
     {

@@ -1,17 +1,19 @@
 # Published data audit
 
-Generated for 2026-12-09.
+Generated for 2026-12-10.
 
-- Active issues: 674
-- Universities needing review: 8
-- Records quarantined from SEO aggregates: 491
+- Active issues: 676
+- Universities needing review: 9
+- Records quarantined from SEO aggregates: 493
 - Suspicious intake/deadline mappings: 219
 - Published records missing from a healthy current snapshot: 62
-- Published records changed from a healthy current snapshot: 387
+- Published records changed from a healthy current snapshot: 389
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
 
+- `cityu-p12-executive-master-of-business-administration-emba-2026-main-round-domestic-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2026/27, closes 2026-12-10) — correct-published-record-review
+- `cityu-p12-executive-master-of-business-administration-emba-2026-main-round-international-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2026/27, closes 2026-12-10) — correct-published-record-review
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-2-803f88fb` — **published-record-missing-from-snapshot** (imperial-college-london, October 2026, closes 2027-01-06) — retire-or-correct-review
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-2-803f88fb` — **suspicious-intake-window** (imperial-college-london, October 2026, closes 2027-01-06) — correct-intake-or-document-flexible-entry
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-3-fad24373` — **published-record-missing-from-snapshot** (imperial-college-london, October 2026, closes 2027-03-10) — retire-or-correct-review
@@ -666,11 +668,12 @@ Generated for 2026-12-09.
 - `polyu-vision-science-and-innovation-msc-2027-main-round-domestic-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
+- `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2027-03-05) — retire-or-correct-review
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-social-justice-and-community-action-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
-- `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2027-03-20) — retire-or-correct-review
 - `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-20) — correct-intake-or-document-flexible-entry
+- `macau-master-of-philosophy-in-medicinal-food-and-nutrition-sciences-master-2027-2nd-batch` — **published-record-missing-from-snapshot** (university-of-macau, 2027/2028 academic year, closes 2027-04-30) — retire-or-correct-review
 - `penn-bioengineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `penn-chemical-biomolecular-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `penn-computer-information-science-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
@@ -685,4 +688,3 @@ Generated for 2026-12-09.
 - `penn-scientific-computing-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `penn-software-systems-cybersecurity-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `penn-systems-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `uts-information-technology-autumn-2027-domestic` — **published-record-missing-from-snapshot** (university-of-technology-sydney, Autumn 2027, closes 2027-01-31) — retire-or-correct-review

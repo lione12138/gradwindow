@@ -2,10 +2,10 @@
   "universities": {
     "university-of-bristol": {
       "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/search/",
-      "checkedAt": "2026-12-09T18:03:55.591673+00:00",
+      "checkedAt": "2026-12-10T19:50:30.584961+00:00",
       "itemCount": 142,
       "applicationOpensAt": null,
-      "catalogHash": "08fd9de10777f7dda10570b4df066475def4505bec11be8d7b66eef09248f67c",
+      "catalogHash": "f24def897b7a11c3f4596c4c7ea66e1f9732f33fee68562052e04e1b80fb846e",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "needs-opening-date",
@@ -34,8 +34,8 @@
       "programmesWithoutDeadlines": 4,
       "programmesNeedingReview": 142,
       "limitationReason": "276 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-09T18:03:55.591673+00:00",
-      "windowFingerprint": "dbe04e2e732607dab90f10cd72b3dda698bbdc3e4a550e3361271b3cc80a8df7",
+      "lastSuccessfulAt": "2026-12-10T19:50:30.584961+00:00",
+      "windowFingerprint": "ee420f287b0615e8e5ca8227a5a9529c04ffe5034b38e6480e0134ce3a9d5911",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -1022,12 +1022,12 @@
         "bristol-msc-internet-of-things-with-ai": {
           "name": "MSc Internet of Things with AI",
           "degreeType": "MSc",
-          "faculty": "Science and Engineering",
-          "department": "School of Electrical, Electronic and Mechanical Engineering",
-          "parseStatus": "incomplete",
-          "deadlineHash": "d6bdd4df12cddf1cac54bdb6cf098c8a3f15f465294d634a091d9171420e3405",
-          "windowCount": 2,
-          "latestClosesAt": "2027-09-09"
+          "faculty": "",
+          "department": "",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "bristol-msc-management": {
           "name": "MSc Management",
@@ -1042,12 +1042,12 @@
         "bristol-msc-management-digitalisation-and-big-data": {
           "name": "MSc Management (Digitalisation and Big Data)",
           "degreeType": "MSc",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "faculty": "Arts Law and Social Sciences",
+          "department": "University of Bristol Business School",
+          "parseStatus": "incomplete",
+          "deadlineHash": "d37ccb2739e1854cb981be712cd29f6d190ec587befb933e1f9842079c821b4c",
+          "windowCount": 2,
+          "latestClosesAt": "2027-09-09"
         },
         "bristol-msc-management-entrepreneurship-and-innovation": {
           "name": "MSc Management (Entrepreneurship and Innovation)",
@@ -2997,22 +2997,6 @@
           "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-international-relations/",
           "opensAtBasis": null
         },
-        "bristol-msc-internet-of-things-with-ai::September 2027::Home applicants::home": {
-          "programmeId": "bristol-msc-internet-of-things-with-ai",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-09-09",
-          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-internet-of-things-with-ai/",
-          "opensAtBasis": null
-        },
-        "bristol-msc-internet-of-things-with-ai::September 2027::Overseas applicants::international": {
-          "programmeId": "bristol-msc-internet-of-things-with-ai",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-12",
-          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-internet-of-things-with-ai/",
-          "opensAtBasis": null
-        },
         "bristol-msc-management::September 2027::Home applicants::home": {
           "programmeId": "bristol-msc-management",
           "intake": "September 2027",
@@ -3027,6 +3011,22 @@
           "opensAt": null,
           "closesAt": "2027-08-12",
           "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-management/",
+          "opensAtBasis": null
+        },
+        "bristol-msc-management-digitalisation-and-big-data::September 2027::Home applicants::home": {
+          "programmeId": "bristol-msc-management-digitalisation-and-big-data",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-09-09",
+          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-management-digitalisation-and-big-data/",
+          "opensAtBasis": null
+        },
+        "bristol-msc-management-digitalisation-and-big-data::September 2027::Overseas applicants::international": {
+          "programmeId": "bristol-msc-management-digitalisation-and-big-data",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-12",
+          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-management-digitalisation-and-big-data/",
           "opensAtBasis": null
         },
         "bristol-msc-management-entrepreneurship-and-innovation::September 2027::Home applicants::home": {
@@ -5207,22 +5207,6 @@
           "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-international-relations/",
           "opensAtBasis": null
         },
-        "bristol-msc-internet-of-things-with-ai::September 2027::Home applicants::home": {
-          "programmeId": "bristol-msc-internet-of-things-with-ai",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-09-09",
-          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-internet-of-things-with-ai/",
-          "opensAtBasis": null
-        },
-        "bristol-msc-internet-of-things-with-ai::September 2027::Overseas applicants::international": {
-          "programmeId": "bristol-msc-internet-of-things-with-ai",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-12",
-          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-internet-of-things-with-ai/",
-          "opensAtBasis": null
-        },
         "bristol-msc-management::September 2027::Home applicants::home": {
           "programmeId": "bristol-msc-management",
           "intake": "September 2027",
@@ -5237,6 +5221,22 @@
           "opensAt": null,
           "closesAt": "2027-08-12",
           "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-management/",
+          "opensAtBasis": null
+        },
+        "bristol-msc-management-digitalisation-and-big-data::September 2027::Home applicants::home": {
+          "programmeId": "bristol-msc-management-digitalisation-and-big-data",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-09-09",
+          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-management-digitalisation-and-big-data/",
+          "opensAtBasis": null
+        },
+        "bristol-msc-management-digitalisation-and-big-data::September 2027::Overseas applicants::international": {
+          "programmeId": "bristol-msc-management-digitalisation-and-big-data",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-12",
+          "sourceUrl": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-management-digitalisation-and-big-data/",
           "opensAtBasis": null
         },
         "bristol-msc-management-entrepreneurship-and-innovation::September 2027::Home applicants::home": {
