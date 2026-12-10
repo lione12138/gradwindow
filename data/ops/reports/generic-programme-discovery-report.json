@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-09T19:03:09.445855+00:00",
+    "updatedAt": "2026-12-10T20:39:17.894546+00:00",
     "dryRun": false,
     "replaceExisting": false,
     "description": "Batch generic programme discovery report. Candidates stay in data/ops/programme-candidates.json until reviewed."
@@ -8,16 +8,16 @@
   "summary": {
     "schoolsConfigured": 9,
     "schoolsSucceeded": 2,
-    "schoolsErrored": 1,
-    "schoolsSkipped": 6,
-    "schoolsSkippedByDedicated": 6,
-    "schoolsAssisted": 1,
+    "schoolsErrored": 2,
+    "schoolsSkipped": 5,
+    "schoolsSkippedByDedicated": 5,
+    "schoolsAssisted": 2,
     "readyToApprove": 0,
     "needsOpeningReview": 0,
     "needsOpeningDate": 614,
     "needsAdapter": 657,
-    "comingSoonMonitor": 13,
-    "deadlineUnavailableMonitor": 113
+    "comingSoonMonitor": 16,
+    "deadlineUnavailableMonitor": 109
   },
   "results": [
     {
@@ -34,14 +34,6 @@
       "skipReason": "dedicated-primary-succeeded",
       "universityId": "the-university-of-melbourne",
       "sourceUrl": "https://study.unimelb.edu.au/find/courses/graduate/",
-      "dryRun": false
-    },
-    {
-      "batchStatus": "skipped",
-      "status": "skipped",
-      "skipReason": "dedicated-primary-succeeded",
-      "universityId": "monash-university",
-      "sourceUrl": "https://www.monash.edu/study/courses/find-a-course",
       "dryRun": false
     },
     {
@@ -75,7 +67,18 @@
       "assistedDiscovery": true,
       "stage": "extraction",
       "errorType": "HTTPStatusError",
-      "message": "Client error '400 Bad Request' for url 'https://api.deepseek.com/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400; responseBody={\"error\":{\"message\":\"The supported API model names are deepseek-flash, deepseek-v4-pro, but you passed . (request_id: 048180b2-a189-4d02-a654-dfc3ae6b6a14)\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\"}}",
+      "message": "Client error '400 Bad Request' for url 'https://api.deepseek.com/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400; responseBody={\"error\":{\"message\":\"The supported API model names are deepseek-flash, deepseek-v4-pro, but you passed . (request_id: 0704402d-6b51-46fb-9ff9-37b7956384c6)\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\"}}",
+      "dryRun": false,
+      "batchStatus": "error"
+    },
+    {
+      "status": "error",
+      "universityId": "monash-university",
+      "sourceUrl": "https://www.monash.edu/study/courses/find-a-course",
+      "assistedDiscovery": true,
+      "stage": "extraction",
+      "errorType": "HTTPStatusError",
+      "message": "Client error '400 Bad Request' for url 'https://api.deepseek.com/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400; responseBody={\"error\":{\"message\":\"The supported API model names are deepseek-flash, deepseek-v4-pro, but you passed . (request_id: f477c588-92fb-4386-8575-e342d8aa2c9e)\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\"}}",
       "dryRun": false,
       "batchStatus": "error"
     },
@@ -83,8 +86,8 @@
       "status": "ok",
       "universityId": "university-of-southampton",
       "sourceUrl": "https://www.southampton.ac.uk/courses/postgraduate-taught",
-      "checkedAt": "2026-12-09T19:05:35.920145+00:00",
-      "catalogProgrammes": 219,
+      "checkedAt": "2026-12-10T20:45:00.796593+00:00",
+      "catalogProgrammes": 218,
       "previousCatalogProgrammes": 219,
       "knownProgrammes": 202,
       "newCandidates": 0,
@@ -98,7 +101,7 @@
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "needs-opening-date",
-      "observedWindowCount": 36,
+      "observedWindowCount": 27,
       "exactWindowCount": 0,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
@@ -106,39 +109,39 @@
           "intakes": [
             "September 2026"
           ],
-          "observedWindowCount": 36,
+          "observedWindowCount": 27,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 36,
-      "programmesWithoutDeadlines": 201,
-      "programmesNeedingReview": 219,
-      "limitationReason": "36 parsed deadline(s) lack an official exact opening date.",
+      "missingOpeningDateCount": 27,
+      "programmesWithoutDeadlines": 206,
+      "programmesNeedingReview": 218,
+      "limitationReason": "27 parsed deadline(s) lack an official exact opening date.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "catalogueComplete": true,
         "detailSucceededProgrammeIds": [
-          "southampton-creative-writing-ma",
-          "southampton-cultural-heritage-studies-heritage-and-museums-ma",
-          "southampton-cultural-heritage-studies-ma",
-          "southampton-cyber-security-msc",
-          "southampton-data-and-decision-analytics-msc",
-          "southampton-data-science-msc",
-          "southampton-design-innovation-and-technology-ma",
-          "southampton-design-innovation-and-technology-msc",
-          "southampton-design-management-ma",
-          "southampton-digital-business-msc",
-          "southampton-digital-chemistry-msc",
-          "southampton-digital-humanities-data-science-msc",
-          "southampton-digital-marketing-msc",
-          "southampton-digital-media-ma",
-          "southampton-digital-strategy-and-information-systems-msc",
-          "southampton-e-textiles-and-wearable-technologies-msc",
-          "southampton-economics-mres",
-          "southampton-economics-msc",
-          "southampton-ma-cultural-heritage-studies-heritage-and-public-history-typical-offer-2-2-degree-duration-1-year",
-          "southampton-ma-cultural-heritage-studies-heritage-and-the-arts-typical-offer-2-2-degree-duration-1-year"
+          "southampton-education-management-and-leadership-msc",
+          "southampton-education-msc",
+          "southampton-education-online-msc",
+          "southampton-education-practice-and-innovation-msc",
+          "southampton-electrical-and-electronic-engineering-meng",
+          "southampton-electrical-engineering-meng",
+          "southampton-electrical-power-systems-msc",
+          "southampton-electrochemistry-and-battery-technologies-msc",
+          "southampton-electronic-engineering-meng",
+          "southampton-electronic-engineering-msc",
+          "southampton-electronic-engineering-with-artificial-intelligence-meng",
+          "southampton-electronic-engineering-with-computer-systems-meng",
+          "southampton-electronic-engineering-with-nanotechnology-meng",
+          "southampton-electronic-engineering-with-photonics-meng",
+          "southampton-electronic-engineering-with-wireless-communications-meng",
+          "southampton-energy-and-sustainability-energy-environment-and-buildings-msc",
+          "southampton-energy-and-sustainability-energy-resources-and-climate-change-msc",
+          "southampton-engineering-materials-advanced-mechanical-engineering-science-msc",
+          "southampton-english-literature-ma",
+          "southampton-environmental-management-and-sustainability-msc"
         ],
         "detailFailedProgrammeIds": [],
         "detailUnvisitedProgrammeIds": [
@@ -160,7 +163,6 @@
           "southampton-aeronautics-and-astronautics-spacecraft-engineering-meng",
           "southampton-aerospace-electronic-engineering-meng",
           "southampton-allergy-msc",
-          "southampton-amputation-and-prosthetic-rehabilitation-msc",
           "southampton-applied-coastal-and-offshore-geoscience-msc",
           "southampton-applied-linguistics-ma",
           "southampton-applied-statistics-msc",
@@ -201,28 +203,26 @@
           "southampton-computer-science-with-cyber-security-meng",
           "southampton-contemporary-curating-ma",
           "southampton-creative-technologies-msc",
+          "southampton-creative-writing-ma",
+          "southampton-cultural-heritage-studies-heritage-and-museums-ma",
+          "southampton-cultural-heritage-studies-ma",
+          "southampton-cyber-security-msc",
+          "southampton-data-and-decision-analytics-msc",
+          "southampton-data-science-msc",
+          "southampton-design-innovation-and-technology-ma",
+          "southampton-design-innovation-and-technology-msc",
+          "southampton-design-management-ma",
+          "southampton-digital-business-msc",
+          "southampton-digital-chemistry-msc",
+          "southampton-digital-humanities-data-science-msc",
+          "southampton-digital-marketing-msc",
+          "southampton-digital-media-ma",
+          "southampton-digital-strategy-and-information-systems-msc",
+          "southampton-e-textiles-and-wearable-technologies-msc",
           "southampton-earn-your-online-master-s-with-the-university-of-southampton",
-          "southampton-education-management-and-leadership-msc",
-          "southampton-education-msc",
-          "southampton-education-online-msc",
-          "southampton-education-practice-and-innovation-msc",
-          "southampton-electrical-and-electronic-engineering-meng",
-          "southampton-electrical-engineering-meng",
-          "southampton-electrical-power-systems-msc",
-          "southampton-electrochemistry-and-battery-technologies-msc",
-          "southampton-electronic-engineering-meng",
-          "southampton-electronic-engineering-msc",
-          "southampton-electronic-engineering-with-artificial-intelligence-meng",
-          "southampton-electronic-engineering-with-computer-systems-meng",
-          "southampton-electronic-engineering-with-nanotechnology-meng",
-          "southampton-electronic-engineering-with-photonics-meng",
-          "southampton-electronic-engineering-with-wireless-communications-meng",
-          "southampton-energy-and-sustainability-energy-environment-and-buildings-msc",
-          "southampton-energy-and-sustainability-energy-resources-and-climate-change-msc",
-          "southampton-engineering-materials-advanced-mechanical-engineering-science-msc",
-          "southampton-english-literature-ma",
+          "southampton-economics-mres",
+          "southampton-economics-msc",
           "southampton-environmental-and-spatial-design-ma",
-          "southampton-environmental-management-and-sustainability-msc",
           "southampton-evolution-from-the-galapagos-to-the-21st-century-mres",
           "southampton-fashion-design-ma",
           "southampton-fashion-management-ma",
@@ -267,6 +267,8 @@
           "southampton-leadership-and-management-in-health-and-social-care-msc",
           "southampton-logistics-and-supply-chain-analytics-msc",
           "southampton-luxury-brand-management-ma",
+          "southampton-ma-cultural-heritage-studies-heritage-and-public-history-typical-offer-2-2-degree-duration-1-year",
+          "southampton-ma-cultural-heritage-studies-heritage-and-the-arts-typical-offer-2-2-degree-duration-1-year",
           "southampton-machine-learning-msc",
           "southampton-management-and-artificial-intelligence-msc",
           "southampton-management-msc",
@@ -343,11 +345,11 @@
           "southampton-wireless-and-quantum-communications-msc"
         ],
         "detailMonitor": {
-          "eligiblePages": 219,
+          "eligiblePages": 218,
           "attemptedThisRun": 20,
           "succeededThisRun": 20,
           "failedThisRun": 0,
-          "deferredThisRun": 199,
+          "deferredThisRun": 198,
           "unvisitedPages": 0
         },
         "transport": {
@@ -366,35 +368,17 @@
       "recordDiff": {
         "previous": {
           "programmes": 219,
-          "windows": 309
-        },
-        "current": {
-          "programmes": 219,
           "windows": 343
         },
-        "disappearedProgrammeIds": [],
+        "current": {
+          "programmes": 218,
+          "windows": 342
+        },
+        "disappearedProgrammeIds": [
+          "southampton-amputation-and-prosthetic-rehabilitation-msc"
+        ],
         "addedProgrammeIds": [],
         "changedProgrammeIds": [
-          "southampton-business-and-heritage-management-msc",
-          "southampton-business-strategy-and-innovation-management-msc",
-          "southampton-cancer-biology-and-immunology-msc",
-          "southampton-chemical-engineering-meng",
-          "southampton-chemistry-msc",
-          "southampton-civil-engineering-meng",
-          "southampton-civil-engineering-msc",
-          "southampton-civil-engineering-with-architectural-design-meng",
-          "southampton-clinical-and-health-research-mres",
-          "southampton-clinical-exercise-physiology-msc",
-          "southampton-clinical-psychology-msc",
-          "southampton-communication-design-ma",
-          "southampton-computational-engineering-design-advanced-mechanical-engineering-science-msc",
-          "southampton-computer-engineering-meng",
-          "southampton-computer-science-meng",
-          "southampton-computer-science-msc",
-          "southampton-computer-science-with-artificial-intelligence-meng",
-          "southampton-computer-science-with-cyber-security-meng",
-          "southampton-contemporary-curating-ma",
-          "southampton-creative-technologies-msc",
           "southampton-creative-writing-ma",
           "southampton-cultural-heritage-studies-heritage-and-museums-ma",
           "southampton-cultural-heritage-studies-ma",
@@ -413,52 +397,59 @@
           "southampton-e-textiles-and-wearable-technologies-msc",
           "southampton-economics-mres",
           "southampton-economics-msc",
+          "southampton-education-management-and-leadership-msc",
+          "southampton-education-msc",
+          "southampton-education-online-msc",
+          "southampton-education-practice-and-innovation-msc",
+          "southampton-electrical-and-electronic-engineering-meng",
+          "southampton-electrical-engineering-meng",
+          "southampton-electrical-power-systems-msc",
+          "southampton-electrochemistry-and-battery-technologies-msc",
+          "southampton-electronic-engineering-meng",
+          "southampton-electronic-engineering-msc",
+          "southampton-electronic-engineering-with-artificial-intelligence-meng",
+          "southampton-electronic-engineering-with-computer-systems-meng",
+          "southampton-electronic-engineering-with-nanotechnology-meng",
+          "southampton-electronic-engineering-with-photonics-meng",
+          "southampton-electronic-engineering-with-wireless-communications-meng",
+          "southampton-energy-and-sustainability-energy-environment-and-buildings-msc",
+          "southampton-energy-and-sustainability-energy-resources-and-climate-change-msc",
+          "southampton-engineering-materials-advanced-mechanical-engineering-science-msc",
+          "southampton-english-literature-ma",
+          "southampton-environmental-management-and-sustainability-msc",
           "southampton-ma-cultural-heritage-studies-heritage-and-public-history-typical-offer-2-2-degree-duration-1-year",
           "southampton-ma-cultural-heritage-studies-heritage-and-the-arts-typical-offer-2-2-degree-duration-1-year"
         ],
-        "disappearedWindowIds": [],
-        "addedWindowIds": [
-          "southampton-creative-writing-ma::September 2026::International students::international-students",
-          "southampton-creative-writing-ma::September 2026::UK students::domestic-students",
-          "southampton-cultural-heritage-studies-heritage-and-museums-ma::September 2026::International students::international-students",
-          "southampton-cultural-heritage-studies-heritage-and-museums-ma::September 2026::UK students::domestic-students",
-          "southampton-cultural-heritage-studies-ma::September 2026::International students::international-students",
-          "southampton-cultural-heritage-studies-ma::September 2026::UK students::domestic-students",
-          "southampton-cyber-security-msc::September 2026::International students::international-students",
-          "southampton-cyber-security-msc::September 2026::UK students::domestic-students",
-          "southampton-data-and-decision-analytics-msc::September 2026::International students::international-students",
-          "southampton-data-and-decision-analytics-msc::September 2026::UK students::domestic-students",
-          "southampton-data-science-msc::September 2026::International students::international-students",
-          "southampton-data-science-msc::September 2026::UK students::domestic-students",
-          "southampton-design-innovation-and-technology-ma::September 2026::International students::international-students",
-          "southampton-design-innovation-and-technology-ma::September 2026::UK students::domestic-students",
-          "southampton-design-innovation-and-technology-msc::September 2026::International students::international-students",
-          "southampton-design-innovation-and-technology-msc::September 2026::UK students::domestic-students",
-          "southampton-design-management-ma::September 2026::International students::international-students",
-          "southampton-design-management-ma::September 2026::UK students::domestic-students",
-          "southampton-digital-business-msc::September 2026::International students::international-students",
-          "southampton-digital-business-msc::September 2026::UK students::domestic-students",
-          "southampton-digital-chemistry-msc::September 2026::International students::international-students",
-          "southampton-digital-chemistry-msc::September 2026::UK students::domestic-students",
-          "southampton-digital-humanities-data-science-msc::September 2026::International students::international-students",
-          "southampton-digital-humanities-data-science-msc::September 2026::UK students::domestic-students",
-          "southampton-digital-marketing-msc::September 2026::International students::international-students",
-          "southampton-digital-marketing-msc::September 2026::UK students::domestic-students",
-          "southampton-digital-media-ma::September 2026::International students::international-students",
-          "southampton-digital-media-ma::September 2026::UK students::domestic-students",
-          "southampton-digital-strategy-and-information-systems-msc::September 2026::International students::international-students",
-          "southampton-digital-strategy-and-information-systems-msc::September 2026::UK students::domestic-students",
-          "southampton-e-textiles-and-wearable-technologies-msc::September 2026::International students::international-students",
-          "southampton-e-textiles-and-wearable-technologies-msc::September 2026::UK students::domestic-students",
-          "southampton-economics-mres::September 2026::International students::international-students",
-          "southampton-economics-mres::September 2026::UK students::domestic-students"
+        "disappearedWindowIds": [
+          "southampton-amputation-and-prosthetic-rehabilitation-msc::September 2026::Application deadline::all"
         ],
+        "addedWindowIds": [],
         "changedWindowIds": []
       },
       "windowRemovalAssessmentAvailable": true,
-      "disappearedWindowDetails": {},
-      "disappearedProgrammeDetails": {},
-      "windowFingerprint": "b5ef5c291cc37ef9d85c78d0a04fdbb27cd9db5372c5874b9fff95045dcf5706",
+      "disappearedWindowDetails": {
+        "southampton-amputation-and-prosthetic-rehabilitation-msc::September 2026::Application deadline::all": {
+          "programmeId": "southampton-amputation-and-prosthetic-rehabilitation-msc",
+          "intake": "September 2026",
+          "opensAt": null,
+          "closesAt": "2027-07-28",
+          "sourceUrl": "https://www.southampton.ac.uk/courses/amputation-prosthetic-rehabilitation-masters-msc",
+          "opensAtBasis": null
+        }
+      },
+      "disappearedProgrammeDetails": {
+        "southampton-amputation-and-prosthetic-rehabilitation-msc": {
+          "name": "MSc Amputation and Prosthetic Rehabilitation Typical offer: 2:2 degree Duration: 1 to 5 years",
+          "degreeType": "MSC",
+          "faculty": "",
+          "department": "",
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        }
+      },
+      "windowFingerprint": "21f051d0e554c710e472353b847c5849e5f877ab6c07016115f75ab434522f2a",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "dryRun": false,
@@ -468,11 +459,11 @@
       "status": "ok",
       "universityId": "the-university-of-nottingham",
       "sourceUrl": "https://www.nottingham.ac.uk/pgstudy/courses/courses.aspx?level=taught",
-      "checkedAt": "2026-12-09T19:05:47.411122+00:00",
+      "checkedAt": "2026-12-10T20:45:07.876789+00:00",
       "catalogProgrammes": 119,
       "previousCatalogProgrammes": 119,
       "knownProgrammes": 158,
-      "newCandidates": 5,
+      "newCandidates": 0,
       "newGuidanceCandidates": 0,
       "publishedRecurringPolicyRecords": 0,
       "newWindowCandidates": 0,
@@ -495,26 +486,26 @@
       "adapterDiagnostics": {
         "catalogueComplete": true,
         "detailSucceededProgrammeIds": [
-          "nottingham-faculty-of-engineering-mechanical-engineering-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-management-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-mental-health-research-and-practice-msc-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-microbiology-and-immunology-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-occupational-psychology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-oncology-msc-pgcert-entry-2-2-full-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-physiotherapy-msc-entry-2-2-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-science-machine-learning-in-science-msc-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-science-nutritional-sciences-msc-pgdip-entry-2-2-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-science-psychology-conversion-distance-learning-msc-entry-2-1-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-science-psychology-conversion-msc-entry-2-1-full-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-social-sciences-management-msc-entry-2-1-full-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-social-sciences-marketing-msc-entry-2-1-full-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-social-sciences-person-centred-experiential-counselling-and-psychotherapy-ma-entry-2-2-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-public-procurement-law-and-policy-llm-pgdip-pgcert-entry-2-1-or-high-2-2-part-time-start-sep-2027",
-          "nottingham-law-master-of-laws-u7pmllaw",
-          "nottingham-master-of-public-administration-u7pplcad",
-          "nottingham-master-of-public-health-global-health-u7ppbhgh",
-          "nottingham-master-of-public-health-health-research-u7ppbhhr",
-          "nottingham-master-of-public-health-u7pmphlt"
+          "nottingham-faculty-of-engineering-renewable-energy-and-architecture-msc-pgdip-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-engineering-sustainable-building-technology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-engineering-sustainable-energy-and-entrepreneurship-msc-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-engineering-sustainable-energy-engineering-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-medicine-and-health-sciences-quality-and-patient-safety-improvement-msc-entry-2-2-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-research-methods-health-ma-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-sports-and-exercise-medicine-msc-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-stem-cell-technology-and-regenerative-medicine-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-veterinary-physiotherapy-msc-entry-2-2-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-medicine-and-health-sciences-work-and-organisational-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-workplace-health-and-wellbeing-distance-learning-msc-pgdip-entry-2-2-part-time-start-sep-2027",
+          "nottingham-faculty-of-science-quantum-science-and-technology-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-science-statistics-msc-entry-2-2-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-accounting-and-finance-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-social-sciences-risk-management-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-social-sciences-social-science-research-criminology-sociology-social-policy-social-work-ma-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-supply-chain-and-operations-management-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-teaching-chinese-to-speakers-of-other-languages-tcsol-ma-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-teaching-english-to-speakers-of-other-languages-tesol-ma-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-technology-and-intellectual-property-law-llm-entry-2-1-full-time-part-time-start-sep-2027"
         ],
         "detailFailedProgrammeIds": [],
         "detailUnvisitedProgrammeIds": [
@@ -543,10 +534,7 @@
           "nottingham-faculty-of-engineering-environmental-process-engineering-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-engineering-food-process-engineering-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-engineering-human-factors-and-ergonomics-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-engineering-renewable-energy-and-architecture-msc-pgdip-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-engineering-sustainable-building-technology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-engineering-sustainable-energy-and-entrepreneurship-msc-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-engineering-sustainable-energy-engineering-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-engineering-mechanical-engineering-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-medicine-and-health-sciences-advanced-clinical-practice-msc-entry-2-2-part-time-start-jan-2028-accredited",
           "nottingham-faculty-of-medicine-and-health-sciences-applied-sport-and-exercise-medicine-msc-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-medicine-and-health-sciences-bioinformatics-msc-entry-2-1-full-time-start-sep-2027",
@@ -558,13 +546,12 @@
           "nottingham-faculty-of-medicine-and-health-sciences-forensic-and-criminological-psychology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-medicine-and-health-sciences-health-psychology-msc-entry-2-1-in-psychology-full-time-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-medicine-and-health-sciences-immunology-and-immunotherapeutics-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-quality-and-patient-safety-improvement-msc-entry-2-2-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-research-methods-health-ma-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-sports-and-exercise-medicine-msc-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-stem-cell-technology-and-regenerative-medicine-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-veterinary-physiotherapy-msc-entry-2-2-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-work-and-organisational-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-medicine-and-health-sciences-workplace-health-and-wellbeing-distance-learning-msc-pgdip-entry-2-2-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-management-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-mental-health-research-and-practice-msc-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-microbiology-and-immunology-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-occupational-psychology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-medicine-and-health-sciences-oncology-msc-pgcert-entry-2-2-full-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-physiotherapy-msc-entry-2-2-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-science-advanced-computer-science-or-advanced-computer-science-artificial-intelligence-msc-entry-2-1-full-time-start-sep-2027",
           "nottingham-faculty-of-science-ai-and-digital-chemistry-msc-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-science-biotechnology-msc-entry-2-2-full-time-part-time-start-sep-2027",
@@ -581,9 +568,10 @@
           "nottingham-faculty-of-science-drug-discovery-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-science-food-innovation-and-management-msc-entry-2-2-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-science-human-computer-interaction-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-science-quantum-science-and-technology-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-science-statistics-msc-entry-2-2-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-accounting-and-finance-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-science-machine-learning-in-science-msc-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-science-nutritional-sciences-msc-pgdip-entry-2-2-full-time-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-science-psychology-conversion-distance-learning-msc-entry-2-1-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-science-psychology-conversion-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-social-sciences-banking-and-finance-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-social-sciences-behavioural-economics-msc-entry-2-1-full-time-start-sep-2027",
           "nottingham-faculty-of-social-sciences-business-administration-mba-entry-2-1-full-time-start-sep-2027-accredited",
@@ -611,12 +599,15 @@
           "nottingham-faculty-of-social-sciences-international-law-llm-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-social-sciences-international-relations-ma-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-social-sciences-international-security-ma-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-risk-management-msc-entry-2-1-full-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-social-sciences-social-science-research-criminology-sociology-social-policy-social-work-ma-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-supply-chain-and-operations-management-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-teaching-chinese-to-speakers-of-other-languages-tcsol-ma-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-teaching-english-to-speakers-of-other-languages-tesol-ma-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-technology-and-intellectual-property-law-llm-entry-2-1-full-time-part-time-start-sep-2027"
+          "nottingham-faculty-of-social-sciences-management-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-social-sciences-marketing-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-social-sciences-person-centred-experiential-counselling-and-psychotherapy-ma-entry-2-2-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-public-procurement-law-and-policy-llm-pgdip-pgcert-entry-2-1-or-high-2-2-part-time-start-sep-2027",
+          "nottingham-law-master-of-laws-u7pmllaw",
+          "nottingham-master-of-public-administration-u7pplcad",
+          "nottingham-master-of-public-health-global-health-u7ppbhgh",
+          "nottingham-master-of-public-health-health-research-u7ppbhhr",
+          "nottingham-master-of-public-health-u7pmphlt"
         ],
         "detailMonitor": {
           "eligiblePages": 119,
@@ -624,7 +615,7 @@
           "succeededThisRun": 20,
           "failedThisRun": 0,
           "deferredThisRun": 99,
-          "unvisitedPages": 19
+          "unvisitedPages": 0
         },
         "transport": {
           "requests": 21,
@@ -648,56 +639,49 @@
           "programmes": 119,
           "windows": 0
         },
-        "disappearedProgrammeIds": [
-          "nottingham-faculty-of-medicine-and-health-sciences-master-of-public-health-global-health-mph-pgdip-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-master-of-public-health-health-research-mph-pgdip-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-master-of-public-health-mph-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-social-sciences-law-master-of-laws-llm-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-master-of-public-administration-mpa-entry-2-1-or-2-2-full-time-part-time-start-sep-2027"
-        ],
-        "addedProgrammeIds": [
-          "nottingham-law-master-of-laws-u7pmllaw",
-          "nottingham-master-of-public-administration-u7pplcad",
-          "nottingham-master-of-public-health-global-health-u7ppbhgh",
-          "nottingham-master-of-public-health-health-research-u7ppbhhr",
-          "nottingham-master-of-public-health-u7pmphlt"
-        ],
+        "disappearedProgrammeIds": [],
+        "addedProgrammeIds": [],
         "changedProgrammeIds": [
-          "nottingham-faculty-of-arts-history-ma-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-arts-international-media-and-communication-studies-ma-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-engineering-food-process-engineering-msc-entry-2-1-full-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-engineering-human-factors-and-ergonomics-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-engineering-mechanical-engineering-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-forensic-and-criminological-psychology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-health-psychology-msc-entry-2-1-in-psychology-full-time-part-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-medicine-and-health-sciences-immunology-and-immunotherapeutics-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-engineering-renewable-energy-and-architecture-msc-pgdip-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-engineering-sustainable-building-technology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-engineering-sustainable-energy-and-entrepreneurship-msc-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-engineering-sustainable-energy-engineering-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-medicine-and-health-sciences-management-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-medicine-and-health-sciences-mental-health-research-and-practice-msc-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-medicine-and-health-sciences-microbiology-and-immunology-msc-entry-2-1-full-time-start-sep-2027",
           "nottingham-faculty-of-medicine-and-health-sciences-occupational-psychology-msc-entry-2-1-full-time-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-medicine-and-health-sciences-oncology-msc-pgcert-entry-2-2-full-time-start-sep-2027",
           "nottingham-faculty-of-medicine-and-health-sciences-physiotherapy-msc-entry-2-2-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-science-food-innovation-and-management-msc-entry-2-2-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-science-human-computer-interaction-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-quality-and-patient-safety-improvement-msc-entry-2-2-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-research-methods-health-ma-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-sports-and-exercise-medicine-msc-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-stem-cell-technology-and-regenerative-medicine-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-veterinary-physiotherapy-msc-entry-2-2-part-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-medicine-and-health-sciences-work-and-organisational-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-medicine-and-health-sciences-workplace-health-and-wellbeing-distance-learning-msc-pgdip-entry-2-2-part-time-start-sep-2027",
           "nottingham-faculty-of-science-machine-learning-in-science-msc-entry-2-1-full-time-part-time-start-sep-2027",
           "nottingham-faculty-of-science-nutritional-sciences-msc-pgdip-entry-2-2-full-time-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-science-psychology-conversion-distance-learning-msc-entry-2-1-part-time-start-sep-2027-accredited",
           "nottingham-faculty-of-science-psychology-conversion-msc-entry-2-1-full-time-start-sep-2027-accredited",
-          "nottingham-faculty-of-social-sciences-financial-economics-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-global-environmental-sustainability-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-global-social-and-public-policy-ma-entry-2-1-or-2-2-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-human-resource-management-and-organisation-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-human-rights-law-llm-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-industrial-management-and-information-systems-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-international-business-and-commercial-law-llm-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-international-business-msc-entry-2-1-full-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-international-law-llm-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-international-relations-ma-entry-2-1-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-international-security-ma-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-science-quantum-science-and-technology-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-science-statistics-msc-entry-2-2-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-accounting-and-finance-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-social-sciences-management-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-social-sciences-marketing-msc-entry-2-1-full-time-start-sep-2027-accredited",
           "nottingham-faculty-of-social-sciences-person-centred-experiential-counselling-and-psychotherapy-ma-entry-2-2-full-time-part-time-start-sep-2027",
-          "nottingham-faculty-of-social-sciences-public-procurement-law-and-policy-llm-pgdip-pgcert-entry-2-1-or-high-2-2-part-time-start-sep-2027"
+          "nottingham-faculty-of-social-sciences-public-procurement-law-and-policy-llm-pgdip-pgcert-entry-2-1-or-high-2-2-part-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-risk-management-msc-entry-2-1-full-time-start-sep-2027-accredited",
+          "nottingham-faculty-of-social-sciences-social-science-research-criminology-sociology-social-policy-social-work-ma-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-supply-chain-and-operations-management-msc-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-teaching-chinese-to-speakers-of-other-languages-tcsol-ma-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-teaching-english-to-speakers-of-other-languages-tesol-ma-entry-2-1-full-time-start-sep-2027",
+          "nottingham-faculty-of-social-sciences-technology-and-intellectual-property-law-llm-entry-2-1-full-time-part-time-start-sep-2027",
+          "nottingham-law-master-of-laws-u7pmllaw",
+          "nottingham-master-of-public-administration-u7pplcad",
+          "nottingham-master-of-public-health-global-health-u7ppbhgh",
+          "nottingham-master-of-public-health-health-research-u7ppbhhr",
+          "nottingham-master-of-public-health-u7pmphlt"
         ],
         "disappearedWindowIds": [],
         "addedWindowIds": [],
@@ -705,58 +689,7 @@
       },
       "windowRemovalAssessmentAvailable": true,
       "disappearedWindowDetails": {},
-      "disappearedProgrammeDetails": {
-        "nottingham-faculty-of-medicine-and-health-sciences-master-of-public-health-global-health-mph-pgdip-entry-2-1-full-time-part-time-start-sep-2027-accredited": {
-          "name": "Faculty of Medicine and Health Sciences Master of Public Health (Global Health) MPH/PGDip Entry 2:1 Full-time Part-time Start Sep 2027 Accredited",
-          "degreeType": "Master",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "nottingham-faculty-of-medicine-and-health-sciences-master-of-public-health-health-research-mph-pgdip-entry-2-1-full-time-part-time-start-sep-2027-accredited": {
-          "name": "Faculty of Medicine and Health Sciences Master of Public Health (Health Research) MPH/PGDip Entry 2:1 Full-time Part-time Start Sep 2027 Accredited",
-          "degreeType": "Master",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "nottingham-faculty-of-medicine-and-health-sciences-master-of-public-health-mph-pgdip-pgcert-entry-2-1-full-time-part-time-start-sep-2027-accredited": {
-          "name": "Faculty of Medicine and Health Sciences Master of Public Health MPH/PGDip/PGCert Entry 2:1 Full-time Part-time Start Sep 2027 Accredited",
-          "degreeType": "Master",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "nottingham-faculty-of-social-sciences-law-master-of-laws-llm-entry-2-1-full-time-part-time-start-sep-2027": {
-          "name": "Faculty of Social Sciences Law (Master of Laws) LLM Entry 2:1 Full-time Part-time Start Sep 2027",
-          "degreeType": "Master",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "nottingham-faculty-of-social-sciences-master-of-public-administration-mpa-entry-2-1-or-2-2-full-time-part-time-start-sep-2027": {
-          "name": "Faculty of Social Sciences Master of Public Administration MPA Entry 2:1 or 2:2 Full-time Part-time Start Sep 2027",
-          "degreeType": "Master",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        }
-      },
+      "disappearedProgrammeDetails": {},
       "windowFingerprint": "c12e9744ad726e5ea96cb62abc639f5b6dfc7d3d3a4fa54335e43dc343ec72b2",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
@@ -12266,6 +12199,24 @@
         "reviewReason": "No application deadline was parsed."
       },
       {
+        "id": "new-programme:nottingham-faculty-of-medicine-and-health-sciences-veterinary-physiotherapy-msc-entry-2-2-part-time-start-sep-2027-accredited",
+        "universityId": "the-university-of-nottingham",
+        "programmeName": "Faculty of Medicine and Health Sciences Veterinary Physiotherapy MSc Entry 2:2 Part-time Start Sep 2027 Accredited",
+        "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/veterinary-physiotherapy-msc.html",
+        "windowCount": 0,
+        "parseStatus": "no-deadline",
+        "reviewReason": "No application deadline was parsed."
+      },
+      {
+        "id": "new-programme:nottingham-faculty-of-medicine-and-health-sciences-work-and-organisational-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
+        "universityId": "the-university-of-nottingham",
+        "programmeName": "Faculty of Medicine and Health Sciences Work and Organisational Psychology MSc/PGDip Entry 2:1 Full-time Part-time Start Sep 2027",
+        "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/work-and-organisational-psychology-msc.html",
+        "windowCount": 0,
+        "parseStatus": "no-deadline",
+        "reviewReason": "No application deadline was parsed."
+      },
+      {
         "id": "new-programme:nottingham-faculty-of-science-computational-neuroscience-cognition-and-ai-msc-entry-2-1-full-time-start-sep-2027",
         "universityId": "the-university-of-nottingham",
         "programmeName": "Faculty of Science Computational Neuroscience, Cognition and AI MSc Entry 2:1 Full-time Start Sep 2027",
@@ -12327,18 +12278,18 @@
         "windowCount": 0,
         "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
-      }
-    ],
-    "deadlineUnavailableMonitor": [
+      },
       {
-        "id": "new-programme:manchester-msc-computational-linguistics-and-ai",
-        "universityId": "the-university-of-manchester",
-        "programmeName": "MSc Computational Linguistics and AI",
-        "sourceUrl": "https://www.manchester.ac.uk/study/masters/courses/list/22222/msc-computational-linguistics-and-ai/",
+        "id": "new-programme:nottingham-faculty-of-social-sciences-social-science-research-criminology-sociology-social-policy-social-work-ma-entry-2-1-full-time-part-time-start-sep-2027",
+        "universityId": "the-university-of-nottingham",
+        "programmeName": "Faculty of Social Sciences Social Science Research (Criminology, Sociology, Social Policy, Social Work) MA Entry 2:1 Full-time Part-time Start Sep 2027",
+        "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/social-science-research-criminology-sociology-social-policy-social-work-ma.html",
         "windowCount": 0,
         "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
-      },
+      }
+    ],
+    "deadlineUnavailableMonitor": [
       {
         "id": "new-programme:nottingham-faculty-of-arts-applied-linguistics-and-english-language-teaching-ma-entry-2-1-full-time-part-time-start-sep-2027",
         "universityId": "the-university-of-nottingham",
@@ -12552,7 +12503,7 @@
         "programmeName": "Faculty of Engineering Renewable Energy and Architecture MSc/PGDip Entry 2:1 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/renewable-energy-and-architecture-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12561,7 +12512,7 @@
         "programmeName": "Faculty of Engineering Sustainable Building Technology MSc Entry 2:1 Full-time Part-time Start Sep 2027 Accredited",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/sustainable-building-technology-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12570,7 +12521,7 @@
         "programmeName": "Faculty of Engineering Sustainable Energy and Entrepreneurship MSc Entry 2:1 Full-time Part-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/sustainable-energy-and-entrepreneurship-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12579,7 +12530,7 @@
         "programmeName": "Faculty of Engineering Sustainable Energy Engineering MSc Entry 2:1 Full-time Start Sep 2027 Accredited",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/sustainable-energy-engineering-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12741,7 +12692,7 @@
         "programmeName": "Faculty of Medicine and Health Sciences Quality and Patient Safety Improvement MSc Entry 2:2 Full-time Part-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/quality-and-patient-safety-improvement-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12750,7 +12701,7 @@
         "programmeName": "Faculty of Medicine and Health Sciences Research Methods (Health) MA/PGDip/PGCert Entry 2:1 Full-time Part-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/research-methods-health-ma.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12759,7 +12710,7 @@
         "programmeName": "Faculty of Medicine and Health Sciences Sports and Exercise Medicine MSc Entry 2:1 Full-time Part-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/sports-and-exercise-medicine-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12768,25 +12719,7 @@
         "programmeName": "Faculty of Medicine and Health Sciences Stem Cell Technology and Regenerative Medicine MSc Entry 2:1 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/stem-cell-technology-and-regenerative-medicine-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
-        "reviewReason": "No application deadline was parsed."
-      },
-      {
-        "id": "new-programme:nottingham-faculty-of-medicine-and-health-sciences-veterinary-physiotherapy-msc-entry-2-2-part-time-start-sep-2027-accredited",
-        "universityId": "the-university-of-nottingham",
-        "programmeName": "Faculty of Medicine and Health Sciences Veterinary Physiotherapy MSc Entry 2:2 Part-time Start Sep 2027 Accredited",
-        "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/veterinary-physiotherapy-msc.html",
-        "windowCount": 0,
-        "parseStatus": "catalogue-only",
-        "reviewReason": "No application deadline was parsed."
-      },
-      {
-        "id": "new-programme:nottingham-faculty-of-medicine-and-health-sciences-work-and-organisational-psychology-msc-pgdip-entry-2-1-full-time-part-time-start-sep-2027",
-        "universityId": "the-university-of-nottingham",
-        "programmeName": "Faculty of Medicine and Health Sciences Work and Organisational Psychology MSc/PGDip Entry 2:1 Full-time Part-time Start Sep 2027",
-        "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/work-and-organisational-psychology-msc.html",
-        "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12795,7 +12728,7 @@
         "programmeName": "Faculty of Medicine and Health Sciences Workplace Health and Wellbeing (Distance Learning) MSc/PGDip Entry 2:2 Part-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/workplace-health-and-wellbeing-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12948,7 +12881,7 @@
         "programmeName": "Faculty of Science Quantum Science and Technology MSc Entry 2:1 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/quantum-science-and-technology-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -12957,7 +12890,7 @@
         "programmeName": "Faculty of Science Statistics MSc Entry ​​2:2 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/statistics-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -13245,16 +13178,7 @@
         "programmeName": "Faculty of Social Sciences Risk Management MSc Entry 2:1 Full-time Start Sep 2027 Accredited",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/risk-management-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
-        "reviewReason": "No application deadline was parsed."
-      },
-      {
-        "id": "new-programme:nottingham-faculty-of-social-sciences-social-science-research-criminology-sociology-social-policy-social-work-ma-entry-2-1-full-time-part-time-start-sep-2027",
-        "universityId": "the-university-of-nottingham",
-        "programmeName": "Faculty of Social Sciences Social Science Research (Criminology, Sociology, Social Policy, Social Work) MA Entry 2:1 Full-time Part-time Start Sep 2027",
-        "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/social-science-research-criminology-sociology-social-policy-social-work-ma.html",
-        "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -13263,7 +13187,7 @@
         "programmeName": "Faculty of Social Sciences Supply Chain and Operations Management MSc Entry 2:1 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/supply-chain-and-operations-management-msc.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -13272,7 +13196,7 @@
         "programmeName": "Faculty of Social Sciences Teaching Chinese to Speakers of Other Languages (TCSOL) MA Entry 2:1 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/teaching-chinese-to-speakers-of-other-languages-tcsol-ma.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -13281,7 +13205,7 @@
         "programmeName": "Faculty of Social Sciences Teaching English to Speakers of Other Languages (TESOL) MA Entry 2:1 Full-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/teaching-english-to-speakers-of-other-languages-tesol-ma.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {
@@ -13290,7 +13214,7 @@
         "programmeName": "Faculty of Social Sciences Technology and Intellectual Property Law LLM Entry 2:1 Full-time Part-time Start Sep 2027",
         "sourceUrl": "https://www.nottingham.ac.uk/study/postgraduate-taught/courses/2027/technology-and-intellectual-property-law-llm.html",
         "windowCount": 0,
-        "parseStatus": "catalogue-only",
+        "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
       },
       {

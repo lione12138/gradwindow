@@ -16,9 +16,9 @@
 - Search, status filters, saved universities, alerts, and calendar export form one application workflow.
 - QS is the default view; THE and ARWU top-200 views are live. U.S. News coverage is not presented as live yet.
 
-**Coverage:** 305 canonical universities · 30,722 programmes · 6,718 verified exact windows
+**Coverage:** 305 canonical universities · 30,725 programmes · 6,755 verified exact windows
 
-Status date: **2026-12-09**
+Status date: **2026-12-10**
 
 > **Estimate** means the date is shifted from the latest verified cycle and is not an official forecast. Always confirm dates on the linked university source.
 
@@ -29,7 +29,7 @@ Status date: **2026-12-09**
 | 1 | Massachusetts Institute of Technology (MIT) | 16 open windows | 2026-12-15 | Official | [Admissions](https://oge.mit.edu/graduate-admissions/) · [All programme details](https://gradwindow.com/?q=Massachusetts%20Institute%20of%20Technology%20%28MIT%29) |
 | =2 | Imperial College London | 185 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | 6 | University of Cambridge | 145 open windows | 2026-12-15 | Official + Estimate | [Admissions](https://www.postgraduate.study.cam.ac.uk/application-process) · [All programme details](https://gradwindow.com/?q=University%20of%20Cambridge) |
-| =8 | UCL | 156 open windows | 2027-02-26 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
+| =8 | UCL | 187 open windows | 2027-01-29 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
 | 10 | National University of Singapore (NUS) | 24 open windows | 2026-12-15 | Official + Estimate | [Admissions](https://nusgs.nus.edu.sg/admissions/) · [All programme details](https://gradwindow.com/?q=National%20University%20of%20Singapore%20%28NUS%29) |
 
 [View every open window on GradWindow →](https://gradwindow.com/?status=open)
@@ -41,8 +41,8 @@ Status date: **2026-12-09**
 | =2 | Imperial College London | 185 upcoming windows | 2027-01-07 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | 14 | Tsinghua University | 135 upcoming windows | 2026-12-12 | Official + Estimate | [Admissions](https://yz.tsinghua.edu.cn/en/) · [All programme details](https://gradwindow.com/?q=Tsinghua%20University) |
 | =22 | EPFL – École polytechnique fédérale de Lausanne | 1 upcoming window | 2026-12-16 | Estimate | [Admissions](https://www.epfl.ch/education/admission/admission-2/master-admission-criteria-application/) · [All programme details](https://gradwindow.com/?q=EPFL%20%E2%80%93%20%C3%89cole%20polytechnique%20f%C3%A9d%C3%A9rale%20de%20Lausanne) |
-| 45 | University of British Columbia | 6 upcoming windows | 2026-12-12 | Official + Estimate | [Admissions](https://www.grad.ubc.ca/prospective-students/application-admission) · [All programme details](https://gradwindow.com/?q=University%20of%20British%20Columbia) |
-| 80 | University of Glasgow | 196 upcoming windows | 2026-12-18 | Estimate | [Admissions](https://www.gla.ac.uk/postgraduate/howtoapplyforataughtdegree/) · [All programme details](https://gradwindow.com/?q=University%20of%20Glasgow) |
+| =43 | Institut Polytechnique de Paris | 1 upcoming window | 2027-01-09 | Estimate | [Admissions](https://www.ip-paris.fr/en/education/useful-information/admissions) · [All programme details](https://gradwindow.com/?q=Institut%20Polytechnique%20de%20Paris) |
+| 45 | University of British Columbia | 3 upcoming windows | 2027-01-01 | Official | [Admissions](https://www.grad.ubc.ca/prospective-students/application-admission) · [All programme details](https://gradwindow.com/?q=University%20of%20British%20Columbia) |
 
 [View every upcoming window on GradWindow →](https://gradwindow.com/?status=upcoming)
 
