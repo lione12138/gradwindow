@@ -2,10 +2,10 @@
   "universities": {
     "university-of-padua": {
       "sourceUrl": "https://www.unipd.it/en/corsi-di-laurea-magistrale",
-      "checkedAt": "2026-12-10T20:14:17.950368+00:00",
-      "itemCount": 127,
+      "checkedAt": "2026-12-11T21:31:20.472522+00:00",
+      "itemCount": 128,
       "applicationOpensAt": null,
-      "catalogHash": "87e1d346bcc75f1b2e8f8c93cd72eeacb9d33a676d8b45ee324bf88cd7da9681",
+      "catalogHash": "9644ccc56967c54c5656627a0ab6c93c8b764f2fd777b64c897b3538139a72eb",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,11 +14,11 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 127,
-      "programmesNeedingReview": 127,
+      "programmesWithoutDeadlines": 128,
+      "programmesNeedingReview": 128,
       "limitationReason": "Padua's official admissions page states that master's programmes have different deadlines and entry requirements. Programme-specific calls remain monitored and no common exact window is inferred. The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-10T20:14:17.950368+00:00",
-      "windowFingerprint": "28820ceb2399c2311140ee5927c76d9d0dae17cfaaa677a33bc534bfe22210a5",
+      "lastSuccessfulAt": "2026-12-11T21:31:20.472522+00:00",
+      "windowFingerprint": "6b66764708d985c10188429b94c50fe1e3e311a293092976aae66cc10d37be23",
       "watchedWindowSourceHash": "73e5fea130c7da45bd45f22e6e9c8e8460b055ae7f87e3866c80da2f0dbbd0b7",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -142,6 +142,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "padua-clinical-developmental-psychology-master-s-degree": {
+          "name": "CLINICAL DEVELOPMENTAL PSYCHOLOGY",
+          "degreeType": "Master's Degree",
+          "faculty": "University of Padua",
+          "department": "University of Padua",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "padua-clinical-dynamic-psychology-master-s-degree": {
           "name": "CLINICAL DYNAMIC PSYCHOLOGY",
           "degreeType": "Master's Degree",
@@ -244,6 +254,16 @@
         },
         "padua-cybersecurity-master-s-degree": {
           "name": "CYBERSECURITY",
+          "degreeType": "Master's Degree",
+          "faculty": "University of Padua",
+          "department": "University of Padua",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "padua-data-analytics-and-decision-support-master-s-degree": {
+          "name": "DATA ANALYTICS AND DECISION SUPPORT",
           "degreeType": "Master's Degree",
           "faculty": "University of Padua",
           "department": "University of Padua",
@@ -982,16 +1002,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "padua-psicologia-clinica-dello-sviluppo-master-s-degree": {
-          "name": "PSICOLOGIA CLINICA DELLO SVILUPPO",
-          "degreeType": "Master's Degree",
-          "faculty": "University of Padua",
-          "department": "University of Padua",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "padua-psicologia-cognitiva-applicata-master-s-degree": {
           "name": "PSICOLOGIA COGNITIVA APPLICATA",
           "degreeType": "Master's Degree",
@@ -1298,8 +1308,8 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 26,
-          "directSuccesses": 26,
+          "requests": 27,
+          "directSuccesses": 27,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

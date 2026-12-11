@@ -2,10 +2,10 @@
   "universities": {
     "university-of-toronto": {
       "sourceUrl": "https://www.sgs.utoronto.ca/programs/",
-      "checkedAt": "2026-12-10T20:19:53.844172+00:00",
+      "checkedAt": "2026-12-11T21:38:25.660820+00:00",
       "itemCount": 153,
       "applicationOpensAt": null,
-      "catalogHash": "6d96b951144d1571cb8ed65c6f41d176cfb6c96ea263ad868afff1e63b8b7a4f",
+      "catalogHash": "a2fbed9d6cfa14f23269dce23d77732dbc01ba100ff1c18ff3c4cff03d4ca346",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -17,7 +17,7 @@
       "programmesWithoutDeadlines": 153,
       "programmesNeedingReview": 153,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-10T20:19:53.844172+00:00",
+      "lastSuccessfulAt": "2026-12-11T21:38:25.660820+00:00",
       "windowFingerprint": "201fc9cc3df3e41919a449665c513f4c99dc2982b6b76949d204f912cca1b3b1",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
@@ -1247,7 +1247,7 @@
           "degreeType": "MSc",
           "faculty": "Pharmacology and Toxicology",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1257,7 +1257,7 @@
           "degreeType": "MScPhm",
           "faculty": "Pharmacy",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1267,7 +1267,7 @@
           "degreeType": "MA",
           "faculty": "Philosophy",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1277,7 +1277,7 @@
           "degreeType": "MScPT",
           "faculty": "Physical Therapy",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1287,7 +1287,7 @@
           "degreeType": "MSc",
           "faculty": "Physics",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1297,7 +1297,7 @@
           "degreeType": "MHSc",
           "faculty": "Physiology",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1307,7 +1307,7 @@
           "degreeType": "MSc",
           "faculty": "Physiology",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1558,29 +1558,21 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "apiPages": 2,
-        "detailPagesFetched": 6,
-        "detailCacheHits": 120,
+        "detailPagesFetched": 0,
+        "detailCacheHits": 126,
         "detailFailures": 0,
         "detailQueue": {
           "eligibleTasks": 126,
-          "attemptedThisRun": 6,
-          "checkedThisRun": 6,
+          "attemptedThisRun": 0,
+          "checkedThisRun": 0,
           "failedThisRun": 0,
-          "deferredThisRun": 120,
+          "deferredThisRun": 126,
           "neverChecked": 0,
           "lastOutcomeCounts": {
             "checked": 126
           }
         },
-        "detailSucceededProgrammeIds": [
-          "toronto-pharmacology-msc",
-          "toronto-pharmacy-mscphm",
-          "toronto-philosophy-ma",
-          "toronto-physical-therapy-mscpt",
-          "toronto-physics-msc",
-          "toronto-physiology-mhsc",
-          "toronto-physiology-msc"
-        ],
+        "detailSucceededProgrammeIds": [],
         "detailFailedProgrammeIds": [],
         "detailUnvisitedProgrammeIds": [
           "toronto-accounting-and-finance-maccfin",
@@ -1705,6 +1697,13 @@
           "toronto-nutritional-sciences-msc",
           "toronto-occupational-therapy-mscot",
           "toronto-pharmaceutical-sciences-msc",
+          "toronto-pharmacology-msc",
+          "toronto-pharmacy-mscphm",
+          "toronto-philosophy-ma",
+          "toronto-physical-therapy-mscpt",
+          "toronto-physics-msc",
+          "toronto-physiology-mhsc",
+          "toronto-physiology-msc",
           "toronto-planning-mscpl",
           "toronto-political-science-ma",
           "toronto-public-health-sciences-mph",
@@ -1731,8 +1730,8 @@
           "toronto-women-and-gender-studies-ma"
         ],
         "transport": {
-          "requests": 8,
-          "directSuccesses": 8,
+          "requests": 2,
+          "directSuccesses": 2,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
