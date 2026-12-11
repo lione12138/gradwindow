@@ -32,6 +32,60 @@ def test_nycu_reads_spring_master_routes_and_one_shared_exact_window() -> None:
     assert rows[-1].windows[0].closes_at == "2026-09-30"
 
 
+def test_nycu_rolls_forward_to_the_latest_guide_and_checks_each_intake() -> None:
+    fall_url = "https://drive.google.com/file/d/fall/view"
+    spring_url = "https://drive.google.com/file/d/spring/view"
+    page = (
+        f'<a href="{spring_url}">Spring 2027 Admission Guidelines for International Degree Students</a>'
+        f'<a href="{fall_url}">Fall 2027 Admission Guidelines for International Degree Students</a>'
+    )
+    cover = "ADMISSION GUIDELINES FOR INTERNATIONAL DEGREE STUDENTS (Fall 2027)"
+    schedule = """
+      Online application system starts December 20, 2026
+      Online application deadline AM11:59, March 15, 2027
+    """
+    matching = """
+      Institute of Biomedical Informatics
+      Intake Degree Program Group Language of Instruction
+      Fall
+      Spring
+      Master's Program
+      Doctoral Program
+      English-taught Program
+      Application Regulations
+    """
+    different_intake = """
+      Institute of Intelligent Systems
+      Intake Degree Program Group Language of Instruction
+      Fall Doctoral Program
+      Spring Master English-taught Program
+      Application Regulations
+    """
+    bachelor = """
+      Institute of Other Programmes
+      Intake Degree Program Group Language of Instruction
+      Fall Bachelor
+      Chinese Program
+      Application Regulations
+    """
+    guide = "\f".join((cover, schedule, matching, different_intake, bachelor))
+    adapter = NYCUAdapter(
+        minimum_expected_programmes=1, pdf_text_fetcher={fall_url: guide}.__getitem__
+    )
+    found = adapter.parse_catalog_from_fetcher(lambda url: page)
+
+    assert [item.id for item in found.programmes] == [
+        "nycu-institute-of-biomedical-informatics-master",
+        "nycu-international-degree-programmes",
+    ]
+    window = found.programmes[-1].windows[0]
+    assert (window.intake, window.opens_at, window.closes_at) == (
+        "Fall 2027",
+        "2026-12-20",
+        "2027-03-15",
+    )
+
+
 def test_cardiff_records_cloudflare_catalogue_limitation() -> None:
     row = CardiffAdapter().parse_catalog("Cardiff University Blogs").programmes[0]
     assert row.id == "cardiff-postgraduate-taught-programmes"
@@ -248,6 +302,7 @@ def test_tu_dresden_reads_master_cards_from_sins_results() -> None:
 
 def _nycu_guide() -> str:
     first = """
+      ADMISSION GUIDELINES FOR INTERNATIONAL DEGREE STUDENTS (Spring 2027)
       Application Procedure
       Online application system starts August 10, 2026
       Online application deadline AM11:59, September 30, 2026
