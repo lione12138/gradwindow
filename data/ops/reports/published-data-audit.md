@@ -1,19 +1,17 @@
 # Published data audit
 
-Generated for 2026-12-10.
+Generated for 2026-12-11.
 
-- Active issues: 676
-- Universities needing review: 9
-- Records quarantined from SEO aggregates: 493
+- Active issues: 673
+- Universities needing review: 8
+- Records quarantined from SEO aggregates: 491
 - Suspicious intake/deadline mappings: 219
-- Published records missing from a healthy current snapshot: 62
-- Published records changed from a healthy current snapshot: 389
+- Published records missing from a healthy current snapshot: 61
+- Published records changed from a healthy current snapshot: 387
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
 
-- `cityu-p12-executive-master-of-business-administration-emba-2026-main-round-domestic-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2026/27, closes 2026-12-10) — correct-published-record-review
-- `cityu-p12-executive-master-of-business-administration-emba-2026-main-round-international-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2026/27, closes 2026-12-10) — correct-published-record-review
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-2-803f88fb` — **published-record-missing-from-snapshot** (imperial-college-london, October 2026, closes 2027-01-06) — retire-or-correct-review
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-2-803f88fb` — **suspicious-intake-window** (imperial-college-london, October 2026, closes 2027-01-06) — correct-intake-or-document-flexible-entry
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-3-fad24373` — **published-record-missing-from-snapshot** (imperial-college-london, October 2026, closes 2027-03-10) — retire-or-correct-review
@@ -668,7 +666,6 @@ Generated for 2026-12-10.
 - `polyu-vision-science-and-innovation-msc-2027-main-round-domestic-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2027-03-05) — retire-or-correct-review
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-social-justice-and-community-action-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
