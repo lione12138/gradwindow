@@ -28,6 +28,15 @@ CAMBRIDGE_DETAIL = """
 </body></html>
 """
 
+CAMBRIDGE_NEXT_CYCLE_DETAIL = """
+<html><body>
+  <h1>MPhil in Digital Humanities</h1>
+  <div>Applications open Sep. 3, 2025 Application deadline Jan. 7, 2026 Course starts Oct. 1, 2026</div>
+  <div>Applications open Sep. 9, 2026 Application deadline Jan. 6, 2027 Course starts Oct. 1, 2027</div>
+  <div>Applications open Sep. 8, 2027 Application deadline Jan. 5, 2028 Course starts Oct. 1, 2028</div>
+</body></html>
+"""
+
 CAMBRIDGE_MULTI_INTAKE_DETAIL = """
 <html><body>
   <h1>MPhil in Medical Science (Medicine)</h1>
@@ -161,6 +170,57 @@ def test_cambridge_adapter_extracts_all_target_academic_year_intakes() -> None:
         "2026-10-01",
         "2027-01-14",
     ]
+
+
+def test_cambridge_adapter_uses_the_academic_year_announced_by_the_catalogue() -> None:
+    catalogue = CAMBRIDGE_HTML.replace(
+        "<body><table>", "<body><p>Applications are open for 2027/28.</p><table>"
+    ).replace("Advanced Chemical Engineering", "Digital Humanities")
+
+    def fetcher(url: str) -> str:
+        if url == CambridgeAdapter.catalog_url:
+            return catalogue
+        return CAMBRIDGE_NEXT_CYCLE_DETAIL
+
+    catalog = CambridgeAdapter(
+        minimum_expected_programmes=1
+    ).parse_catalog_from_fetcher(fetcher)
+
+    programme = catalog.programmes[0]
+    assert programme.id == "cambridge-digital-humanities-mphil"
+    assert [
+        (window.intake, window.opens_at, window.closes_at)
+        for window in programme.windows
+    ] == [("Michaelmas 2027", "2026-09-09", "2027-01-06")]
+
+
+def test_cambridge_adapter_uses_course_page_cycle_for_a_lent_mst() -> None:
+    catalogue = CAMBRIDGE_HTML.replace(
+        "Advanced Chemical Engineering - Closed this cycle</a> MPhil",
+        "Writing for Performance (EdX)</a> MSt",
+    )
+    detail = """
+    <h1>MSt in Writing for Performance (EdX)</h1>
+    <div>Applications open Sep. 9, 2026 Application deadline Mar. 24, 2027 Course starts Jan. 5, 2028</div>
+    <div>Applications open Sep. 8, 2027 Application deadline Mar. 23, 2028 Course starts Jan. 5, 2029</div>
+    <p>These deadlines apply to applications for courses starting in Michaelmas 2027, Lent 2028 and Easter 2028.</p>
+    """
+
+    def fetcher(url: str) -> str:
+        if url == CambridgeAdapter.catalog_url:
+            return catalogue
+        return detail
+
+    catalog = CambridgeAdapter(
+        minimum_expected_programmes=1
+    ).parse_catalog_from_fetcher(fetcher)
+
+    programme = catalog.programmes[0]
+    assert programme.degree_type == "MSt"
+    assert [
+        (window.intake, window.opens_at, window.closes_at)
+        for window in programme.windows
+    ] == [("Lent 2028", "2026-09-09", "2027-03-24")]
 
 
 def test_cambridge_adapter_uses_official_apply_subpage_after_course_page_403() -> None:
