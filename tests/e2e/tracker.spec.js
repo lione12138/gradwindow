@@ -1,21 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { uclWindowRows } from "./ucl-windows.fixture.js";
 
-async function openTracker(page) {
+async function openTracker(page, path = "/") {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
     route.abort(),
   );
-  await page.goto("/");
+  await page.goto(path);
   await expect(page.locator("#results-school-count")).toHaveAttribute(
     "data-count",
     /\d+/,
   );
-}
-
-async function firstWindowFavorite(page) {
-  const favorite = page.locator(".favorite-button[data-favorite-key]").first();
-  await expect(favorite).toBeVisible();
-  return favorite;
 }
 
 async function overrideSchoolWindows(page, schoolId, updateRow, fixtureRows) {
@@ -62,6 +56,32 @@ async function overrideUclWindows(page, updateRow) {
     updateRow,
     uclWindowRows,
   );
+}
+
+async function firstVerifiedUclWindow(page) {
+  const group = page.locator(
+    '[data-group-key="open:official:university:ucl-university-college-london"]',
+  );
+  await expect(group).toBeVisible();
+  if ((await group.getAttribute("data-group-state")) === "collapsed") {
+    await group.locator(".university-group-toggle").click();
+  }
+  const row = page
+    .locator(
+      '[data-provenance="official"] [data-university-group="ucl-university-college-london"]',
+    )
+    .first();
+  await expect(row).toBeVisible();
+  return row;
+}
+
+async function openVerifiedUclWindow(page) {
+  await page.clock.setFixedTime(new Date("2026-10-26T12:00:00Z"));
+  await overrideUclWindows(page, (row, trustIndex) => {
+    row[18] = trustIndex("current");
+  });
+  await openTracker(page, "/?university=ucl-university-college-london");
+  return firstVerifiedUclWindow(page);
 }
 
 test("deadline-only facts remain visible alongside a school's full windows", async ({
@@ -725,20 +745,14 @@ test("master's country filter follows region and works across rankings and views
 test("favorite and calendar share one column with equal widths", async ({
   page,
 }) => {
-  await openTracker(page);
-  const actions = page
-    .locator(".application-actions")
-    .filter({ has: page.locator(".calendar-menu") })
-    .first();
+  const row = await openVerifiedUclWindow(page);
+  const actions = row.locator(".application-actions");
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const favorite = actions.locator(".favorite-button");
     const calendar = actions.locator(".calendar-menu-trigger");
-    const deadline = actions.locator("xpath=ancestor::tr").locator("td").nth(5);
-    const programme = actions
-      .locator("xpath=ancestor::tr")
-      .locator("td")
-      .nth(2);
+    const deadline = row.locator("td").nth(5);
+    const programme = row.locator("td").nth(2);
     await expect(programme.locator(".application-action-summary")).toHaveText(
       "Verified exact dates",
     );
@@ -825,8 +839,8 @@ test("advanced date filters are progressive and shareable", async ({
 });
 
 test("saving a deadline updates the saved workflow", async ({ page }) => {
-  await openTracker(page);
-  const favorite = await firstWindowFavorite(page);
+  const row = await openVerifiedUclWindow(page);
+  const favorite = row.locator(".favorite-button");
 
   await favorite.click();
 
@@ -846,16 +860,13 @@ test("saving a deadline updates the saved workflow", async ({ page }) => {
 });
 
 test("saved deadlines survive a page reload", async ({ page }) => {
-  await openTracker(page);
-  const favorite = await firstWindowFavorite(page);
+  const row = await openVerifiedUclWindow(page);
+  const favorite = row.locator(".favorite-button");
   const key = await favorite.getAttribute("data-favorite-key");
   await favorite.click();
 
   await page.reload();
-  await expect(page.locator("#results-school-count")).toHaveAttribute(
-    "data-count",
-    /\d+/,
-  );
+  await firstVerifiedUclWindow(page);
 
   const restored = page.locator(`.favorite-button[data-favorite-key="${key}"]`);
   await expect(restored).toHaveAttribute("aria-pressed", "true");
@@ -863,11 +874,7 @@ test("saved deadlines survive a page reload", async ({ page }) => {
 });
 
 test("a deadline row opens and closes the detail drawer", async ({ page }) => {
-  await openTracker(page);
-  const row = page
-    .locator(".window-card-row:not(.university-group-parent)")
-    .first();
-  await expect(row).toBeVisible();
+  const row = await openVerifiedUclWindow(page);
 
   await row.locator("td").nth(3).click();
 

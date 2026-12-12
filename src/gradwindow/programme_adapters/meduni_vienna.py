@@ -301,7 +301,7 @@ def _general_admission_period_fingerprint_text(html: str) -> str:
 
 def _molecular_precision_medicine_window(html: str) -> DiscoveredWindow | None:
     text = _page_text(html)
-    if "start in winter semester" not in text.casefold():
+    if re.search(r"\bstart\s+(?:in\s+)?winter semester\b", text, re.I) is None:
         return None
     application_section = _precision_application_section(html)
     match = re.search(
