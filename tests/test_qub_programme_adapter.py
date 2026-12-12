@@ -80,6 +80,53 @@ def test_qub_filters_postgraduate_certificates() -> None:
     assert all(programme.degree_type != "PgCert" for programme in catalog.programmes)
 
 
+@pytest.mark.parametrize("start_date", ["January 2027", "January 2026"])
+def test_qub_uses_official_course_detail_for_january_only_route(
+    start_date: str,
+) -> None:
+    detail_url = (
+        "https://www.qub.ac.uk/courses/postgraduate-taught/2026/"
+        "data-science-artificial-intelligence-ai-msc-jan/"
+    )
+    catalogue = """
+    <ul class="course-listing"><li><h4><a href="/courses/postgraduate-taught/law-llm/">
+      Law <span>LLM</span>
+    </a></h4></li></ul>
+    """
+    january = f"""
+    <h2>January 2027</h2><table>
+      <tr><td>LLM Law</td><td>Apply now</td></tr>
+      <tr><td><a href="{detail_url}">MSc Data Science and Artificial Intelligence</a></td>
+        <td>Apply now</td></tr>
+    </table>
+    """
+    detail = f"""
+    <div><div><span>MSc</span> | <span>Postgraduate Taught</span></div>
+      <h1>Data Science and Artificial Intelligence (AI)</h1>
+    </div>
+    <dl><dt>Start date</dt><dd>{start_date}</dd></dl>
+    """
+    pages = {
+        CATALOG_URL: catalogue,
+        JANUARY_PROGRAMMES_URL: january,
+        detail_url: detail,
+    }
+    adapter = QUBAdapter(minimum_expected_programmes=2, minimum_expected_january=2)
+
+    if start_date != "January 2027":
+        with pytest.raises(ValueError, match="did not confirm January 2027"):
+            adapter.parse_catalog_from_fetcher(pages.__getitem__)
+        return
+
+    catalog = adapter.parse_catalog_from_fetcher(pages.__getitem__)
+    programme = catalog.programmes[0]
+    assert programme.id == "qub-data-science-and-artificial-intelligence-ai-msc"
+    assert programme.source_url == detail_url
+    assert programme.available_intakes == ["January 2027"]
+    assert programme.application_status == "open"
+    assert programme.windows == []
+
+
 def test_qub_rejects_a_truncated_master_catalogue() -> None:
     with pytest.raises(ValueError, match="contained 3 master's programmes"):
         QUBAdapter(
