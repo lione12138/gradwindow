@@ -2,10 +2,10 @@
   "universities": {
     "university-of-british-columbia": {
       "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs",
-      "checkedAt": "2026-12-10T20:22:50.132357+00:00",
+      "checkedAt": "2026-12-12T20:46:11.294780+00:00",
       "itemCount": 227,
       "applicationOpensAt": null,
-      "catalogHash": "1c4c1f1acad72bdadeef85b36afb4f158150b1984415b2a58efc47b45cbe4a93",
+      "catalogHash": "08340a31b01779854c303c873e109ba55bda00b3c3a3b0d583c560ad57bd56f2",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
@@ -74,8 +74,8 @@
       "programmesWithoutDeadlines": 99,
       "programmesNeedingReview": 99,
       "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 99 programme(s) expose no parsed deadline.",
-      "lastSuccessfulAt": "2026-12-10T20:22:50.132357+00:00",
-      "windowFingerprint": "3fd5a24f6937e4fde1ee69535df17361c1bc67180c861c42e380103db3c2ac8d",
+      "lastSuccessfulAt": "2026-12-12T20:46:11.294780+00:00",
+      "windowFingerprint": "ad5f2ab961b243dd2564930a295b445cc2c22c1582c5611118e74e4a7b5c2d37",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -415,7 +415,7 @@
           "faculty": "Faculty of Arts",
           "department": "Economics",
           "parseStatus": "parsed",
-          "deadlineHash": "5fc4684f2086a770da830efc506b6f31eb8911e1c00448cf6bdac0f00b0e797b",
+          "deadlineHash": "42425860ae05fdbc39444af1bc9df3e4f64ec1de7858d734ec978d663fde54a8",
           "windowCount": 2,
           "latestClosesAt": "2027-12-31"
         },
@@ -1154,10 +1154,10 @@
           "degreeType": "MEng",
           "faculty": "Faculty of Applied Science",
           "department": "Electrical and Computer Engineering",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "de37739fcf1a940d2257fea9d45489664af58b9d3b2672a22779fec5694b1224",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-12"
         },
         "ubc-master-of-engineering-in-geological-engineering-meng": {
           "name": "Master of Engineering in Geological Engineering (MEng)",
@@ -1614,10 +1614,10 @@
           "degreeType": "MMUS",
           "faculty": "Faculty of Arts",
           "department": "Opera",
-          "parseStatus": "parsed",
-          "deadlineHash": "7f6a07b2c6757b90672e5d6560bf928dfd46db26ecde2d3bc63e4528ce377d4a",
-          "windowCount": 1,
-          "latestClosesAt": "2026-12-01"
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "ubc-master-of-music-in-orchestral-instruments-mmus": {
           "name": "Master of Music in Orchestral Instruments (MMUS)",
@@ -2715,7 +2715,7 @@
           "programmeId": "ubc-master-of-arts-in-economics-ma",
           "intake": "September 2027",
           "opensAt": "2026-10-15",
-          "closesAt": "2026-12-31",
+          "closesAt": "2027-01-04",
           "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-economics",
           "opensAtBasis": null
         },
@@ -3023,6 +3023,14 @@
           "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-educational-technology",
           "opensAtBasis": null
         },
+        "ubc-master-of-engineering-in-electrical-and-computer-engineering-meng::September 2027::Application deadline::all": {
+          "programmeId": "ubc-master-of-engineering-in-electrical-and-computer-engineering-meng",
+          "intake": "September 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2026-12-12",
+          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-electrical-computer-engineering",
+          "opensAtBasis": null
+        },
         "ubc-master-of-fine-arts-in-creative-writing-and-theatre-mfa::September 2027::Application deadline::all": {
           "programmeId": "ubc-master-of-fine-arts-in-creative-writing-and-theatre-mfa",
           "intake": "September 2027",
@@ -3173,14 +3181,6 @@
           "opensAt": "2026-09-02",
           "closesAt": "2027-01-15",
           "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-library-information-studies",
-          "opensAtBasis": null
-        },
-        "ubc-master-of-music-in-opera-mmus::September 2027::Application deadline::all": {
-          "programmeId": "ubc-master-of-music-in-opera-mmus",
-          "intake": "September 2027",
-          "opensAt": "2026-09-01",
-          "closesAt": "2026-12-01",
-          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-music-opera",
           "opensAtBasis": null
         },
         "ubc-master-of-music-in-piano-mmus::September 2027::Application deadline::all": {
@@ -4221,7 +4221,7 @@
           "programmeId": "ubc-master-of-arts-in-economics-ma",
           "intake": "September 2027",
           "opensAt": "2026-10-15",
-          "closesAt": "2026-12-31",
+          "closesAt": "2027-01-04",
           "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-economics",
           "opensAtBasis": null
         },
@@ -4529,6 +4529,14 @@
           "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-educational-technology",
           "opensAtBasis": null
         },
+        "ubc-master-of-engineering-in-electrical-and-computer-engineering-meng::September 2027::Application deadline::all": {
+          "programmeId": "ubc-master-of-engineering-in-electrical-and-computer-engineering-meng",
+          "intake": "September 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2026-12-12",
+          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-electrical-computer-engineering",
+          "opensAtBasis": null
+        },
         "ubc-master-of-fine-arts-in-creative-writing-and-theatre-mfa::September 2027::Application deadline::all": {
           "programmeId": "ubc-master-of-fine-arts-in-creative-writing-and-theatre-mfa",
           "intake": "September 2027",
@@ -4679,14 +4687,6 @@
           "opensAt": "2026-09-02",
           "closesAt": "2027-01-15",
           "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-library-information-studies",
-          "opensAtBasis": null
-        },
-        "ubc-master-of-music-in-opera-mmus::September 2027::Application deadline::all": {
-          "programmeId": "ubc-master-of-music-in-opera-mmus",
-          "intake": "September 2027",
-          "opensAt": "2026-09-01",
-          "closesAt": "2026-12-01",
-          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-music-opera",
           "opensAtBasis": null
         },
         "ubc-master-of-music-in-piano-mmus::September 2027::Application deadline::all": {

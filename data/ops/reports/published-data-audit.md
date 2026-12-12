@@ -1,6 +1,6 @@
 # Published data audit
 
-Generated for 2026-12-11.
+Generated for 2026-12-12.
 
 - Active issues: 673
 - Universities needing review: 8
