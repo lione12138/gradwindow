@@ -234,6 +234,142 @@ def test_fudan_adapter_applies_the_official_two_phase_2026_policy() -> None:
     assert "2025-10-13 to 2025-12-12" in programme.deadline_text
 
 
+def test_fudan_reads_the_numbered_2027_pdf_catalogues_and_limits_shared_dates() -> None:
+    english_catalogue = "https://iso.fudan.edu.cn/isoenglish/english-2027/page.htm"
+    chinese_catalogue = "https://iso.fudan.edu.cn/chinese-2027/page.htm"
+    english_pdf = "https://iso.fudan.edu.cn/files/english-2027.pdf"
+    chinese_pdf = "https://iso.fudan.edu.cn/files/chinese-2027.pdf"
+    pages = {
+        GRADUATE_LIST_URL: (
+            f'<a href="{english_catalogue}" title="Fudan University 2027 English-taught Master Programs">Catalogue</a>'
+            f'<a href="{ADMISSIONS_PAGE_URL}" title="Fudan University 2027 Postgraduate Admission Information for English-taught Programs">Guide</a>'
+        ),
+        CHINESE_CATALOG_LIST_URL: (
+            f'<a href="{chinese_catalogue}" title="复旦大学2027年外国留学生中文授课硕士研究生招生专业目录">目录</a>'
+            f'<a href="{CHINESE_ADMISSIONS_PAGE_URL}" title="复旦大学2027年外国留学生研究生中文授课项目招生简章">简章</a>'
+        ),
+        english_catalogue: f'<div class="wp_pdf_player" pdfsrc="{english_pdf}" sudyfile-attr="Fudan University 2027 English-taught Master Programs.pdf"></div>',
+        chinese_catalogue: f'<div class="wp_pdf_player" pdfsrc="{chinese_pdf}" sudyfile-attr="复旦大学2027年外国留学生中文授课硕士研究生招生专业目录.pdf"></div>',
+        ADMISSIONS_PAGE_URL: ADMISSIONS_ARTICLE.replace(
+            "2026 Admission Information on English-taught Postgraduate Programs at Fudan University.pdf",
+            "3-2027 Postgraduate Admission Information for English-taught Programs.pdf",
+        ),
+        CHINESE_ADMISSIONS_PAGE_URL: CHINESE_ADMISSIONS_ARTICLE.replace(
+            "2026年", "2027年"
+        ),
+        ADMISSIONS_PDF_URL: (
+            "Application Rounds Round 1: November 5, 2026 – December 10, 2026 "
+            "Round 2: March 1, 2027 – March 31, 2027"
+        ),
+        CHINESE_ADMISSIONS_PDF_URL: (
+            "三、申请时间 第一阶段：2026 年 11 月 5 日—2026 年 12 月 10 日 "
+            "第二阶段：2027 年 3 月 1 日—2027 年 3 月 31 日"
+        ),
+    }
+    tables = {
+        english_pdf: (
+            "Fudan University\n2027 English-taught Master Programs",
+            [
+                [
+                    "1",
+                    "Department of History",
+                    "Chinese History",
+                    "Chinese History and Culture",
+                    "2 years",
+                    None,
+                    None,
+                ],
+                [
+                    "2",
+                    "School of Management",
+                    "Business Administration",
+                    "Fudan IMBA Program",
+                    "2 years",
+                    None,
+                    None,
+                ],
+                [
+                    "3",
+                    "Department of Environmental Science and Engineering",
+                    "Environmental Science and Engineering",
+                    "Global Change",
+                    "3 years",
+                    None,
+                    None,
+                ],
+                ["4", None, None, "Environmental Chemistry", None, None, None],
+                [
+                    "5",
+                    "School of Journalism",
+                    "(Double Degree) Journalism and Communication Studies",
+                    "Double Degree Program in Communication - Global Media and Communications (LSE/Sciences Po)",
+                    "2 years",
+                    None,
+                    None,
+                ],
+            ],
+        ),
+        chinese_pdf: (
+            "复旦大学2027年外国留学生中文授课硕士研究生招生专业目录",
+            [
+                [
+                    "1",
+                    "数学科学学\n院",
+                    "（学术学位）数学",
+                    "（全日制）基础数学",
+                    "3年",
+                ],
+                ["2", None, None, "（全日制）应用数学", None],
+                [
+                    "3",
+                    "大数据学院",
+                    "（专业学位）应用统计",
+                    "（全日制）数据科学",
+                    "2年",
+                ],
+            ],
+        ),
+    }
+    adapter = FudanAdapter(
+        minimum_expected_english_programmes=3,
+        minimum_expected_pdf_rows=(5, 3),
+        minimum_expected_chinese_pdf_programmes=2,
+        pdf_table_fetcher=tables.__getitem__,
+    )
+
+    found = adapter.parse_catalog_from_fetcher(pages.__getitem__)
+
+    assert len(found.programmes) == 7
+    by_name = {item.name: item for item in found.programmes}
+    maths = by_name["数学（中文授课）"]
+    assert maths.faculty == "数学科学学院"
+    assert maths.id in {
+        item.id
+        for item in _adapter()
+        .parse_catalog_from_fetcher(_pages().__getitem__)
+        .programmes
+    }
+    assert [(w.intake, w.opens_at, w.closes_at) for w in maths.windows] == [
+        ("Autumn 2027", "2026-11-05", "2026-12-10"),
+        ("Autumn 2027", "2027-03-01", "2027-03-31"),
+    ]
+    assert all(
+        not programme.windows
+        for programme in found.programmes
+        if programme is not maths
+    )
+    ids = {item.id for item in found.programmes}
+    assert {
+        "fudan-master-program-of-chinese-history-and-culture",
+        "fudan-fudan-lse-double-degree-program-in-global-media-and-communications",
+        "fudan-fudan-sciences-po-double-degree-program-in-communication-and-media",
+    } <= ids
+
+    tables[english_pdf][1].pop(2)
+    with pytest.raises(ValueError, match="numbered rows"):
+        adapter.parse_catalog_from_fetcher(pages.__getitem__)
+
+
 def test_fudan_adapter_parses_and_deduplicates_chinese_taught_xlsx() -> None:
     pages = _pages()
     catalog = _adapter().parse_catalog_from_fetcher(lambda url: pages[url])
@@ -289,7 +425,7 @@ def test_fudan_adapter_uses_current_official_iso_sources() -> None:
         "https://iso.fudan.edu.cn/isoenglish/EnglishwTaughtProgram/list.htm"
     )
     assert GRADUATE_LIST_URL == "https://iso.fudan.edu.cn/isoenglish/51328/list.htm"
-    assert CHINESE_CATALOG_LIST_URL == "https://iso.fudan.edu.cn/16063/list.htm"
+    assert CHINESE_CATALOG_LIST_URL == "https://iso.fudan.edu.cn/51270/list.htm"
     assert catalog_page_url(3) == (
         "https://iso.fudan.edu.cn/isoenglish/EnglishwTaughtProgram/list3.htm"
     )
