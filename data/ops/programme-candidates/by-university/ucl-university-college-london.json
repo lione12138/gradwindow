@@ -901,7 +901,7 @@
       "type": "new-programme",
       "status": "pending",
       "universityId": "ucl-university-college-london",
-      "detectedAt": "2026-10-11T08:59:43.629766+00:00",
+      "detectedAt": "2026-12-12T20:47:28.609373+00:00",
       "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-mres",
       "programme": {
         "id": "ucl-economics-mres",
@@ -909,20 +909,32 @@
         "name": "Economics MRes",
         "degreeType": "MRes",
         "faculty": "Faculty of Social and Historical Sciences",
-        "applicationUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-mres",
+        "applicationUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-mres#apply",
         "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-mres",
         "availableIntakes": [
           "September 2027"
         ]
       },
-      "windows": [],
-      "parseStatus": "no-deadline",
-      "reviewReason": "No application deadline was parsed.",
-      "evidenceExcerpt": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
+      "windows": [
+        {
+          "intake": "September 2027",
+          "round": "Application period",
+          "applicantCategories": [
+            "all"
+          ],
+          "opensAt": "2026-10-19",
+          "opensAtBasis": "official",
+          "closesAt": "2027-01-13",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-mres"
+        }
+      ],
+      "parseStatus": "parsed",
+      "reviewReason": "Review the automatically discovered programme and application rounds.",
+      "evidenceExcerpt": "All applicants 19 Oct 2026 - 13 Jan 2027 Applications close at 5pm UK time | All applicants 19 Oct 2026 - 13 Jan 2027 Applications close at 5pm UK time",
       "discoveryEvidence": {
-        "retrievalMethod": "official-current-graduate-directory-html",
+        "retrievalMethod": "official-course-detail-html",
         "evidenceQuality": "official-full-text",
-        "documentHash": null
+        "documentHash": "f1615a34463565060d6eb631906262c2c7177bd6f29a8aa7607d9b132274f3cc"
       }
     },
     {
