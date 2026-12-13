@@ -1,12 +1,12 @@
 # Published data audit
 
-Generated for 2026-12-12.
+Generated for 2026-12-13.
 
-- Active issues: 673
+- Active issues: 674
 - Universities needing review: 8
 - Records quarantined from SEO aggregates: 491
 - Suspicious intake/deadline mappings: 219
-- Published records missing from a healthy current snapshot: 61
+- Published records missing from a healthy current snapshot: 62
 - Published records changed from a healthy current snapshot: 387
 - Published records with source URL-only changes: 6
 
@@ -665,6 +665,7 @@ Generated for 2026-12-12.
 - `polyu-urban-informatics-and-smart-cities-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-domestic-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
+- `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2027-02-01) — retire-or-correct-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
