@@ -1,30 +1,33 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from datetime import datetime
-from io import BytesIO
+from datetime import date, datetime
 
-import pdfplumber
-from bs4 import BeautifulSoup
-from pypdf import PdfReader
+from bs4 import BeautifulSoup, Tag
 
-from ..http_client import DEFAULT_USER_AGENT, fetch_page
 from .base import DiscoveredCatalog, DiscoveredProgramme, DiscoveredWindow, Fetcher
 from .official_catalog import normalise, slug
 
-CATALOG_URL = "https://isc.bit.edu.cn/docs/2025-11/b59c4c1d2b41494f9e2edc2c0993742b.pdf"
 GUIDE_URL = "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm"
+CATALOG_URL = GUIDE_URL
 APPLICATION_URL = "http://apply.isc.bit.edu.cn/"
-
-_WINDOW_RE = re.compile(
-    r"Application Period:\s*"
-    r"(?P<open_month>[A-Z][a-z]+)\s+(?P<open_day>\d{1,2})\s*(?:st|nd|rd|th)?\s*,\s*"
-    r"(?P<open_year>20\d{2})\s+to\s+"
-    r"(?P<close_month>[A-Z][a-z]+)\s+(?P<close_day>\d{1,2})\s*(?:st|nd|rd|th)?\s*,\s*"
-    r"(?P<close_year>20\d{2})",
-    re.IGNORECASE,
+_ADMISSION_YEAR = re.compile(
+    r"(20\d{2}) International Students Admission Book Graduate Programs"
+)
+_CATALOGUE_TITLE = re.compile(r"(20\d{2}) Graduate Programs for International Students")
+_CAMPUSES = {"School": "Beijing Campus", "Domain": "Zhuhai Campus"}
+_LANGUAGES = {
+    "CH": "Chinese-taught",
+    "EN": "English-taught",
+    "CH/EN": "Chinese and English",
+}
+_DATE = r"([A-Z][a-z]+\s+\d{1,2})\s*(?:st|nd|rd|th)?\s*,\s*(20\d{2})"
+_PERIOD = rf"{_DATE}\s+to\s+{_DATE}"
+_APPLICATION = re.compile(rf"Application Period:\s*{_PERIOD}", re.I)
+_SCHOLARSHIP = re.compile(
+    rf"{_PERIOD}\s*\(For CSC applicants,\s*(first|second) round\)", re.I
 )
 
 
@@ -36,15 +39,23 @@ class GuidePayload:
 GuideFetcher = Callable[[str], GuidePayload]
 
 
+@dataclass(frozen=True, slots=True)
+class _Offering:
+    campus: str
+    name: str
+    school: str
+    language: str = ""
+
+
 class BITAdapter:
     university_id = "beijing-institute-of-technology"
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "Varies by programme"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
-    window_watch_urls = (CATALOG_URL, GUIDE_URL)
-    retrieval_method = "official-international-admission-book-pdf"
+    window_watch_urls = (GUIDE_URL,)
+    retrieval_method = "official-international-graduate-admission-guide"
     known_programme_window_scope_type = "programme-group"
     known_programme_window_scope_id = "bit-international-graduate-admissions"
 
@@ -56,10 +67,24 @@ class BITAdapter:
     ) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
         self.maximum_expected_programmes = maximum_expected_programmes
-        self.guide_fetcher = guide_fetcher or _fetch_guide
+        self.guide_fetcher = guide_fetcher
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        programmes = _programmes(self.guide_fetcher(CATALOG_URL).entries)
+        soup = BeautifulSoup(fetcher(GUIDE_URL), "html.parser")
+        text = normalise(soup.get_text(" ", strip=True))
+        windows = _application_windows(text)
+        year = int(windows[0].closes_at[:4])
+        if self.guide_fetcher is not None:
+            # Older callers can still supply a separately decoded admission book.
+            offerings = [
+                _Offering(campus, name, campus)
+                for campus, name in self.guide_fetcher(CATALOG_URL).entries
+            ]
+        else:
+            if set(_ADMISSION_YEAR.findall(text)) != {str(year)}:
+                raise ValueError("BIT admission guide and application years differ")
+            offerings = _catalogue_offerings(soup, year)
+        programmes = _programmes(offerings, year)
         if not (
             self.minimum_expected_programmes
             <= len(programmes)
@@ -70,143 +95,191 @@ class BITAdapter:
                 f"programmes; expected {self.minimum_expected_programmes}-"
                 f"{self.maximum_expected_programmes}"
             )
-        opens_at, closes_at = _application_window(fetcher(GUIDE_URL))
         programmes.append(
             DiscoveredProgramme(
-                id="bit-international-graduate-admissions",
+                id=self.known_programme_window_scope_id,
                 name="International graduate admissions",
                 degree_type="Master/Doctoral",
                 faculty="Office of International Students",
                 department="Office of International Students",
                 source_url=GUIDE_URL,
                 application_url=APPLICATION_URL,
-                windows=[
-                    DiscoveredWindow(
-                        round="International graduate admissions",
-                        applicant_categories=["international-students"],
-                        opens_at=opens_at,
-                        closes_at=closes_at,
-                        intake=self.intake,
-                        source_url=GUIDE_URL,
-                        opens_at_basis="official",
-                    )
-                ],
+                windows=windows,
                 deadline_text=(
-                    "BIT's official 2026 graduate admission page publishes this "
-                    "exact programme-group application period."
+                    f"BIT's official {year} graduate guide lists the general "
+                    "application period for international students. University "
+                    "Program (Type B) dates apply only to CSC applicants. Campus "
+                    "scholarships have separate requirements and deadlines."
                 ),
                 parse_status="parsed",
                 retrieval_method=self.retrieval_method,
                 evidence_quality="official-full-text",
             )
         )
-        return DiscoveredCatalog(application_opens_at=opens_at, programmes=programmes)
-
-
-def _programmes(
-    entries: tuple[tuple[str, str], ...],
-) -> list[DiscoveredProgramme]:
-    programmes: dict[str, DiscoveredProgramme] = {}
-    for campus, raw_name in entries:
-        name = normalise(raw_name)
-        faculty = normalise(campus)
-        if not name or not faculty:
-            continue
-        programme_id = f"bit-{slug(faculty)}-{slug(name)}-master"
-        programmes[programme_id] = DiscoveredProgramme(
-            id=programme_id,
-            name=name,
-            degree_type="Master",
-            faculty=faculty,
-            department=faculty,
-            source_url=CATALOG_URL,
-            application_url=APPLICATION_URL,
-            windows=[],
-            deadline_text=(
-                "Programme is listed in BIT's official 2026 international "
-                "admission book. Its shared exact application period is "
-                "represented once at programme-group scope."
-            ),
-            parse_status="no-deadline",
-            retrieval_method="official-international-admission-book-pdf",
-            evidence_quality="official-full-text",
+        return DiscoveredCatalog(
+            application_opens_at=windows[0].opens_at, programmes=programmes
         )
-    return sorted(
-        programmes.values(),
-        key=lambda item: (item.faculty.casefold(), item.name.casefold()),
-    )
 
 
-def _application_window(html: str) -> tuple[str, str]:
-    text = normalise(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
-    match = _WINDOW_RE.search(text)
-    if match is None:
-        raise ValueError("BIT guide did not expose its exact application period")
-    return _date(match, "open"), _date(match, "close")
-
-
-def _date(match: re.Match[str], prefix: str) -> str:
-    value = (
-        f"{match.group(f'{prefix}_month')} {match.group(f'{prefix}_day')} "
-        f"{match.group(f'{prefix}_year')}"
-    )
-    return datetime.strptime(value, "%B %d %Y").date().isoformat()
-
-
-def _fetch_guide(url: str) -> GuidePayload:
-    page = fetch_page(
-        url,
-        user_agent=DEFAULT_USER_AGENT,
-        timeout=90,
-        max_bytes=8_000_000,
-        accept="application/pdf,application/octet-stream,*/*;q=0.8",
-    )
-    if page.truncated or not page.raw_bytes.startswith(b"%PDF"):
-        raise ValueError("BIT admission book did not return a bounded PDF")
-
-    entries: list[tuple[str, str]] = []
-    with pdfplumber.open(BytesIO(page.raw_bytes)) as pdf:
-        beijing_first = pdf.pages[12].extract_tables()
-        if not beijing_first:
-            raise ValueError("BIT admission book lacked its first programme table")
-        for row in beijing_first[0]:
-            if len(row) < 3:
+def _catalogue_offerings(soup: BeautifulSoup, year: int) -> list[_Offering]:
+    offerings = []
+    campuses = set()
+    for table in soup.select("table"):
+        rows = table.select("tr")
+        if not rows:
+            continue
+        headers = [
+            normalise(cell.get_text(" ", strip=True))
+            for cell in rows[0].select("th,td")
+        ]
+        if len(headers) != 4 or headers[0] not in _CAMPUSES:
+            continue
+        if (
+            headers[1] != "Major"
+            or headers[2].replace(" ", "") != "Master/Ph.D."
+            or headers[3] != "Language"
+        ):
+            raise ValueError("BIT graduate table has unexpected columns")
+        campus = _CAMPUSES[headers[0]]
+        captions = [
+            normalise(node.get_text(" ", strip=True))
+            for node in table.find_all_previous("p", limit=2)
+        ]
+        if len(captions) != 2 or captions[0] != f"({campus})" or campus in campuses:
+            raise ValueError("BIT graduate table has an invalid or duplicate campus")
+        title = _CATALOGUE_TITLE.fullmatch(captions[1])
+        if not title or int(title[1]) != year:
+            raise ValueError("BIT campus catalogue year does not match its guide")
+        for school, name, degree, language in _table_rows(rows[1:]):
+            if degree == "Ph.D.":
                 continue
-            name = normalise(row[1] or "")
-            degree = normalise(row[2] or "")
-            if name and name != "Major" and degree != "Ph.D.":
-                entries.append(("Beijing Campus", name))
-
-        beijing_second = pdf.pages[13].extract_tables()
-        if not beijing_second:
-            raise ValueError("BIT admission book lacked its second programme table")
-        for row in beijing_second[0]:
-            if len(row) < 3:
-                continue
-            name = normalise(row[2] or "")
-            if name and name != "Major":
-                entries.append(("Beijing Campus", name))
-
-    reader = PdfReader(BytesIO(page.raw_bytes))
-    page_fourteen = reader.pages[13].extract_text() or ""
-    if "Design" in {normalise(line) for line in page_fourteen.splitlines()}:
-        entries.append(("Beijing Campus", "Design"))
-    entries.extend(_zhuhai_entries(reader.pages[14].extract_text() or ""))
-    return GuidePayload(entries=tuple(entries))
+            if degree not in {"Master", "Master Ph.D."} or language not in _LANGUAGES:
+                raise ValueError(
+                    f"BIT graduate table has ambiguous degree or language for {name}"
+                )
+            campuses.add(campus)
+            offerings.append(_Offering(campus, name, school, _LANGUAGES[language]))
+    if campuses != set(_CAMPUSES.values()):
+        raise ValueError("BIT guide must include both campuses' master's catalogues")
+    return offerings
 
 
-def _zhuhai_entries(text: str) -> list[tuple[str, str]]:
-    lines = [normalise(line) for line in text.splitlines() if normalise(line)]
-    domain_indexes = [
-        index for index, line in enumerate(lines) if line.endswith(" Domain")
+def _table_rows(rows: list[Tag]) -> Iterator[tuple[str, str, str, str]]:
+    # BIT merges each column independently, even when a doctoral row has a
+    # different teaching language from the master's row for the same major.
+    columns = [""] * 4
+    occupied_until = [0] * 4
+    for index, row in enumerate(rows):
+        available = [i for i, end in enumerate(occupied_until) if end <= index]
+        cells = row.select("th,td")
+        if len(cells) != len(available):
+            raise ValueError("BIT graduate table has an incomplete row")
+        for column, cell in zip(available, cells, strict=True):
+            span = int(str(cell.get("rowspan", 1)))
+            value = normalise(cell.get_text(" ", strip=True))
+            if (
+                not value
+                or span < 1
+                or index + span > len(rows)
+                or cell.get("colspan", "1") != "1"
+            ):
+                raise ValueError("BIT graduate table has an invalid cell or row span")
+            columns[column] = value
+            occupied_until[column] = index + span
+        if cells:
+            yield columns[0], columns[1], columns[2], columns[3]
+
+
+def _programmes(offerings: list[_Offering], year: int) -> list[DiscoveredProgramme]:
+    grouped: dict[tuple[str, str], list[_Offering]] = {}
+    for row in offerings:
+        grouped.setdefault((row.campus, row.name), []).append(row)
+    programmes = []
+    for (campus, name), entries in sorted(grouped.items()):
+        languages = {entry.language for entry in entries}
+        if len(languages) != 1:
+            raise ValueError(
+                f"BIT has conflicting teaching languages for {campus} {name}"
+            )
+        language = languages.pop()
+        # Zhuhai now spells out both ampersands in this existing major.
+        key = name.replace(
+            "Aeronautics and Astronautics Science and Technology",
+            "Aeronautics & Astronautics Science & Technology",
+        )
+        programmes.append(
+            DiscoveredProgramme(
+                id=f"bit-{slug(campus)}-{slug(key)}-master",
+                name=f"{name} ({language})" if language else name,
+                degree_type="Master",
+                faculty=campus,
+                department=" / ".join(sorted({entry.school for entry in entries})),
+                source_url=GUIDE_URL,
+                application_url=APPLICATION_URL,
+                windows=[],
+                deadline_text=(
+                    f"BIT's {year} international graduate guide lists this master's "
+                    f"programme at the {campus}. Application periods are tracked "
+                    "once at the international graduate admissions group level."
+                ),
+                parse_status="no-deadline",
+                retrieval_method=BITAdapter.retrieval_method,
+                evidence_quality="official-full-text",
+            )
+        )
+    if len({item.id for item in programmes}) != len(programmes):
+        raise ValueError("BIT campus catalogue generated duplicate programme IDs")
+    return programmes
+
+
+def _period(match: re.Match[str]) -> tuple[date, date]:
+    opens = datetime.strptime(f"{match[1]} {match[2]}", "%B %d %Y").date()
+    closes = datetime.strptime(f"{match[3]} {match[4]}", "%B %d %Y").date()
+    if opens > closes or opens.year < closes.year - 1:
+        raise ValueError("BIT graduate application period has invalid dates")
+    return opens, closes
+
+
+def _application_windows(text: str) -> list[DiscoveredWindow]:
+    general, _, scholarship_text = text.partition(
+        "Chinese Government Scholarship (CSC)"
+    )
+    periods = {_period(match) for match in _APPLICATION.finditer(general)}
+    if len(periods) != 1:
+        raise ValueError("BIT guide did not expose one exact application period")
+    opens, closes = periods.pop()
+    rounds = [
+        ("International graduate admissions", "international-students", opens, closes)
     ]
-    if not domain_indexes:
-        raise ValueError("BIT admission book lacked its Zhuhai domains")
-    entries: list[tuple[str, str]] = []
-    for line in lines[max(domain_indexes) + 1 :]:
-        if line.startswith("CH"):
-            break
-        name = line.replace("T echnology", "Technology")
-        if name and not name.startswith("Master"):
-            entries.append(("Zhuhai Campus", name))
-    return entries
+    _, _, type_b = scholarship_text.partition("University Program (Type B)")
+    type_b = type_b.partition("Bilateral Program (Type A)")[0]
+    previous_end = None
+    for match in _SCHOLARSHIP.finditer(type_b):
+        start, end = _period(match)
+        if not opens <= start <= end <= closes or (
+            previous_end and start <= previous_end
+        ):
+            raise ValueError(
+                "BIT Type B rounds overlap or fall outside the admissions period"
+            )
+        previous_end = end
+        rounds.append(
+            (
+                f"Chinese Government Scholarship (Type B) {match[5].lower()} round",
+                "chinese-government-scholarship",
+                start,
+                end,
+            )
+        )
+    return [
+        DiscoveredWindow(
+            round=label,
+            applicant_categories=[category],
+            opens_at=start.isoformat(),
+            closes_at=end.isoformat(),
+            intake=f"{closes.year} intake",
+            source_url=GUIDE_URL,
+            opens_at_basis="official",
+        )
+        for label, category, start, end in rounds
+    ]
