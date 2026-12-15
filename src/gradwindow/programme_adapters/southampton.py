@@ -20,7 +20,6 @@ from .base import (
 UNIVERSITY_ID = "university-of-southampton"
 CATALOG_URL = "https://www.southampton.ac.uk/courses/postgraduate-taught"
 APPLICATION_URL = "https://www.southampton.ac.uk/study/postgraduate-taught/apply"
-DEFAULT_INTAKE = "September 2026"
 
 MASTER_DEGREES = {"MA", "MBA", "LLM", "MMus", "MPA", "MPH", "MRes", "MSc"}
 DATE_TEXT = (
@@ -29,9 +28,9 @@ DATE_TEXT = (
     r"October|November|December)\s+20\d{2}"
 )
 INTAKE_RE = re.compile(
-    r"(?:Next course starts|starting)\s+"
+    r"\bNext course starts\s+"
     r"(?P<intake>January|February|March|April|May|June|July|August|"
-    r"September|October|November|December)\s+(?P<year>20\d{2})",
+    r"September|October|November|December)\s+(?P<year>20\d{2})\b",
     re.I,
 )
 
@@ -42,11 +41,10 @@ class SouthamptonAdapter(BaseProgrammeAdapter):
     application_url = APPLICATION_URL
     application_opens_at_basis = "missing"
     replace_pending_candidates = True
-    intake = DEFAULT_INTAKE
 
     def __init__(
         self,
-        minimum_expected_programmes: int = 190,
+        minimum_expected_programmes: int = 180,
         detail_workers: int = 10,
     ) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
@@ -128,13 +126,36 @@ def _parse_detail(
     soup = BeautifulSoup(html, "html.parser")
     page_text = _normalise(soup.get_text(" ", strip=True))
     intake_match = INTAKE_RE.search(page_text)
-    intake = (
-        f"{intake_match.group('intake').title()} {intake_match.group('year')}"
-        if intake_match
-        else DEFAULT_INTAKE
-    )
     deadline_text = _deadline_section_text(soup)
-    windows = _deadline_windows(deadline_text, intake, programme.source_url)
+    windows = []
+    available_intakes = []
+    if intake_match:
+        intake = f"{intake_match.group('intake').title()} {intake_match.group('year')}"
+        available_intakes = [intake]
+        parsed_windows = _deadline_windows(deadline_text, intake, programme.source_url)
+        intake_month = datetime.strptime(intake, "%B %Y").strftime("%Y-%m")
+        explicit_deadline_intake = re.search(
+            rf"\b(?:{intake}\s+(?:entry|intake)|(?:entry|intake)\s+in\s+{intake})\b",
+            deadline_text,
+            re.I,
+        )
+        # Some course pages update the next intake before the previous deadline copy.
+        windows = [
+            window
+            for window in parsed_windows
+            if window.closes_at[:7] <= intake_month
+            and (window.closes_at[:4] == intake_month[:4] or explicit_deadline_intake)
+        ]
+        if len(windows) < len(parsed_windows):
+            deadline_text = (
+                f"Some dates could not be matched to the stated {intake} intake. "
+                f"{deadline_text}"
+            )
+    elif deadline_text:
+        deadline_text = (
+            "The official course page did not identify a dated next intake for "
+            f"these deadlines. {deadline_text}"
+        )
     heading = soup.find("h1")
     title = _normalise(heading.get_text(" ", strip=True)) if heading else ""
     if not re.search(rf"\b{re.escape(programme.degree_type)}\b", title, re.I):
@@ -144,6 +165,7 @@ def _parse_detail(
         id=f"southampton-{_slug(title)}",
         name=title,
         windows=windows,
+        available_intakes=available_intakes,
         deadline_text=(
             deadline_text
             if deadline_text

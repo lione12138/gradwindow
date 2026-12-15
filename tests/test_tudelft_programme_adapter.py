@@ -16,6 +16,21 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
       <a href="/en/education/programmes/masters/cie/msc-civil-engineering">
         English | 2 years | Full-time MSc Civil Engineering
       </a>
+      <a href="/en/education/programmes/masters/dfi/msc-design-for-interaction">
+        English | 2 years | Full-time MSc Design for Interaction
+      </a>
+      <a class="card" href="/en/education/programmes/masters/dfi/msc-design-for-interaction">
+        <div class="card__contentWrapper">
+          <section class="card__content">
+            <p class="label label-keywords">English | 2 years | Full-time</p>
+            <h3>MSc Design for Interaction | TU Delft</h3>
+          </section>
+        </div>
+      </a>
+      <a class="card" href="/en/education/programmes/masters/ae/msc-aerospace-engineering/master-tracks/space">
+        <p class="label label-keywords">English | 2 years | Full-time</p>
+        <h3>Track: Space</h3>
+      </a>
       <a href="/en/education/programmes/masters/tm/msc-technical-medicine">
         Dutch | 3 years | Full-time MSc Technical Medicine
       </a>
@@ -32,7 +47,7 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
           <td>15 January (23:59 CET)</td>
           <td>
             Application deadline for Non-EU/EFTA applicants for the MSc programmes
-            Aerospace Engineering Applied Mathematics Computer Science
+            Aerospace Engineering Applied Mathematics Computer Science Design for Interaction
           </td>
         </tr>
         <tr>
@@ -57,6 +72,7 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
     assert [programme.name for programme in catalog.programmes] == [
         "MSc Aerospace Engineering",
         "MSc Civil Engineering",
+        "MSc Design for Interaction",
     ]
     assert [
         (
@@ -100,4 +116,42 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
             "2027-04-01",
             DATES_URL,
         )
+    ]
+    design = catalog.programmes[2]
+    assert design.id == "tu-delft-design-for-interaction-msc"
+    assert [(item.applicant_categories, item.closes_at) for item in design.windows] == [
+        (["non-eu-efta"], "2027-01-15"),
+        (["eu-efta"], "2027-04-01"),
+    ]
+
+
+def test_tudelft_keeps_stable_ids_for_catalogue_title_variants() -> None:
+    catalogue = """
+      <a href="/en/education/programmes/masters/agp/msc-applied-geophysics">
+        English | 2 years | Full-time MSc Applied Geophysics | Explore the Earth’s Subsurface | TU Delft
+      </a>
+      <a href="/en/education/programmes/masters/gm/msc-geomatics">
+        English | 2 years | Full-time MSc Geomatics
+      </a>
+      <a href="/en/education/programmes/masters/til/msc-transport-infrastructure-and-logistics">
+        English | 2 years | Full-time MSc Transport, Infrastructure and Logistcs | TU Delft
+      </a>
+    """
+    dates = """
+      <table>
+        <tr><td>15 October</td><td>Intake of applications for MSc programmes</td></tr>
+        <tr><td>15 January</td><td>Application deadline for Non-EU/EFTA applicants</td></tr>
+        <tr><td>1 April</td><td>Application deadline EU/EFTA applicants</td></tr>
+      </table>
+    """
+    pages = {CATALOG_URL: catalogue, DATES_URL: dates}
+
+    catalog = TUDelftAdapter(minimum_expected_programmes=3).parse_catalog_from_fetcher(
+        pages.__getitem__
+    )
+
+    assert [programme.id for programme in catalog.programmes] == [
+        "tu-delft-applied-geophysics-msc",
+        "tu-delft-geomatics-for-the-built-environment-msc",
+        "tu-delft-transport-infrastructure-and-logistics-msc",
     ]

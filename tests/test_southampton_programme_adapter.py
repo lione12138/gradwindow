@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from gradwindow.programme_adapters.southampton import (
     CATALOG_URL,
     SouthamptonAdapter,
@@ -147,3 +149,56 @@ def test_southampton_adapter_rejects_incomplete_catalogue() -> None:
         assert "only contained 3" in str(exc)
     else:
         raise AssertionError("Incomplete Southampton catalogue was accepted")
+
+
+@pytest.mark.parametrize(
+    ("course_start", "deadline", "expected"),
+    [
+        (
+            "September 2027",
+            "<p>The deadline to apply is Wednesday 18 August 2027.</p>",
+            [("September 2027", "2027-08-18")],
+        ),
+        (
+            "Closed",
+            "<p>The deadline to apply is Wednesday 18 August 2027.</p>",
+            [],
+        ),
+        (
+            "September 2027",
+            "<p>All applications submitted by Tuesday 30th June 2026 are guaranteed "
+            "consideration.</p>",
+            [],
+        ),
+        (
+            "September 2027",
+            "<p>For September 2027 entry, the deadline to apply is "
+            "Wednesday 16 December 2026.</p>",
+            [("September 2027", "2026-12-16")],
+        ),
+    ],
+    ids=["current-cycle", "closed", "prior-cycle-copy", "explicit-cross-year"],
+)
+def test_southampton_adapter_checks_intake_before_using_deadlines(
+    course_start: str, deadline: str, expected: list[tuple[str, str]]
+) -> None:
+    course_html = f"""
+      <h1>Nursing (Adult) (MSc)</h1>
+      <dl><dt>Next course starts</dt><dd><p><strong>{course_start}</strong></p></dd></dl>
+      <div class="copy"><h3>Application deadlines</h3>{deadline}</div>
+    """
+
+    def fetcher(url: str) -> str:
+        if url.endswith("/nursing-adult-masters-msc"):
+            return course_html
+        return _fetcher(url)
+
+    catalog = SouthamptonAdapter(
+        minimum_expected_programmes=3
+    ).parse_catalog_from_fetcher(fetcher)
+    nursing = catalog.programmes[2]
+
+    assert [(window.intake, window.closes_at) for window in nursing.windows] == expected
+    assert all(window.opens_at is None for window in nursing.windows)
+    if not expected:
+        assert "intake" in nursing.deadline_text.lower()

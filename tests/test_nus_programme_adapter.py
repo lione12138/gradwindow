@@ -95,6 +95,60 @@ def test_nus_adapter_rejects_implausibly_small_catalogue() -> None:
         adapter.parse_catalog_from_fetcher(lambda url: _payload())
 
 
+def test_nus_adapter_reads_current_catalogue_api_fields() -> None:
+    coursework = {
+        "title": "Executive Master in Healthcare Leadership and Management",
+        "programmeType": "Master's by Coursework",
+        "programmeUrl": "https://www.duke-nus.edu.sg/sdghi/asianheal/healthcare-leadership-masters-asia",
+        "applicationUrl": "https://admissions.duke-nus.edu.sg/apply/",
+        "intakePeriod": "Aug",
+        "modeOfStudy": "Part-Time",
+        "facultyReference": "DUKE-NUS",
+    }
+    research = {
+        "title": "MEng by Research (Civil and Environmental Engineering)",
+        "programmeType": "Master's by Research",
+        "programmeUrl": "https://cde.nus.edu.sg/cee/graduate/research-based-programmes/",
+        "intakePeriod": "Jan;Aug",
+        "modeOfStudy": "Full-Time;Part-Time",
+        "facultyReference": "DESIGN & ENGINEERING",
+    }
+    doctorate = {
+        "title": "Doctor of Engineering (Built Environment)",
+        "programmeType": "Doctorate by Research / PhD",
+        "programmeUrl": "https://cde.nus.edu.sg/dbe/doctor-of-engineering-engd/",
+    }
+
+    def fetcher(url: str) -> str:
+        if url == API_URL:
+            return json.dumps(
+                {
+                    "returnValue": [
+                        {"programme": row} for row in (coursework, research, doctorate)
+                    ]
+                }
+            )
+        return ""
+
+    catalog = NUSAdapter(
+        minimum_expected_programmes=2, reader_fetcher=lambda url: ""
+    ).parse_catalog_from_fetcher(fetcher)
+
+    assert [programme.id for programme in catalog.programmes] == [
+        "nus-executive-master-in-healthcare-leadership-and-management-coursework",
+        "nus-meng-by-research-civil-and-environmental-engineering-research",
+    ]
+    taught, research_route = catalog.programmes
+    assert taught.faculty == "DUKE-NUS"
+    assert taught.source_url == coursework["programmeUrl"]
+    assert taught.application_url == coursework["applicationUrl"]
+    assert "intake: Aug; mode: Part-Time" in taught.deadline_text
+    assert (
+        research_route.application_url == "https://gradapp.nus.edu.sg/portal/app_manage"
+    )
+    assert all(not programme.windows for programme in catalog.programmes)
+
+
 def test_nus_adapter_parses_direct_cde_html_table() -> None:
     payload = json.dumps(
         {

@@ -874,19 +874,30 @@ def _programme_from_item(item: dict) -> DiscoveredProgramme | None:
     programme = item.get("programme")
     if not isinstance(programme, dict):
         return None
-    programme_type = _text(programme.get("Type__c"))
+    programme_type = _text(programme.get("programmeType") or programme.get("Type__c"))
     if not programme_type.startswith("Master's by "):
         return None
-    title = _text(programme.get("Title__c"))
-    source_url = _text(programme.get("Program_Page_Link__c"))
+    title = _text(programme.get("title") or programme.get("Title__c"))
+    source_url = _text(
+        programme.get("programmeUrl") or programme.get("Program_Page_Link__c")
+    )
     if not title or not source_url:
         return None
     track = "research" if programme_type.endswith("Research") else "coursework"
     faculty = _text(item.get("facultyDisplay")) or _text(
-        programme.get("Faculty_Reference__c")
+        programme.get("facultyReference") or programme.get("Faculty_Reference__c")
     )
-    intake = _text(programme.get("Intake_Period__c")) or "not stated"
-    mode = _text(programme.get("Mode_of_Study__c")) or "not stated"
+    intake = (
+        _text(programme.get("intakePeriod") or programme.get("Intake_Period__c"))
+        or "not stated"
+    )
+    mode = (
+        _text(programme.get("modeOfStudy") or programme.get("Mode_of_Study__c"))
+        or "not stated"
+    )
+    application_url = _text(
+        programme.get("applicationUrl") or programme.get("Application_URL__c")
+    )
     return DiscoveredProgramme(
         id=f"nus-{_slug(title)}-{track}",
         name=title,
@@ -894,7 +905,7 @@ def _programme_from_item(item: dict) -> DiscoveredProgramme | None:
         faculty=faculty,
         department="",
         source_url=source_url,
-        application_url=(_text(programme.get("Application_URL__c")) or APPLICATION_URL),
+        application_url=application_url or APPLICATION_URL,
         windows=[],
         deadline_text=(
             "NUS's official postgraduate catalogue confirms this programme "
