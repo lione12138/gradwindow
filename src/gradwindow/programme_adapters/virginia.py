@@ -1,39 +1,49 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from .base import DiscoveredCatalog, DiscoveredProgramme, Fetcher
+from .base import (
+    BaseProgrammeAdapter,
+    DiscoveredCatalog,
+    DiscoveredProgramme,
+    DiscoveredWindow,
+    Fetcher,
+)
 from .official_catalog import normalise, slug
 
 CATALOG_URL = "https://graduate.as.virginia.edu/graduate-degree-programs"
 DEADLINES_URL = "https://graduate.as.virginia.edu/deadlines"
-APPLICATION_URL = "https://graduate.as.virginia.edu/apply"
+APPLICATION_URL = "https://applycentral.virginia.edu/apply/"
 _MASTER_BADGES = {"MA", "MS", "MFA"}
-_DEADLINE_SUBJECT_OVERRIDES = {
-    ("Chemistry", "MS"): "2026-01-15",
-    ("Environmental Sciences", "MS"): "2026-01-15",
-    ("Middle Eastern & South Asian Languages & Cultures", "MA"): "2026-05-01",
-    ("Physics", "MS"): "2026-01-15",
-    ("Statistics", "MS"): "2026-01-15",
+_DEADLINE_DATES = {
+    "december 1": (12, 1),
+    "december 15": (12, 15),
+    "january 15": (1, 15),
+    "march 1": (3, 1),
+    "may 1": (5, 1),
 }
+_OPENING_POLICY = "application portal for all degree programs opens on October 1"
+_CYCLE_RE = re.compile(
+    r"\b(20\d{2})\s*[-–]\s*(20\d{2})\s+(?:application\s+)?cycle\b", re.I
+)
 
 
-class VirginiaAdapter:
+class VirginiaAdapter(BaseProgrammeAdapter):
     university_id = "university-of-virginia"
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Fall 2026"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
     window_watch_urls = (CATALOG_URL, DEADLINES_URL)
     catalogue_limitation_reason = (
         "The official Graduate School of Arts & Sciences catalogue and deadline "
         "page cover its master's degrees, not every professional school at UVA. "
-        "Programmes marked as paused for the 2025-2026 cycle are retained in the "
-        "catalogue but receive no application window."
+        "Paused programmes and deadline dates without an explicit application "
+        "cycle remain in monitoring."
     )
     known_programme_window_scope_type = "programme"
     known_programme_window_scope_id = None
@@ -48,22 +58,25 @@ class VirginiaAdapter:
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
         deadlines_html = fetcher(DEADLINES_URL)
-        opening, deadlines = _deadlines(
+        cycle, deadlines = _deadlines(
             deadlines_html,
             minimum_expected_deadlines=self.minimum_expected_deadlines,
         )
-        programmes = _programmes(fetcher(CATALOG_URL), opening, deadlines)
+        programmes = _programmes(fetcher(CATALOG_URL), cycle, deadlines)
         if len(programmes) < self.minimum_expected_programmes:
             raise ValueError(
                 f"Virginia catalogue contained {len(programmes)} master's "
                 f"programmes; expected at least {self.minimum_expected_programmes}"
             )
-        return DiscoveredCatalog(application_opens_at=opening, programmes=programmes)
+        return DiscoveredCatalog(
+            application_opens_at=date(cycle[0], 10, 1).isoformat() if cycle else None,
+            programmes=programmes,
+        )
 
 
 def _programmes(
     html: str,
-    opening: str,
+    cycle: tuple[int, int] | None,
     deadlines: dict[tuple[str, str], str | None],
 ) -> list[DiscoveredProgramme]:
     soup = BeautifulSoup(html, "html.parser")
@@ -81,22 +94,27 @@ def _programmes(
         ]
         for degree in badges:
             name = f"{subject} {degree}"
-            closes_at = deadlines.get((subject.casefold(), degree)) or (
-                _DEADLINE_SUBJECT_OVERRIDES.get((subject, degree))
+            key = (_subject_key(subject), degree)
+            deadline = deadlines.get(key)
+            windows = []
+            deadline_text = (
+                "The official deadline page does not list this master's degree."
             )
-            paused = (subject.casefold(), degree) in deadlines and closes_at is None
-            windows = (
-                [
-                    _window(
-                        subject=subject,
-                        degree=degree,
-                        opening=opening,
-                        closes_at=closes_at,
+            if deadline is not None:
+                deadline_text = (
+                    f"The Graduate School lists an October 1 opening and {deadline.title()} "
+                    "closing date for this programme."
+                )
+                if cycle:
+                    windows.append(_window(name, cycle, deadline))
+                else:
+                    deadline_text += (
+                        " The deadline page does not identify the application cycle."
                     )
-                ]
-                if closes_at
-                else []
-            )
+            elif key in deadlines:
+                deadline_text = (
+                    "The official deadline page marks applications as paused."
+                )
             programmes.append(
                 DiscoveredProgramme(
                     id=f"virginia-{slug(subject)}-{degree.casefold()}",
@@ -107,13 +125,8 @@ def _programmes(
                     source_url=source_url,
                     application_url=APPLICATION_URL,
                     windows=windows,
-                    deadline_text=(
-                        "The official deadline page marks this programme as paused "
-                        "for the 2025-2026 application cycle."
-                        if paused
-                        else "Official Graduate School opening and programme deadline."
-                    ),
-                    parse_status="no-deadline" if paused else "parsed",
+                    deadline_text=deadline_text,
+                    parse_status="parsed" if windows else "no-deadline",
                     retrieval_method="official-gsas-degree-and-deadline-pages",
                     evidence_quality="official-full-text",
                 )
@@ -123,13 +136,20 @@ def _programmes(
 
 def _deadlines(
     html: str, *, minimum_expected_deadlines: int
-) -> tuple[str, dict[tuple[str, str], str | None]]:
+) -> tuple[tuple[int, int] | None, dict[tuple[str, str], str | None]]:
     soup = BeautifulSoup(html, "html.parser")
-    text = normalise(soup.get_text(" ", strip=True))
-    if "application portal for all degree programs opens on October 1" not in text:
+    page_paragraphs = (normalise(p.get_text(" ", strip=True)) for p in soup.select("p"))
+    policy = next((text for text in page_paragraphs if _OPENING_POLICY in text), "")
+    if not policy:
         raise ValueError("Virginia's official October 1 opening policy is missing")
-    if "2025-2026 cycle" not in text:
-        raise ValueError("Virginia's official cycle label is missing")
+    cycle = None
+    if match := _CYCLE_RE.search(policy):
+        opening_year, intake_year = int(match[1]), int(match[2])
+        if intake_year != opening_year + 1:
+            raise ValueError("Virginia's official application cycle is inconsistent")
+        cycle = (opening_year, intake_year)
+    elif "fall semester of the subsequent academic year" not in policy:
+        raise ValueError("Virginia's official fall intake policy is missing")
 
     deadlines: dict[tuple[str, str], str | None] = {}
     degree = ""
@@ -138,20 +158,24 @@ def _deadlines(
         if heading.name == "h2":
             degree = {
                 "Master of Art": "MA",
+                "Master of Arts": "MA",
                 "Master of Fine Arts": "MFA",
                 "Master of Science": "MS",
             }.get(heading_text, "")
             continue
         if not degree:
             continue
-        closes_at = _deadline_date(heading_text)
-        if closes_at is None:
+        deadline = heading_text.casefold()
+        if re.fullmatch(r"january 15\s*[-–]\s*may 1", deadline):
+            deadline = "may 1"
+        if deadline not in _DEADLINE_DATES:
             continue
         sibling = heading.find_next_sibling()
         paragraphs = []
         while sibling is not None and sibling.name not in {"h2", "h3"}:
             if sibling.name == "p":
-                paragraphs.append(normalise(sibling.get_text(" ", strip=True)))
+                if text := normalise(sibling.get_text(" ", strip=True)):
+                    paragraphs.append(text)
             sibling = sibling.find_next_sibling()
         subject_text = paragraphs[-1] if paragraphs else ""
         for subject in _subjects(subject_text):
@@ -163,10 +187,10 @@ def _deadlines(
             if clean.startswith("Politics-"):
                 clean = "Politics"
             if clean:
-                deadlines[(clean.casefold(), degree)] = None if paused else closes_at
+                deadlines[(_subject_key(clean), degree)] = None if paused else deadline
     if len(deadlines) < minimum_expected_deadlines:
         raise ValueError("Virginia's master's deadline table is incomplete")
-    return "2025-10-01", deadlines
+    return cycle, deadlines
 
 
 def _subjects(value: str) -> list[str]:
@@ -176,31 +200,21 @@ def _subjects(value: str) -> list[str]:
     return [normalise(item) for item in value.split(",") if normalise(item)]
 
 
-def _deadline_date(value: str) -> str | None:
-    folded = value.casefold()
-    if "may 1" in folded:
-        return "2026-05-01"
-    dates = {
-        "december 1": "2025-12-01",
-        "december 15": "2025-12-15",
-        "january 15": "2026-01-15",
-        "march 1": "2026-03-01",
-    }
-    for label, result in dates.items():
-        if label in folded:
-            return result
-    return None
+def _subject_key(value: str) -> str:
+    return normalise(value.replace("&", " and ")).casefold()
 
 
-def _window(*, subject: str, degree: str, opening: str, closes_at: str):
-    from .base import DiscoveredWindow
-
+def _window(name: str, cycle: tuple[int, int], deadline: str) -> DiscoveredWindow:
+    opening_year, intake_year = cycle
+    month, day = _DEADLINE_DATES[deadline]
     return DiscoveredWindow(
-        round=f"{subject} {degree} application",
-        opens_at=opening,
-        closes_at=closes_at,
+        round=f"{name} application",
+        opens_at=date(opening_year, 10, 1).isoformat(),
+        closes_at=date(
+            opening_year if month >= 10 else intake_year, month, day
+        ).isoformat(),
         applicant_categories=["all"],
-        intake="Fall 2026",
+        intake=f"Fall {intake_year}",
         source_url=DEADLINES_URL,
         opens_at_basis="official",
     )

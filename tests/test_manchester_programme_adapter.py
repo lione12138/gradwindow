@@ -62,7 +62,8 @@ ACCOUNTING = """
 <html><body>
   <h1>MSc Accounting</h1><p>Year of entry: 2026</p>
   <dl><dt>School/Faculty</dt><dd>Alliance Manchester Business School</dd></dl>
-  <h2>Application and selection</h2><p>Apply online.</p>
+  <h2>Application and selection</h2>
+  <p>See our <a href="https://www.alliancembs.manchester.ac.uk/study/masters/how-to-apply/">Staged Admissions Deadlines</a>.</p>
   <h2>Course details</h2>
 </body></html>
 """
@@ -76,6 +77,22 @@ AMBS_DEADLINES = """
     <tr><td>2</td><td>1 March 2026</td><td>1 May 2026</td></tr>
     <tr><td>3</td><td>3 May 2026</td><td>19 June 2026</td></tr>
     <tr><td>4</td><td>5 July 2026</td><td>31 July 2026</td></tr>
+  </table>
+</body></html>
+"""
+
+AMBS_2027_DEADLINES = """
+<html><body>
+  <p>Applications for September 2027 entry will open 10 October 2026.</p>
+  <table><tr><td>1</td><td>10 January 2027</td></tr></table>
+  <h2>Staged admissions process</h2>
+  <table>
+    <tr><th>Stage</th><th>Application received by</th><th>Application update by</th></tr>
+    <tr><td>1</td><td>6 December 2026</td><td>19 February 2027</td></tr>
+    <tr><td>2</td><td>1 March 2027</td><td>2 May 2027</td></tr>
+    <tr><td>3</td><td>4 May 2027</td><td>18 June 2027</td></tr>
+    <tr><td>4</td><td>4 July 2027</td><td>30 July 2027</td></tr>
+    <tr><td>5</td><td>23 August 2027</td><td>31 August 2027</td></tr>
   </table>
 </body></html>
 """
@@ -135,6 +152,101 @@ def test_manchester_adapter_reads_complete_catalogue_and_safe_deadlines() -> Non
     ]
     assert catalog.programmes[3].parse_status == "no-deadline"
     assert catalog.programmes[3].windows == []
+
+
+def test_manchester_adapter_reads_current_business_school_stages() -> None:
+    catalogue = '<a href="../10867/msc-accounting/">Accounting MSc</a>'
+    adapter = ManchesterAdapter(minimum_expected_programmes=1, detail_workers=1)
+    official_pages = {
+        CATALOG_URL: catalogue,
+        AMBS_APPLICATION_URL: AMBS_2027_DEADLINES,
+        "https://www.manchester.ac.uk/study/masters/courses/list/10867/msc-accounting/": (
+            ACCOUNTING.replace("entry: 2026", "entry: 2027")
+        ),
+    }
+
+    catalog = adapter.parse_catalog_from_fetcher(official_pages.__getitem__)
+    (accounting,) = catalog.programmes
+
+    assert catalog.application_opens_at is None
+    assert accounting.parse_status == "parsed"
+    assert [window.closes_at for window in accounting.windows] == [
+        "2026-12-06",
+        "2027-03-01",
+        "2027-05-04",
+        "2027-07-04",
+        "2027-08-23",
+    ]
+    assert all(
+        window.opens_at == "2026-10-10"
+        and window.opens_at_basis == "official"
+        and window.intake == "September 2027"
+        and window.source_url == AMBS_APPLICATION_URL
+        for window in accounting.windows
+    )
+    assert "September 2027 entry will open 10 October 2026" in accounting.deadline_text
+    assert "Stage 5: application received by 23 August 2027" in accounting.deadline_text
+    assert "Application update by" not in accounting.deadline_text
+
+
+@pytest.mark.parametrize(
+    ("detail", "expected_deadlines"),
+    [
+        (ACCOUNTING, []),
+        (ACCOUNTING.replace("<p>Year of entry: 2026</p>", ""), []),
+        (
+            ACCOUNTING.replace("entry: 2026", "entry: 2027").replace(
+                "Staged Admissions Deadlines", "General application guidance"
+            ),
+            [],
+        ),
+        (
+            ACCOUNTING.replace("entry: 2026", "entry: 2027").replace(
+                "<h2>Course details</h2>",
+                "<p>The application deadline for this course is 31 March 2027.</p>"
+                "<h2>Course details</h2>",
+            ),
+            ["2027-03-31"],
+        ),
+        (
+            ACCOUNTING.replace("entry: 2026", "entry: 2027").replace(
+                "<h2>Course details</h2>",
+                "<p>Stage 1:Application received by31 March 2027; "
+                "Application update by15 April 2027.</p><h2>Course details</h2>",
+            ),
+            ["2027-03-31"],
+        ),
+    ],
+    ids=[
+        "other-cycle",
+        "unknown-cycle",
+        "no-deadline-link",
+        "course-specific",
+        "course-specific-stage-without-space",
+    ],
+)
+def test_manchester_adapter_limits_shared_stages_to_confirmed_courses(
+    detail: str, expected_deadlines: list[str]
+) -> None:
+    adapter = ManchesterAdapter(minimum_expected_programmes=1, detail_workers=1)
+    programme_url = (
+        "https://www.manchester.ac.uk/study/masters/courses/list/10867/msc-accounting/"
+    )
+    official_pages = {
+        CATALOG_URL: '<a href="../10867/msc-accounting/">Accounting MSc</a>',
+        AMBS_APPLICATION_URL: AMBS_2027_DEADLINES,
+        programme_url: detail,
+    }
+
+    (accounting,) = adapter.parse_catalog_from_fetcher(
+        official_pages.__getitem__
+    ).programmes
+
+    assert [window.closes_at for window in accounting.windows] == expected_deadlines
+    assert all(
+        window.opens_at is None and window.source_url == programme_url
+        for window in accounting.windows
+    )
 
 
 def test_manchester_adapter_keeps_temporarily_failed_detail_page() -> None:

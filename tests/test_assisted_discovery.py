@@ -4,11 +4,13 @@ import json
 from dataclasses import replace
 
 import httpx
+import pytest
 
 import gradwindow.assisted_discovery as assisted_discovery
 from gradwindow.assisted_discovery import (
     AssistedDiscoveryConfig,
     BraveSearcher,
+    DeepSeekExtractor,
     RetrievedDocument,
     SearchResult,
     SerperSearcher,
@@ -29,6 +31,41 @@ def _config() -> AssistedDiscoveryConfig:
         default_intake="Fall 2027",
         minimum_closes_at="2026-07-01",
     )
+
+
+@pytest.mark.parametrize(
+    ("configured_model", "expected_model"),
+    [
+        (None, "deepseek-flash"),
+        ("", "deepseek-flash"),
+        (" \t", "deepseek-flash"),
+        (" deepseek-v4-pro ", "deepseek-v4-pro"),
+    ],
+)
+def test_deepseek_extraction_sends_a_model_when_ci_variable_is_blank(
+    monkeypatch: pytest.MonkeyPatch,
+    configured_model: str | None,
+    expected_model: str,
+) -> None:
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    if configured_model is None:
+        monkeypatch.delenv("DEEPSEEK_MODEL", raising=False)
+    else:
+        monkeypatch.setenv("DEEPSEEK_MODEL", configured_model)
+
+    def fake_post(url, *, headers, json, timeout):
+        assert json["model"] == expected_model
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"programmes": []}'}}]},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(assisted_discovery.httpx, "post", fake_post)
+
+    assert DeepSeekExtractor.from_environment().extract(_config(), []) == {
+        "programmes": []
+    }
 
 
 def test_validated_catalog_accepts_exact_dates_from_official_fulltext() -> None:

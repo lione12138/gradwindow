@@ -9,22 +9,35 @@ from bs4 import BeautifulSoup
 from .base import BaseProgrammeAdapter, DiscoveredCatalog, DiscoveredProgramme, Fetcher
 
 UNIVERSITY_ID = "the-university-of-nottingham"
-CATALOG_URL = "https://www.nottingham.ac.uk/pgstudy/courses/courses.aspx"
-APPLICATION_URL = "https://www.nottingham.ac.uk/pgstudy/how-to-apply/apply-online.aspx"
+CATALOG_URL = "https://www.nottingham.ac.uk/study/postgraduate-taught/courses.html"
+APPLICATION_URL = "https://www.nottingham.ac.uk/study/postgraduate-taught/applying.html"
+RESEARCH_CATALOG_URL = (
+    "https://www.nottingham.ac.uk/pgstudy/courses/course-redirect.aspx?level=research"
+)
 COURSE_RE = re.compile(
     r"^/pgstudy/course/(?:taught|research)/(?P<slug>[^/]+-(?P<award>"
     r"msc|ma|mba|mres|mph|mfa|march|llm|med|mmus|mphil))$",
     re.I,
 )
 TAUGHT_PATH_RE = re.compile(r"^/pgstudy/course/taught/(?P<slug>[^/]+)$", re.I)
+CURRENT_TAUGHT_PATH_RE = re.compile(
+    r"^/study/postgraduate-taught/courses/(?:20\d{2}/)?(?P<slug>[a-z0-9-]+)\.html$",
+    re.I,
+)
 CARD_AWARD_RE = re.compile(
     r"\b(MSc|MA|MBA|MRes|MPH|MFA|MArch|LLM|MEd|MMus|MPhil|MPA|MMedSci)\b",
     re.I,
 )
+# The replacement course pages use new slugs for these existing programme IDs.
+_CURRENT_SLUG_ALIASES = {
+    "advanced-computer-science-artificial-intelligence-msc": "computer-science-artificial-intelligence",
+    "architecture-with-collaborative-practice-research-arb-riba-part": "architecture-with-collaborative-practice-research-arb-riba-part-2",
+    "computer-science-artificial-intelligence-2-year-msc": "computer-science-artificial-intelligence-2-year",
+}
 
 
 class NottinghamAdapter(BaseProgrammeAdapter):
-    """Discover Nottingham master's courses from its A-Z postgraduate search."""
+    """Discover Nottingham master's courses from its taught and research listings."""
 
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
@@ -41,12 +54,13 @@ class NottinghamAdapter(BaseProgrammeAdapter):
         self.page_workers = page_workers
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        first_page = fetcher(CATALOG_URL)
-        urls = _letter_urls(first_page)
+        taught_page = fetcher(CATALOG_URL)
+        research_page = fetcher(RESEARCH_CATALOG_URL)
+        research_urls = _letter_urls(research_page)
         with concurrent.futures.ThreadPoolExecutor(
             max_workers=self.page_workers
         ) as executor:
-            pages = [first_page, *executor.map(fetcher, urls)]
+            pages = [research_page, *executor.map(fetcher, research_urls), taught_page]
         fetcher(APPLICATION_URL)
         return self.parse_pages(pages)
 
@@ -62,8 +76,12 @@ class NottinghamAdapter(BaseProgrammeAdapter):
                 if parsed_url.hostname != "www.nottingham.ac.uk":
                     continue
                 match = COURSE_RE.fullmatch(parsed_url.path)
-                card = link.find_parent(class_="courseDescription")
-                heading = card.find("h3") if card is not None else None
+                current_path = CURRENT_TAUGHT_PATH_RE.fullmatch(parsed_url.path)
+                heading = None
+                if current_path:
+                    heading = link.select_one("h3.cmp-tile__title")
+                elif legacy_card := link.find_parent(class_="courseDescription"):
+                    heading = legacy_card.find("h3")
                 name = _normalise(
                     heading.get_text(" ", strip=True)
                     if heading is not None
@@ -73,14 +91,17 @@ class NottinghamAdapter(BaseProgrammeAdapter):
                     slug = match.group("slug").lower()
                     award = match.group("award").upper()
                 else:
-                    path_match = TAUGHT_PATH_RE.fullmatch(parsed_url.path)
+                    path_match = current_path or TAUGHT_PATH_RE.fullmatch(
+                        parsed_url.path
+                    )
                     award_match = CARD_AWARD_RE.search(name)
                     if heading is None or path_match is None or award_match is None:
                         continue
                     slug = path_match.group("slug").lower()
                     award = award_match.group(1).upper()
                 name = name or _title(slug)
-                programme_id = f"nottingham-{slug}"
+                stable_slug = _CURRENT_SLUG_ALIASES.get(slug, slug)
+                programme_id = f"nottingham-{stable_slug}"
                 programmes[programme_id] = DiscoveredProgramme(
                     id=programme_id,
                     name=name,
@@ -96,7 +117,7 @@ class NottinghamAdapter(BaseProgrammeAdapter):
                         "course; no exact opening-and-closing pair is inferred."
                     ),
                     parse_status="no-deadline",
-                    retrieval_method="official-a-z-course-search",
+                    retrieval_method="official-postgraduate-course-listing",
                     evidence_quality="official-full-text",
                 )
         result = sorted(programmes.values(), key=lambda item: item.name)
@@ -111,12 +132,19 @@ class NottinghamAdapter(BaseProgrammeAdapter):
 
 def _letter_urls(html: str) -> list[str]:
     soup = BeautifulSoup(html, "html.parser")
-    urls = {
-        urljoin(CATALOG_URL, str(link["href"]))
-        for link in soup.find_all("a", href=True)
-        if re.fullmatch(r"[A-Z]", _normalise(link.get_text(" ", strip=True)))
-        and "letter=" in str(link["href"])
-    }
+    research_path = urlsplit(RESEARCH_CATALOG_URL).path
+    urls = set()
+    for link in soup.find_all("a", href=True):
+        if not re.fullmatch(r"[A-Z]", _normalise(link.get_text(" ", strip=True))):
+            continue
+        parsed = urlsplit(urljoin(RESEARCH_CATALOG_URL, str(link["href"])))
+        if (
+            parsed.hostname == "www.nottingham.ac.uk"
+            and parsed.path in {research_path, "/pgstudy/courses/courses.aspx"}
+            and "letter=" in parsed.query
+        ):
+            # The letter links still use courses.aspx, which now redirects to taught.
+            urls.add(urljoin(RESEARCH_CATALOG_URL, f"?{parsed.query}"))
     return sorted(urls)
 
 

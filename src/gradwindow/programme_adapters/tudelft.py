@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import date, datetime
 from urllib.parse import urljoin, urlparse
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from .base import (
     BaseProgrammeAdapter,
@@ -27,6 +27,16 @@ APPLICATION_URL = (
 )
 INTAKE_YEAR = 2027
 INTAKE = f"September {INTAKE_YEAR}"
+_PROGRAMME_PATH = "/en/education/programmes/masters/"
+
+# These official routes have used multiple headings for the same degree.
+_CANONICAL_TITLES = {
+    "agp/msc-applied-geophysics": "MSc Applied Geophysics",
+    "gm/msc-geomatics": "MSc Geomatics for the Built Environment",
+    "til/msc-transport-infrastructure-and-logistics": (
+        "MSc Transport, Infrastructure and Logistics"
+    ),
+}
 
 EARLY_NON_EU_DEADLINE_PROGRAMMES = {
     "Aerospace Engineering",
@@ -73,16 +83,17 @@ def _parse_programmes(
     soup = BeautifulSoup(html, "html.parser")
     programmes: dict[str, DiscoveredProgramme] = {}
     for link in soup.find_all("a", href=True):
-        label = _normalise_text(link.get_text(" ", strip=True))
-        if "English |" not in label or "MSc " not in label:
-            continue
         href = urljoin(CATALOG_URL, link["href"]).split("#", 1)[0]
-        if "/en/education/programmes/masters/" not in urlparse(href).path:
+        path = urlparse(href).path
+        if not path.startswith(_PROGRAMME_PATH):
             continue
-        name = re.sub(r"^English\s+\|\s+2 years\s+\|\s+Full-time\s+", "", label)
-        title = re.sub(r"^MSc\s+", "", name)
-        if not title or title == name:
+        name = _programme_name(link)
+        if not name.startswith("MSc "):
             continue
+        name = _CANONICAL_TITLES.get(
+            path.removeprefix(_PROGRAMME_PATH).rstrip("/"), name
+        )
+        title = name.removeprefix("MSc ")
         programme_id = f"tu-delft-{_slug(title)}-msc"
         programmes[programme_id] = DiscoveredProgramme(
             id=programme_id,
@@ -97,6 +108,25 @@ def _parse_programmes(
             parse_status="parsed",
         )
     return sorted(programmes.values(), key=lambda item: item.id)
+
+
+def _programme_name(link: Tag) -> str:
+    heading = link.select_one("h3")
+    metadata = link.select_one(".label-keywords")
+    if heading is not None and metadata is not None:
+        language = metadata.get_text(" ", strip=True).split("|", 1)[0].strip()
+        if language != "English":
+            return ""
+        name = _normalise_text(heading.get_text(" ", strip=True))
+    else:
+        label = _normalise_text(link.get_text(" ", strip=True))
+        prefix = "English | 2 years | Full-time "
+        if not label.startswith(prefix):
+            return ""
+        name = label.removeprefix(prefix)
+
+    # Some catalogue headings append the institution to the programme name.
+    return re.sub(r"\s+\|\s+TU Delft$", "", name, flags=re.I)
 
 
 def _parse_date_rules(html: str, intake_year: int) -> dict[str, str]:

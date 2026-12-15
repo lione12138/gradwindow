@@ -266,6 +266,58 @@ def test_meduni_vienna_fails_when_a_canonical_catalogue_source_is_unavailable() 
         MedUniViennaAdapter().parse_catalog_from_fetcher(pages.__getitem__)
 
 
+def test_meduni_vienna_reads_winter_start_from_the_current_programme_summary() -> None:
+    pages = {
+        MEDICAL_INFORMATICS_URL: "Master’s Programme in Medical Informatics",
+        ADMISSION_PERIODS_URL: "<h1>Admission Periods</h1>",
+        MOLECULAR_PRECISION_MEDICINE_URL: """
+          <h1>The Molecular Precision Medicine Master’s Programme</h1>
+          <div class="program__item">
+            <span class="program__title">Application &amp; Admission</span>
+            <div class="program__text">
+              <p>1<sup>st </sup>March - 31<sup>st</sup> March 2027</p>
+              <p><a href="https://oc10.meduniwien.ac.at/de/mpm-call">Application</a></p>
+            </div>
+          </div>
+          <div class="program__item">
+            <span class="program__title">Places</span>
+            <div class="program__text">
+              <p>30 per year</p><p><strong>Start</strong></p><p>winter semester</p>
+            </div>
+          </div>
+        """,
+        PSYCHOTHERAPY_URL: "Masterstudium Psychotherapie",
+    }
+
+    catalog = MedUniViennaAdapter(today=date(2026, 12, 10)).parse_catalog_from_fetcher(
+        pages.__getitem__
+    )
+    precision = next(
+        item
+        for item in catalog.programmes
+        if item.name == "Molecular Precision Medicine"
+    )
+
+    assert [
+        (
+            window.intake,
+            window.opens_at,
+            window.closes_at,
+            window.opens_at_basis,
+            window.source_url,
+        )
+        for window in precision.windows
+    ] == [
+        (
+            "Winter semester 2027",
+            "2027-03-01",
+            "2027-03-31",
+            "official",
+            MOLECULAR_PRECISION_MEDICINE_URL,
+        )
+    ]
+
+
 def test_meduni_vienna_ignores_unrelated_page_dates_outside_application_section() -> (
     None
 ):

@@ -11,6 +11,9 @@ from gradwindow.programme_adapters.dartmouth import (
 from gradwindow.programme_adapters.dartmouth import (
     CATALOG_URL as DARTMOUTH_CATALOG_URL,
 )
+from gradwindow.programme_adapters.dartmouth import (
+    GEISEL_CATALOG_URL as DARTMOUTH_GEISEL_CATALOG_URL,
+)
 from gradwindow.programme_adapters.dartmouth import DartmouthAdapter
 from gradwindow.programme_adapters.maastricht import (
     APPLICATION_URL as MAASTRICHT_APPLICATION_URL,
@@ -88,6 +91,7 @@ def test_dartmouth_keeps_only_listed_masters_sections() -> None:
           <h2>Doctoral Programs (PhD)</h2><div><ul><li><a href="/biology">Biology</a></li></ul></div>
         """,
         DARTMOUTH_APPLICATION_URL: "Fall 2027 will open in September.",
+        DARTMOUTH_GEISEL_CATALOG_URL: "",
     }
 
     rows = (

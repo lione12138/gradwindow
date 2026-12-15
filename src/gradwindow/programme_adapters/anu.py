@@ -186,20 +186,22 @@ def _deadline_guidance(html: str, *, catalogue_year: int) -> str:
             body,
             re.I,
         )
-        crawford_match = re.search(
-            rf"Crawford School.*?(?:is|on)\s+{_DATE_TEXT_RE}",
-            body,
-            re.I,
-        )
-        if general_match is None or crawford_match is None:
+        if general_match is None:
             # The page repeats semester headings in its table of contents before
             # the full key-date sections.
             continue
+        crawford_match = re.search(
+            r"(?:\bapplications? deadline\b[^.!?]*?\bCrawford School\b[^.!?]*?\bis|"
+            r"\bCrawford School\b[^.!?]*?\b(?:applications? deadline is|closes? on))"
+            rf"\s+(?:the\s+)?{_DATE_TEXT_RE}",
+            body,
+            re.I,
+        )
         cycles.append(
             (
                 int(match.group("semester")),
                 _iso_date(general_match),
-                _iso_date(crawford_match),
+                _iso_date(crawford_match) if crawford_match else None,
             )
         )
     if {cycle[0] for cycle in cycles} != {1, 2}:
@@ -208,7 +210,8 @@ def _deadline_guidance(html: str, *, catalogue_year: int) -> str:
         )
 
     cycle_text = "; ".join(
-        f"Semester {semester} general {general}, Crawford {crawford}"
+        f"Semester {semester} general {general}"
+        + (f", Crawford {crawford}" if crawford else "")
         for semester, general, crawford in sorted(cycles)
     )
     return (

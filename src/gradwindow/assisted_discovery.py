@@ -30,7 +30,7 @@ from .search_providers import (
 )
 
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
-DEFAULT_DEEPSEEK_MODEL = "deepseek-v4-flash"
+DEFAULT_DEEPSEEK_MODEL = "deepseek-flash"
 MAX_SEARCH_RESULTS = 12
 MAX_DOCUMENT_CHARS = 12_000
 MAX_PROMPT_CHARS = 80_000
@@ -311,9 +311,10 @@ class DeepSeekExtractor:
 
     @classmethod
     def from_environment(cls) -> DeepSeekExtractor:
+        model = os.environ.get("DEEPSEEK_MODEL", "").strip()
         return cls(
             os.environ["DEEPSEEK_API_KEY"],
-            model=os.environ.get("DEEPSEEK_MODEL", DEFAULT_DEEPSEEK_MODEL),
+            model=model or DEFAULT_DEEPSEEK_MODEL,
             base_url=os.environ.get("DEEPSEEK_BASE_URL", DEEPSEEK_BASE_URL),
         )
 
