@@ -2423,6 +2423,54 @@ body.window-detail-open {
   margin-top: 38px;
 }
 
+.tracker-loading {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-snapshot-date][lang="zh-CN"] span[lang="en"],
+html[data-snapshot-date]:not([lang="zh-CN"]) span[lang="zh-CN"],
+html:not([data-preview]) .tracker-preview,
+html[data-preview] .tracker-preview:not(:empty) + .tracker-skeleton {
+  display: none;
+}
+
+html:not([data-preview]) .tracker-results:has([aria-busy="true"]) .results-counts {
+  visibility: hidden;
+}
+
+.tracker-loading-label {
+  margin-bottom: 14px;
+}
+
+.tracker-preview {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tracker-preview li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 86px;
+  border-top: 1px solid var(--line);
+}
+
+.tracker-preview strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.tracker-skeleton i {
+  display: block;
+  height: 86px;
+  background: linear-gradient(var(--line), var(--line)) left 28px / 46% 12px no-repeat,
+              linear-gradient(var(--line), var(--line)) left 52px / 27% 8px no-repeat;
+}
+
 .application-group {
   min-width: 0;
 }
@@ -6748,7 +6796,8 @@ footer p {
   .hero .hero-disclaimer {
     display: flex;
     gap: 5px;
-    white-space: nowrap;
+    white-space: normal;
+    flex-wrap: wrap;
   }
 
   .tracker-sidebar .quick-filter-heading {

@@ -18,6 +18,7 @@ export const state = {
   predictionCount: 0,
   recurringCount: 0,
   closedLoaded: false,
+  supplementLoaded: false,
   closedQsUniversityCount: 0,
   meta: {},
   search: "",

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-snapshot-date="{{GRADWINDOW_PREVIEW_DATE}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,6 +13,8 @@
     <meta name="theme-color" content="#101713" media="(prefers-color-scheme: dark)" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="style" href="./styles.css" />
+    <link rel="preload" as="fetch" href="./data/frontend-board.json" crossorigin />
     <link
       rel="alternate"
       type="application/json"
@@ -26,11 +28,56 @@
 
     <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin />
     <link rel="dns-prefetch" href="https://static.cloudflareinsights.com" />
-    <link rel="modulepreload" href="./app.js" />
     <link rel="modulepreload" href="./i18n.js" />
+    <link rel="modulepreload" href="./app.js" />
     <link rel="modulepreload" href="./status.js" />
     <link rel="modulepreload" href="./intake-filter.js" />
     <link rel="modulepreload" href="./localization.js" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const params = new URLSearchParams(location.search);
+        const preload = (name) => {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "fetch";
+          link.crossOrigin = "anonymous";
+          link.href = "./data/" + name + ".json";
+          document.head.append(link);
+        };
+        const now = new Date();
+        const localDay = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        if (!location.search && location.hash !== "#my-account" &&
+            localDay.toISOString().slice(0, 10) === root.dataset.snapshotDate) {
+          root.dataset.preview = "open";
+        }
+        const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
+        if (needsOptions || params.get("q")?.trim() || params.get("university") ||
+            params.get("saved") === "1" || ["all", "closed"].includes(params.get("status"))) {
+          preload("frontend-closed");
+        }
+        if (needsOptions || params.get("saved") === "1" || ["all", "estimated", "recurring"].includes(params.get("dates"))) {
+          preload("frontend-supplement");
+        }
+        try {
+          const theme = localStorage.getItem("gradwindow:theme");
+          if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches)) {
+            root.dataset.theme = "dark";
+          }
+          if (localStorage.getItem("gradwindow:language") === "zh") {
+            root.lang = "zh-CN";
+            preload("programme-translations");
+          }
+        } catch {
+          // Preloading the optional translation file is best effort.
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module">
+      import { translateTracker } from "./i18n.js";
+      if (document.documentElement.lang === "zh-CN") translateTracker("zh");
+    </script>
 
     <meta property="og:title" content="{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow" />
     <meta
@@ -121,7 +168,6 @@
 
     <script>window.GRADWINDOW_CONFIG = {};</script>
     <title>{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow</title>
-    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div class="page-shell">
@@ -147,16 +193,16 @@
           </nav>
           <div class="header-controls">
             <button class="header-control auth-control" id="auth-toggle" type="button" data-i18n="signIn">Sign in</button>
-            <button class="header-control" id="language-toggle" type="button" aria-label="Switch language">中文</button>
+            <button class="header-control" id="language-toggle" type="button" aria-label="Switch language"><span lang="en">中文</span><span lang="zh-CN">EN</span></button>
             <button class="header-control icon-only-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
           </div>
         </div>
       </header>
 
       <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
-        <a href="./" aria-current="page" data-i18n="navMasters">Master’s</a>
-        <a href="./undergraduate.html" data-i18n="navUndergraduate">Undergraduate</a>
-        <a href="./business-schools.html" data-i18n="navBusinessSchools">Business schools</a>
+        <a href="./" aria-current="page" data-i18n="navMasters"><span lang="en">Master’s</span><span lang="zh-CN">硕士</span></a>
+        <a href="./undergraduate.html" data-i18n="navUndergraduate"><span lang="en">Undergraduate</span><span lang="zh-CN">本科</span></a>
+        <a href="./business-schools.html" data-i18n="navBusinessSchools"><span lang="en">Business schools</span><span lang="zh-CN">商学院</span></a>
       </nav>
 
       <div class="auth-panel" id="auth-panel" hidden>
@@ -243,9 +289,10 @@
               <span class="live-dot"></span>
               <span data-i18n="eyebrow">Official sources · major rankings · daily monitoring</span>
             </div>
-            <h1 id="hero-title" data-i18n="heroTitle">{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines</h1>
+            <h1 id="hero-title" data-i18n="heroTitle"><span lang="en">{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines</span><span lang="zh-CN">{{GRADWINDOW_TARGET_CYCLE_YEAR}} 硕士申请截止日期</span></h1>
             <p data-i18n="heroDescription">
-              Official opening dates and deadlines for master's programmes worldwide.
+              <span lang="en">Official opening dates and deadlines for master's programmes worldwide.</span>
+              <span lang="zh-CN">汇总全球硕士项目的官网开放日期与申请截止日期。</span>
             </p>
             <form class="hero-search" id="hero-search-form" role="search">
               <label class="sr-only" for="hero-search-input" data-i18n="heroSearchLabel">Search application windows</label>
@@ -273,8 +320,8 @@
               </details>
             </div>
             <p class="hero-disclaimer">
-              <span data-i18n="heroTrustNote">Official sources · Confirm before applying.</span>
-              <a href="#methodology" data-i18n="learnMethodology">Methodology</a>
+              <span data-i18n="heroTrustNote"><span lang="en">Official sources · Confirm before applying.</span><span lang="zh-CN">官网来源 · 申请前请再次确认。</span></span>
+              <a href="#methodology" data-i18n="learnMethodology"><span lang="en">Methodology</span><span lang="zh-CN">核验方法</span></a>
             </p>
           </div>
         </section>
@@ -304,7 +351,7 @@
                   <div class="toolbar">
                     <div class="status-tabs primary-status-tabs" role="tablist" aria-label="Application status" data-i18n-aria-label="statusTabsLabel">
                       <button class="status-tab" data-status="all" role="tab">
-                        <span data-i18n="statusAll">All universities</span> <span id="count-all">0</span>
+                        <span data-i18n="statusAll">All universities</span> <span id="count-all">{{GRADWINDOW_DIRECTORY_UNIVERSITIES}}</span>
                       </button>
                       <button class="status-tab active" data-status="open" role="tab">
                         <span data-i18n="statusOpen">Open now</span> <span id="count-open">{{GRADWINDOW_OPEN_UNIVERSITIES}}</span>
@@ -432,9 +479,9 @@
           <div class="results-toolbar" id="results-toolbar" aria-live="polite">
             <div class="results-context">
               <div class="results-counts">
-                <strong id="results-school-count">{{GRADWINDOW_OPEN_UNIVERSITIES}} universities</strong>
+                <strong id="results-school-count">{{GRADWINDOW_OPEN_UNIVERSITIES}} <span lang="en">universities</span><span lang="zh-CN">所学校</span></strong>
                 <span aria-hidden="true">·</span>
-                <span id="results-window-count">{{GRADWINDOW_OPEN_WINDOWS}} windows</span>
+                <span id="results-window-count">{{GRADWINDOW_OPEN_WINDOWS}} <span lang="en">windows</span><span lang="zh-CN">个窗口</span></span>
               </div>
               <div class="active-filter-chips" id="active-filter-chips"></div>
             </div>
@@ -450,7 +497,17 @@
             <button class="text-button" id="favorites-sign-in" type="button" data-i18n="favoritesSignIn">Sign in to sync</button>
           </div>
 
-          <div id="application-groups" class="application-groups"></div>
+          <div id="tracker-load-error" role="alert" hidden></div>
+          <div id="application-groups" class="application-groups" aria-busy="true">
+            <div class="tracker-loading" role="status">
+              <div class="tracker-loading-label">
+                <span lang="en">Loading application windows…</span>
+                <span lang="zh-CN">正在加载申请窗口…</span>
+              </div>
+              <ul class="tracker-preview">{{GRADWINDOW_OPEN_PREVIEW}}</ul>
+              <div class="tracker-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+          </div>
           <div id="empty-state" class="empty-state" hidden>
             <strong data-i18n="emptyTitle">No matching application windows</strong>
             <span data-i18n="emptyText">Adjust your search or filters and try again.</span>

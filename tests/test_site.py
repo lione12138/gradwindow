@@ -195,6 +195,8 @@ def test_build_site_only_publishes_public_assets(tmp_path) -> None:
     assert (tmp_path / "data" / "recurring-windows.json").exists()
     assert (tmp_path / "data" / "refresh-status.json").exists()
     assert (tmp_path / "data" / "frontend-index.json").exists()
+    assert (tmp_path / "data" / "frontend-board.json").exists()
+    assert (tmp_path / "data" / "frontend-supplement.json").exists()
     assert (tmp_path / "data" / "frontend-closed.json").exists()
     assert (
         tmp_path / "data" / "university" / "national-university-of-singapore-nus.json"

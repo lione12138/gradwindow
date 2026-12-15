@@ -13,15 +13,30 @@ from gradwindow.paths import APPLICATIONS_PATH
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_frontend_payload_is_compact_complete_and_trust_preserving() -> None:
+def test_frontend_payload_is_compact_complete_and_trust_preserving(
+    tmp_path: Path,
+) -> None:
     quarantined_id = read_json(APPLICATIONS_PATH)["applications"][0]["id"]
     frontend, closed, details = build_frontend_payloads(
         date(2026, 8, 14),
+        tracker_dir=tmp_path,
         published_audit={
             "recordTrustStatuses": {quarantined_id: "needs-review"},
         },
     )
     initial_rows = frontend["records"]["rows"]
+    board = read_json(tmp_path / "frontend-board.json")
+    supplement = read_json(tmp_path / "frontend-supplement.json")
+    assert board["records"]["dictionaries"]["statuses"] == ["official"]
+    assert "official" not in supplement["records"]["dictionaries"]["statuses"]
+    assert board["universities"] == frontend["universities"]
+    assert board["meta"] == frontend["meta"]
+    assert [r[0] for r in board["records"]["rows"] + supplement["records"]["rows"]] == [
+        r[0] for r in initial_rows
+    ]
+    assert (tmp_path / "frontend-board.json").stat().st_size < len(
+        json.dumps(frontend, ensure_ascii=False).encode()
+    ) * 0.75
     closed_rows = closed["records"]["rows"]
 
     assert len(initial_rows) + len(closed_rows) == (

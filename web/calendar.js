@@ -395,8 +395,8 @@ async function init() {
   const [frontend, closed] = await Promise.all([
     fetchJson("./data/frontend-index.json"),
     fetchJson("./data/frontend-closed.json"),
+    state.language === "zh" && ensureProgrammeTranslations(),
   ]);
-  if (state.language === "zh") await ensureProgrammeTranslations();
   const universityById = new Map(
     frontend.universities.map((item) => [item.id, item]),
   );

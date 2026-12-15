@@ -210,11 +210,6 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         ),
         encoding="utf-8",
     )
-    index_path = output_dir / "index.html"
-    index_path.write_text(
-        render_home_snapshot(index_path.read_text(encoding="utf-8"), build_date),
-        encoding="utf-8",
-    )
     data_dir = output_dir / "data"
     data_dir.mkdir()
     for source in PUBLIC_DATA:
@@ -238,9 +233,19 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         ).get("applications", {}),
         today=build_date,
     )
+    index_path = output_dir / "index.html"
+    index_path.write_text(
+        render_home_snapshot(
+            index_path.read_text(encoding="utf-8"),
+            build_date,
+            published_audit=published_audit,
+        ),
+        encoding="utf-8",
+    )
     frontend_index, frontend_closed, university_details = build_frontend_payloads(
         build_date,
         published_audit=published_audit,
+        tracker_dir=data_dir,
     )
     write_compact_json(
         data_dir / REFRESH_STATUS_PATH.name, frontend_index["meta"]["refreshStatus"]
@@ -468,7 +473,9 @@ def search_landing_links(
     )
 
 
-def home_snapshot(today: date | None = None) -> dict[str, str]:
+def home_snapshot(
+    today: date | None = None, *, published_audit: dict | None = None
+) -> dict[str, str]:
     today = today or date.today()
     university_payload = read_json(UNIVERSITIES_PATH)
     application_payload = read_json(APPLICATIONS_PATH)
@@ -484,8 +491,11 @@ def home_snapshot(today: date | None = None) -> dict[str, str]:
         read_json(REFRESH_STATUS_PATH, {}), application_payload, monitor, source_monitor
     )
     adapter_health = read_json(PROGRAMME_ADAPTER_HEALTH_PATH, {"meta": {}})
-    published_audit = audit_published_data(
+    published_audit = published_audit or audit_published_data(
         applications,
+        catalog_state=read_json(PROGRAMME_CATALOG_STATE_PATH, {"universities": {}}).get(
+            "universities", {}
+        ),
         adapter_health=adapter_health.get("universities", {}),
         source_state=source_monitor.get("applications", {}),
         today=today,
@@ -501,9 +511,10 @@ def home_snapshot(today: date | None = None) -> dict[str, str]:
         item for item in universities if item.get("qsPosition") is not None
     ]
     qs_ids = {item["id"] for item in qs_universities}
-    rows = [*trusted_applications, *recurring_windows, *predictions]
     target_cycle_year = primary_cycle_year(predictions, today)
-    ranked_rows = [item for item in rows if item["universityId"] in qs_ids]
+    ranked_rows = [
+        item for item in trusted_applications if item["universityId"] in qs_ids
+    ]
     rows_by_status = {
         status: [
             item for item in ranked_rows if application_status(item, today) == status
@@ -656,14 +667,43 @@ def home_snapshot(today: date | None = None) -> dict[str, str]:
         "featured_upcoming_links": featured_university_links(
             rows_by_status["upcoming"], universities_by_id
         ),
-        "search_landing_links": search_landing_links(rows, target_cycle_year, today),
+        "search_landing_links": search_landing_links(
+            [*trusted_applications, *recurring_windows, *predictions],
+            target_cycle_year,
+            today,
+        ),
+        "preview_date": today.isoformat(),
+        "open_preview": open_school_preview(rows_by_status["open"], universities_by_id),
     }
 
 
-def render_home_snapshot(source: str, today: date | None = None) -> str:
-    snapshot = home_snapshot(today)
+def open_school_preview(records: list[dict], universities: dict[str, dict]) -> str:
+    counts = Counter(item["universityId"] for item in records)
+    school_ids = sorted(counts, key=lambda key: universities[key]["qsPosition"])
+    rows = []
+    for key in school_ids[:10]:
+        school = universities[key]
+        name = html.escape(school["school"])
+        translated = html.escape(school.get("schoolZh") or school["school"])
+        rank = str(school.get("rankDisplay") or school["qsRank"])
+        rank = html.escape(rank if rank.startswith("=") else f"#{rank}")
+        count = counts[key]
+        rows.append(
+            f'<li data-preview-school="{html.escape(key, quote=True)}"><span>{rank}</span>'
+            f'<strong><span lang="en">{name}</span><span lang="zh-CN">{translated}</span></strong>'
+            f'<span><span lang="en">{count} open window{"s" if count != 1 else ""}</span>'
+            f'<span lang="zh-CN">{count} 个开放窗口</span></span></li>'
+        )
+    return "".join(rows)
+
+
+def render_home_snapshot(
+    source: str, today: date | None = None, *, published_audit: dict | None = None
+) -> str:
+    snapshot = home_snapshot(today, published_audit=published_audit)
     rendered = source
     raw_html_keys = {
+        "open_preview",
         "featured_open_links",
         "featured_upcoming_links",
         "search_landing_links",
