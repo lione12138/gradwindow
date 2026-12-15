@@ -103,6 +103,33 @@ def test_ncku_reads_master_routes_and_one_shared_exact_window() -> None:
     assert rows[-1].windows[0].closes_at == "2026-09-15"
 
 
+def test_ncku_uses_the_current_international_portal_intake() -> None:
+    catalog = """
+      <table>
+        <tr><td>Graduate</td></tr>
+        <tr><td>[M] Department of Civil Engineering</td><td>link</td></tr>
+      </table>
+    """
+    admissions = """
+      <p>Admission Prospectus for International Students 2027 Fall / 2028 Spring</p>
+      <p>Application system <a href="/apply">Fall 2027 Application for International Degree Students</a></p>
+      <p>🌟 Application period: December 11, 2026 (Fri) to March 3 (Wed) 2027 🌟</p>
+      <p>2028 Spring tentative schedule: July 2, 2027 to September 5, 2027</p>
+    """
+    pages = {NCKUAdapter.catalog_url: catalog, NCKUAdapter.admissions_url: admissions}
+    found = NCKUAdapter(minimum_expected_programmes=1).parse_catalog_from_fetcher(
+        pages.__getitem__
+    )
+
+    programme, group = found.programmes
+    assert programme.windows == []
+    assert "Fall 2027" in programme.deadline_text
+    assert group.id == "ncku-international-degree-programmes"
+    assert [(w.intake, w.opens_at, w.closes_at) for w in group.windows] == [
+        ("Fall 2027", "2026-12-11", "2027-03-03")
+    ]
+
+
 def test_universitas_indonesia_reads_s2_requirements_archive() -> None:
     html = """
       <h1>Penerimaan S2 Jalur SIMAK</h1>

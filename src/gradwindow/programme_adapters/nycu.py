@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from io import BytesIO
 from urllib.parse import parse_qs, urlparse
 
@@ -11,6 +11,7 @@ from pypdf import PdfReader
 
 from ..http_client import DEFAULT_USER_AGENT, fetch_page
 from .base import (
+    BaseProgrammeAdapter,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -23,7 +24,21 @@ CATALOG_URL = (
     "id=786&module=artwebsite&serno=aa792259-32d5-422d-b382-3171b79f64f3"
 )
 APPLICATION_URL = "https://oia.nycu.edu.tw/oia/en/app/folder/782"
-_GUIDE_TEXT = "Spring 2027 Admission Guidelines for International Degree Students"
+_GUIDE_LINK_RE = re.compile(
+    r"(?P<season>Fall|Spring) (?P<year>20\d{2}) Admission Guidelines for International Degree Students",
+    re.I,
+)
+_GUIDE_COVER_RE = re.compile(
+    r"Admission Guidelines for International Degree Students\s*\((Fall|Spring) (20\d{2})\)",
+    re.I,
+)
+_INTAKE_ROW_RE = re.compile(r"^[ \t]*(Fall|Spring)\b", re.I | re.M)
+_MASTER_ROW_RE = re.compile(
+    r"^[ \t]*Master(?:['’]s)?(?:[ \t]+Program)?"
+    r"(?=[ \t]*(?:$|\(|English-taught\b|Chinese\b))"
+    r"(?:\s*\((?P<only>Fall|Spring) intake only\))?",
+    re.I | re.M,
+)
 _WINDOW_RE = re.compile(
     r"Online application system starts.*?"
     r"(?P<start_month>[A-Z][a-z]+)\s+(?P<start_day>\d{1,2}),\s*"
@@ -37,11 +52,10 @@ _WINDOW_RE = re.compile(
 PdfTextFetcher = Callable[[str], str]
 
 
-class NYCUAdapter:
+class NYCUAdapter(BaseProgrammeAdapter):
     university_id = "national-yang-ming-chiao-tung-university"
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Spring 2027"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
     window_watch_urls = (CATALOG_URL, APPLICATION_URL)
@@ -58,15 +72,22 @@ class NYCUAdapter:
         self.pdf_text_fetcher = pdf_text_fetcher or _fetch_pdf_text
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        guide_url = _guide_url(fetcher(CATALOG_URL))
+        season, year, guide_url = _latest_guide(fetcher(CATALOG_URL))
+        intake = f"{season} {year}"
         guide_text = self.pdf_text_fetcher(guide_url)
-        programmes = _programmes(guide_text)
+        frontmatter = guide_text.split("\f", 10)
+        cover = _GUIDE_COVER_RE.search(normalise(frontmatter[0]))
+        if cover is None or (cover[1].title(), int(cover[2])) != (season, year):
+            raise ValueError("NYCU guide cover does not match the official intake link")
+        programmes = _programmes(guide_text, season, intake)
         if len(programmes) < self.minimum_expected_programmes:
             raise ValueError(
-                f"NYCU guide contained {len(programmes)} Spring master's routes; "
+                f"NYCU guide contained {len(programmes)} {intake} master's routes; "
                 f"expected at least {self.minimum_expected_programmes}"
             )
-        opens_at, closes_at = _application_window(guide_text)
+        opens_at, closes_at = _application_window(
+            "\n".join(frontmatter[:10]), season, year
+        )
         programmes.append(
             DiscoveredProgramme(
                 id="nycu-international-degree-programmes",
@@ -82,13 +103,13 @@ class NYCUAdapter:
                         applicant_categories=["international-students"],
                         opens_at=opens_at,
                         closes_at=closes_at,
-                        intake=self.intake,
+                        intake=intake,
                         source_url=CATALOG_URL,
                     )
                 ],
                 deadline_text=(
-                    "NYCU's official Spring 2027 international admissions guide "
-                    "publishes this exact programme-group application period."
+                    f"NYCU's official {intake} international admissions guide "
+                    f"lists {opens_at} to {closes_at} for this application period."
                 ),
                 parse_status="parsed",
                 retrieval_method=self.retrieval_method,
@@ -98,25 +119,37 @@ class NYCUAdapter:
         return DiscoveredCatalog(application_opens_at=opens_at, programmes=programmes)
 
 
-def _guide_url(html: str) -> str:
+def _latest_guide(html: str) -> tuple[str, int, str]:
     soup = BeautifulSoup(html, "html.parser")
+    guides: dict[tuple[int, str], dict[str, str]] = {}
     for link in soup.select("a[href]"):
-        if _GUIDE_TEXT not in normalise(link.get_text(" ", strip=True)):
-            continue
+        match = _GUIDE_LINK_RE.search(normalise(link.get_text(" ", strip=True)))
         url = str(link.get("href", "")).strip()
-        if _google_drive_file_id(url):
-            return url
-    raise ValueError("NYCU programmes page did not link the Spring 2027 guide")
+        file_id = _google_drive_file_id(url)
+        if match and file_id:
+            key = (int(match["year"]), match["season"].title())
+            guides.setdefault(key, {})[file_id] = url
+    if not guides:
+        raise ValueError(
+            "NYCU programmes page did not link a dated international guide"
+        )
+    year, season = max(guides, key=lambda key: (key[0], key[1] == "Fall"))
+    urls = guides[(year, season)]
+    if len(urls) != 1:
+        raise ValueError(
+            "NYCU programmes page linked conflicting guides for one intake"
+        )
+    return season, year, next(iter(urls.values()))
 
 
-def _programmes(text: str) -> list[DiscoveredProgramme]:
+def _programmes(text: str, season: str, intake: str) -> list[DiscoveredProgramme]:
     programmes: dict[str, DiscoveredProgramme] = {}
     for page_text in text.split("\f"):
         if "Intake Degree Program" not in page_text:
             continue
         table_text = page_text.split("Intake Degree Program", 1)[1]
         table_text = table_text.split("Application Regulations", 1)[0]
-        if not re.search(r"\bSpring\b.*?\bMaster\b", table_text, re.DOTALL):
+        if not _has_masters_intake(table_text, season):
             continue
         name = _page_heading(page_text.split("Intake Degree Program", 1)[0])
         if not name or (
@@ -135,7 +168,7 @@ def _programmes(text: str) -> list[DiscoveredProgramme]:
             application_url=APPLICATION_URL,
             windows=[],
             deadline_text=(
-                "Programme is listed for Spring 2027 in NYCU's official "
+                f"Programme is listed for {intake} in NYCU's official "
                 "international admissions guide. Its shared application period "
                 "is represented once at programme-group scope."
             ),
@@ -144,6 +177,24 @@ def _programmes(text: str) -> list[DiscoveredProgramme]:
             evidence_quality="official-full-text",
         )
     return sorted(programmes.values(), key=lambda item: item.name.casefold())
+
+
+def _has_masters_intake(table: str, season: str) -> bool:
+    blocks = _INTAKE_ROW_RE.split(table)
+    intakes = set()
+    for label, qualifications in zip(blocks[1::2], blocks[2::2], strict=True):
+        intakes.add(label.title())
+        if not qualifications.strip():
+            continue
+        master = _MASTER_ROW_RE.search(qualifications)
+        if (
+            master
+            and season in intakes
+            and (not master["only"] or master["only"].title() == season)
+        ):
+            return True
+        intakes.clear()
+    return False
 
 
 def _page_heading(value: str) -> str:
@@ -159,19 +210,23 @@ def _page_heading(value: str) -> str:
     return normalise(" ".join(lines))
 
 
-def _application_window(text: str) -> tuple[str, str]:
+def _application_window(text: str, season: str, year: int) -> tuple[str, str]:
     match = _WINDOW_RE.search(text)
     if match is None:
         raise ValueError("NYCU guide did not expose its exact application period")
-    return _date(match, "start"), _date(match, "end")
+    opens, closes = _date(match, "start"), _date(match, "end")
+    intake_month = 9 if season == "Fall" else 2
+    if not date(year - 1, 1, 1) <= opens <= closes < date(year, intake_month, 1):
+        raise ValueError("NYCU application period does not match its named intake")
+    return opens.isoformat(), closes.isoformat()
 
 
-def _date(match: re.Match[str], prefix: str) -> str:
+def _date(match: re.Match[str], prefix: str) -> date:
     value = (
         f"{match.group(f'{prefix}_month')} {match.group(f'{prefix}_day')} "
         f"{match.group(f'{prefix}_year')}"
     )
-    return datetime.strptime(value, "%B %d %Y").date().isoformat()
+    return datetime.strptime(value, "%B %d %Y").date()
 
 
 def _google_drive_file_id(url: str) -> str:

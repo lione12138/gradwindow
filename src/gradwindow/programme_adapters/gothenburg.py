@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -12,6 +12,10 @@ CATALOG_URL = (
 )
 APPLICATION_URL = (
     "https://www.gu.se/en/study-in-gothenburg/apply/apply-for-masters-program"
+)
+_FINANCE_PATH = "/en/study-gothenburg/master-of-science-programme-in-finance-s2fic"
+_INTERNATIONAL_BUSINESS_PATH = (
+    "/en/study-gothenburg/master-of-science-in-international-business-and-trade-s2ifo"
 )
 
 
@@ -53,13 +57,24 @@ class GothenburgAdapter(OfficialCatalogAdapter):
         soup = BeautifulSoup(html, "html.parser")
         rows = []
         seen_urls: set[str] = set()
-        for link in soup.select('#main a[href*="/en/study-gothenburg/"]'):
+        for link in soup.select(
+            ':is(#main, main .gu-linklist) a[href*="/en/study-gothenburg/"]'
+        ):
             source_url = urljoin(CATALOG_URL, str(link["href"]))
-            if source_url in seen_urls:
+            parsed = urlsplit(source_url)
+            if parsed.hostname != "www.gu.se" or not parsed.path.startswith(
+                "/en/study-gothenburg/"
+            ):
                 continue
             name = normalise(link.get_text(" ", strip=True))
             name = name.removesuffix(" (External link)")
-            if not name:
+            if (
+                name == "International Business and Trade"
+                and parsed.path == _FINANCE_PATH
+            ):
+                # The business school's directory separately confirms this programme.
+                source_url = urljoin(CATALOG_URL, _INTERNATIONAL_BUSINESS_PATH)
+            if not name or source_url in seen_urls:
                 continue
             seen_urls.add(source_url)
             rows.append(
