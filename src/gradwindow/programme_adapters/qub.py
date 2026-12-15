@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -60,7 +60,6 @@ class QUBAdapter(OfficialCatalogAdapter):
         january_document = fetcher(JANUARY_PROGRAMMES_URL)
         _reject_access_challenge(catalogue_document)
         _reject_access_challenge(january_document)
-        catalog = self.parse_catalog(catalogue_document)
         intake, january_routes = _january_routes(january_document)
         if len(january_routes) < self.minimum_expected_january:
             raise ValueError(
@@ -68,16 +67,23 @@ class QUBAdapter(OfficialCatalogAdapter):
                 f"programmes; expected at least {self.minimum_expected_january}"
             )
 
+        entries = self.extract_entries(catalogue_document)
+        main_routes = {_route_key(item.name, item.degree_type) for item in entries}
+        for route in sorted(january_routes.keys() - main_routes):
+            source_url = january_routes[route]
+            if source_url is None:
+                raise ValueError(
+                    f"QUB's January-only programme has no official course link: {route}"
+                )
+            entries.append(
+                _january_course(fetcher(source_url), source_url, route, intake)
+            )
+
+        catalog = self._catalog(entries)
         programme_routes = {
             _route_key(programme.name, programme.degree_type): programme
             for programme in catalog.programmes
         }
-        unmatched = sorted(january_routes - set(programme_routes))
-        if unmatched:
-            raise ValueError(
-                "QUB's January programme list did not match the main catalogue: "
-                f"{unmatched[:3]}"
-            )
         for route in january_routes:
             programme = programme_routes[route]
             programme.available_intakes = [intake]
@@ -120,14 +126,14 @@ class QUBAdapter(OfficialCatalogAdapter):
         return entries
 
 
-def _january_routes(document: str) -> tuple[str, set[tuple[str, str]]]:
+def _january_routes(document: str) -> tuple[str, dict[tuple[str, str], str | None]]:
     soup = BeautifulSoup(document, "html.parser")
     text = normalise(soup.get_text(" ", strip=True))
     intake_match = re.search(r"January\s+(20\d{2})", text, re.I)
     if intake_match is None:
         raise ValueError("QUB's official January intake year was not found")
     intake = f"January {intake_match.group(1)}"
-    routes = set()
+    routes: dict[tuple[str, str], str | None] = {}
     for row in soup.select("table tr"):
         cells = row.find_all(["td", "th"], recursive=False)
         if (
@@ -143,8 +149,45 @@ def _january_routes(document: str) -> tuple[str, set[tuple[str, str]]]:
         name = normalise(match.group("name") or degree_type)
         if degree_type == "MBA" and name.casefold().startswith("with "):
             name = f"MBA {name}"
-        routes.add(_route_key(name, degree_type))
+        route = _route_key(name, degree_type)
+        for link in cells[0].select("a[href]"):
+            url = urljoin(JANUARY_PROGRAMMES_URL, link["href"])
+            parsed = urlparse(url)
+            if (
+                parsed.scheme == "https"
+                and parsed.netloc == "www.qub.ac.uk"
+                and parsed.path.startswith("/courses/postgraduate-taught/")
+            ):
+                routes[route] = url
+                break
+        routes.setdefault(route, None)
     return intake, routes
+
+
+def _january_course(
+    document: str, source_url: str, route: tuple[str, str], intake: str
+) -> CatalogEntry:
+    _reject_access_challenge(document)
+    soup = BeautifulSoup(document, "html.parser")
+    for heading in soup.select("h1"):
+        metadata = heading.find_previous_sibling("div")
+        name = normalise(heading.get_text(" ", strip=True))
+        if metadata is None:
+            continue
+        degree = metadata.select_one("span")
+        if degree is None or _route_key(name, degree.get_text(strip=True)) != route:
+            continue
+        dates = {
+            normalise(label.find_next_sibling("dd").get_text(" ", strip=True))
+            for label in soup.select("dt:has(+ dd)")
+            if normalise(label.get_text(" ", strip=True)).casefold() == "start date"
+        }
+        if dates == {intake}:
+            return CatalogEntry(
+                name, _canonical_degree(degree.get_text(strip=True)), source_url
+            )
+        break
+    raise ValueError(f"QUB course page did not confirm {intake} and programme {route}")
 
 
 def _route_key(name: str, degree_type: str) -> tuple[str, str]:

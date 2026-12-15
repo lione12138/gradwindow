@@ -8,6 +8,7 @@ def test_dartmouth_current_application_page_preserves_catalogue():
     pages = {
         dartmouth.CATALOG_URL: "<h2>Master's Programs (MS and MA)</h2>"
         '<div><a href="/computer">Computer Science</a></div>',
+        dartmouth.GEISEL_CATALOG_URL: "",
         dartmouth.APPLICATION_URL: "<main><h1>Applying to Dartmouth</h1>"
         "Start Your Application. Application requirements vary by program.</main>",
     }
@@ -23,6 +24,7 @@ def test_dartmouth_rejects_unrelated_response():
     pages = {
         dartmouth.CATALOG_URL: "<h2>Master's Programs (MS and MA)</h2>"
         '<div><a href="/computer">Computer Science</a></div>',
+        dartmouth.GEISEL_CATALOG_URL: "",
         dartmouth.APPLICATION_URL: "<h1>Access denied</h1>",
     }
     with pytest.raises(ValueError):

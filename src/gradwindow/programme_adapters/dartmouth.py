@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -15,6 +15,16 @@ from .official_catalog import (
 
 CATALOG_URL = "https://graduate.dartmouth.edu/admissions/programs"
 APPLICATION_URL = "https://graduate.dartmouth.edu/admissions/applying-dartmouth"
+GEISEL_CATALOG_URL = "https://geiselmed.dartmouth.edu/admissions-info/"
+GEISEL_APPLICATION_URL = "https://healthsciences.dartmouth.edu/education/admissions"
+# These are the Geisel degrees formerly listed in Guarini's catalogue.
+GEISEL_MS_NAMES = {
+    "Epidemiology",
+    "Health Data Science",
+    "Healthcare Research",
+    "Implementation Science",
+    "Medical Informatics",
+}
 MASTER_HEADINGS = {
     "master of fine arts": "MFA",
     "master's programs (ms and ma)": "Master",
@@ -34,9 +44,9 @@ class DartmouthAdapter(OfficialCatalogAdapter):
     window_watch_urls = (CATALOG_URL, APPLICATION_URL)
     retrieval_method = "official-guarini-and-geisel-programmes-list"
     catalogue_limitation_reason = (
-        "The official Guarini page covers Guarini and listed Geisel master's "
+        "The Guarini and Geisel admissions pages cover the tracked master's "
         "programmes, but not every professional degree offered independently by "
-        "Dartmouth's other schools. The central application guide does not "
+        "Dartmouth's other schools. Their application guides do not "
         "provide programme-specific exact opening and closing dates."
     )
 
@@ -44,7 +54,9 @@ class DartmouthAdapter(OfficialCatalogAdapter):
         self.minimum_expected_programmes = minimum_expected_programmes
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        catalog = self.parse_catalog(fetcher(CATALOG_URL))
+        guarini_html = fetcher(CATALOG_URL)
+        geisel_entries = _geisel_ms_entries(fetcher(GEISEL_CATALOG_URL))
+        catalog = self._catalog([*self.extract_entries(guarini_html), *geisel_entries])
         admissions = normalise(
             BeautifulSoup(fetcher(APPLICATION_URL), "html.parser").get_text(
                 " ", strip=True
@@ -58,6 +70,21 @@ class DartmouthAdapter(OfficialCatalogAdapter):
             )
         ):
             raise ValueError("Dartmouth's application guide was not recognised")
+        geisel_names = {entry.name for entry in geisel_entries}
+        chemistry_is_restricted = any(
+            normalise(row.get_text(" ", strip=True)).casefold()
+            == "chemistry 4+1 program"
+            for row in BeautifulSoup(guarini_html, "html.parser").select("li")
+        )
+        for programme in catalog.programmes:
+            if programme.degree_type == "MS" and programme.name in geisel_names:
+                programme.application_url = GEISEL_APPLICATION_URL
+            if programme.id == "dartmouth-chemistry-master" and chemistry_is_restricted:
+                programme.admission_route = "restricted-master"
+                programme.deadline_text = (
+                    "Guarini lists Chemistry as a 4+1 master's route for Dartmouth "
+                    "undergraduates. No exact application window was found."
+                )
         return catalog
 
     def extract_entries(self, html: str) -> list[CatalogEntry]:
@@ -82,3 +109,28 @@ class DartmouthAdapter(OfficialCatalogAdapter):
                     )
                 )
         return rows
+
+
+def _geisel_ms_entries(html: str) -> list[CatalogEntry]:
+    soup = BeautifulSoup(html, "html.parser")
+    rows: dict[str, CatalogEntry] = {}
+    for menu_link in soup.select(f'a[href="{GEISEL_APPLICATION_URL}"]'):
+        if (
+            normalise(menu_link.get_text(" ", strip=True))
+            != "Health Sciences Masters Programs"
+        ):
+            continue
+        listing = menu_link.find_next_sibling("ul")
+        if listing is None:
+            continue
+        for link in listing.select("a[href]"):
+            label = normalise(link.get_text(" ", strip=True))
+            name = label.removeprefix("MS in ").split(" (", 1)[0]
+            source_url = str(link["href"])
+            if (
+                label.startswith("MS in ")
+                and name in GEISEL_MS_NAMES
+                and urlsplit(source_url).netloc == "healthsciences.dartmouth.edu"
+            ):
+                rows[name] = CatalogEntry(name, "MS", source_url)
+    return list(rows.values())
