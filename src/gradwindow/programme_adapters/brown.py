@@ -12,6 +12,7 @@ UNIVERSITY_ID = "brown-university"
 CATALOG_URL = "https://graduateprograms.brown.edu/graduate_programs"
 APPLICATION_URL = "https://masters.brown.edu/admissions/application-process"
 DEADLINES_URL = "https://masters.brown.edu/admissions/tuition-aid/deadlines-credits"
+_MASTER_CATEGORY_RE = re.compile(r"master(?:['’]s)?\s+program", re.I)
 
 
 class BrownAdapter(BaseProgrammeAdapter):
@@ -39,7 +40,10 @@ class BrownAdapter(BaseProgrammeAdapter):
             degree_node = row.select_one(".views-field-field-program-degree-type")
             if (
                 category is None
-                or "Master Program" not in category.get_text(" ", strip=True)
+                or not any(
+                    _MASTER_CATEGORY_RE.fullmatch(label.strip())
+                    for label in category.get_text(" ", strip=True).split(",")
+                )
                 or title_link is None
                 or degree_node is None
             ):

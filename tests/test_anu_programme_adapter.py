@@ -190,6 +190,43 @@ def test_anu_adapter_records_general_dates_as_guidance_not_programme_windows() -
     assert programme.evidence_quality == "official-policy-guidance"
 
 
+def test_anu_adapter_accepts_general_semester_dates_without_crawford_dates() -> None:
+    html = """
+    <nav>Semester 1, 2027 Semester 2, 2027 Semester 1, 2028 Semester 2, 2028</nav>
+    <main>
+      <h2>Semester 1, 2027</h2>
+      <h3>Key dates - overview</h3>
+      <p>Applications are now open and will close on the <strong>15 December 2026</strong>.</p>
+      <p>Application deadline for programs with additional selection criteria may vary.</p>
+      <p>The acceptance deadline for Semester 1 is 15 January 2027 if you are overseas.</p>
+      <h2>Semester 2, 2027</h2>
+      <h3>Key dates - overview</h3>
+      <p>Applications are now open and will close on the <strong>15 May 2027</strong>.</p>
+      <p>Check the Crawford School programme page for applications. The acceptance deadline is 30 June 2027.</p>
+      <p>Application deadline for programs with additional selection criteria may vary.</p>
+      <h2>Semester 1, 2028</h2>
+      <p>Applications are now open and will close on the 15 December 2027.</p>
+      <h2>Semester 2, 2028</h2>
+      <p>Applications are now open and will close on the 15 May 2028.</p>
+    </main>
+    """
+
+    def fetcher(url: str) -> str:
+        return html if url == INTERNATIONAL_DATES_URL else _fetcher(url)
+
+    catalog = ANUAdapter(minimum_expected_programmes=4).parse_catalog_from_fetcher(
+        fetcher
+    )
+    guidance = catalog.programmes[0].deadline_text
+
+    assert "Semester 1 general 2026-12-15; Semester 2 general 2027-05-15" in guidance
+    assert "2027-01-15" not in guidance
+    assert "2027-06-30" not in guidance
+    assert "2027-12-15" not in guidance
+    assert catalog.application_opens_at is None
+    assert all(not programme.windows for programme in catalog.programmes)
+
+
 def test_anu_adapter_accepts_the_official_xml_content_negotiation_response() -> None:
     def fetcher(url: str) -> str:
         if url == catalogue_api_url(2027):

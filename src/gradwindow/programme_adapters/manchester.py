@@ -35,7 +35,7 @@ DEGREE_RE = re.compile(
 DATE_TEXT = r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d{2}"
 STAGE_DEADLINE_RE = re.compile(
     rf"(?:Stage|Round)\s*(?P<number>\d+)\s*:?.{{0,80}}?"
-    rf"Application(?:s)?\s+received\s+by\s+(?P<date>{DATE_TEXT})",
+    rf"Application(?:s)?\s+received\s+by\s*(?P<date>{DATE_TEXT})",
     re.I,
 )
 NAMED_DEADLINE_RE = re.compile(
@@ -48,11 +48,15 @@ CLOSES_RE = re.compile(
     rf"(?:\s+on|\s+by|\s*:)?\s*(?P<date>{DATE_TEXT})",
     re.I,
 )
-INTAKE_RE = re.compile(r"\b(20\d{2})\s+entry\b", re.I)
+INTAKE_RE = re.compile(
+    r"\b(?:year of entry:\s*(?P<label_year>20\d{2})|(?P<title_year>20\d{2})\s+entry\b)",
+    re.I,
+)
 
 
 @dataclass(frozen=True, slots=True)
 class SharedDeadlineRule:
+    intake: str
     windows: tuple[DiscoveredWindow, ...]
     excerpt: str
 
@@ -92,8 +96,9 @@ class ManchesterAdapter(BaseProgrammeAdapter):
 
         def parse_one(programme: DiscoveredProgramme) -> DiscoveredProgramme:
             try:
-                detailed = _parse_detail(programme, fetcher(programme.source_url))
-                return _apply_ambs_rule(detailed, ambs_rule)
+                return _parse_detail(
+                    programme, fetcher(programme.source_url), ambs_rule
+                )
             except Exception as exc:
                 return replace(
                     programme,
@@ -144,6 +149,7 @@ def _catalogue_programmes(html: str) -> list[DiscoveredProgramme]:
 def _parse_detail(
     programme: DiscoveredProgramme,
     html: str,
+    ambs_rule: SharedDeadlineRule | None,
 ) -> DiscoveredProgramme:
     soup = BeautifulSoup(html, "html.parser")
     heading = soup.find("h1")
@@ -151,17 +157,36 @@ def _parse_detail(
     title = heading_text if DEGREE_RE.search(heading_text) else programme.name
     page_text = _normalise(soup.get_text(" ", strip=True))
     intake_match = INTAKE_RE.search(page_text)
-    intake = f"September {intake_match.group(1)}" if intake_match else "September 2026"
-    application_text = _application_section_text(soup)
+    intake = "September 2026"
+    if intake_match:
+        year = intake_match.group("label_year") or intake_match.group("title_year")
+        intake = f"September {year}"
+    application_text, links_to_ambs_deadlines = _application_section(
+        soup, programme.source_url
+    )
     windows = _application_windows(application_text, intake, programme.source_url)
     department = _definition_value(soup, "Department")
     faculty = _definition_value(soup, "School/Faculty") or department
+    degree_type = _degree_type(title)
     excerpt = _deadline_excerpt(application_text)
+    parse_status = "incomplete" if windows else "no-deadline"
+    if (
+        ambs_rule is not None
+        and not windows
+        and intake_match is not None
+        and intake == ambs_rule.intake
+        and faculty == "Alliance Manchester Business School"
+        and degree_type in {"MSc", "MA"}
+        and links_to_ambs_deadlines
+    ):
+        windows = list(ambs_rule.windows)
+        excerpt = ambs_rule.excerpt
+        parse_status = "parsed"
     return replace(
         programme,
         id=f"manchester-{_slug(title)}",
         name=title,
-        degree_type=_degree_type(title),
+        degree_type=degree_type,
         faculty=faculty,
         department=department,
         windows=windows,
@@ -174,7 +199,7 @@ def _parse_detail(
                 "not have official closing dates."
             )
         ),
-        parse_status="incomplete" if windows else "no-deadline",
+        parse_status=parse_status,
     )
 
 
@@ -183,15 +208,29 @@ def _parse_ambs_rule(html: str) -> SharedDeadlineRule | None:
     text = _normalise(soup.get_text(" ", strip=True))
     opening = re.search(
         rf"Applications for September\s+(?P<intake>20\d{{2}})\s+entry\s+"
-        rf"will open on\s+(?P<opens>{DATE_TEXT})",
+        rf"will open\s+(?:on\s+)?(?P<opens>{DATE_TEXT})",
         text,
         re.I,
     )
     if opening is None:
         return None
+    tables = [
+        table
+        for table in soup.select("table")
+        if [
+            _normalise(cell.get_text(" ", strip=True)).lower().rstrip(":")
+            for cell in table.select("th")[:2]
+        ]
+        == ["stage", "application received by"]
+    ]
+    if len(tables) != 1:
+        return None
+    intake = f"September {opening.group('intake')}"
     opens_at = _date(opening.group("opens"))
     windows = []
-    for row in soup.select("tr"):
+    evidence = [opening.group(0) + "."]
+    previous_deadline = opens_at
+    for row in tables[0].select("tr"):
         cells = [
             _normalise(cell.get_text(" ", strip=True)) for cell in row.select("td")
         ]
@@ -200,47 +239,32 @@ def _parse_ambs_rule(html: str) -> SharedDeadlineRule | None:
         try:
             closes_at = _date(cells[1])
         except ValueError:
-            continue
+            return None
+        if int(cells[0]) != len(windows) + 1 or closes_at <= previous_deadline:
+            return None
+        previous_deadline = closes_at
+        evidence.append(f"Stage {cells[0]}: application received by {cells[1]}.")
+        # Each stage is a cutoff for the same intake application, not a reopening.
         windows.append(
             DiscoveredWindow(
                 round=f"Stage {cells[0]}",
                 opens_at=opens_at,
                 closes_at=closes_at,
-                intake=f"September {opening.group('intake')}",
+                intake=intake,
                 source_url=AMBS_APPLICATION_URL,
+                opens_at_basis="official",
             )
         )
     if not windows:
         return None
     return SharedDeadlineRule(
+        intake=intake,
         windows=tuple(windows),
-        excerpt=(
-            "Alliance Manchester Business School publishes a shared opening date "
-            "and staged application deadlines for its September 2026 master's "
-            "courses."
-        ),
+        excerpt=" ".join(evidence),
     )
 
 
-def _apply_ambs_rule(
-    programme: DiscoveredProgramme,
-    rule: SharedDeadlineRule | None,
-) -> DiscoveredProgramme:
-    if (
-        rule is None
-        or programme.faculty != "Alliance Manchester Business School"
-        or programme.degree_type not in {"MSc", "MA"}
-    ):
-        return programme
-    return replace(
-        programme,
-        windows=list(rule.windows),
-        deadline_text=rule.excerpt,
-        parse_status="parsed",
-    )
-
-
-def _application_section_text(soup: BeautifulSoup) -> str:
+def _application_section(soup: BeautifulSoup, source_url: str) -> tuple[str, bool]:
     heading = next(
         (
             item
@@ -251,15 +275,24 @@ def _application_section_text(soup: BeautifulSoup) -> str:
         None,
     )
     if heading is None:
-        return ""
+        return "", False
     parts = []
-    for item in heading.find_all_next(["h2", "h3", "p", "li"]):
+    links_to_ambs_deadlines = False
+    for item in heading.find_all_next(["h2", "h3", "p", "li", "a"]):
         if item.name == "h2" and item is not heading:
             break
         text = _normalise(item.get_text(" ", strip=True))
+        if item.name == "a":
+            link = urljoin(source_url, str(item.get("href", "")))
+            if (
+                link.rstrip("/") == AMBS_APPLICATION_URL.rstrip("/")
+                and "deadline" in text.lower()
+            ):
+                links_to_ambs_deadlines = True
+            continue
         if text:
             parts.append(text)
-    return " ".join(parts)
+    return " ".join(parts), links_to_ambs_deadlines
 
 
 def _application_windows(
