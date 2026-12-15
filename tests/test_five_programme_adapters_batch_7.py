@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from gradwindow.programme_adapters.khalifa import KhalifaAdapter
 from gradwindow.programme_adapters.nanjing import NanjingAdapter
 from gradwindow.programme_adapters.osaka import OsakaAdapter
 from gradwindow.programme_adapters.tohoku import TohokuAdapter
+from gradwindow.programme_adapters.tongji import CATALOG_URL as TONGJI_TIMELINE_URL
 from gradwindow.programme_adapters.tongji import TongjiAdapter
 
 
@@ -70,28 +73,65 @@ def test_tohoku_keeps_master_and_master_doctor_courses_only() -> None:
     ]
 
 
-def test_tongji_parses_two_official_fall_2026_rounds() -> None:
-    adapter = TongjiAdapter()
-    catalog = adapter.parse_catalog(
-        """<h1>Tongji University Master Student Enrollment Guide for
-        International Students in 2026</h1>
-        <p>Applicants for a master’s program must have a bachelor's degree.</p>
-        <h2>Fall 2026 (August/September) admission</h2>
-        <p>Chinese Government Scholarship (High-Level Postgraduate Program)
-        and self-funded: October 25, 2025 - December 20, 2025</p>
-        <p>Shanghai Municipal Government Scholarship and Self-funded:
-        January 10, 2026-March 20, 2026</p>"""
-    )
+TONGJI_TIMELINE_HTML = """<h1>Application Information Updates</h1>
+<p><strong>Spring 2027 (February/March) admission</strong></p>
+<p>【Self-funded Pre-university Program】: Due by December 20, 2026</p>
+<p><strong>Fall 202</strong><strong>7</strong><strong>(August/September) admission</strong></p>
+<p><strong>【Bachelor's Degree Programs】</strong></p>
+<p>Shanghai Municipal Government Scholarship / Self-funded:December10, 2026- March 31, 2027</p>
+<p><strong>【Master's and Doctoral Program】</strong></p>
+<p>Chinese Government Scholarship（High-Level Postgraduate Program）and self-funded:
+October 25, 2026- December 20, 2026</p>
+<p>Tongji University International Student Excellence Scholarship ,Shanghai Municipal
+Government Scholarship and Self-funded: January 10, 2027-March 20, 2027</p>
+<p><strong>Graduate Programs:</strong></p>"""
 
-    assert catalog.application_opens_at == "2025-10-25"
-    assert [window.closes_at for window in catalog.programmes[0].windows] == [
-        "2025-12-20",
-        "2026-03-20",
+
+def test_tongji_parses_two_official_fall_2027_rounds_at_the_existing_scope() -> None:
+    adapter = TongjiAdapter()
+    catalog = adapter.parse_catalog(TONGJI_TIMELINE_HTML)
+
+    (programme,) = catalog.programmes
+    assert programme.id == "tongji-international-masters-admissions"
+    assert adapter.catalogue_granularity == "admissions-route-level"
+    assert catalog.application_opens_at == "2026-10-25"
+    assert [(window.opens_at, window.closes_at) for window in programme.windows] == [
+        ("2026-10-25", "2026-12-20"),
+        ("2027-01-10", "2027-03-20"),
     ]
+    assert "Tongji Excellence Scholarship" in programme.windows[1].round
     assert all(
         window.applicant_categories == ["international-students"]
-        for window in catalog.programmes[0].windows
+        and window.intake == "Fall 2027"
+        and window.source_url == TONGJI_TIMELINE_URL
+        and window.opens_at_basis == "official"
+        for window in programme.windows
     )
+
+
+@pytest.mark.parametrize(
+    ("old_text", "new_text", "message"),
+    [
+        (
+            "【Master's and Doctoral Program】",
+            "【Doctoral Programs】",
+            "graduate timeline is missing",
+        ),
+        ("January 10, 2027", "January 2027", "lacks both official application rounds"),
+        ("March 20, 2027", "March 20, 2028", "outside Fall 2027"),
+        (
+            "<p>Tongji University International Student Excellence Scholarship",
+            "<p>【Bachelor's Degree Programs】</p>"
+            "<p>Tongji University International Student Excellence Scholarship",
+            "lacks both official application rounds",
+        ),
+    ],
+)
+def test_tongji_rejects_unverified_graduate_rounds(old_text, new_text, message) -> None:
+    html = TONGJI_TIMELINE_HTML.replace(old_text, new_text)
+
+    with pytest.raises(ValueError, match=message):
+        TongjiAdapter().parse_catalog(html)
 
 
 def test_khalifa_filters_doctorates_and_deduplicates_shared_masters() -> None:
