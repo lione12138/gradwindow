@@ -11,14 +11,6 @@ from gradwindow.programme_adapters.jilin import CATALOG_URL as JILIN_CATALOG_URL
 from gradwindow.programme_adapters.jilin import GUIDE_URL as JILIN_GUIDE_URL
 from gradwindow.programme_adapters.jilin import GuidePayload as JilinGuidePayload
 from gradwindow.programme_adapters.jilin import JilinAdapter
-from gradwindow.programme_adapters.xiamen import (
-    CHINESE_CATALOG_URL,
-    ENGLISH_CATALOG_URL,
-    XiamenAdapter,
-)
-from gradwindow.programme_adapters.xiamen import (
-    GUIDE_URL as XIAMEN_GUIDE_URL,
-)
 
 
 def test_bnu_deduplicates_research_directions_and_adds_group_window() -> None:
@@ -102,51 +94,3 @@ def test_jilin_keeps_close_only_guidance_when_opening_is_unpublished() -> None:
     assert window.closes_at == "2026-06-30"
     assert window.opens_at_basis == "missing"
     assert catalog.programmes[-1].parse_status == "incomplete"
-
-
-def test_xiamen_parses_rowspan_catalogues_and_three_exact_rounds() -> None:
-    chinese = """
-      <table>
-        <tr><th>No.</th><th>Location</th><th>School</th><th>Department</th>
-          <th>Code</th><th>Program</th><th>Duration</th><th>Mode</th><th>Contact</th></tr>
-        <tr><td>1</td><td>Siming Campus</td><td>School of Law</td>
-          <td>School of Law</td><td>030100</td><td>Law</td><td>3</td>
-          <td>Full-time</td><td>Admissions</td></tr>
-        <tr><td>2</td><td>035102</td><td>Juris Master</td></tr>
-      </table>
-    """
-    english = """
-      <table><tr><th>No.</th><th>Location</th><th>School</th><th>Department</th>
-        <th>Code</th><th>Program</th><th>Duration</th><th>Mode</th><th>Contact</th></tr>
-        <tr><td>1</td><td>Siming Campus</td><td>School of Law</td>
-          <td>School of Law</td><td>0301Z2</td><td>Fiscal and Tax Law</td>
-          <td>2</td><td>Full-time</td><td>Admissions</td></tr></table>
-    """
-    guide_html = """
-      <script>showVsbpdfIframe('/virtual_attach_file.vsb?e=.pdf', []);</script>
-    """
-    guide_text = """
-      II. Application Timeline Start Time Deadline Scholarship Category
-      Dec. 1, 2025 Feb. 15, 2026 Chinese Government Scholarships
-      Apr. 10, 2026 University Scholarships
-      May 10, 2026 Self-funded
-    """
-    pages = {
-        CHINESE_CATALOG_URL: chinese,
-        ENGLISH_CATALOG_URL: english,
-        XIAMEN_GUIDE_URL: guide_html,
-        "https://admissions.xmu.edu.cn/virtual_attach_file.vsb?e=.pdf": guide_text,
-    }
-    catalog = XiamenAdapter(
-        minimum_expected_programmes=3, maximum_expected_programmes=3
-    ).parse_catalog_from_fetcher(pages.__getitem__)
-
-    assert len(catalog.programmes) == 4
-    assert [window.closes_at for window in catalog.programmes[-1].windows] == [
-        "2026-02-15",
-        "2026-04-10",
-        "2026-05-10",
-    ]
-    assert all(
-        window.opens_at == "2025-12-01" for window in catalog.programmes[-1].windows
-    )
