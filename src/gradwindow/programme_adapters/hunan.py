@@ -1,134 +1,122 @@
 from __future__ import annotations
 
-import hashlib
 import re
-from collections.abc import Callable
-from io import BytesIO
+from datetime import date
+from urllib.parse import urljoin
 
-import httpx
-import pdfplumber
 from bs4 import BeautifulSoup
 
-from ..http_client import DEFAULT_USER_AGENT
 from .base import DiscoveredCatalog, DiscoveredProgramme, DiscoveredWindow, Fetcher
-from .official_catalog import normalise, slug
 
-GUIDE_URL = "https://gra.hnu.edu.cn/info/1075/10250.htm"
-CATALOG_URL = (
-    "http://gra.hnu.edu.cn/system/_content/download.jsp?"
-    "urltype=news.DownloadAttachUrl&owner=1327586600&wbfileid=16077077"
-)
+GUIDE_URL = "https://gra.hnu.edu.cn/info/1075/10621.htm"
+CATALOG_URL = "https://gra.hnu.edu.cn/info/1075/10620.htm"
 APPLICATION_URL = "https://yz.chsi.com.cn/"
-EXPECTED_CATALOG_SHA256 = (
-    "8e24e1f23c71740390695a2efbec227e0c734e7eab6b0c49998aeacf1802af63"
+_CATALOGUE_TITLE = "湖南大学2027年硕士研究生招生专业目录"
+_ATTACHMENT = re.compile(
+    r"https://gra\.hnu\.edu\.cn/system/_content/download\.jsp\?"
+    r"urltype=news\.DownloadAttachUrl&owner=1327586600&wbfileid=\d+"
 )
-
-CatalogueEntries = tuple[tuple[str, str, str, str], ...]
-CatalogueFetcher = Callable[[str], CatalogueEntries]
+_PERIOD = re.compile(
+    r"(?<!\w)(预报名|报名)时间[：:](20\d{2})年(\d{1,2})月(\d{1,2})日"
+    r"至(\d{1,2})月(\d{1,2})日"
+)
 
 
 class HunanAdapter:
     university_id = "hunan-university"
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "Autumn 2027"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
     window_watch_urls = (GUIDE_URL,)
     known_programme_window_scope_type = "programme-group"
     known_programme_window_scope_id = "hunan-national-master-admissions"
 
-    def __init__(
-        self,
-        minimum_expected_programmes: int = 95,
-        maximum_expected_programmes: int = 105,
-        catalogue_fetcher: CatalogueFetcher | None = None,
-    ) -> None:
-        self.minimum_expected_programmes = minimum_expected_programmes
-        self.maximum_expected_programmes = maximum_expected_programmes
-        self.catalogue_fetcher = catalogue_fetcher or _fetch_catalogue
-
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        programmes = _programmes(self.catalogue_fetcher(CATALOG_URL))
-        if not (
-            self.minimum_expected_programmes
-            <= len(programmes)
-            <= self.maximum_expected_programmes
+        group = _admission_group(fetcher(GUIDE_URL))
+        attachment = _catalogue_attachment(fetcher(CATALOG_URL))
+        response = fetcher(attachment)
+        # The old parser verified only the 2026 PDF. A readable 2027 PDF
+        # needs a new layout review before it can replace the previous routes.
+        if len(response) > 25_000 or not BeautifulSoup(response, "html.parser").find(
+            "h1", string="请输入验证码下载附件"
         ):
-            raise ValueError(
-                f"Hunan catalogue contained {len(programmes)} master's routes; "
-                f"expected {self.minimum_expected_programmes}-"
-                f"{self.maximum_expected_programmes}"
-            )
-        _validate_guide(fetcher(GUIDE_URL))
-        programmes.append(_admission_group())
+            raise ValueError("Hunan's 2027 catalogue response needs fresh review")
+        self.catalogue_status = "blocked"
+        self.catalogue_granularity = "admissions-route-level"
+        self.catalogue_limitation_reason = (
+            "Hunan requires interactive verification to download the 2027 master's "
+            "catalogue. Only the national registration periods were verified."
+        )
         return DiscoveredCatalog(
-            application_opens_at="2025-10-10",
-            programmes=programmes,
+            application_opens_at=group.windows[0].opens_at,
+            programmes=[group],
+            diagnostics={"catalogueDeferred": True},
         )
 
 
-def _programmes(entries: CatalogueEntries) -> list[DiscoveredProgramme]:
-    programmes: dict[str, DiscoveredProgramme] = {}
-    for raw_faculty, code, raw_name, raw_mode in entries:
-        faculty = normalise(raw_faculty)
-        name = normalise(raw_name)
-        mode = normalise(raw_mode)
-        if not faculty or not code or not name or not mode:
-            continue
-        mode_id = "part-time" if mode == "非全日制" else "full-time"
-        faculty_id = (
-            slug(faculty) or hashlib.sha256(faculty.encode("utf-8")).hexdigest()[:10]
-        )
-        programme_id = f"hunan-{faculty_id}-{code}-{mode_id}"
-        programmes[programme_id] = DiscoveredProgramme(
-            id=programme_id,
-            name=f"{name}（{mode}）",
-            degree_type="Master",
-            faculty=faculty,
-            department=faculty,
-            source_url=CATALOG_URL,
-            application_url=APPLICATION_URL,
-            windows=[],
-            deadline_text=(
-                "Programme and study mode are listed in Hunan University's "
-                "official 2026 national master's catalogue. The common exact "
-                "registration rounds are represented at programme-group scope."
-            ),
-            parse_status="no-deadline",
-            retrieval_method="official-2026-national-master-catalogue-pdf",
-            evidence_quality="official-full-text",
-            evidence_document_hash=EXPECTED_CATALOG_SHA256,
-        )
-    return sorted(
-        programmes.values(),
-        key=lambda item: (item.faculty.casefold(), item.name.casefold()),
+def _catalogue_attachment(html: str) -> str:
+    page = BeautifulSoup(html, "html.parser")
+    links = {
+        urljoin(CATALOG_URL, str(link["href"]))
+        for link in page.select("a[href]")
+        if link.get_text(strip=True) == f"{_CATALOGUE_TITLE}.pdf"
+    }
+    if (
+        not page.find("h3", string=_CATALOGUE_TITLE)
+        or len(links) != 1
+        or not _ATTACHMENT.fullmatch(url := links.pop())
+    ):
+        raise ValueError("Hunan needs one official 2027 master's catalogue PDF")
+    return url
+
+
+def _admission_group(html: str) -> DiscoveredProgramme:
+    page = BeautifulSoup(html, "html.parser")
+    body = page.select_one(".v_news_content")
+    text = re.sub(r"\s+", "", body.get_text()) if body else ""
+    section, end, _ = text.partition("（一）预报名、网上报名")[2].partition(
+        "6.注意事项"
     )
+    periods = _PERIOD.findall(section)
+    if (
+        not page.find("h3", string="湖南大学2027年硕士研究生招生章程")
+        or not re.search(
+            r"中国研究生招生信息网”（网址：https://yz\.chsi\.com\.cn/?，", text
+        )
+        or not end
+        or [p[0] for p in periods] != ["预报名", "报名"]
+    ):
+        raise ValueError("Hunan guide, registration portal or exact periods changed")
 
-
-def _admission_group() -> DiscoveredProgramme:
-    windows = [
-        DiscoveredWindow(
-            round="National master's pre-registration",
-            applicant_categories=["domestic-students"],
-            opens_at="2025-10-10",
-            closes_at="2025-10-13",
-            intake="Autumn 2026",
-            source_url=GUIDE_URL,
-            opens_at_basis="official",
-        ),
-        DiscoveredWindow(
-            round="National master's formal registration",
-            applicant_categories=["domestic-students"],
-            opens_at="2025-10-16",
-            closes_at="2025-10-27",
-            intake="Autumn 2026",
-            source_url=GUIDE_URL,
-            opens_at_basis="official",
-        ),
-    ]
+    windows: list[DiscoveredWindow] = []
+    for label, year, month, day, end_month, end_day in periods:
+        opens = date(int(year), int(month), int(day)).isoformat()
+        closes = date(int(year), int(end_month), int(end_day)).isoformat()
+        if (
+            year != "2026"
+            or opens > closes
+            or (windows and opens <= windows[-1].closes_at)
+        ):
+            raise ValueError("Hunan registration dates conflict with the 2027 cycle")
+        windows.append(
+            DiscoveredWindow(
+                round=(
+                    "National master's pre-registration"
+                    if label == "预报名"
+                    else "National master's formal registration"
+                ),
+                applicant_categories=["domestic-students"],
+                opens_at=opens,
+                closes_at=closes,
+                intake=HunanAdapter.intake,
+                source_url=GUIDE_URL,
+                opens_at_basis="official",
+            )
+        )
     return DiscoveredProgramme(
-        id="hunan-national-master-admissions",
+        id=HunanAdapter.known_programme_window_scope_id,
         name="National master's admissions",
         degree_type="Master",
         faculty="Graduate School",
@@ -137,106 +125,10 @@ def _admission_group() -> DiscoveredProgramme:
         application_url=APPLICATION_URL,
         windows=windows,
         deadline_text=(
-            "Hunan University's official 2026 guide publishes exact national "
-            "master's pre-registration and formal registration periods."
+            "Hunan University's 2027 master's guide publishes separate national "
+            "exam pre-registration and formal registration periods."
         ),
         parse_status="parsed",
-        retrieval_method="official-2026-national-master-guide-html",
+        retrieval_method="official-national-master-guide-html",
         evidence_quality="official-full-text",
     )
-
-
-def _validate_guide(html: str) -> None:
-    text = normalise(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
-    compact = re.sub(r"\s+", "", text)
-    expected = (
-        "预报名时间：2025年10月10日至10月13日",
-        "正式报名时间：2025年10月16日至10月27日",
-    )
-    if not all(value in compact for value in expected):
-        raise ValueError("Hunan's official 2026 guide lacked its exact rounds")
-
-
-def _fetch_catalogue(url: str) -> CatalogueEntries:
-    headers = {
-        "User-Agent": DEFAULT_USER_AGENT,
-        "Accept": "application/pdf,application/octet-stream,*/*;q=0.8",
-    }
-    with httpx.Client(follow_redirects=True, timeout=90, headers=headers) as client:
-        guide_response = client.get(GUIDE_URL)
-        guide_response.raise_for_status()
-        response = client.get(url, headers={"Referer": GUIDE_URL})
-        response.raise_for_status()
-        content = response.content
-    if len(content) > 1_000_000 or not content.startswith(b"%PDF"):
-        raise ValueError("Hunan source did not return its bounded catalogue PDF")
-    if hashlib.sha256(content).hexdigest() != EXPECTED_CATALOG_SHA256:
-        raise ValueError("Hunan's 2026 catalogue changed; parser review is required")
-    entries: list[tuple[str, str, str, str]] = []
-    faculty = "Hunan University"
-    with pdfplumber.open(BytesIO(content)) as pdf:
-        if len(pdf.pages) != 12:
-            raise ValueError("Hunan's 2026 catalogue page count changed")
-        for pdf_page in pdf.pages:
-            words = pdf_page.extract_words(x_tolerance=2, y_tolerance=2)
-            code_words = [
-                word
-                for word in words
-                if 35 < float(word["x0"]) < 100
-                and re.fullmatch(r"\d{6}", str(word["text"]))
-            ]
-            mode_words = [
-                word for word in words if str(word["text"]) in {"全日制", "非全日制"}
-            ]
-            definitions: list[tuple[str, str, str]] = []
-            for table in pdf_page.extract_tables():
-                for row in table[1:]:
-                    if not row or not row[0]:
-                        continue
-                    lines = [
-                        normalise(line)
-                        for line in str(row[0]).splitlines()
-                        if normalise(line)
-                    ]
-                    first_code = next(
-                        (
-                            index
-                            for index, line in enumerate(lines)
-                            if re.match(r"^\d{6}\s+", line)
-                        ),
-                        None,
-                    )
-                    if first_code is None:
-                        continue
-                    if first_code:
-                        faculty = normalise(" ".join(lines[:first_code]))
-                    for index, line in enumerate(lines):
-                        match = re.match(r"^(\d{6})\s+(.+)$", line)
-                        if match is None:
-                            continue
-                        code, name = match.groups()
-                        continuation = index + 1
-                        while continuation < len(lines) and not re.match(
-                            r"^(?:\d{6}|\d{2})\s+", lines[continuation]
-                        ):
-                            name += lines[continuation]
-                            continuation += 1
-                        definitions.append((faculty, code, name))
-            if len(definitions) != len(code_words):
-                raise ValueError("Hunan catalogue code layout changed")
-            for index, definition in enumerate(definitions):
-                top = float(code_words[index]["top"])
-                next_top = (
-                    float(code_words[index + 1]["top"])
-                    if index + 1 < len(code_words)
-                    else float("inf")
-                )
-                modes = [
-                    str(word["text"])
-                    for word in mode_words
-                    if top - 2 <= float(word["top"]) < next_top - 2
-                ]
-                if not modes:
-                    raise ValueError("Hunan catalogue study-mode layout changed")
-                entries.extend((*definition, mode) for mode in modes)
-    return tuple(entries)

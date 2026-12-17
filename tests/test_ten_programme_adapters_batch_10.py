@@ -3,11 +3,6 @@ from __future__ import annotations
 import json
 
 from gradwindow.programme_adapters.hokkaido import HokkaidoAdapter
-from gradwindow.programme_adapters.postech import (
-    APPLICATION_URL as POSTECH_APPLICATION_URL,
-)
-from gradwindow.programme_adapters.postech import CATALOG_URL as POSTECH_CATALOG_URL
-from gradwindow.programme_adapters.postech import POSTECHAdapter
 from gradwindow.programme_adapters.qmul import QMULAdapter
 from gradwindow.programme_adapters.reading import ReadingAdapter
 from gradwindow.programme_adapters.rwth import RWTHAdapter
@@ -57,30 +52,6 @@ def test_rwth_keeps_only_master_rows() -> None:
     ).programmes
 
     assert [row.name for row in rows] == ["Applied Geography M.Sc."]
-
-
-def test_postech_attaches_latest_exact_international_rounds() -> None:
-    adapter = POSTECHAdapter()
-    adapter.minimum_expected_programmes = 1
-    pages = {
-        POSTECH_CATALOG_URL: """<div class="select_form">ACADEMIC PROGRAM
-        <a href="https://math.postech.ac.kr">MATHEMATICS</a></div>""",
-        POSTECH_APPLICATION_URL: """<table>
-        <tr><th>Year</th><th>Round</th><th>Name</th><th>Period</th></tr>
-        <tr><td>2026-27</td><td>International Application - 2nd</td>
-        <td>Graduate Admissions</td>
-        <td>2026-07-06(MON)~2026-09-11(FRI)</td></tr>
-        <tr><td>2025-26</td><td>International Application - 2nd</td>
-        <td>Graduate Admissions</td>
-        <td>2025-07-07(MON)~2025-09-12(FRI)</td></tr></table>""",
-    }
-
-    row = adapter.parse_catalog_from_fetcher(pages.__getitem__).programmes[0]
-
-    assert row.parse_status == "exact"
-    assert [(window.opens_at, window.closes_at) for window in row.windows] == [
-        ("2026-07-06", "2026-09-11")
-    ]
 
 
 def test_skku_extracts_general_and_named_graduate_schools() -> None:

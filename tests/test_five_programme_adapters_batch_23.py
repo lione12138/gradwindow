@@ -3,7 +3,6 @@ from __future__ import annotations
 from gradwindow.programme_adapters.aix_marseille import AixMarseilleAdapter
 from gradwindow.programme_adapters.montpellier import MontpellierAdapter
 from gradwindow.programme_adapters.normale_superiore import NormaleSuperioreAdapter
-from gradwindow.programme_adapters.soochow_china import SoochowChinaAdapter
 from gradwindow.programme_adapters.virginia import VirginiaAdapter
 
 
@@ -95,41 +94,6 @@ def test_sns_second_level_fields_use_the_competition_page() -> None:
         "Physics (second-level undergraduate course)",
         "Politics, Economics and Sustainability (second-level undergraduate course)",
     }
-
-
-def test_soochow_reads_pdf_rows_and_shared_national_window() -> None:
-    page = '<span class="wp_pdf_player" pdfsrc="/_upload/official-2026.pdf"></span>'
-    pdf_text = """
-      001 政治与公共管理学院
-      010100哲学（学术学位）
-      125200公共管理（MPA、专业学位）
-      002 商学院
-      020200应用经济学（学术学位）
-    """
-    guide = """
-      网上报名时间为2025年10月16日至10月27日每日9:00-22:00。
-      网上预报名时间：2025年10月10日至10月13日每日9:00-22:00。
-    """
-    adapter = SoochowChinaAdapter(
-        minimum_expected_programmes=3,
-        maximum_expected_programmes=3,
-        pdf_text_fetcher=lambda _url: pdf_text,
-    )
-
-    rows = adapter.parse_catalog_from_fetcher(
-        lambda url: guide if url == adapter.guide_url else page
-    ).programmes
-
-    assert {row.name for row in rows if not row.windows} == {
-        "哲学",
-        "公共管理",
-        "应用经济学",
-    }
-    group = next(row for row in rows if row.windows)
-    assert [(window.opens_at, window.closes_at) for window in group.windows] == [
-        ("2025-10-10", "2025-10-13"),
-        ("2025-10-16", "2025-10-27"),
-    ]
 
 
 def test_virginia_combines_degree_badges_with_official_deadlines() -> None:

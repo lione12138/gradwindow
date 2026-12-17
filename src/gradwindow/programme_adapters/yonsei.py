@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Callable
+from datetime import date
 from io import BytesIO
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
@@ -20,20 +22,20 @@ from .base import (
 )
 
 UNIVERSITY_ID = "yonsei-university"
-GUIDE_INDEX_URL = (
-    "https://graduate.yonsei.ac.kr/graduate_en/admission/forein_schedule.do"
-)
+# The English index still links the previous year's Mirae PDF. The Korean
+# international admissions page lists both current English-language guides.
+GUIDE_INDEX_URL = "https://graduate.yonsei.ac.kr/graduate/admission/forein_schedule.do"
 SCHEDULE_URL = "https://graduate.yonsei.ac.kr/graduate/admission/schedule.do"
-APPLICATION_URL = "https://www.gradnet.co.kr/"
+APPLICATION_URL = "https://gradnet.co.kr/yonsei/"
 SEOUL_GUIDE_URL = (
-    "https://graduate.yonsei.ac.kr/_res/graduate/etc/s_f_guide_2026-1_e.pdf"
+    "https://graduate.yonsei.ac.kr/_res/graduate/etc/s_f_guide_2027-1_e.pdf"
 )
 MIRAE_GUIDE_URL = (
-    "https://graduate.yonsei.ac.kr/_res/graduate/etc/m_f_guide_2026-1_e.pdf"
+    "https://graduate.yonsei.ac.kr/_res/graduate/etc/m_f_guide_2027-1_e.pdf"
 )
 
 _GUIDE_RE = re.compile(
-    r"/(?P<campus>[sm])_f_guide_(?P<year>20\d{2})-1_e\.pdf$",
+    r"^/_res/graduate/etc/(?P<campus>[sm])_f_guide_(?P<year>20\d{2})-1_e\.pdf$",
     re.IGNORECASE,
 )
 _DATE_RANGE_RE = re.compile(
@@ -52,6 +54,7 @@ class YonseiAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = GUIDE_INDEX_URL
     application_url = APPLICATION_URL
+    window_watch_urls = (GUIDE_INDEX_URL, SCHEDULE_URL)
     intake = "Spring (March) 2027"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
@@ -70,24 +73,44 @@ class YonseiAdapter(BaseProgrammeAdapter):
         self.pdf_payload_fetcher = pdf_payload_fetcher or _fetch_pdf_payload
 
     def parse_catalog_from_fetcher(self, fetcher) -> DiscoveredCatalog:
-        guide_urls = _latest_guide_urls(fetcher(GUIDE_INDEX_URL))
+        guide_year, guide_urls = _latest_guide_urls(fetcher(GUIDE_INDEX_URL))
         windows = _schedule_windows(
             fetcher(SCHEDULE_URL),
             target_intake_year=self.target_intake_year,
         )
+        if windows and guide_year != self.target_intake_year:
+            raise ValueError("Yonsei guide and international schedule years disagree")
         programmes = []
-        for guide_url in guide_urls:
+        for campus, guide_url in guide_urls.items():
             payload = json.loads(self.pdf_payload_fetcher(guide_url))
-            guide_year = int(payload.get("guideYear", 0))
-            programmes.extend(
-                _programmes(
-                    payload.get("rows", []),
-                    guide_url=guide_url,
-                    guide_year=guide_year,
-                    windows=windows,
-                    target_intake_year=self.target_intake_year,
+            if int(payload.get("guideYear", 0)) != guide_year:
+                raise ValueError("Yonsei guide year does not match the official index")
+            if windows and payload.get("applicationPeriod") != [
+                windows[0].opens_at,
+                windows[0].closes_at,
+            ]:
+                raise ValueError(
+                    "Yonsei guide and international application dates disagree"
                 )
+            items = _programmes(
+                payload.get("rows", []),
+                guide_url=guide_url,
+                guide_year=guide_year,
+                windows=windows,
+                target_intake_year=self.target_intake_year,
             )
+            allowed = (
+                {"Mirae Campus"}
+                if campus == "m"
+                else {"Sinchon Campus", "International Campus"}
+            )
+            if not items or any(
+                p.faculty.split(" | ")[0] not in allowed for p in items
+            ):
+                raise ValueError(
+                    "Yonsei guide was empty or contained an unexpected campus"
+                )
+            programmes.extend(items)
         programmes = sorted(programmes, key=lambda item: item.id)
         if len(programmes) < self.minimum_expected_programmes:
             raise ValueError(
@@ -100,8 +123,10 @@ class YonseiAdapter(BaseProgrammeAdapter):
         return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
 
 
-def _latest_guide_urls(html: str) -> list[str]:
+def _latest_guide_urls(html: str) -> tuple[int, dict[str, str]]:
     soup = BeautifulSoup(html, "html.parser")
+    if not soup.find("a", href=APPLICATION_URL):
+        raise ValueError("Yonsei application portal changed")
     candidates: dict[int, dict[str, str]] = {}
     for link in soup.select("a[href]"):
         url = urljoin(GUIDE_INDEX_URL, str(link.get("href", "")))
@@ -110,20 +135,18 @@ def _latest_guide_urls(html: str) -> list[str]:
         if (
             match
             and parsed.scheme == "https"
-            and parsed.hostname == "graduate.yonsei.ac.kr"
+            and parsed.netloc == "graduate.yonsei.ac.kr"
+            and not parsed.query
         ):
             candidates.setdefault(int(match.group("year")), {})[
                 match.group("campus").lower()
             ] = url
-    complete = [
-        (year, urls) for year, urls in candidates.items() if set(urls) == {"s", "m"}
-    ]
-    if not complete:
+    year = max(candidates, default=0)
+    if set(candidates.get(year, {})) != {"s", "m"}:
         raise ValueError(
             "Yonsei admissions page did not link both English campus guides"
         )
-    _, urls = max(complete, key=lambda item: item[0])
-    return [urls["s"], urls["m"]]
+    return year, candidates[year]
 
 
 def _schedule_windows(
@@ -132,35 +155,41 @@ def _schedule_windows(
     target_intake_year: int,
 ) -> list[DiscoveredWindow]:
     soup = BeautifulSoup(html, "html.parser")
-    current_year = None
+    application_index = None
     for row in soup.select("table tr"):
         cells = [
             _normalise(cell.get_text(" ", strip=True)) for cell in row.select("th,td")
         ]
         row_text = " ".join(cells)
-        year_match = re.search(r"(20\d{2})년\s*전기", row_text)
-        if year_match:
-            current_year = int(year_match.group(1))
-        if "외국인전형" not in row_text or current_year != target_intake_year:
+        if "원서접수" in cells:
+            # Count from the right to handle the intake heading's rowspan.
+            application_index = cells.index("원서접수") - len(cells)
             continue
-        date_match = _DATE_RANGE_RE.search(row_text)
+        if not re.search(
+            rf"외국인전형\s*\({target_intake_year}년\s*3월\s*신입학\)", row_text
+        ):
+            continue
+        if application_index is None or len(cells) < -application_index:
+            raise ValueError("Yonsei international schedule application column missing")
+        date_match = _DATE_RANGE_RE.match(cells[application_index])
         if date_match is None:
             raise ValueError("Yonsei international schedule lacked an exact date range")
         application_year = int(date_match.group("open_year"))
+        opens = _iso_date(
+            application_year, date_match["open_month"], date_match["open_day"]
+        )
+        closes = _iso_date(
+            application_year, date_match["close_month"], date_match["close_day"]
+        )
+        if application_year != target_intake_year - 1 or closes < opens:
+            raise ValueError("Yonsei international application dates need review")
         return [
             DiscoveredWindow(
                 round="International student track",
                 applicant_categories=["international-students"],
-                opens_at=_iso_date(
-                    application_year,
-                    date_match.group("open_month"),
-                    date_match.group("open_day"),
-                ),
-                closes_at=_iso_date(
-                    application_year,
-                    date_match.group("close_month"),
-                    date_match.group("close_day"),
-                ),
+                opens_at=opens,
+                closes_at=closes,
+                opens_at_basis="official",
                 intake=f"Spring (March) {target_intake_year}",
                 source_url=SCHEDULE_URL,
             )
@@ -169,7 +198,7 @@ def _schedule_windows(
 
 
 def _iso_date(year: int, month: str, day: str) -> str:
-    return f"{year:04d}-{int(month):02d}-{int(day):02d}"
+    return date(year, int(month), int(day)).isoformat()
 
 
 def _programmes(
@@ -242,12 +271,22 @@ def _fetch_pdf_payload(url: str) -> str:
     guide_match = _GUIDE_RE.search(urlparse(url).path)
     if guide_match is None:
         raise ValueError("Yonsei admissions guide URL did not identify its cycle")
-    rows = _extract_pdf_rows(
-        raw_bytes,
-        mirae=guide_match.group("campus").lower() == "m",
-    )
+    year = int(guide_match["year"])
+    mirae = guide_match["campus"].lower() == "m"
+    with pdfplumber.open(BytesIO(raw_bytes)) as pdf:
+        cover = pdf.pages[0].dedupe_chars().extract_text()
+        period = _guide_period(cover, pdf.pages[4].extract_tables(), year, mirae)
+        rows = _extract_pdf_rows(pdf, mirae=mirae)
+    if year == 2027:
+        expected = (
+            {"Mirae Campus": 33}
+            if mirae
+            else {"Sinchon Campus": 66, "International Campus": 8}
+        )
+        if Counter(r["campus"] for r in rows if r["master"]) != expected:
+            raise ValueError("Yonsei 2027 guide master's coverage changed")
     return json.dumps(
-        {"guideYear": int(guide_match.group("year")), "rows": rows},
+        {"guideYear": year, "applicationPeriod": period, "rows": rows},
         ensure_ascii=False,
     )
 
@@ -293,54 +332,88 @@ def _fetch_pdf_bytes(url: str) -> bytes:
     raise ValueError(f"Yonsei admissions PDF download failed: {last_error}")
 
 
-def _extract_pdf_rows(raw_bytes: bytes, *, mirae: bool) -> list[dict]:
+def _guide_period(cover: str, tables: list, year: int, mirae: bool) -> list[str]:
+    # The PDFs draw every letter of the semester heading twice.
+    title = f"Spring Semester of {year}"
+    campus = "Mirae(Wonju) Campus" if mirae else "Seoul(Sinchon/International) Campus"
+    if (
+        title not in cover
+        and "".join(c * 2 if c != " " else " " for c in title) not in cover
+    ) or campus not in cover:
+        raise ValueError(
+            "Yonsei guide cover does not match the expected campus or year"
+        )
+    if (
+        not tables
+        or len(tables[0]) < 2
+        or tables[0][0] != ["Step", "Schedule", "Notice"]
+    ):
+        raise ValueError("Yonsei guide application timeline changed")
+    period = _clean_pdf_label(tables[0][1][1])
+    dates = re.findall(r"October (\d{1,2}), (20\d{2})", period)
+    if len(dates) != 2 or "~" not in period:
+        raise ValueError("Yonsei guide application period needs review")
+    return [_iso_date(int(y), "10", day) for day, y in dates]
+
+
+def _campus_for_table(heading: str, previous: str, *, mirae: bool) -> str:
+    match = re.search(r"(Sinchon|International|Mirae)\s+Campus", heading)
+    campus = f"{match[1]} Campus" if match else previous
+    if not campus or (campus == "Mirae Campus") != mirae:
+        raise ValueError("Yonsei guide is missing the expected campus heading")
+    return campus
+
+
+def _extract_pdf_rows(pdf: pdfplumber.PDF, *, mirae: bool) -> list[dict]:
     rows = []
     current_college = ""
-    with pdfplumber.open(BytesIO(raw_bytes)) as pdf:
-        for page in pdf.pages:
-            page_text = page.extract_text() or ""
-            compact_text = re.sub(r"\s+", "", page_text)
-            if "CollegeDepartment" not in compact_text or "MDPhD" not in compact_text:
+    campus = ""
+    for page in pdf.pages:
+        page_text = page.extract_text() or ""
+        compact_text = re.sub(r"\s+", "", page_text)
+        if "CollegeDepartment" not in compact_text or "MDPhD" not in compact_text:
+            continue
+        # The final Sinchon table and first Songdo table share page 16.
+        top = page.bbox[1]
+        for region in page.find_tables():
+            table = region.extract()
+            if len(table) < 3 or _normalise(table[0][0]) != "College":
                 continue
-            campus = (
-                "Mirae Campus"
-                if mirae
-                else (
-                    "International Campus"
-                    if "International Campus" in page_text
-                    else "Sinchon Campus"
-                )
+            heading = page.crop(
+                (page.bbox[0], top, page.bbox[2], region.bbox[1])
+            ).extract_text()
+            top = region.bbox[3]
+            new_campus = _campus_for_table(heading, campus, mirae=mirae)
+            if new_campus != campus:
+                current_college = ""
+            campus = new_campus
+            master_column = next(
+                (
+                    index
+                    for index, value in enumerate(table[1])
+                    if _normalise(value) == "MD"
+                ),
+                None,
             )
-            for table in page.extract_tables():
-                if len(table) < 3 or _normalise(table[0][0]) != "College":
+            if master_column is None:
+                continue
+            for raw_row in table[2:]:
+                if len(raw_row) <= master_column:
                     continue
-                master_column = next(
-                    (
-                        index
-                        for index, value in enumerate(table[1])
-                        if _normalise(value) == "MD"
-                    ),
-                    None,
+                college = _clean_pdf_label(raw_row[0])
+                department = _clean_pdf_label(raw_row[1])
+                if college:
+                    current_college = college
+                if not department:
+                    continue
+                rows.append(
+                    {
+                        "campus": campus,
+                        "college": current_college,
+                        "department": department,
+                        "master": _normalise(raw_row[master_column]) == "\u25cb",
+                    }
                 )
-                if master_column is None:
-                    continue
-                for raw_row in table[2:]:
-                    if len(raw_row) <= master_column:
-                        continue
-                    college = _clean_pdf_label(raw_row[0])
-                    department = _clean_pdf_label(raw_row[1])
-                    if college:
-                        current_college = college
-                    if not department:
-                        continue
-                    rows.append(
-                        {
-                            "campus": campus,
-                            "college": current_college,
-                            "department": department,
-                            "master": _normalise(raw_row[master_column]) == "\u25cb",
-                        }
-                    )
     return rows
 
 
