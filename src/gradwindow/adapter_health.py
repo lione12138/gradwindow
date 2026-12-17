@@ -351,7 +351,11 @@ def _successful_entry(
         "adapter": report.get("adapter"),
         "sourceUrl": report.get("sourceUrl"),
         "lastAttemptAt": report.get("checkedAt", checked_at.isoformat()),
-        "lastSuccessfulAt": report.get("checkedAt", checked_at.isoformat()),
+        "lastSuccessfulAt": (
+            previous.get("lastSuccessfulAt")
+            if (report.get("adapterDiagnostics") or {}).get("catalogueDeferred")
+            else report.get("checkedAt", checked_at.isoformat())
+        ),
         "consecutiveFailures": 0,
         "catalogueStatus": report.get("catalogueStatus", "ok"),
         "catalogueGranularity": report.get(
@@ -588,6 +592,18 @@ def _entry_alerts(
             if key not in {"reason", "message", "sourceUrl"}
         }
         alerts.append(warning_alert)
+
+    if entry.get("catalogueStatus") == "blocked" and entry.get(
+        "adapterDiagnostics", {}
+    ).get("catalogueDeferred"):
+        alerts.append(
+            _alert(
+                university_id,
+                "catalogue-blocked",
+                entry.get("limitationReason") or "The official catalogue is blocked.",
+                entry,
+            )
+        )
 
     failures = int(entry.get("consecutiveFailures", 0))
     if failures >= FAILURE_ALERT_THRESHOLD:
@@ -989,6 +1005,8 @@ def _recommended_action(alerts: list[dict]) -> str:
         return "Compare the official cycle with parsed windows before publication."
     if "catalogue-drop" in alert_types:
         return "Confirm the official catalogue and repair its endpoint or parser."
+    if "catalogue-blocked" in alert_types:
+        return "Verify the official attachment before refreshing the programme list."
     if "unparsed-source-change" in alert_types:
         return "Review the official date signals and update window parsing if needed."
     return "Check source access; update the endpoint or official-domain fallback."

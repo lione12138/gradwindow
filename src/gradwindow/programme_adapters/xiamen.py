@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import html as html_module
 import re
-from urllib.parse import urljoin
+from datetime import datetime
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from .base import DiscoveredCatalog, DiscoveredProgramme, DiscoveredWindow, Fetcher
 from .official_catalog import normalise, slug
@@ -19,14 +18,25 @@ ENGLISH_CATALOG_URL = (
 APPLICATION_URL = "http://application.xmu.edu.cn/"
 
 _CODE_RE = re.compile(r"[0-9][0-9A-Z]{5}")
-_PDF_URL_RE = re.compile(r"(/virtual_attach_file\.vsb\?[^\"']+?\.pdf)")
+_CSC = "Chinese Government Scholarships"
+_CATEGORIES = {
+    _CSC,
+    "Fujian Provincial Government Scholarship",
+    "Sustainable Coastal Development Scholarship of Xiamen University",
+    "Xiamen University Scholarship for New Students",
+    "Self-funded",
+}
+_EXCLUSION = (
+    "NOT applicable to Type A CSC scholarships and "
+    "International Chinese Language Teachers Scholarship"
+)
 
 
 class XiamenAdapter:
     university_id = "xiamen-university"
     catalog_url = CHINESE_CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "International master's intake"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
     window_watch_urls = (GUIDE_URL, CHINESE_CATALOG_URL, ENGLISH_CATALOG_URL)
@@ -36,19 +46,26 @@ class XiamenAdapter:
 
     def __init__(
         self,
-        minimum_expected_programmes: int = 180,
+        minimum_expected_programmes: int = 174,
         maximum_expected_programmes: int = 210,
     ) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
         self.maximum_expected_programmes = maximum_expected_programmes
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        programmes = _programmes(
-            (
-                (CHINESE_CATALOG_URL, fetcher(CHINESE_CATALOG_URL)),
-                (ENGLISH_CATALOG_URL, fetcher(ENGLISH_CATALOG_URL)),
-            )
-        )
+        year, windows = _application_windows(fetcher(GUIDE_URL))
+        programmes = []
+        for language, url in (
+            ("Chinese", CHINESE_CATALOG_URL),
+            ("English", ENGLISH_CATALOG_URL),
+        ):
+            entries = _programmes(fetcher(url), url, language, year)
+            # The 2027 catalogues enumerate 158 Chinese and 16 English routes.
+            # An increase in one language must not mask a truncated second table.
+            minimum = 158 if language == "Chinese" else 16
+            if self.minimum_expected_programmes >= 174 and len(entries) < minimum:
+                raise ValueError(f"Xiamen {language} catalogue is incomplete")
+            programmes.extend(entries)
         if not (
             self.minimum_expected_programmes
             <= len(programmes)
@@ -60,130 +77,154 @@ class XiamenAdapter:
                 f"{self.maximum_expected_programmes}"
             )
 
-        guide_html = fetcher(GUIDE_URL)
-        guide_pdf_url = _guide_pdf_url(guide_html)
-        windows = _application_windows(fetcher(guide_pdf_url))
         programmes.append(
             DiscoveredProgramme(
-                id="xiamen-international-master-admissions",
+                id=self.known_programme_window_scope_id,
                 name="International master's admissions",
                 degree_type="Master",
                 faculty="Admissions Office",
-                department="Admissions Office",
+                department="",
                 source_url=GUIDE_URL,
                 application_url=APPLICATION_URL,
                 windows=windows,
                 deadline_text=(
-                    "Xiamen University's official 2026 master's guide publishes "
-                    "exact application periods for scholarship and self-funded "
-                    "applicants."
+                    f"Xiamen University {year} online application timeline. "
+                    f"{_EXCLUSION}."
                 ),
                 parse_status="parsed",
-                retrieval_method="official-international-master-guide-pdf",
+                retrieval_method="official-international-master-guide-html",
                 evidence_quality="official-full-text",
             )
         )
         return DiscoveredCatalog(
-            application_opens_at="2025-12-01", programmes=programmes
+            application_opens_at=windows[0].opens_at, programmes=programmes
         )
 
 
+def _rows(table: Tag, width: int) -> list[list[str]]:
+    # Both the catalogue and the timeline merge each column independently.
+    cells = [""] * width
+    until = [0] * width
+    rows = []
+    for index, row in enumerate(table.select("tr")):
+        columns = [i for i, end in enumerate(until) if end <= index]
+        values = row.select("th,td")
+        if len(columns) != len(values):
+            raise ValueError("Xiamen table has an unexpected column or row span")
+        for column, cell in zip(columns, values, strict=True):
+            span = int(str(cell.get("rowspan", 1)))
+            if span < 1 or cell.get("colspan", "1") != "1":
+                raise ValueError("Xiamen table has invalid spans")
+            cells[column] = normalise(cell.get_text(" ", strip=True))
+            until[column] = index + span
+        rows.append(cells.copy())
+    if len(rows) < 2 or max(until) > len(rows):
+        raise ValueError("Xiamen table is incomplete")
+    return rows
+
+
 def _programmes(
-    pages: tuple[tuple[str, str], ...],
+    html: str, source_url: str, language: str, year: int
 ) -> list[DiscoveredProgramme]:
-    programmes: dict[str, DiscoveredProgramme] = {}
-    for source_url, html in pages:
-        faculty = "Xiamen University"
-        soup = BeautifulSoup(html, "html.parser")
-        for row in soup.select("table tr"):
-            cells = [
-                normalise(cell.get_text(" ", strip=True))
-                for cell in row.select("th,td")
-            ]
-            code_index = next(
-                (
-                    index
-                    for index, value in enumerate(cells)
-                    if _CODE_RE.fullmatch(value)
-                ),
-                None,
-            )
-            if code_index is None or code_index + 1 >= len(cells):
-                continue
-            if code_index == 4 and len(cells) >= 6:
-                faculty = cells[2]
-            code = cells[code_index]
-            name = cells[code_index + 1]
-            if not faculty or not name:
-                continue
-            programme_id = f"xiamen-{slug(faculty)}-{code.lower()}-{slug(name)}"
-            programmes[programme_id] = DiscoveredProgramme(
-                id=programme_id,
-                name=name,
+    soup = BeautifulSoup(html, "html.parser")
+    title = f"{year} XMU {language}-Medium Master's Programs"
+    table = soup.select_one("table")
+    if table is None or title not in normalise(soup.get_text(" ", strip=True)):
+        raise ValueError(f"Xiamen {language} catalogue title or year changed")
+    header, *rows = _rows(table, 11)
+    if header[4:8] != [
+        "Departments",
+        "Code",
+        "Programs/Majors",
+        "Medium of Instructions",
+    ]:
+        raise ValueError("Xiamen catalogue columns changed")
+    programmes = []
+    for index, row in enumerate(rows, 1):
+        number, campus, degree, school, department, code, raw_name, medium = row[:8]
+        name = normalise(raw_name.partition("*")[0])
+        if (
+            number != str(index)
+            or degree != "Master"
+            or medium != language
+            or not all([campus, school, department, name])
+            or not _CODE_RE.fullmatch(code)
+        ):
+            raise ValueError(f"Xiamen {language} catalogue has an invalid row {index}")
+        key = slug(" ".join(dict.fromkeys([campus, school, department, language])))
+        programmes.append(
+            DiscoveredProgramme(
+                id=f"xiamen-{key}-{code.lower()}-{slug(name)}",
+                name=f"{name} ({language}-medium)",
                 degree_type="Master",
-                faculty=faculty,
-                department=faculty,
+                faculty=school,
+                department=f"{department} ({campus})",
                 source_url=source_url,
                 application_url=APPLICATION_URL,
                 windows=[],
                 deadline_text=(
-                    "Programme is listed in Xiamen University's official 2026 "
-                    "international master's catalogue. Its shared application "
-                    "periods are represented once at programme-group scope."
+                    f"Xiamen University's {year} {language}-medium master's catalogue "
+                    f"lists {code} at {campus}. Funding routes are tracked separately "
+                    "at admissions group level."
                 ),
                 parse_status="no-deadline",
-                retrieval_method="official-international-master-catalogue-html",
+                retrieval_method=XiamenAdapter.retrieval_method,
                 evidence_quality="official-full-text",
             )
-    return sorted(
-        programmes.values(),
-        key=lambda item: (item.faculty.casefold(), item.name.casefold(), item.id),
-    )
-
-
-def _guide_pdf_url(html: str) -> str:
-    decoded = html_module.unescape(html)
-    match = _PDF_URL_RE.search(decoded)
-    if match is None:
-        raise ValueError("Xiamen guide page did not expose its current PDF")
-    return urljoin(GUIDE_URL, match.group(1))
-
-
-def _application_windows(text: str) -> list[DiscoveredWindow]:
-    compact = normalise(text)
-    required = (
-        "Application Timeline",
-        "Dec. 1, 2025",
-        "Feb. 15, 2026",
-        "Apr. 10, 2026",
-        "May 10, 2026",
-        "Self-funded",
-    )
-    if not all(value.casefold() in compact.casefold() for value in required):
-        raise ValueError("Xiamen guide did not expose all exact application dates")
-    definitions = (
-        (
-            "Chinese Government Scholarships",
-            "2026-02-15",
-        ),
-        (
-            "University and provincial scholarships",
-            "2026-04-10",
-        ),
-        (
-            "Self-funded",
-            "2026-05-10",
-        ),
-    )
-    return [
-        DiscoveredWindow(
-            round=round_name,
-            applicant_categories=["international-students"],
-            opens_at="2025-12-01",
-            closes_at=closes_at,
-            intake="Autumn 2026",
-            source_url=GUIDE_URL,
-            opens_at_basis="official",
         )
-        for round_name, closes_at in definitions
-    ]
+    if len({item.id for item in programmes}) != len(programmes):
+        raise ValueError("Xiamen catalogue contains duplicate programme IDs")
+    return programmes
+
+
+def _application_windows(html: str) -> tuple[int, list[DiscoveredWindow]]:
+    soup = BeautifulSoup(html, "html.parser")
+    text = normalise(soup.get_text(" ", strip=True))
+    title = re.search(
+        r"(20\d{2}) Admission Guide of Xiamen University for Master's Programs", text
+    )
+    table = soup.select_one("table")
+    if (
+        not title
+        or not table
+        or _EXCLUSION not in text
+        or "Application Timeline" not in text
+    ):
+        raise ValueError("Xiamen master's guide has an ambiguous timeline or scope")
+    year = int(title[1])
+    header, *rows = _rows(table, 3)
+    if (
+        header != ["Start Time", "Deadline", "Scholarship Category"]
+        or len(rows) != len(_CATEGORIES)
+        or {row[2] for row in rows} != _CATEGORIES
+        or len({row[0] for row in rows}) != 1
+    ):
+        raise ValueError("Xiamen application timeline categories or dates changed")
+    windows = []
+    for start, end, category in rows:
+        try:
+            opens, closes = (
+                datetime.strptime(value.replace(".", ""), "%b %d, %Y").date()
+                for value in (start, end)
+            )
+        except ValueError as exc:
+            raise ValueError("Xiamen timeline is missing an exact date") from exc
+        if closes.year != year or opens.year < year - 1 or opens > closes:
+            raise ValueError("Xiamen timeline conflicts with the intake year")
+        csc = category == _CSC
+        windows.append(
+            DiscoveredWindow(
+                round=f"{category} (excluding Type A)" if csc else category,
+                applicant_categories=[
+                    "chinese-government-scholarship"
+                    if csc
+                    else "international-students"
+                ],
+                opens_at=opens.isoformat(),
+                closes_at=closes.isoformat(),
+                intake=f"Autumn {year}",
+                source_url=GUIDE_URL,
+                opens_at_basis="official",
+            )
+        )
+    return year, windows

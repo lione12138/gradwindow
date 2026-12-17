@@ -84,6 +84,29 @@ def test_monitoring_without_exact_windows_is_healthy(tmp_path) -> None:
     assert payload["meta"]["summary"]["needsMaintenance"] == 0
 
 
+def test_blocked_catalogue_keeps_last_full_success_and_raises_availability_alert(
+    tmp_path,
+) -> None:
+    start = datetime(2026, 8, 28, tzinfo=timezone.utc)
+    _update(tmp_path, [_success(start)], start)
+    now = start + timedelta(days=2)
+    report = _success(
+        now,
+        catalogueStatus="blocked",
+        adapterDiagnostics={"catalogueDeferred": True},
+        observedWindowCount=1,
+        exactWindowCount=1,
+        limitationReason="The official download requires verification.",
+    )
+    entry = _update(tmp_path, [report], now)["universities"]["example-university"]
+    assert entry["healthStatus"] == "needs-maintenance"
+    assert entry["lastSuccessfulAt"] == start.isoformat()
+    assert entry["lastAttemptAt"] == now.isoformat()
+    assert entry["exactWindowCount"] == 1
+    assert [alert["type"] for alert in entry["alerts"]] == ["catalogue-blocked"]
+    assert entry["alerts"][0]["category"] == "availability"
+
+
 def test_small_catalogue_drop_is_a_warning_until_the_cumulative_drop_is_large(
     tmp_path,
 ) -> None:

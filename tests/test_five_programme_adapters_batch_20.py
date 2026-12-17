@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from gradwindow.programme_adapters.cau import CAUAdapter
 from gradwindow.programme_adapters.central_south import CentralSouthAdapter
-from gradwindow.programme_adapters.dlut import DLUTAdapter
 from gradwindow.programme_adapters.eduhk import EdUHKAdapter
 from gradwindow.programme_adapters.seu import EXPECTED_GUIDE_SHA256, SEUAdapter
 
@@ -102,32 +101,6 @@ def test_seu_keeps_catalogue_rows_and_verified_exact_group_window() -> None:
         "2026-05-15",
     )
     assert group.windows[0].opens_at_basis == "official"
-
-
-def test_dlut_keeps_teaching_language_variants_and_csc_window() -> None:
-    entries = (
-        ("School of Mechanics", "Mechanics", "Chinese"),
-        ("School of Mechanics", "Mechanics", "English"),
-    )
-    guide = """
-      <h1>Chinese University Program 2026</h1>
-      <p>Application Time From November 1, 2025 to February 15, 2026.</p>
-    """
-    adapter = DLUTAdapter(
-        minimum_expected_programmes=2,
-        maximum_expected_programmes=2,
-        catalogue_fetcher=lambda _urls: entries,
-    )
-
-    rows = adapter.parse_catalog_from_fetcher(lambda _url: guide).programmes
-
-    assert [row.name for row in rows if not row.windows] == [
-        "Mechanics (Chinese-medium)",
-        "Mechanics (English-medium)",
-    ]
-    group = next(row for row in rows if row.windows)
-    assert group.windows[0].applicant_categories == ["chinese-government-scholarship"]
-    assert group.windows[0].opens_at == "2025-11-01"
 
 
 def test_eduhk_reads_taught_masters_and_keeps_missing_open_date() -> None:

@@ -149,3 +149,124 @@ def test_zju_adapter_rejects_a_truncated_catalogue() -> None:
             minimum_expected_english_programmes=2,
             pdf_payload_fetcher=lambda url: PAYLOADS[url],
         ).parse_catalog_from_fetcher(_fetcher)
+
+
+GUIDE_2027 = """
+<p>1. Catalog of Chinese-taught Master's Degree <span>P</span>rograms 202<span>7</span>
+(<a href="/catalogues/c.pdf">Download</a>)</p>
+<p>2. Catalog of <span>English</span>-taught Master's Degree Programs 2027
+(<a href="/catalogues/e.pdf">Download</a>)</p>
+<p>3. Catalog of English-taught Doctoral Degree Programs 2027
+(<a href="/catalogues/d.pdf">Download</a>)</p>
+<p>Applications are open from the date of publication until February 28, 2027.
+The application deadline for certain programs is May 31, 2027.</p>
+<p>Newly admitted students are expected to enroll in early September 2027.</p>
+<a href="https://intlstudent.zju.edu.cn/#/login">Application system</a>
+"""
+
+
+def _current_payload(language: str) -> str:
+    rows = [
+        [
+            "Ocean College",
+            "Electronics Information (Professional)",
+            "3 years",
+            "",
+            "Application Deadline：May 31st,2027",
+        ],
+        [None, "Mechanical Engineering (Professional)", "3 years", "", None],
+        [
+            "College of Electrical Engineering",
+            "Electrical Engineering",
+            "3 years",
+            "",
+            "",
+        ],
+    ]
+    payload = json.loads(_payload(language, rows).replace("2026", "2027"))
+    payload["pages"][0]["rows"].insert(
+        1,
+        [
+            "Note: 1. Except for programs with specially marked application deadlines, "
+            "the application deadline for all other programs is February 28, 2027 (Beijing Time).",
+            "",
+            "",
+            "",
+            "",
+        ],
+    )
+    return json.dumps(payload)
+
+
+def _current_adapter() -> ZJUAdapter:
+    return ZJUAdapter(
+        minimum_expected_chinese_programmes=3,
+        minimum_expected_english_programmes=3,
+        pdf_payload_fetcher={
+            "https://iczu.zju.edu.cn/catalogues/c.pdf": _current_payload("Chinese"),
+            "https://iczu.zju.edu.cn/catalogues/e.pdf": _current_payload("English"),
+        }.__getitem__,
+    )
+
+
+def test_zju_download_labels_and_merged_deadline_cells() -> None:
+    catalog = _current_adapter().parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+    assert len(catalog.programmes) == 6
+    assert catalog.application_opens_at is None
+    for p in catalog.programmes:
+        assert p.application_url == "https://intlstudent.zju.edu.cn/"
+        assert p.parse_status == "incomplete"
+        [window] = p.windows
+        assert window.opens_at is None and window.opens_at_basis == "missing"
+        assert window.closes_at == (
+            "2027-05-31" if p.faculty == "Ocean College" else "2027-02-28"
+        )
+        assert window.source_url == p.source_url
+    assert {
+        p.id for p in catalog.programmes if p.name.endswith("(English-taught)")
+    } == {
+        "zju-english-master-323ea0cce5ed",
+        "zju-english-master-700e4f49596f",
+        "zju-english-master-21ed6b8cd5aa",
+    }
+
+
+@pytest.mark.parametrize(
+    "guide",
+    [
+        GUIDE_2027.replace("/catalogues/e.pdf", "https://other.example/e.pdf"),
+        GUIDE_2027.replace("Programs 2027", "Programs 2026"),
+        GUIDE_2027.replace("February 28", "February 27"),
+        GUIDE_2027.replace("(<a", '(<a href="/other.pdf">Download</a><a'),
+    ],
+)
+def test_zju_rejects_mismatched_or_ambiguous_guide(guide: str) -> None:
+    with pytest.raises(ValueError):
+        _current_adapter().parse_catalog_from_fetcher(lambda _: guide)
+
+
+def test_zju_2027_fails_if_catalogue_is_incomplete_or_deadline_is_unknown() -> None:
+    adapter = _current_adapter()
+    with pytest.raises(ValueError, match="2027"):
+        ZJUAdapter(
+            pdf_payload_fetcher=adapter.pdf_payload_fetcher
+        ).parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+    adapter.pdf_payload_fetcher = lambda _: _current_payload("Chinese").replace(
+        "May 31st", "May 20th"
+    )
+    with pytest.raises(ValueError, match="deadline"):
+        adapter.parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+
+
+def test_zju_restrictions_stay_in_review_evidence() -> None:
+    adapter = _current_adapter()
+    fetch = adapter.pdf_payload_fetcher
+    adapter.pdf_payload_fetcher = lambda url: fetch(url).replace(
+        "May 31st,2027", "May 31st,2027. Only accept recommended applicants."
+    )
+    result = adapter.parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+    for programme in result.programmes:
+        assert programme.admission_route is None
+        restricted = programme.faculty == "Ocean College"
+        assert ("recommended applicants" in programme.deadline_text) == restricted
+        assert ("restricted eligibility" in programme.windows[0].round) == restricted

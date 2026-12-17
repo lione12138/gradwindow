@@ -162,6 +162,37 @@ def discover_programmes(
     deferred_detail_ids = set(
         catalog.diagnostics.get("detailUnvisitedProgrammeIds", [])
     ) | set(catalog.diagnostics.get("detailFailedProgrammeIds", []))
+    catalogue_status = getattr(adapter, "catalogue_status", "ok")
+    previous_programmes = previous_state.get("programmes")
+    refresh_groups: set[str] | None = None
+    retained_programmes = {}
+    if catalog.diagnostics.get("catalogueDeferred"):
+        # A verified admissions guide can change independently of a blocked
+        # catalogue. Only replace its own group and explicitly retired aliases.
+        group_id = getattr(adapter, "known_programme_window_scope_id", None)
+        if (
+            catalogue_status != "blocked"
+            or getattr(adapter, "known_programme_window_scope_type", None)
+            != "programme-group"
+            or not group_id
+            or [item.id for item in catalog.programmes] != [group_id]
+            or not catalog.programmes[0].windows
+            or not all(
+                _is_official_exact_window(adapter, catalog, window)
+                for window in catalog.programmes[0].windows
+            )
+        ):
+            raise ValueError("A deferred catalogue requires a verified programme group")
+        refresh_groups = {group_id, *getattr(adapter, "superseded_group_ids", ())}
+        retained_programmes = {
+            key: row
+            for key, row in (previous_programmes or {}).items()
+            if key not in refresh_groups
+        }
+        deferred_detail_ids.update(retained_programmes)
+        catalog.diagnostics["catalogueComplete"] = False
+        catalog.diagnostics["retainedProgrammeCount"] = len(retained_programmes)
+        catalog.diagnostics["observedProgrammeCount"] = len(catalog.programmes)
     _validate_recurring_applicant_categories(catalog, applicant_categories_path)
     programs_payload = read_json(programs_path)
     known_programmes = {
@@ -188,6 +219,11 @@ def discover_programmes(
             candidate_id: item
             for candidate_id, item in existing.items()
             if item.get("universityId") != adapter.university_id
+            or (
+                refresh_groups is not None
+                and item.get("programme", {}).get("id") not in refresh_groups
+                and item.get("programmeId") not in refresh_groups
+            )
             or item.get("programme", {}).get("id") in deferred_detail_ids
             or item.get("programmeId") in deferred_detail_ids
             or (
@@ -225,6 +261,10 @@ def discover_programmes(
             candidate_id: item
             for candidate_id, item in existing_window_candidates.items()
             if item.get("universityId") != adapter.university_id
+            or (
+                refresh_groups is not None
+                and item.get("record", {}).get("scopeId") not in refresh_groups
+            )
             or item.get("record", {}).get("scopeId") in deferred_detail_ids
             or item.get("status", "pending") != "pending"
         }
@@ -449,7 +489,8 @@ def discover_programmes(
                     else {}
                 ),
             }
-    previous_programmes = previous_state.get("programmes")
+    snapshot_items.update(retained_programmes)
+    catalogue_count = len(catalog.programmes) + len(retained_programmes)
     previous_windows = previous_state.get(
         "windowBaseline", previous_state.get("windows")
     )
@@ -616,7 +657,6 @@ def discover_programmes(
         missing_opening_date_count,
         programmes_without_deadlines,
     )
-    catalogue_status = getattr(adapter, "catalogue_status", "ok")
     catalogue_granularity = getattr(
         adapter,
         "catalogue_granularity",
@@ -632,7 +672,7 @@ def discover_programmes(
     state_payload.setdefault("universities", {})[adapter.university_id] = {
         "sourceUrl": adapter.catalog_url,
         "checkedAt": checked_at,
-        "itemCount": len(catalog.programmes),
+        "itemCount": catalogue_count,
         "applicationOpensAt": catalog.application_opens_at,
         "catalogHash": _hash(json.dumps(snapshot_items, sort_keys=True)),
         "catalogueStatus": catalogue_status,
@@ -646,7 +686,9 @@ def discover_programmes(
         "programmesWithoutDeadlines": programmes_without_deadlines,
         "programmesNeedingReview": programmes_needing_review,
         "limitationReason": limitation_reason,
-        "lastSuccessfulAt": checked_at,
+        "lastSuccessfulAt": (
+            previous_state.get("lastSuccessfulAt") if refresh_groups else checked_at
+        ),
         "windowFingerprint": window_fingerprint,
         "watchedWindowSourceHash": watched_source_fingerprint,
         "watchedWindowSourceFingerprintVersion": (watched_source_fingerprint_version),
@@ -695,7 +737,7 @@ def discover_programmes(
         "universityId": adapter.university_id,
         "sourceUrl": adapter.catalog_url,
         "checkedAt": checked_at,
-        "catalogProgrammes": len(catalog.programmes),
+        "catalogProgrammes": catalogue_count,
         "previousCatalogProgrammes": previous_state.get("itemCount"),
         "knownProgrammes": len(known_ids),
         "newCandidates": created,
