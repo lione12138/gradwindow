@@ -16,7 +16,7 @@
 - Search, status filters, saved universities, alerts, and calendar export form one application workflow.
 - QS is the default view; THE and ARWU top-200 views are live. U.S. News coverage is not presented as live yet.
 
-**Coverage:** 305 canonical universities · 30,729 programmes · 6,790 verified exact windows
+**Coverage:** 305 canonical universities · 30,727 programmes · 6,790 verified exact windows
 
 Status date: **2026-12-13**
 
