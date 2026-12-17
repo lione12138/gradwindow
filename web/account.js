@@ -470,7 +470,11 @@ export function setupAccount(ensureClosedRecords) {
   window.addEventListener("hashchange", updateView);
   window.addEventListener("accountchange", () => {
     renderAccount();
-    if (location.hash === "#my-account" && !state.closedLoaded && !loadError)
+    if (
+      location.hash === "#my-account" &&
+      (!state.closedLoaded || !state.supplementLoaded) &&
+      !loadError
+    )
       loadAccountRecords();
   });
   updateView();

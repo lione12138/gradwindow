@@ -7,6 +7,29 @@ export function translate(language, key) {
   return I18N[language]?.[key] || I18N.en[key] || key;
 }
 
+// The tracker can translate its static controls before the larger app module
+// graph finishes downloading. Language changes reuse the same translations.
+let trackerLanguage;
+export function translateTracker(language) {
+  if (language === trackerLanguage) return;
+  document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+  for (const [attribute, property] of [
+    ["data-i18n", "textContent"],
+    ["data-i18n-html", "innerHTML"],
+    ["data-i18n-placeholder", "placeholder"],
+    ["data-i18n-aria-label", "ariaLabel"],
+  ]) {
+    for (const node of document.querySelectorAll(`[${attribute}]`)) {
+      const key = node.getAttribute(attribute);
+      const text = translate(language, key);
+      if (text === key) continue;
+      if (property === "ariaLabel") node.setAttribute("aria-label", text);
+      else node[property] = text;
+    }
+  }
+  trackerLanguage = language;
+}
+
 export const I18N = {
   en: {
     navTracker: "Application tracker",

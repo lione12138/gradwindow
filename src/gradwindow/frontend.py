@@ -193,6 +193,7 @@ def build_frontend_payloads(
     today: date | None = None,
     *,
     published_audit: dict | None = None,
+    tracker_dir: Path | None = None,
 ) -> tuple[dict, dict, dict[str, dict]]:
     today = today or date.today()
     applications_payload = read_json(APPLICATIONS_PATH)
@@ -368,6 +369,22 @@ def build_frontend_payloads(
         "applicantCategoryLabels": category_labels,
         "records": _compact_records(initial_records, university_indexes),
     }
+    if tracker_dir is not None:
+        # Keep the complete index for calendar clients. The tracker initially
+        # shows only official dates, so it doesn't need forecast dictionaries.
+        official = [r for r in initial_records if r["dataStatus"] == "official"]
+        additional = [r for r in initial_records if r["dataStatus"] != "official"]
+        write_compact_json(
+            tracker_dir / "frontend-board.json",
+            {
+                **index_payload,
+                "records": _compact_records(official, university_indexes),
+            },
+        )
+        write_compact_json(
+            tracker_dir / "frontend-supplement.json",
+            {"records": _compact_records(additional, university_indexes)},
+        )
     closed_payload = {
         "meta": {
             "recordCount": len(closed_records),

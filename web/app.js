@@ -2,6 +2,7 @@ import { countUniversitiesByStatus, getApplicationStatus } from "./status.js";
 import { state } from "./state.js";
 import { setupAccount, openAccountHome } from "./account.js";
 import { t } from "./strings.js";
+import { translateTracker } from "./i18n.js";
 import { makeCalendarMenu } from "./calendar-export.js";
 import {
   initAuth,
@@ -69,13 +70,15 @@ import {
 } from "./turnstile.js";
 
 const dateFormatters = new Map();
-const recordSearchTextCache = new WeakMap();
+let recordSearchTextCache = new WeakMap();
 const recordIntakeCache = new WeakMap();
 let selectedRankingCache = null;
 let programmeTranslationsPromise = null;
 let programmeCataloguePromise = null;
 const cataloguePageSizes = new Map();
 let reviewedDeadlinePromise = null;
+let viewRequest = 0;
+let trackerReady = false;
 const recordDetailPromises = new Map();
 const LIVE_RANKINGS = new Set(["qs", "the", "arwu"]);
 
@@ -90,7 +93,10 @@ async function ensureProgrammeTranslations() {
     programmeTranslationsPromise = fetchRequiredJson(
       "./data/programme-translations.json",
     )
-      .then((payload) => setProgrammeTranslations(payload))
+      .then((payload) => {
+        setProgrammeTranslations(payload);
+        recordSearchTextCache = new WeakMap();
+      })
       .catch((error) => {
         programmeTranslationsPromise = null;
         console.warn("Programme translations unavailable", error);
@@ -99,7 +105,7 @@ async function ensureProgrammeTranslations() {
   await programmeTranslationsPromise;
 }
 
-async function ensureClosedRecords() {
+function ensureCatalogue() {
   if (!programmeCataloguePromise) {
     programmeCataloguePromise = fetchRequiredJson("./data/programs.json")
       .then((payload) => {
@@ -110,7 +116,6 @@ async function ensureClosedRecords() {
         console.warn("Programme catalogue unavailable", error);
       });
   }
-  await programmeCataloguePromise;
   if (!reviewedDeadlinePromise) {
     reviewedDeadlinePromise = fetchRequiredJson(
       "./data/reviewed-deadlines.json",
@@ -123,15 +128,61 @@ async function ensureClosedRecords() {
         console.warn("Reviewed deadlines unavailable", error);
       });
   }
-  await reviewedDeadlinePromise;
-  if (state.closedLoaded) return;
-  const payload = await fetchRequiredJson("./data/frontend-closed.json");
-  state.data = [
-    ...state.data,
-    ...decodeRecordBundle(payload.records, state.universities),
-  ];
-  state.closedLoaded = true;
-  selectedRankingCache = null;
+  return Promise.all([programmeCataloguePromise, reviewedDeadlinePromise]);
+}
+
+// Share the entire operation. Two keystrokes must never append a bundle twice.
+function recordLoader(path, loadedKey) {
+  let pending;
+  return () => {
+    if (!pending) {
+      pending = fetchRequiredJson(path)
+        .then(({ records }) => {
+          const rows = decodeRecordBundle(records, state.universities);
+          state.data = state.data.concat(rows);
+          state[loadedKey] = true;
+          if (trackerReady) refreshFilterOptions();
+        })
+        .catch((error) => {
+          pending = null;
+          throw error;
+        });
+    }
+    return pending;
+  };
+}
+
+const ensureClosedRecords = recordLoader(
+  "./data/frontend-closed.json",
+  "closedLoaded",
+);
+const ensureSupplement = recordLoader(
+  "./data/frontend-supplement.json",
+  "supplementLoaded",
+);
+
+function ensureSavedRecords() {
+  return Promise.all([ensureClosedRecords(), ensureSupplement()]);
+}
+
+function beginViewRequest() {
+  document.getElementById("tracker-load-error").hidden = true;
+  return ++viewRequest;
+}
+
+async function loadForInteraction(request, view = viewRequest) {
+  const notice = document.getElementById("tracker-load-error");
+  notice.hidden = true;
+  try {
+    await request;
+    return true;
+  } catch (error) {
+    if (view !== viewRequest) return false;
+    notice.textContent = t("loadFailed");
+    notice.hidden = false;
+    console.warn("Could not load additional application windows", error);
+    return false;
+  }
 }
 
 async function hydrateRecordDetails(record) {
@@ -557,7 +608,9 @@ function setupWindowDetailPanel() {
   });
 }
 
-function downloadFavoriteCalendars() {
+async function downloadFavoriteCalendars() {
+  if (!(await loadForInteraction(ensureSavedRecords()))) return;
+  updateFavoriteControls();
   const records = state.data.filter(
     (record) =>
       isCurrentRecord(record) &&
@@ -2539,8 +2592,19 @@ function render() {
   );
   updateStatusTabs();
   updateMobileFilterToggle();
+  container.removeAttribute("aria-busy");
+  delete document.documentElement.dataset.preview;
   updateFavoriteControls();
   updateApplicationTimeline();
+  if (state.favorites.size && !state.supplementLoaded) {
+    // A signed-in user's favorites can arrive after the first render.
+    ensureSupplement()
+      .then(() => {
+        updateFavoriteControls();
+        updateApplicationTimeline();
+      })
+      .catch((error) => console.warn("Saved estimates unavailable", error));
+  }
 }
 
 function syncUrl() {
@@ -2631,11 +2695,14 @@ function updateFavoriteControls() {
   document
     .getElementById("favorites-toggle")
     .classList.toggle("active", state.favoritesOnly);
-  document.getElementById("export-favorites").disabled = !state.data.some(
-    (record) =>
-      isCurrentRecord(record) &&
-      state.favorites.has(favoriteKey("window", record.id)),
-  );
+  const canLoadMore = !state.closedLoaded || !state.supplementLoaded;
+  document.getElementById("export-favorites").disabled = canLoadMore
+    ? ![...state.favorites].some((key) => key.startsWith("window:"))
+    : !state.data.some(
+        (record) =>
+          isCurrentRecord(record) &&
+          state.favorites.has(favoriteKey("window", record.id)),
+      );
   document
     .querySelectorAll(".favorite-button[data-favorite-key]")
     .forEach((button) => {
@@ -2693,26 +2760,7 @@ function updateApplicationTimeline() {
 }
 
 function applyStaticTranslations() {
-  document.documentElement.lang = state.language === "zh" ? "zh-CN" : "en";
-  document.querySelectorAll("[data-i18n]").forEach((node) => {
-    const translated = t(node.dataset.i18n);
-    if (translated !== node.dataset.i18n) node.textContent = translated;
-  });
-  document.querySelectorAll("[data-i18n-html]").forEach((node) => {
-    const translated = t(node.dataset.i18nHtml);
-    if (translated !== node.dataset.i18nHtml) node.innerHTML = translated;
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
-    const translated = t(node.dataset.i18nPlaceholder);
-    if (translated !== node.dataset.i18nPlaceholder)
-      node.placeholder = translated;
-  });
-  document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
-    const translated = t(node.dataset.i18nAriaLabel);
-    if (translated !== node.dataset.i18nAriaLabel) {
-      node.setAttribute("aria-label", translated);
-    }
-  });
+  translateTracker(state.language);
   document.getElementById("language-toggle").textContent =
     state.language === "en" ? "中文" : "EN";
   document.getElementById("theme-toggle").textContent =
@@ -2923,7 +2971,12 @@ function updateMobileFilterToggle() {
 }
 
 async function showSavedApplications() {
-  await ensureClosedRecords();
+  const request = beginViewRequest();
+  if (
+    !(await loadForInteraction(ensureSavedRecords())) ||
+    request !== viewRequest
+  )
+    return;
   if (state.status === "all") state.status = "open";
   state.favoritesOnly = true;
   state.dateType = "all";
@@ -2938,7 +2991,16 @@ async function showSavedApplications() {
 }
 
 async function activateStatus(status, focusStatus = "") {
-  if (status === "closed" || status === "all") await ensureClosedRecords();
+  const request = beginViewRequest();
+  if (status === "closed" || status === "all") {
+    const ready = await loadForInteraction(
+      Promise.all([
+        ensureClosedRecords(),
+        status === "all" && ensureCatalogue(),
+      ]),
+    );
+    if (!ready || request !== viewRequest) return;
+  }
   state.favoritesOnly = false;
   state.status = status;
   resetPages();
@@ -2986,14 +3048,15 @@ function bindEvents() {
     .getElementById("hero-search-form")
     .addEventListener("submit", async (event) => {
       event.preventDefault();
+      beginViewRequest();
       state.selectedUniversityId = "";
       state.search = document.getElementById("hero-search-input").value.trim();
       document.getElementById("search-input").value = state.search;
       resetPages();
       syncUrl();
       render();
-      if (state.search) {
-        await ensureClosedRecords();
+      if (state.search && !state.closedLoaded) {
+        if (!(await loadForInteraction(ensureClosedRecords()))) return;
         render();
       }
       document
@@ -3003,14 +3066,15 @@ function bindEvents() {
   document
     .getElementById("search-input")
     .addEventListener("input", async (event) => {
+      beginViewRequest();
       state.selectedUniversityId = "";
       state.search = event.target.value;
       const searchAtStart = state.search;
       resetPages();
       syncUrl();
       render();
-      if (searchAtStart) {
-        await ensureClosedRecords();
+      if (searchAtStart && !state.closedLoaded) {
+        if (!(await loadForInteraction(ensureClosedRecords()))) return;
         if (state.search === searchAtStart) render();
       }
     });
@@ -3109,13 +3173,22 @@ function bindEvents() {
   document
     .getElementById("collapse-visible-groups")
     .addEventListener("click", () => setVisibleUniversityGroups(false));
-  document.getElementById("favorites-toggle").addEventListener("click", () => {
-    if (location.hash === "#my-account") location.hash = "application-board";
-    state.favoritesOnly = !state.favoritesOnly;
-    resetPages();
-    syncUrl();
-    render();
-  });
+  document
+    .getElementById("favorites-toggle")
+    .addEventListener("click", async () => {
+      const request = beginViewRequest();
+      if (
+        !state.favoritesOnly &&
+        (!(await loadForInteraction(ensureSavedRecords())) ||
+          request !== viewRequest)
+      )
+        return;
+      if (location.hash === "#my-account") location.hash = "application-board";
+      state.favoritesOnly = !state.favoritesOnly;
+      resetPages();
+      syncUrl();
+      render();
+    });
   document
     .getElementById("applicant-filter")
     .addEventListener("change", (event) => {
@@ -3135,8 +3208,21 @@ function bindEvents() {
   document
     .getElementById("date-type-filter")
     .addEventListener("change", async (event) => {
-      state.dateType = event.target.value;
-      if (state.dateType === "estimated") await ensureClosedRecords();
+      const value = event.target.value;
+      if (value !== "official") {
+        const ready = await loadForInteraction(
+          Promise.all([
+            ensureSupplement(),
+            value === "estimated" && ensureClosedRecords(),
+          ]),
+        );
+        if (event.target.value !== value) return;
+        if (!ready) {
+          event.target.value = state.dateType;
+          return;
+        }
+      }
+      state.dateType = value;
       resetPages();
       syncUrl();
       render();
@@ -3166,6 +3252,7 @@ function bindEvents() {
   document.querySelectorAll("[data-mobile-nav]").forEach((button) => {
     button.addEventListener("click", async () => {
       const destination = button.dataset.mobileNav;
+      const request = beginViewRequest();
       if (destination !== "profile" && location.hash === "#my-account")
         location.hash = "application-board";
       setMobileNavActive(destination);
@@ -3183,7 +3270,11 @@ function bindEvents() {
           .getElementById("application-board")
           .scrollIntoView({ behavior: "smooth" });
       } else if (destination === "favorites") {
-        await ensureClosedRecords();
+        if (
+          !(await loadForInteraction(ensureSavedRecords())) ||
+          request !== viewRequest
+        )
+          return;
         state.favoritesOnly = true;
         resetPages();
         syncUrl();
@@ -3210,7 +3301,10 @@ async function init() {
         : "light";
     applyTheme();
     applyStaticTranslations();
-    const payload = await fetchRequiredJson("./data/frontend-index.json");
+    const [payload] = await Promise.all([
+      fetchRequiredJson("./data/frontend-board.json"),
+      state.language === "zh" && ensureProgrammeTranslations(),
+    ]);
     state.universities = payload.universities || [];
     state.universityById = new Map(
       state.universities.map((university) => [university.id, university]),
@@ -3226,22 +3320,26 @@ async function init() {
     state.recurringCount = state.meta.recurringCount || 0;
     state.closedQsUniversityCount = state.meta.closedQsUniversityCount || 0;
     state.data = decodeRecordBundle(payload.records, state.universities);
-    if (state.language === "zh") {
-      await ensureProgrammeTranslations();
-      applyStaticTranslations();
-    }
     state.favorites = loadInitialFavorites();
     loadUrlState();
     if (selectedRankingDefinition().available === false) state.ranking = "qs";
     updateRankingAvailability();
-    if (
+    // A shared filter can refer to an intake/category that exists only in
+    // historical or projected rows. Populate those options before validation.
+    const sharedFilter =
+      state.intake !== "all" || state.applicantCategory !== "all";
+    const needsHistory =
+      sharedFilter ||
       state.status === "all" ||
       state.status === "closed" ||
       hasActiveSearch() ||
-      state.favoritesOnly
-    ) {
-      await ensureClosedRecords();
-    }
+      state.favoritesOnly;
+    await Promise.all([
+      needsHistory && ensureClosedRecords(),
+      state.status === "all" && ensureCatalogue(),
+      (sharedFilter || state.dateType !== "official" || state.favoritesOnly) &&
+        ensureSupplement(),
+    ]);
 
     refreshFilterOptions();
     const legacyIntake = state.intake;
@@ -3288,7 +3386,7 @@ async function init() {
     renderCoverage();
     setupSubscription();
     bindEvents();
-    setupAccount(ensureClosedRecords);
+    setupAccount(ensureSavedRecords);
     initAuth({
       render,
       updateFavoriteControls,
@@ -3299,6 +3397,7 @@ async function init() {
     setupReviewPanel();
     setupWindowDetailPanel();
     applyUrlAction();
+    trackerReady = true;
     render();
   } catch (error) {
     const errorState = makeElement("div", { className: "empty-state" });
@@ -3308,7 +3407,9 @@ async function init() {
         text: t("useServer"),
       }),
     );
-    document.getElementById("application-groups").replaceChildren(errorState);
+    const container = document.getElementById("application-groups");
+    container.removeAttribute("aria-busy");
+    container.replaceChildren(errorState);
     console.error(error);
   }
 }
