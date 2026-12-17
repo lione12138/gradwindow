@@ -1644,7 +1644,9 @@ function createGroup(status, records, kind) {
     universityGroups,
   );
   items.forEach((universityGroup) => {
+    const start = tbody.children.length;
     appendUniversityRows(tbody, universityGroup, status);
+    tbody.children[start].dataset.universityId = universityGroup.universityId;
   });
   section.appendChild(
     createPagination(groupKey, { start, end, total, page, totalPages }),
