@@ -1,61 +1,87 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from datetime import datetime
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
 from .base import DiscoveredCatalog, DiscoveredProgramme, DiscoveredWindow, Fetcher
 from .official_catalog import normalise, slug
 
-CATALOG_URL = "https://studyat.nwpu.edu.cn/info/1203/9011.htm"
 GUIDE_URL = "https://studyat.nwpu.edu.cn/info/1303/8791.htm"
 APPLICATION_URL = "http://admission.nwpu.edu.cn/"
 
+_GUIDE_RE = re.compile(
+    r"(20\d{2}) NPU Master Program Application Guide for International Students"
+)
+_CATALOGUE_RE = re.compile(r"Master Majors for (20\d{2}) Intake")
+_CATALOGUE_URL = re.compile(r"https://studyat\.nwpu\.edu\.cn/info/1203/\d+\.htm")
+_MEDIA_2027 = {"English": 32, "Chinese": 4, "English/Chinese": 6}
+_BATCHES = ("First batch", "Second batch", "Third batch", "Fourth batch")
+_DATE = r"[A-Z][a-z]+ \d{1,2}\s*,\s*20\s*\d{2}"
 _WINDOW_RE = re.compile(
     r"The\s+(?P<round>first|second|third|fourth)\s+batch\s*:\s*"
-    r"(?P<opens>[A-Z][a-z]+\s+\d{1,2},\s*20\s*\d{2})\s*[-–—]\s*"
-    r"(?P<closes>[A-Z][a-z]+\s+\d{1,2},\s*20\s*\d{2})",
+    rf"(?P<opens>{_DATE})\s*[-–—]\s*(?P<closes>{_DATE})\b",
     re.IGNORECASE,
 )
 
 
 class NPUAdapter:
     university_id = "northwestern-polytechnical-university"
-    catalog_url = CATALOG_URL
+    catalog_url = GUIDE_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "International master's intake"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
-    window_watch_urls = (CATALOG_URL, GUIDE_URL)
-    retrieval_method = "official-2026-international-master-catalogue-html"
+    window_watch_urls = (GUIDE_URL,)
+    retrieval_method = "official-international-master-catalogue-html"
     known_programme_window_scope_type = "programme-group"
     known_programme_window_scope_id = "nwpu-international-master-admissions"
 
     def __init__(
         self,
-        minimum_expected_programmes: int = 45,
+        minimum_expected_programmes: int | None = None,
         maximum_expected_programmes: int = 55,
     ) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
         self.maximum_expected_programmes = maximum_expected_programmes
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        programmes = _programmes(fetcher(CATALOG_URL))
-        if not (
-            self.minimum_expected_programmes
-            <= len(programmes)
-            <= self.maximum_expected_programmes
-        ):
+        guide = BeautifulSoup(fetcher(GUIDE_URL), "html.parser")
+        text = normalise(guide.get_text(" ", strip=True))
+        years = set(_GUIDE_RE.findall(text))
+        if len(years) != 1 or "Fall Semester Intake Only" not in text:
+            raise ValueError("NPU guide does not identify one autumn master's intake")
+        year = int(years.pop())
+        windows = _application_windows(text, year)
+        source_url = _catalogue_url(guide, year)
+        programmes, media = _programmes(fetcher(source_url), source_url, year)
+        minimum = self.minimum_expected_programmes
+        if minimum is None:
+            # The 2027 list shrank below the old floor. Require its full school,
+            # major and teaching-medium counts before replacing pending data.
+            if year == 2027:
+                schools = {p.faculty for p in programmes}
+                if len(schools) != 21 or media != _MEDIA_2027:
+                    raise ValueError(
+                        f"NPU 2027 catalogue has {len(schools)} schools and "
+                        f"{len(programmes)} majors with teaching media {dict(media)}. "
+                        f"Expected 21 schools and {_MEDIA_2027}."
+                    )
+                minimum = sum(_MEDIA_2027.values())
+            else:
+                minimum = 45
+        if not minimum <= len(programmes) <= self.maximum_expected_programmes:
             raise ValueError(
                 f"NPU catalogue contained {len(programmes)} master's programmes; "
-                f"expected {self.minimum_expected_programmes}-"
-                f"{self.maximum_expected_programmes}"
+                f"expected {minimum}-{self.maximum_expected_programmes}"
             )
-        windows = _application_windows(fetcher(GUIDE_URL))
+        self.catalog_url = source_url
         programmes.append(
             DiscoveredProgramme(
-                id="nwpu-international-master-admissions",
+                id=self.known_programme_window_scope_id,
                 name="International master's admissions",
                 degree_type="Master",
                 faculty="International College",
@@ -64,11 +90,12 @@ class NPUAdapter:
                 application_url=APPLICATION_URL,
                 windows=windows,
                 deadline_text=(
-                    "NPU's official 2026 master's guide publishes four exact "
-                    "application batches for the Autumn 2026 intake."
+                    "NPU's master's guide lists four application batches for "
+                    f"Autumn {year}. Check the submission times and separate "
+                    "scholarship requirements in the guide."
                 ),
                 parse_status="parsed",
-                retrieval_method="official-2026-international-master-guide-html",
+                retrieval_method="official-international-master-guide-html",
                 evidence_quality="official-full-text",
             )
         )
@@ -78,49 +105,89 @@ class NPUAdapter:
         )
 
 
-def _programmes(html: str) -> list[DiscoveredProgramme]:
+def _catalogue_url(guide: BeautifulSoup, year: int) -> str:
+    links = {
+        urljoin(GUIDE_URL, str(link["href"]))
+        for paragraph in guide.select("p")
+        if f"{year} Master Major list" in normalise(paragraph.get_text(" ", strip=True))
+        for link in paragraph.select("a[href]")
+    }
+    if len(links) != 1 or not _CATALOGUE_URL.fullmatch(url := links.pop()):
+        raise ValueError(
+            f"NPU guide has no unique official {year} master's catalogue link"
+        )
+    return url
+
+
+def _programmes(
+    html: str, source_url: str, year: int
+) -> tuple[list[DiscoveredProgramme], Counter[str]]:
     soup = BeautifulSoup(html, "html.parser")
-    faculty = "Northwestern Polytechnical University"
+    tables = [
+        table
+        for table in soup.select("table")
+        if set(_CATALOGUE_RE.findall(normalise(table.get_text(" ", strip=True))))
+        == {str(year)}
+    ]
+    if len(tables) != 1:
+        raise ValueError(f"NPU catalogue does not identify one {year} master's table")
     programmes: dict[str, DiscoveredProgramme] = {}
-    for row in soup.select("table tr"):
+    media: Counter[str] = Counter()
+    faculty = ""
+    remaining = 0
+    header_seen = False
+    for row in tables[0].select("tr"):
         cells = row.find_all(["th", "td"], recursive=False)
-        if len(cells) not in {2, 4}:
+        values = [_english_name(cell.get_text(" ", strip=True)) for cell in cells]
+        if not header_seen:
+            header_seen = values[:3] == ["School", "Major", "Medium"]
             continue
-        if len(cells) == 4:
-            faculty = _english_name(cells[0].get_text(" ", strip=True))
-            major_cell = cells[1]
-            medium_cell = cells[2]
+        if not remaining and len(cells) == 4:
+            faculty, name, medium, _ = values
+            remaining = int(str(cells[0].get("rowspan", 1)))
+        elif remaining and len(cells) == 2:
+            name, medium = values
         else:
-            major_cell = cells[0]
-            medium_cell = cells[1]
-        name = _english_name(major_cell.get_text(" ", strip=True))
-        medium = _english_name(medium_cell.get_text(" ", strip=True))
-        if not name or not faculty or name.casefold() == "major":
-            continue
+            raise ValueError("NPU catalogue has an incomplete school or major row")
+        remaining -= 1
+        medium = medium.replace(" ", "")
+        if (
+            not name
+            or not faculty.startswith("School of ")
+            or medium not in _MEDIA_2027
+        ):
+            raise ValueError(
+                "NPU catalogue has an invalid school, major or teaching medium"
+            )
+        media[medium] += 1
         programme_id = f"nwpu-{slug(faculty)}-{slug(name)}-master"
+        if programme_id in programmes:
+            raise ValueError(f"NPU catalogue repeats {programme_id}")
         programmes[programme_id] = DiscoveredProgramme(
             id=programme_id,
             name=name,
             degree_type="Master",
             faculty=faculty,
             department=faculty,
-            source_url=CATALOG_URL,
+            source_url=source_url,
             application_url=APPLICATION_URL,
             windows=[],
             deadline_text=(
-                "Programme is listed in NPU's official 2026 international "
-                f"master's catalogue with {medium or 'an unspecified'} teaching "
+                f"Programme is listed in NPU's official {year} international "
+                f"master's catalogue with {medium} teaching "
                 "medium. Shared application batches are represented once at "
                 "programme-group scope."
             ),
             parse_status="no-deadline",
-            retrieval_method="official-2026-international-master-catalogue-html",
+            retrieval_method=NPUAdapter.retrieval_method,
             evidence_quality="official-full-text",
         )
+    if remaining or not header_seen:
+        raise ValueError("NPU master's catalogue table is incomplete")
     return sorted(
         programmes.values(),
         key=lambda item: (item.faculty.casefold(), item.name.casefold()),
-    )
+    ), media
 
 
 def _english_name(value: str) -> str:
@@ -129,28 +196,42 @@ def _english_name(value: str) -> str:
     return normalise(value[match.start() :]) if match else ""
 
 
-def _application_windows(html: str) -> list[DiscoveredWindow]:
-    text = normalise(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
+def _application_windows(text: str, year: int) -> list[DiscoveredWindow]:
+    period = text.partition("Application Period:")[2].partition(
+        "Admission Requirements:"
+    )[0]
     windows = []
-    for match in _WINDOW_RE.finditer(text):
+    previous_close = ""
+    for match in _WINDOW_RE.finditer(period):
+        opens = _date(match.group("opens"))
+        closes = _date(match.group("closes"))
+        if (
+            not (f"{year - 1}-01-01" <= opens <= closes <= f"{year}-12-31")
+            or opens <= previous_close
+        ):
+            raise ValueError("NPU batches overlap or fall outside the intake cycle")
+        previous_close = closes
         windows.append(
             DiscoveredWindow(
                 round=f"{match.group('round').title()} batch",
                 applicant_categories=["international-students"],
-                opens_at=_date(match.group("opens")),
-                closes_at=_date(match.group("closes")),
-                intake="Autumn 2026",
+                opens_at=opens,
+                closes_at=closes,
+                intake=f"Autumn {year}",
                 source_url=GUIDE_URL,
                 opens_at_basis="official",
             )
         )
-    if len(windows) != 4:
+    if tuple(w.round for w in windows) != _BATCHES or not previous_close.startswith(
+        str(year)
+    ):
         raise ValueError(
-            f"NPU guide contained {len(windows)} exact batches; expected four"
+            f"NPU guide must list four exact, ordered batches ending in {year}"
         )
     return windows
 
 
 def _date(value: str) -> str:
     compact = re.sub(r"(?<=\d)\s+(?=\d)", "", normalise(value))
+    compact = re.sub(r"\s*,\s*", ", ", compact)
     return datetime.strptime(compact, "%B %d, %Y").date().isoformat()

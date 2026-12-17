@@ -17,7 +17,6 @@ from gradwindow.programme_adapters.mayo_clinic import (
     RESIDENT_CATALOG_URL,
     MayoClinicAdapter,
 )
-from gradwindow.programme_adapters.nwpu import CATALOG_URL as NPU_CATALOG_URL
 from gradwindow.programme_adapters.nwpu import GUIDE_URL as NPU_GUIDE_URL
 from gradwindow.programme_adapters.nwpu import NPUAdapter
 from gradwindow.programme_adapters.tianjin import CATALOG_URL as TIANJIN_CATALOG_URL
@@ -31,8 +30,10 @@ from gradwindow.programme_adapters.ulb import ULBAdapter, catalog_page_url
 
 
 def test_nwpu_parses_rowspans_and_four_exact_batches() -> None:
+    catalogue_url = "https://studyat.nwpu.edu.cn/info/1203/9011.htm"
     catalogue = """
       <table>
+        <tr><td colspan="4">Master Majors for 2026 Intake</td></tr>
         <tr><th>School</th><th>Major</th><th>Medium</th><th>Requirement</th></tr>
         <tr><td rowspan="2">航空学院 School of Aeronautics</td>
           <td>飞行器设计 ✭ Flight Vehicle Design ✭</td><td>英文 English</td>
@@ -42,20 +43,25 @@ def test_nwpu_parses_rowspans_and_four_exact_batches() -> None:
           <td>工商管理 Business Administration</td><td>英文 English</td><td>/</td></tr>
       </table>
     """
-    guide = """
+    guide = f"""
+      <h2>2026 NPU Master Program Application Guide for International Students</h2>
+      <p>Fall Semester Intake Only.</p>
+      <p>2026 Master Major list: <a href="{catalogue_url}">{catalogue_url}</a></p>
       <p>Application Period:</p>
       <p>The first batch: November 1, 2025 - January 15, 2026, 17:00.</p>
       <p>The second batch: January 16, 2026 - February 28, 2026, 17:00.</p>
       <p>The third batch: March 1, 2026 - March 31, 2026, 17:00.</p>
       <p>The fourth batch: April 1, 2026 - April 30, 2026, 17:00.</p>
     """
-    pages = {NPU_CATALOG_URL: catalogue, NPU_GUIDE_URL: guide}
+    pages = {catalogue_url: catalogue, NPU_GUIDE_URL: guide}
 
     catalog = NPUAdapter(
         minimum_expected_programmes=3, maximum_expected_programmes=3
     ).parse_catalog_from_fetcher(pages.__getitem__)
 
     assert len(catalog.programmes) == 4
+    assert catalog.programmes[0].source_url == catalogue_url
+    assert catalog.programmes[-1].windows[0].intake == "Autumn 2026"
     assert [window.closes_at for window in catalog.programmes[-1].windows] == [
         "2026-01-15",
         "2026-02-28",

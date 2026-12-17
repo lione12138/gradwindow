@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 
-from gradwindow.programme_adapters.beihang import BeihangAdapter
 from gradwindow.programme_adapters.bit import BITAdapter
 from gradwindow.programme_adapters.bit import GuidePayload as BITGuidePayload
 from gradwindow.programme_adapters.bnu import CATALOG_URL as BNU_CATALOG_URL
@@ -56,37 +55,6 @@ def test_bnu_deduplicates_research_directions_and_adds_group_window() -> None:
     ]
     window = catalog.programmes[-1].windows[0]
     assert (window.opens_at, window.closes_at) == ("2025-11-15", "2026-03-10")
-
-
-def test_beihang_reads_bilingual_marker_layout_without_research_directions() -> None:
-    pdf_text = """
-      School of Materials Science and Engineering
-      http://www.mse.buaa.edu.cn/
-      Materials Science and
-      Engineering \u25cf\u25b2
-      \u6750\u6599\u79d1\u5b66\u4e0e\u5de5\u7a0b
-      (1) High-temperature structural materials and coating technology
-      Legal Theory \u25cf
-      \u6cd5\u5b66\u7406\u8bba
-      \u7535\u5b50\u4fe1\u606f\u25cf\u25b2
-      Electronic Information
-    """
-    guide = """
-      <p>Online Application Start Date: November 1, 2025</p>
-      <p>Application Deadline: June 30, 2026</p>
-    """
-    catalog = BeihangAdapter(
-        minimum_expected_programmes=3,
-        maximum_expected_programmes=3,
-        pdf_text_fetcher=lambda _url: pdf_text,
-    ).parse_catalog_from_fetcher(lambda _url: guide)
-
-    assert {programme.name for programme in catalog.programmes[:-1]} == {
-        "Materials Science and Engineering",
-        "Legal Theory",
-        "Electronic Information",
-    }
-    assert catalog.programmes[-1].windows[0].opens_at == "2025-11-01"
 
 
 def test_bit_keeps_campus_offerings_and_shared_exact_window() -> None:

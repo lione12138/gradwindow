@@ -1,174 +1,138 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
-from io import BytesIO
-from urllib.parse import urljoin
+from datetime import datetime
+from urllib.parse import urljoin, urlsplit
 
-import pdfplumber
 from bs4 import BeautifulSoup
 
-from ..http_client import DEFAULT_USER_AGENT, fetch_page
 from .base import DiscoveredCatalog, DiscoveredProgramme, DiscoveredWindow, Fetcher
-from .official_catalog import normalise, slug
+from .official_catalog import normalise
 
-CATALOG_PAGE_URL = "https://ensie.nankai.edu.cn/info/1084/1334.htm"
-GUIDE_URL = "https://ensie.nankai.edu.cn/info/1085/1328.htm"
+CATALOG_PAGE_URL = "https://ensie.nankai.edu.cn/DEGREE_PROGRAMS/mas.htm"
 APPLICATION_URL = "https://nankai.at0086.cn/StuApplication/Login.aspx"
 
-_PDF_RE = re.compile(r'showVsbpdfIframe\(["\'](?P<url>[^"\']+\.pdf)', re.I)
-_WINDOW_RE = re.compile(
-    r"20th\s+October\D{0,20}2025\D{1,40}31th\s+May\s+2026",
-    re.IGNORECASE,
-)
-
-CatalogueEntries = tuple[tuple[str, str, str], ...]
-CatalogueFetcher = Callable[[str], CatalogueEntries]
+_TITLE = re.compile(r"Nankai University Postgraduate Programs Overview (20\d{2})\b")
+_GUIDE_URL = re.compile(r"https://ensie\.nankai\.edu\.cn/info/1085/\d+\.htm")
+_DATE = r"(\d{1,2})\s*(?:st|nd|rd|th)? ([A-Za-z]+)\s*[,，]?\s*(20\d{2})\b"
+_PERIOD = re.compile(rf"Application Date\s*:\s*{_DATE}\s*[-–—]\s*{_DATE}", re.I)
 
 
 class NankaiAdapter:
     university_id = "nankai-university"
     catalog_url = CATALOG_PAGE_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "International master's intake"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
-    window_watch_urls = (CATALOG_PAGE_URL, GUIDE_URL)
+    catalogue_granularity = "admissions-route-level"
+    window_watch_urls = (CATALOG_PAGE_URL,)
     known_programme_window_scope_type = "programme-group"
     known_programme_window_scope_id = "nankai-international-master-admissions"
 
-    def __init__(
-        self,
-        minimum_expected_programmes: int = 160,
-        maximum_expected_programmes: int = 180,
-        catalogue_fetcher: CatalogueFetcher | None = None,
-    ) -> None:
-        self.minimum_expected_programmes = minimum_expected_programmes
-        self.maximum_expected_programmes = maximum_expected_programmes
-        self.catalogue_fetcher = catalogue_fetcher or _fetch_catalogue
-
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        catalogue_page = fetcher(CATALOG_PAGE_URL)
-        pdf_url = _catalogue_pdf_url(catalogue_page)
-        programmes = _programmes(self.catalogue_fetcher(pdf_url))
-        if not (
-            self.minimum_expected_programmes
-            <= len(programmes)
-            <= self.maximum_expected_programmes
+        year, url = _latest_guide(fetcher(CATALOG_PAGE_URL))
+        guide = BeautifulSoup(fetcher(url), "html.parser")
+        title = normalise(guide.title.get_text(" ", strip=True)) if guide.title else ""
+        match = _TITLE.match(title)
+        body = guide.select_one(".v_news_content")
+        if not match or int(match[1]) != year or not body:
+            raise ValueError("Nankai admissions overview does not match its listing")
+        text = normalise(body.get_text(" ", strip=True))
+        if "master's programs" not in text or not body.find("a", href=APPLICATION_URL):
+            raise ValueError("Nankai master's programme or application link missing")
+        opens, closes = _application_window(text, year)
+        workbooks = {
+            urljoin(url, str(link["href"]))
+            for link in body.select("a[href]")
+            if link.get_text(strip=True)
+            == f"{year}年南开大学国际硕士研究生招生专业目录.xlsx"
+        }
+        if len(workbooks) != 1:
+            raise ValueError(f"Nankai needs one official {year} master's workbook")
+        workbook = workbooks.pop()
+        parts = urlsplit(workbook)
+        if (
+            parts.scheme != "https"
+            or parts.netloc != "ensie.nankai.edu.cn"
+            or parts.path != "/system/_content/download.jsp"
+        ):
+            raise ValueError("Unexpected Nankai catalogue attachment URL")
+        payload = fetcher(workbook)
+        if (
+            len(payload) > 25_000
+            or payload.lstrip().startswith("{")
+            or "请输入验证码下载附件" not in payload
         ):
             raise ValueError(
-                f"Nankai catalogue contained {len(programmes)} master's "
-                f"programmes; expected {self.minimum_expected_programmes}-"
-                f"{self.maximum_expected_programmes}"
+                "Nankai catalogue response requires workbook layout review"
             )
-        opens_at, closes_at = _application_window(fetcher(GUIDE_URL))
-        programmes.append(
-            DiscoveredProgramme(
-                id="nankai-international-master-admissions",
-                name="International master's admissions",
-                degree_type="Master",
-                faculty="International Students Section",
-                department="International Students Section",
-                source_url=GUIDE_URL,
-                application_url=APPLICATION_URL,
-                windows=[
-                    DiscoveredWindow(
-                        round="International master's admissions",
-                        applicant_categories=["international-students"],
-                        opens_at=opens_at,
-                        closes_at=closes_at,
-                        intake=self.intake,
-                        source_url=GUIDE_URL,
-                        opens_at_basis="official",
-                    )
-                ],
-                deadline_text=(
-                    "Nankai's official 2026 postgraduate overview publishes "
-                    "this exact international application period."
-                ),
-                parse_status="parsed",
-                retrieval_method="official-2026-postgraduate-guide-html",
-                evidence_quality="official-full-text",
-            )
+        self.catalogue_status = "blocked"
+        self.catalogue_limitation_reason = (
+            f"Nankai requires interactive verification to download its {year} "
+            "master's workbook. Only the shared application period was checked."
         )
-        return DiscoveredCatalog(application_opens_at=opens_at, programmes=programmes)
-
-
-def _catalogue_pdf_url(html: str) -> str:
-    match = _PDF_RE.search(html)
-    if match is None:
-        raise ValueError("Nankai catalogue page did not expose its embedded PDF")
-    return urljoin(CATALOG_PAGE_URL, match.group("url"))
-
-
-def _programmes(entries: CatalogueEntries) -> list[DiscoveredProgramme]:
-    programmes: dict[str, DiscoveredProgramme] = {}
-    for raw_faculty, raw_name, raw_medium in entries:
-        faculty = normalise(raw_faculty)
-        name = normalise(raw_name)
-        medium = normalise(raw_medium)
-        if not faculty or not name or medium not in {"Chinese", "English"}:
-            continue
-        display_name = f"{name} ({medium}-medium)"
-        programme_id = f"nankai-{slug(faculty)}-{slug(name)}-{slug(medium)}"
-        programmes[programme_id] = DiscoveredProgramme(
-            id=programme_id,
-            name=display_name,
+        group = DiscoveredProgramme(
+            id=self.known_programme_window_scope_id,
+            name="International master's admissions",
             degree_type="Master",
-            faculty=faculty,
-            department=faculty,
-            source_url=CATALOG_PAGE_URL,
+            faculty="International Students Section",
+            department="International Students Section",
+            source_url=url,
             application_url=APPLICATION_URL,
-            windows=[],
+            windows=[
+                DiscoveredWindow(
+                    round="International master's admissions",
+                    applicant_categories=["international-students"],
+                    opens_at=opens,
+                    closes_at=closes,
+                    intake=f"{year} intake",
+                    source_url=url,
+                    opens_at_basis="official",
+                )
+            ],
             deadline_text=(
-                "Programme is listed in Nankai University's official 2026 "
-                "international master's catalogue. The shared exact window "
-                "is represented once at programme-group scope."
+                f"Nankai's {year} postgraduate overview specifies the international "
+                "online application period. Scholarships have separate deadlines."
             ),
-            parse_status="no-deadline",
-            retrieval_method="official-2026-international-master-catalogue-pdf",
+            parse_status="parsed",
+            retrieval_method="official-postgraduate-guide-html",
             evidence_quality="official-full-text",
         )
-    return sorted(
-        programmes.values(),
-        key=lambda item: (item.faculty.casefold(), item.name.casefold()),
+        return DiscoveredCatalog(
+            application_opens_at=opens,
+            programmes=[group],
+            diagnostics={"catalogueDeferred": True},
+        )
+
+
+def _latest_guide(html: str) -> tuple[int, str]:
+    links: dict[int, set[str]] = {}
+    for link in BeautifulSoup(html, "html.parser").select("a[href]"):
+        match = _TITLE.match(normalise(link.get_text(" ", strip=True)))
+        if match:
+            url = urljoin(CATALOG_PAGE_URL, str(link["href"]))
+            links.setdefault(int(match[1]), set()).add(url)
+    if not links:
+        raise ValueError("Nankai master's page has no postgraduate overview")
+    year = max(links)
+    if len(links[year]) != 1 or not _GUIDE_URL.fullmatch(url := links[year].pop()):
+        raise ValueError(f"Nankai needs one official {year} postgraduate overview")
+    return year, url
+
+
+def _application_window(text: str, year: int) -> tuple[str, str]:
+    procedure = text.partition("III. Application Procedure")[2]
+    section, boundary, _ = procedure.partition("Interview:")
+    # The article uses separate spans for the last digit of both years.
+    matches = _PERIOD.findall(re.sub(r"(?<=\d)\s+(?=\d)", "", section))
+    if not boundary or len(matches) != 1:
+        raise ValueError("Nankai guide needs one exact online application period")
+    parts = matches[0]
+    opens, closes = (
+        datetime.strptime(" ".join(values), "%d %B %Y").date()
+        for values in (parts[:3], parts[3:])
     )
-
-
-def _application_window(html: str) -> tuple[str, str]:
-    text = normalise(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
-    if _WINDOW_RE.search(text) is None:
-        raise ValueError("Nankai guide did not expose its exact application period")
-    return "2025-10-20", "2026-05-31"
-
-
-def _fetch_catalogue(url: str) -> CatalogueEntries:
-    page = fetch_page(
-        url,
-        user_agent=DEFAULT_USER_AGENT,
-        timeout=90,
-        max_bytes=3_000_000,
-        accept="application/pdf,application/octet-stream,*/*;q=0.8",
-    )
-    if page.truncated or not page.raw_bytes.startswith(b"%PDF"):
-        raise ValueError("Nankai catalogue did not return a bounded PDF")
-    entries: list[tuple[str, str, str]] = []
-    faculty = ""
-    with pdfplumber.open(BytesIO(page.raw_bytes)) as pdf:
-        if len(pdf.pages) != 12:
-            raise ValueError("Nankai catalogue page count changed unexpectedly")
-        for pdf_page in pdf.pages:
-            tables = pdf_page.extract_tables()
-            if not tables:
-                raise ValueError("Nankai catalogue contained a page without a table")
-            for row in tables[0]:
-                if len(row) < 10:
-                    continue
-                if row[1]:
-                    faculty = normalise(row[1])
-                name = normalise(row[3] or "")
-                medium = normalise(row[5] or "")
-                duration = normalise(row[9] or "")
-                if faculty and name and medium in {"Chinese", "English"} and duration:
-                    entries.append((faculty, name, medium))
-    return tuple(entries)
+    if not year - 1 <= opens.year <= year or closes.year != year or opens > closes:
+        raise ValueError("Nankai application dates conflict with the intake year")
+    return opens.isoformat(), closes.isoformat()
