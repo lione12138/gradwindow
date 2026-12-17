@@ -48,7 +48,7 @@ from gradwindow.programme_adapters.york import YorkAdapter
         ),
         (
             BathAdapter(),
-            '<a href="/courses/postgraduate-2026/taught-postgraduate-courses/data-science-msc/">Data Science MSc – 1 year</a>',
+            '<a href="/courses/postgraduate-2027/taught-postgraduate-courses/data-science-msc/">Data Science MSc – 1 year</a>',
             "Data Science MSc",
         ),
         (
