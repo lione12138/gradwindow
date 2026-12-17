@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import re
+from collections import Counter
 from collections.abc import Callable
 from io import BytesIO
 from urllib.parse import urljoin
@@ -14,10 +16,15 @@ from .official_catalog import normalise, slug
 
 CATALOG_PAGE_URL = "https://cis.seu.edu.cn/hwenglish/13998/list.htm"
 GUIDE_URL = "https://cis.seu.edu.cn/hwenglish/2025/1125/c14041a546671/page.htm"
+CSC_URL = "https://cis.seu.edu.cn/hwenglish/2026/1021/c14041a586981/page.htm"
 APPLICATION_URL = "http://fs.seu.edu.cn/"
+# Both guides are image-based. Recheck pages 2 and 5 of the general guide
+# and pages 2, 3, 8 and 9 of the CSC guide before accepting a new digest.
 EXPECTED_GUIDE_SHA256 = (
-    "5f9dfc01aa2bdd9818e13e7e52454737bc6aeac3e807d88bc7727abad873f6ee"
+    "74e5308d118915a97a980688ac9c6c37c0a41d5b82cc226dbbe5b2a4d33c3b84"
 )
+
+CSC_SHA256 = "2d04dc978b7db3b67e2d8010f6d2333b7ef170dbe759db1943620028953b9541"
 
 CatalogueEntries = tuple[tuple[str, str, str], ...]
 CatalogueFetcher = Callable[[str], CatalogueEntries]
@@ -28,17 +35,21 @@ class SEUAdapter:
     university_id = "southeast-university"
     catalog_url = CATALOG_PAGE_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "Autumn 2027"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
-    window_watch_urls = (CATALOG_PAGE_URL, GUIDE_URL)
+    window_watch_urls = (CATALOG_PAGE_URL, GUIDE_URL, CSC_URL)
+    catalogue_limitation_reason = (
+        "The general 2027 guide gives months only. Exact dates apply solely to "
+        "the SEU application for programmes listed in the CSC high-level guide."
+    )
     known_programme_window_scope_type = "programme-group"
-    known_programme_window_scope_id = "seu-international-postgraduate-admissions"
+    known_programme_window_scope_id = "seu-csc-high-level-postgraduate-admissions"
 
     def __init__(
         self,
-        minimum_expected_programmes: int = 88,
-        maximum_expected_programmes: int = 100,
+        minimum_expected_programmes: int = 83,
+        maximum_expected_programmes: int = 83,
         catalogue_fetcher: CatalogueFetcher | None = None,
         guide_hash_fetcher: GuideHashFetcher | None = None,
     ) -> None:
@@ -62,25 +73,24 @@ class SEUAdapter:
                 f"expected {self.minimum_expected_programmes}-"
                 f"{self.maximum_expected_programmes}"
             )
-        guide_pdf_url = _embedded_pdf_url(fetcher(GUIDE_URL), GUIDE_URL)
-        guide_hash = self.guide_hash_fetcher(guide_pdf_url)
-        if guide_hash != EXPECTED_GUIDE_SHA256:
-            raise ValueError(
-                "SEU image-only 2026 guide changed; its exact dates require "
-                "fresh visual review before discovery can continue"
-            )
-        programmes.append(_admission_group(guide_hash))
-        return DiscoveredCatalog(
-            application_opens_at="2025-11-22",
-            programmes=programmes,
-        )
+        for url, expected in (
+            (GUIDE_URL, EXPECTED_GUIDE_SHA256),
+            (CSC_URL, CSC_SHA256),
+        ):
+            pdf_url = _embedded_pdf_url(fetcher(url), url)
+            if self.guide_hash_fetcher(pdf_url) != expected:
+                raise ValueError(f"SEU 2027 guide needs fresh visual review: {url}")
+        programmes.append(_scholarship_group())
+        return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
 
 
 def _embedded_pdf_url(html: str, page_url: str) -> str:
-    node = BeautifulSoup(html, "html.parser").select_one("[pdfsrc$='.pdf']")
-    if node is None:
-        raise ValueError(f"SEU page did not expose its embedded PDF: {page_url}")
-    return urljoin(page_url, str(node.get("pdfsrc", "")))
+    nodes = BeautifulSoup(html, "html.parser").select("[pdfsrc]")
+    if len(nodes) == 1:
+        url = urljoin(page_url, str(nodes[0]["pdfsrc"]))
+        if re.fullmatch(r"https://cis\.seu\.edu\.cn/_upload/article/[\w/-]+\.pdf", url):
+            return url
+    raise ValueError(f"SEU page must expose one official PDF: {page_url}")
 
 
 def _programmes(entries: CatalogueEntries) -> list[DiscoveredProgramme]:
@@ -89,21 +99,23 @@ def _programmes(entries: CatalogueEntries) -> list[DiscoveredProgramme]:
         faculty = normalise(raw_faculty)
         name = normalise(raw_name)
         if not faculty or not name:
-            continue
+            raise ValueError("SEU programme has no faculty or name")
         programme_id = f"seu-{slug(faculty)}-{slug(name)}-master"
+        if programme_id in programmes:
+            raise ValueError(f"SEU duplicate programme: {programme_id}")
         programmes[programme_id] = DiscoveredProgramme(
             id=programme_id,
             name=name,
             degree_type="Master",
             faculty=faculty,
-            department=faculty,
+            department="",
             source_url=CATALOG_PAGE_URL,
             application_url=APPLICATION_URL,
             windows=[],
             deadline_text=(
-                "Programme is listed in Southeast University's official "
-                "international graduate programme PDF. The shared exact "
-                "application period is represented once at programme-group scope."
+                "The 2027 SEU postgraduate guide gives months only for general "
+                "applications. The separate CSC high-level scholarship covers "
+                "only its own list of eligible programmes."
             ),
             parse_status="no-deadline",
             retrieval_method="official-international-master-catalogue-pdf",
@@ -115,64 +127,87 @@ def _programmes(entries: CatalogueEntries) -> list[DiscoveredProgramme]:
     )
 
 
-def _admission_group(guide_hash: str) -> DiscoveredProgramme:
+def _scholarship_group() -> DiscoveredProgramme:
     return DiscoveredProgramme(
-        id="seu-international-postgraduate-admissions",
-        name="International postgraduate admissions",
+        id=SEUAdapter.known_programme_window_scope_id,
+        name="Chinese Government Scholarship high-level postgraduate programme",
         degree_type="Master/Doctoral",
         faculty="College of International Students",
-        department="College of International Students",
-        source_url=GUIDE_URL,
+        department="",
+        source_url=CSC_URL,
         application_url=APPLICATION_URL,
         windows=[
             DiscoveredWindow(
-                round="International postgraduate admissions",
-                applicant_categories=["international-students"],
-                opens_at="2025-11-22",
-                closes_at="2026-05-15",
-                intake="Autumn 2026",
-                source_url=GUIDE_URL,
+                round="CSC Type B high-level postgraduate programme (SEU submission)",
+                applicant_categories=["chinese-government-scholarship"],
+                opens_at="2026-11-01",
+                closes_at="2027-02-28",
+                intake=SEUAdapter.intake,
+                source_url=CSC_URL,
                 opens_at_basis="official",
             )
         ],
         deadline_text=(
-            "Southeast University's official 2026 image-based guide publishes "
-            "the exact application period November 22, 2025 to May 15, 2026."
+            "SEU's 2027 CSC high-level guide lists the November 1, 2026 to "
+            "February 28, 2027 application period on page 2. Eligible master's "
+            "programmes are on page 3. Apply through SEU first. The subsequent "
+            "CSC submission follows the pre-admission letter (pages 8–9)."
         ),
         parse_status="parsed",
-        retrieval_method="official-2026-image-pdf-visually-verified",
+        retrieval_method="official-2027-image-pdf-visually-verified",
         evidence_quality="official-full-text",
-        evidence_document_hash=guide_hash,
+        evidence_document_hash=CSC_SHA256,
     )
 
 
 def _fetch_catalogue(url: str) -> CatalogueEntries:
     content = _fetch_pdf(url, max_bytes=1_000_000)
-    entries: list[tuple[str, str, str]] = []
-    faculty = "Southeast University"
     with pdfplumber.open(BytesIO(content)) as pdf:
-        if len(pdf.pages) != 5:
+        if len(pdf.pages) != 4:
             raise ValueError("SEU master's catalogue page count changed")
-        for pdf_page in pdf.pages:
-            tables = pdf_page.extract_tables()
-            if not tables:
-                raise ValueError(
-                    "SEU master's catalogue contained a page without a table"
-                )
-            for row in tables[0]:
-                if len(row) < 3:
-                    continue
-                if row[0] and "School/College" not in normalise(row[0]):
-                    faculty = normalise(row[0])
-                name = normalise(row[1] or "")
-                duration = normalise(row[2] or "")
-                if name and duration in {"2", "3"}:
-                    entries.append((faculty, name, duration))
+        pages = []
+        for page in pdf.pages:
+            tables = page.extract_tables({"text_x_tolerance": 1})
+            if len(tables) != 1:
+                raise ValueError("SEU expects one master's table per page")
+            pages.append(tables[0])
+
+    # Page 5 of the reviewed guide corroborates the standalone catalogue,
+    # whose attachment filename still says 2026.
+    entries = _catalogue_rows(pages)
+    if (
+        [len(rows) for rows in pages] != [23, 23, 24, 14]
+        or len({school for school, _, _ in entries}) != 26
+        or Counter(years for _, _, years in entries) != {"2": 2, "3": 81}
+        or sum(major.endswith("(English-taught)") for _, major, _ in entries) != 19
+    ):
+        raise ValueError("SEU 2027 master's catalogue totals changed")
+    return entries
+
+
+def _catalogue_rows(pages: list[list[list[str | None]]]) -> CatalogueEntries:
+    header = ["School/College/Dept.", "Specialty", "Duration (years)"]
+    if not pages or not pages[0] or pages[0][0] != header:
+        raise ValueError("SEU master's catalogue headings changed")
+    faculty = ""
+    entries = []
+    for index, rows in enumerate(pages):
+        # The first row after a page break can continue the previous faculty.
+        for row in rows[1:] if index == 0 else rows:
+            if len(row) != 3:
+                raise ValueError("SEU master's table has incomplete columns")
+            school, name, duration = (normalise(cell or "") for cell in row)
+            faculty = school or faculty
+            if not faculty or not name or duration not in {"2", "3"}:
+                raise ValueError("SEU master's programme has incomplete data")
+            name = re.sub(r"-\s+", "-", name).replace("）", ")")
+            name = re.sub(r"(?<=\w)\(", " (", name)
+            entries.append((faculty, name, duration))
     return tuple(entries)
 
 
 def _fetch_guide_hash(url: str) -> str:
-    return hashlib.sha256(_fetch_pdf(url, max_bytes=4_000_000)).hexdigest()
+    return hashlib.sha256(_fetch_pdf(url, max_bytes=10_000_000)).hexdigest()
 
 
 def _fetch_pdf(url: str, *, max_bytes: int) -> bytes:

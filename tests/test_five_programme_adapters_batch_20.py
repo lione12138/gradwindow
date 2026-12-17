@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+from gradwindow.programme_adapters import seu
 from gradwindow.programme_adapters.cau import CAUAdapter
 from gradwindow.programme_adapters.central_south import CentralSouthAdapter
 from gradwindow.programme_adapters.eduhk import EdUHKAdapter
-from gradwindow.programme_adapters.seu import EXPECTED_GUIDE_SHA256, SEUAdapter
 
 
 def test_central_south_deduplicates_research_fields_at_major_scope() -> None:
@@ -81,26 +81,31 @@ def test_seu_keeps_catalogue_rows_and_verified_exact_group_window() -> None:
         ("School of Transportation", "Transportation Engineering", "3"),
         ("School of Public Health", "Public Health (English-taught)", "2"),
     )
-    adapter = SEUAdapter(
+    adapter = seu.SEUAdapter(
         minimum_expected_programmes=2,
         maximum_expected_programmes=2,
         catalogue_fetcher=lambda _url: entries,
-        guide_hash_fetcher=lambda _url: EXPECTED_GUIDE_SHA256,
+        guide_hash_fetcher=lambda url: (
+            seu.CSC_SHA256 if url.endswith("csc.pdf") else seu.EXPECTED_GUIDE_SHA256
+        ),
     )
-    catalog_page = '<span pdfsrc="/official-masters.pdf"></span>'
-    guide_page = '<span pdfsrc="/official-2026-guide.pdf"></span>'
-
-    def fetcher(url: str) -> str:
-        return guide_page if "546671" in url else catalog_page
-
-    rows = adapter.parse_catalog_from_fetcher(fetcher).programmes
-
-    group = next(row for row in rows if row.windows)
-    assert (group.windows[0].opens_at, group.windows[0].closes_at) == (
-        "2025-11-22",
-        "2026-05-15",
-    )
-    assert group.windows[0].opens_at_basis == "official"
+    pages = {
+        seu.CATALOG_PAGE_URL: '<span pdfsrc="/_upload/article/masters.pdf"></span>',
+        seu.GUIDE_URL: '<span pdfsrc="/_upload/article/guide.pdf"></span>',
+        seu.CSC_URL: '<span pdfsrc="/_upload/article/csc.pdf"></span>',
+    }
+    catalog = adapter.parse_catalog_from_fetcher(pages.__getitem__)
+    assert catalog.application_opens_at is None
+    first, second, group = catalog.programmes
+    assert not first.windows and not second.windows
+    assert group.id == "seu-csc-high-level-postgraduate-admissions"
+    assert group.evidence_document_hash == seu.CSC_SHA256
+    (window,) = group.windows
+    assert (window.opens_at, window.closes_at) == ("2026-11-01", "2027-02-28")
+    assert window.opens_at_basis == "official"
+    assert window.intake == "Autumn 2027"
+    assert window.source_url == seu.CSC_URL
+    assert window.applicant_categories == ["chinese-government-scholarship"]
 
 
 def test_eduhk_reads_taught_masters_and_keeps_missing_open_date() -> None:
