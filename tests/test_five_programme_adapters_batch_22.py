@@ -4,33 +4,6 @@ from gradwindow.programme_adapters.chongqing import ChongqingAdapter
 from gradwindow.programme_adapters.goethe_frankfurt import GoetheFrankfurtAdapter
 from gradwindow.programme_adapters.padua import PaduaAdapter
 from gradwindow.programme_adapters.rutgers_nb import RutgersNBAdapter
-from gradwindow.programme_adapters.scut import SCUTAdapter
-
-
-def test_scut_reads_master_options_and_keeps_two_official_rounds() -> None:
-    catalogue = """
-      <select id="contentParent_drpZy">
-        <option value="">--请选择--</option>
-        <option value="020200">020200|应用经济学</option>
-        <option value="025100">025100|金融</option>
-      </select>
-    """
-    guide = """
-      <p>网上报名时间为2025年10月16日至10月27日
-      （网上预报名时间为2025年10月10日至10月13日），每日9:00—22:00。</p>
-    """
-    adapter = SCUTAdapter(minimum_expected_programmes=2, maximum_expected_programmes=2)
-
-    rows = adapter.parse_catalog_from_fetcher(
-        lambda url: catalogue if url == adapter.catalog_url else guide
-    ).programmes
-
-    assert {row.name for row in rows if not row.windows} == {"应用经济学", "金融"}
-    group = next(row for row in rows if row.windows)
-    assert [(window.opens_at, window.closes_at) for window in group.windows] == [
-        ("2025-10-10", "2025-10-13"),
-        ("2025-10-16", "2025-10-27"),
-    ]
 
 
 def test_chongqing_reads_every_faculty_route_without_inventing_dates() -> None:

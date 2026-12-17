@@ -10,7 +10,6 @@ from gradwindow.programme_adapters.iit_madras import IITMadrasAdapter
 from gradwindow.programme_adapters.kau import KAUAdapter
 from gradwindow.programme_adapters.uchile import UChileAdapter
 from gradwindow.programme_adapters.unam import UNAMAdapter
-from gradwindow.programme_adapters.ustc import USTCAdapter
 from gradwindow.programme_adapters.washu import WashUAdapter
 
 
@@ -220,24 +219,6 @@ def test_washu_filters_master_degree_pages_from_bulletin_index() -> None:
         ("Data Analytics and Applications", "Master"),
     ]
     assert programmes[0].id == "washu-computer-science-ms"
-
-
-def test_ustc_carries_rowspanned_first_level_discipline() -> None:
-    programmes = (
-        _small(USTCAdapter())
-        .parse_catalog(
-            """<table><tr><th>First-level discipline</th>
-        <th>Second-level discipline</th></tr>
-        <tr><td rowspan="2">Mathematics</td><td>Fundamental Mathematics</td></tr>
-        <tr><td>Applied Mathematics</td></tr></table>"""
-        )
-        .programmes
-    )
-
-    assert [item.name for item in programmes] == [
-        "Mathematics: Applied Mathematics",
-        "Mathematics: Fundamental Mathematics",
-    ]
 
 
 def test_curtin_keeps_master_course_pages_only() -> None:

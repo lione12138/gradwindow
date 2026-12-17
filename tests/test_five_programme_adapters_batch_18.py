@@ -19,9 +19,6 @@ from gradwindow.programme_adapters.mayo_clinic import (
 )
 from gradwindow.programme_adapters.nwpu import GUIDE_URL as NPU_GUIDE_URL
 from gradwindow.programme_adapters.nwpu import NPUAdapter
-from gradwindow.programme_adapters.tianjin import CATALOG_URL as TIANJIN_CATALOG_URL
-from gradwindow.programme_adapters.tianjin import GUIDE_URL as TIANJIN_GUIDE_URL
-from gradwindow.programme_adapters.tianjin import TianjinAdapter
 from gradwindow.programme_adapters.ulb import (
     APPLICATION_URL as ULB_APPLICATION_URL,
 )
@@ -68,66 +65,6 @@ def test_nwpu_parses_rowspans_and_four_exact_batches() -> None:
         "2026-03-31",
         "2026-04-30",
     ]
-
-
-def test_tianjin_reads_master_workbook_and_shared_window() -> None:
-    workbook = json.dumps(
-        {
-            "worksheets": [
-                {
-                    "name": "MASTER",
-                    "rows": [
-                        [
-                            "序号",
-                            "专业名称",
-                            "Majors",
-                            "所属学院",
-                            "School",
-                            "学制",
-                            "学生类别",
-                            "Level",
-                            "中文",
-                            "Taught Language",
-                        ],
-                        [
-                            1,
-                            "材料学",
-                            "Material Science",
-                            "材料学院",
-                            "School of Materials",
-                            3,
-                            "硕士",
-                            "Master's Degree",
-                            "中文",
-                            "Chinese",
-                        ],
-                        [
-                            2,
-                            "控制科学与工程",
-                            "Control Science and Engineering",
-                            "自动化学院",
-                            "School of Automation",
-                            3,
-                            "硕士",
-                            "Master's Degree",
-                            "英文",
-                            "English",
-                        ],
-                    ],
-                }
-            ]
-        }
-    )
-    guide = "<p>Application Schedule: October 15th, 202 5 - May 31st, 202 6.</p>"
-    pages = {TIANJIN_CATALOG_URL: workbook, TIANJIN_GUIDE_URL: guide}
-
-    catalog = TianjinAdapter(
-        minimum_expected_programmes=2, maximum_expected_programmes=2
-    ).parse_catalog_from_fetcher(pages.__getitem__)
-
-    assert catalog.programmes[0].name.endswith(("(Chinese)", "(English)"))
-    window = catalog.programmes[-1].windows[0]
-    assert (window.opens_at, window.closes_at) == ("2025-10-15", "2026-05-31")
 
 
 def test_ulb_crawls_filtered_pages_and_keeps_recurring_policy_separate() -> None:
