@@ -43,6 +43,7 @@ def test_nwpu_selects_current_catalogue_and_uses_one_shared_schedule() -> None:
         "Software Engineering",
     ]
     assert programmes[0].faculty == programmes[1].faculty
+    assert all(p.faculty and not p.department for p in catalogue.programmes)
     assert "English/Chinese" in programmes[0].deadline_text
     assert all(not p.windows and p.source_url == CATALOGUE for p in programmes)
     assert catalogue.application_opens_at == "2026-11-01"

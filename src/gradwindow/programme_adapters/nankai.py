@@ -77,7 +77,7 @@ class NankaiAdapter:
             name="International master's admissions",
             degree_type="Master",
             faculty="International Students Section",
-            department="International Students Section",
+            department="",
             source_url=url,
             application_url=APPLICATION_URL,
             windows=[

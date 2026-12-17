@@ -251,7 +251,7 @@ def _programmes(entries: CatalogueEntries, year: int) -> list[DiscoveredProgramm
             name=f"{name} ({medium}-medium)",
             degree_type="Master",
             faculty=faculty,
-            department=faculty,
+            department="",
             source_url=CHINESE_GUIDE_URL if medium == "Chinese" else ENGLISH_GUIDE_URL,
             application_url=APPLICATION_URL,
             windows=[],
