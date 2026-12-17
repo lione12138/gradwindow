@@ -11,7 +11,8 @@ from gradwindow.programme_adapters.indiana_bloomington import (
 from gradwindow.programme_adapters.indiana_bloomington import IndianaBloomingtonAdapter
 from gradwindow.programme_adapters.nankai import CATALOG_PAGE_URL as NANKAI_CATALOG_PAGE
 from gradwindow.programme_adapters.nankai import NankaiAdapter
-from gradwindow.programme_adapters.shandong import GUIDE_URL as SHANDONG_GUIDE_URL
+from gradwindow.programme_adapters.shandong import CATALOG_URL as SHANDONG_CATALOG_URL
+from gradwindow.programme_adapters.shandong import GUIDE_LIST_URL as SHANDONG_GUIDE_LIST
 from gradwindow.programme_adapters.shandong import ShandongAdapter
 from gradwindow.programme_adapters.technion import CATALOG_URL as TECHNION_CATALOG_URL
 from gradwindow.programme_adapters.technion import (
@@ -64,14 +65,25 @@ def test_nankai_reads_latest_guide_and_defers_verification_only_workbook() -> No
 
 
 def test_shandong_keeps_image_only_guide_out_of_deadline_records() -> None:
-    guide = (
-        "<title>2026 Application Instructions for International Students "
-        "(Master Programs) at Shandong University</title>"
-        '<div class="v_news_content">'
-        + "".join(f'<img src="/{index}.jpg">' for index in range(6))
-        + "</div>"
+    title = (
+        "2027 Application Instructions for International Students "
+        "(Master Programs) at Shandong University"
     )
-    pages = {SHANDONG_GUIDE_URL: guide}
+    guide_url = "https://istudy.sdu.edu.cn/info/1291/4057.htm"
+    guide = (
+        f"<title>{title}</title>"
+        '<div class="v_news_content">'
+        + "".join(f'<img src="/__local/{index}.jpg">' for index in range(8))
+        + '<a href="http://www.apply.sdu.edu.cn/">Apply</a></div>'
+    )
+    pages = {
+        SHANDONG_CATALOG_URL: '<iframe src="/__local/catalogue.pdf"></iframe>',
+        SHANDONG_GUIDE_LIST: (
+            '<a href="../info/1291/4058.htm">Bachelor Programs</a>'
+            f'<a title="{title}" href="../info/1291/4057.htm">{title}</a>'
+        ),
+        guide_url: guide,
+    }
     entries = (
         (
             "School of Stomatology",
@@ -85,10 +97,16 @@ def test_shandong_keeps_image_only_guide_out_of_deadline_records() -> None:
     catalog = ShandongAdapter(
         minimum_expected_programmes=2,
         maximum_expected_programmes=2,
-        catalogue_fetcher=lambda url: entries,
+        catalogue_fetcher=lambda url, year: entries,
     ).parse_catalog_from_fetcher(pages.__getitem__)
 
     assert len(catalog.programmes) == 2
+    assert catalog.warnings[0]["sourceUrl"] == guide_url
+    assert (
+        catalog.programmes[0].source_url
+        == "https://istudy.sdu.edu.cn/__local/catalogue.pdf"
+    )
+    assert "2027-2028" in catalog.programmes[0].deadline_text
     assert all(programme.windows == [] for programme in catalog.programmes)
     assert all(
         programme.parse_status == "no-deadline" for programme in catalog.programmes
