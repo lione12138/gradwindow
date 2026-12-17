@@ -56,8 +56,10 @@ test("Chinese translations load alongside the index", async ({ page }) => {
   await expect(page.locator(".tracker-preview")).toHaveCount(0);
   // A school with just one open window has no expandable parent row.
   const actual = await page
-    .locator('[data-provenance="official"] .window-card-row[data-school-id]')
-    .evaluateAll((rows) => rows.map((row) => row.dataset.schoolId));
+    .locator(
+      '[data-provenance="official"] .window-card-row[data-university-id]',
+    )
+    .evaluateAll((rows) => rows.map((row) => row.dataset.universityId));
   expect(actual.slice(0, schools.length)).toEqual(schools);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   for (const file of ["frontend-board.json", "programme-translations.json"]) {
