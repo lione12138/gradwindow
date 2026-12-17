@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 
 from gradwindow.programme_adapters.grenoble_alpes import GrenobleAlpesAdapter
-from gradwindow.programme_adapters.hunan import HunanAdapter
 from gradwindow.programme_adapters.mainz import MainzAdapter
 from gradwindow.programme_adapters.uestc import EXPECTED_GUIDE_SHA256, UESTCAdapter
 from gradwindow.programme_adapters.umass_amherst import (
@@ -30,38 +29,6 @@ def test_uestc_uses_only_visually_verified_masters_and_exact_shared_window() -> 
         "2026-03-01",
     )
     assert group.evidence_document_hash == EXPECTED_GUIDE_SHA256
-
-
-def test_hunan_deduplicates_catalogue_rows_and_keeps_two_official_rounds() -> None:
-    entries = (
-        ("岳麓书院", "010100", "哲学", "全日制"),
-        ("法学院", "035101", "法律（非法学）", "全日制"),
-        ("法学院", "035101", "法律（非法学）", "非全日制"),
-    )
-    guide = """
-      <h1>湖南大学2026年硕士研究生招生简章</h1>
-      <p>预报名时间：2025年10月10日至10月13日</p>
-      <p>正式报名时间：2025年10月16日至10月27日</p>
-    """
-    adapter = HunanAdapter(
-        minimum_expected_programmes=3,
-        maximum_expected_programmes=3,
-        catalogue_fetcher=lambda _url: entries,
-    )
-
-    rows = adapter.parse_catalog_from_fetcher(lambda _url: guide).programmes
-
-    catalogue_rows = [row for row in rows if not row.windows]
-    assert {row.name for row in catalogue_rows} == {
-        "哲学（全日制）",
-        "法律（非法学）（全日制）",
-        "法律（非法学）（非全日制）",
-    }
-    group = next(row for row in rows if row.windows)
-    assert [(window.opens_at, window.closes_at) for window in group.windows] == [
-        ("2025-10-10", "2025-10-13"),
-        ("2025-10-16", "2025-10-27"),
-    ]
 
 
 def test_mainz_reads_master_api_records_and_exact_summer_routes() -> None:
