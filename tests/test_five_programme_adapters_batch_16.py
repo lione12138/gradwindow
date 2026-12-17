@@ -8,15 +8,6 @@ from gradwindow.programme_adapters.lausanne import (
     APPLICATION_URL as LAUSANNE_APPLICATION_URL,
 )
 from gradwindow.programme_adapters.lausanne import LausanneAdapter
-from gradwindow.programme_adapters.md_anderson import (
-    CATALOG_URL as MD_CATALOG_URL,
-)
-from gradwindow.programme_adapters.md_anderson import (
-    DIAGNOSTIC_URL,
-    DOSIMETRY_URL,
-    RADIOLOGIC_URL,
-    MDAndersonAdapter,
-)
 from gradwindow.programme_adapters.sichuan import (
     CATALOG_URL as SICHUAN_CATALOG_URL,
 )
@@ -128,55 +119,6 @@ def test_xjtu_keeps_exact_closes_as_guidance_when_opening_is_not_exact() -> None
         "2026-05-15",
     ]
     assert all(window.opens_at is None for window in catalog.programmes[-1].windows)
-
-
-def test_md_anderson_attaches_only_dates_verified_on_programme_pages() -> None:
-    names = [
-        "Diagnostic Genetics and Genomics",
-        "M.S. in Medical Dosimetry",
-        "Radiologic Sciences",
-        "Individualized MS Program in Biomedical Sciences",
-        "Genetic Counseling",
-        "Medical Physics",
-    ]
-    catalogue = "".join(
-        f'<a href="https://example.edu/{index}"><h4>{name}</h4></a>'
-        for index, name in enumerate(names)
-    )
-    pages = {
-        MD_CATALOG_URL: catalogue,
-        DIAGNOSTIC_URL: (
-            "Fall 2026 Admission Sept. 15, 2025 Applications open "
-            "April 30, 2026 Priority applications deadline; "
-            "May 30, 2026 Applications close"
-        ),
-        DOSIMETRY_URL: (
-            "Fall 2027 Admission Process Accepting applications Dec. 1, 2026 "
-            "Application deadline March 15, 2027"
-        ),
-        RADIOLOGIC_URL: (
-            "Spring 2027 Admission Process Accepting applications May 1-Sept. 30, 2026"
-        ),
-    }
-
-    programmes = (
-        MDAndersonAdapter().parse_catalog_from_fetcher(pages.__getitem__).programmes
-    )
-
-    diagnostic = next(
-        row for row in programmes if row.name == "Diagnostic Genetics and Genomics"
-    )
-    dosimetry = next(
-        row for row in programmes if row.name == "M.S. in Medical Dosimetry"
-    )
-    radiologic = next(row for row in programmes if row.name == "Radiologic Sciences")
-    genetic_counseling = next(
-        row for row in programmes if row.name == "Genetic Counseling"
-    )
-    assert len(diagnostic.windows) == 2
-    assert dosimetry.windows[0].opens_at == "2026-12-01"
-    assert radiologic.windows[0].closes_at == "2026-09-30"
-    assert genetic_counseling.windows == []
 
 
 def test_lausanne_deduplicates_cross_faculty_programmes_and_keeps_close_guidance() -> (

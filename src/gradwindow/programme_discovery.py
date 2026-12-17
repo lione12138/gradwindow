@@ -1000,7 +1000,9 @@ def _candidate_record(
             }
         )
     if programme.admission_route:
-        candidate["programme"]["admissionRoute"] = programme.admission_route
+        # Review metadata is retained with the candidate. The nested programme
+        # is copied verbatim on approval and must satisfy the public schema.
+        candidate["admissionRoute"] = programme.admission_route
     if programme.available_intakes:
         candidate["programme"]["availableIntakes"] = programme.available_intakes
     if programme.application_status:

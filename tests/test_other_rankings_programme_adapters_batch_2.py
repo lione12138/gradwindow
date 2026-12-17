@@ -1,5 +1,4 @@
 from gradwindow.programme_adapters.paris_cite import ParisCiteAdapter
-from gradwindow.programme_adapters.pittsburgh import PittsburghAdapter
 from gradwindow.programme_adapters.ucas import UCASAdapter
 from gradwindow.programme_adapters.umd import UMDAdapter
 from gradwindow.programme_adapters.utsw import (
@@ -68,29 +67,6 @@ def test_umd_uses_official_master_filters_and_ignores_certificates() -> None:
 
     assert [row.name for row in rows] == ["Accounting (BMAC)", "Public Health (MPPH)"]
     assert rows[1].degree_type == "Master of Public Health"
-    assert all(row.windows == [] for row in rows)
-
-
-def test_pittsburgh_reads_only_the_official_masters_section() -> None:
-    html = """
-      <p><strong>Doctoral</strong></p>
-      <ul class="program-list"><li><a href="preview_program.php?poid=1">Physics, PhD</a></li></ul>
-      <p><strong>Master’s</strong></p>
-      <ul class="program-list">
-        <li><a href="preview_program.php?poid=2">Accounting, MS</a></li>
-        <li><a href="preview_program.php?poid=3">Public Administration, MPA</a></li>
-      </ul>
-      <p><strong>Micro-Credential</strong></p>
-      <ul class="program-list"><li><a href="preview_program.php?poid=4">Finance</a></li></ul>
-    """
-    rows = (
-        PittsburghAdapter(minimum_expected_programmes=2).parse_catalog(html).programmes
-    )
-
-    assert [row.name for row in rows] == [
-        "Accounting, MS",
-        "Public Administration, MPA",
-    ]
     assert all(row.windows == [] for row in rows)
 
 

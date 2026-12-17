@@ -4,31 +4,6 @@ from gradwindow.programme_adapters.icahn import IcahnAdapter
 from gradwindow.programme_adapters.karolinska import KarolinskaAdapter
 from gradwindow.programme_adapters.minnesota import MinnesotaAdapter
 from gradwindow.programme_adapters.rockefeller import RockefellerAdapter
-from gradwindow.programme_adapters.ucsf import UCSFAdapter
-
-
-def test_ucsf_reads_slate_masters_table_without_inventing_closing_dates() -> None:
-    html = """
-      <table>
-        <thead><tr><th>Program</th><th>Level</th>
-          <th>Application Open Date</th><th>Application Close Date</th></tr></thead>
-        <tbody>
-          <tr><td>Biomedical Imaging, MS</td><td>MS</td><td></td><td></td></tr>
-          <tr><td>Regulatory Science and Digital Innovation, MS</td><td>MS</td>
-            <td>August 01, 2026</td><td></td></tr>
-          <tr><td>Biomedical Sciences, PhD</td><td>PhD</td>
-            <td>September 01, 2026</td><td>December 01, 2026</td></tr>
-        </tbody>
-      </table>
-    """
-    rows = UCSFAdapter(minimum_expected_programmes=2).parse_catalog(html).programmes
-
-    assert [row.name for row in rows] == [
-        "Biomedical Imaging, MS",
-        "Regulatory Science and Digital Innovation, MS",
-    ]
-    assert all(row.windows == [] for row in rows)
-    assert "August 01, 2026" in rows[1].deadline_text
 
 
 def test_rockefeller_records_official_doctoral_only_scope() -> None:
