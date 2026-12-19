@@ -8,7 +8,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from functools import partial
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
@@ -20,9 +20,9 @@ from .base import (
 )
 
 UNIVERSITY_ID = "psl-university"
-CATALOG_URL = "https://psl.eu/formations?field_niveau%5B30%5D=30"
+CATALOG_URL = "https://www.psl.eu/formation/?_training_level=master"
 APPLICATION_URL = (
-    "https://psl.eu/formation/admissions/admissions-en-master/candidater-en-master"
+    "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/"
 )
 EXISTING_COMPUTER_SCIENCE_ID = "psl-computer-science-master"
 EXISTING_COMPUTER_SCIENCE_URL = "https://psl.eu/formation/master-informatique"
@@ -68,6 +68,7 @@ class PSLAdapter(BaseProgrammeAdapter):
     intake = "Fall 2027"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
+    window_watch_urls = (APPLICATION_URL,)
 
     def __init__(
         self,
@@ -85,6 +86,8 @@ class PSLAdapter(BaseProgrammeAdapter):
         fetcher: Callable[[str], str],
     ) -> DiscoveredCatalog:
         first_page = _fetch_with_retry(fetcher, CATALOG_URL)
+        if "crd--formation__level" in first_page:
+            return _current_catalog(first_page, fetcher, self)
         page_count = _page_count(first_page)
         page_urls = [f"{CATALOG_URL}&page={page}" for page in range(1, page_count)]
         with ThreadPoolExecutor(max_workers=min(self.workers, 4)) as executor:
@@ -111,6 +114,255 @@ class PSLAdapter(BaseProgrammeAdapter):
         ]
         programmes.sort(key=lambda item: item.id)
         return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+
+
+# Preserve valid programme identities across PSL's migration to WordPress.
+_OLD_IDS = {
+    "informatique": EXISTING_COMPUTER_SCIENCE_ID,
+    "cycle-ingenieur-espci-paris-psl": "psl-cycle-ingenieur-espci-paris",
+    "cycle-ingenieur-chimie-paristech-psl": "psl-cycle-ingenieur-ecole-nationale-superieure-de-chimie-de-paris-psl",
+    "diplome-de-lecole-normale-superieure-psl": "psl-diplome-de-lens-psl",
+    "mode-et-matiere-enamoma-psl": "psl-enamoma",
+    "politiques-publiques-et-developpement-economie-appliquee": "psl-master-economie-appliquee-ppd",
+    "archives-technologies-numeriques-appliquees-a-lhistoire": "psl-master-archives",
+    "sciences-economiques-et-sociales-ioes": "psl-master-institutions-organisations-economie-et-societe",
+    "management-organisations": "psl-master-management-et-organisations",
+    "marketing-strategie": "psl-master-marketing-et-strategie",
+    "sciences-de-lunivers-et-technologies-spatiales": "psl-master-sciences-de-l-univers-et-technologies-spatiales",
+    "sciences-de-la-terre-et-des-planetes-environnement": "psl-master-sciences-de-la-planete",
+}
+_TITLE_ALIASES = {
+    "archives technologies numeriques appliquees a l histoire": "archives tnah",
+    "civilisations cultures et societes": "civilisations cultures et societe",
+    "sciences des religions et societes srs": "sciences des religions et societe",
+    "sciences economiques et sociales ioes": "sciences economiques et sociales",
+    "controle audit reporting financier carf": "controle audit reporting financier",
+    "mode et matiere enamoma psl": "mode et matiere",
+    "systemes d information reseaux et numerique": "systemes d information et reseaux numeriques",
+    "intelligence artificielle et societe": "ia et societe",
+    "politiques publiques et developpement economie appliquee": "politiques publiques et developpement",
+}
+_PORTALS = {
+    "www.monmaster.gouv.fr": "Mon Master",
+    "espacecandidature.psl.eu": "TALENT",
+    "dauphine.psl.eu": "MyCandidature",
+    "pse-application.eu": "PSE",
+}
+# These courses have their own dated M1/M2 notices, including a cross-year
+# exception for Physics. Never replace a missing notice with the central dates.
+_DETAIL_CALENDARS = {
+    "physique",
+    "ingenierie quantique",
+    "energie",
+    "ingenierie de la sante",
+    "sciences et genie des materiaux",
+    "sciences de la terre et des planetes environnement",
+    "science de la durabilite",
+    "ia et societe",
+}
+
+
+def _programme_slug(url: str) -> str:
+    segment = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    slug = re.sub("[^a-z0-9-]+", "-", _fold(unquote(segment)).lower()).strip("-")
+    if not slug:
+        raise ValueError(f"PSL programme URL lacks a usable slug: {url}")
+    return slug
+
+
+def _title_key(title: str) -> str:
+    key = re.sub("[^a-z0-9]+", " ", _fold(title).lower().replace("&", " et ")).strip()
+    return _TITLE_ALIASES.get(key, key)
+
+
+def _portals(html: str, year: int) -> dict[str, tuple[str, str, str, str]]:
+    portals = {}
+    soup = BeautifulSoup(html, "html.parser")
+    items = soup.select(".wp-block-blockparty-accordion-item")
+    if not items:
+        raise ValueError("PSL admissions page contained no portal sections")
+    for item in items:
+        paragraphs = {
+            _fold(_normalise(p.get_text(" ", strip=True))).lower(): p
+            for p in item.select("p")
+        }
+        names = paragraphs.get("masters psl concernes")
+        if names is None:
+            continue
+        listing = names.find_next_sibling()
+        if listing is None or listing.name != "ul":
+            continue
+        dates = next(
+            (
+                _normalise(p.get_text(" ", strip=True))
+                for s, p in paragraphs.items()
+                if s.startswith(("dates de candidature", "depot des candidatures"))
+            ),
+            "",
+        )
+        platform = next(
+            (
+                p
+                for s, p in paragraphs.items()
+                if s.startswith("plateforme de candidature")
+            ),
+            None,
+        )
+        link = platform.select_one("a[href]") if platform else None
+        if link is None:
+            continue
+        url = link["href"]
+        portal = _PORTALS.get(urlparse(url).hostname)
+        periods = _application_windows(
+            dates, source_url=APPLICATION_URL, intake_year=year
+        )
+        if not portal or len(periods) != 1 or "m2" in dates.lower():
+            continue
+        for li in listing.find_all("li"):
+            name = _normalise(li.get_text(" ", strip=True))
+            if "procédure spécifique" in name.lower():
+                continue
+            key = _title_key(name)
+            # Life Sciences uses different portals for its tracks.
+            if key.startswith("sciences du vivant parcours "):
+                continue
+            portals[key] = (url, portal, dates, name)
+    return portals
+
+
+def _current_catalog(
+    first: str, fetcher: Callable[[str], str], adapter: PSLAdapter
+) -> DiscoveredCatalog:
+    soup = BeautifulSoup(first, "html.parser")
+    last = max(
+        (
+            int(x)
+            for a in soup.select('a[href*="_pagination="]')
+            for x in parse_qs(urlparse(a["href"]).query).get("_pagination", [])
+            if x.isdigit()
+        ),
+        default=1,
+    )
+    with ThreadPoolExecutor(max_workers=min(4, adapter.workers)) as executor:
+        pages = [
+            first,
+            *executor.map(
+                partial(_fetch_with_retry, fetcher),
+                [f"{CATALOG_URL}&_pagination={i}" for i in range(2, last + 1)],
+            ),
+        ]
+    records = {}
+    for page in pages:
+        soup = BeautifulSoup(page, "html.parser")
+        levels = soup.select(".crd--formation__level")
+        # The server advertises the unfiltered pager, including empty tail pages.
+        if not levels and "Aucun résultat trouvé" not in soup.get_text(" ", strip=True):
+            raise ValueError("PSL catalogue page contained no programme cards")
+        for level in levels:
+            if level.get_text(strip=True) != "Master":
+                continue
+            link = level.parent.select_one("h2 a[href]")
+            if not link:
+                raise ValueError("PSL master card lacks a link")
+            url = urljoin(CATALOG_URL, link["href"])
+            if urlparse(url).hostname not in {"psl.eu", "www.psl.eu"}:
+                continue
+            slug = _programme_slug(url)
+            grade = slug.startswith(("diplome-", "cycle-", "jouer-"))
+            prefix = "psl-" if grade or slug.startswith("master-") else "psl-master-"
+            pid = _OLD_IDS.get(slug, prefix + slug)
+            name = _normalise(link.get_text(" ", strip=True))
+            faculty = level.parent.select_one(
+                ".crd--formation__registration-institution"
+            )
+            records[pid] = DiscoveredProgramme(
+                id=pid,
+                name=name if grade else f"Master {name}",
+                degree_type="Grade de master" if grade else "Master",
+                faculty=faculty.get_text(" ", strip=True)
+                if faculty
+                else "Université PSL",
+                department="",
+                source_url=url,
+                application_url=APPLICATION_URL,
+                windows=[],
+                deadline_text="No confirmed application period for this programme on PSL's M1 portal calendar.",
+                parse_status="no-deadline",
+                retrieval_method="official-html",
+                evidence_quality="official-full-text",
+            )
+    if len(records) < adapter.minimum_expected_programmes:
+        raise ValueError(
+            f"PSL catalogue contained {len(records)} programmes; expected at least {adapter.minimum_expected_programmes}"
+        )
+    calendar = _fetch_with_retry(fetcher, APPLICATION_URL)
+    portals = _portals(calendar, adapter.intake_year)
+    detail_records = []
+    for programme in records.values():
+        key = _title_key(programme.name.removeprefix("Master "))
+        if key in _DETAIL_CALENDARS:
+            detail_records.append(programme)
+            continue
+        if key not in portals:
+            continue
+        url, portal, dates, name = portals[key]
+        programme.application_url = url
+        programme.deadline_text = f"{name} — M1 {portal}: {dates}"
+        programme.evidence_document_hash = hashlib.sha256(calendar.encode()).hexdigest()
+        programme.windows = _application_windows(
+            dates, source_url=APPLICATION_URL, intake_year=adapter.intake_year
+        )
+        for w in programme.windows:
+            w.round = f"{adapter.intake} M1 {portal}"
+            if portal == "Mon Master":
+                w.applicant_categories = ["mon-master-eligible"]
+        programme.parse_status = "parsed"
+    with ThreadPoolExecutor(max_workers=min(adapter.workers, 4)) as executor:
+        htmls = executor.map(
+            partial(_fetch_with_retry, fetcher), [p.source_url for p in detail_records]
+        )
+        for programme, html in zip(detail_records, htmls, strict=True):
+            _detail_periods(programme, html, adapter.intake_year)
+    return DiscoveredCatalog(
+        application_opens_at=None,
+        programmes=sorted(records.values(), key=lambda p: p.id),
+    )
+
+
+def _detail_periods(programme: DiscoveredProgramme, html: str, year: int) -> None:
+    soup = BeautifulSoup(html, "html.parser")
+    main = soup.main or soup
+    text = _fold(_normalise(main.get_text(" ", strip=True))).lower()
+    evidence = []
+    for match in _RANGE_RE.finditer(text):
+        context = text[max(0, match.start() - 110) : match.start()]
+        scope = re.search(
+            r"(?:candidatures?\s+\(?(m[12])\)?|\((m[12])\)\s*:\s*candidatures?"
+            r"|candidatures?\s*(?:master\s*)?\(?(m1\s*(?:et|/)\s*m2)\)?"
+            r"(?:\s*\|\s*session\s*#(\d+))?(?:\s+dates de candidature)?)\s*:?\s*$",
+            context,
+        )
+        if not scope:
+            continue
+        labels = ["M1", "M2"] if scope[3] else [(scope[1] or scope[2]).upper()]
+        session = f" session {scope[4]}" if scope[4] else ""
+        excerpt = text[match.start() - len(scope[0]) : match.end()]
+        for label in labels:
+            for w in _application_windows(
+                excerpt, source_url=programme.source_url, intake_year=year
+            ):
+                w.round = f"Fall {year} {label}{session}"
+                if w not in programme.windows:
+                    programme.windows.append(w)
+                if excerpt not in evidence:
+                    evidence.append(excerpt)
+    if programme.windows:
+        programme.deadline_text = " | ".join(evidence)
+        programme.evidence_document_hash = hashlib.sha256(html.encode()).hexdigest()
+        programme.parse_status = "parsed"
+        link = main.select_one('a[href^="https://espacecandidature.psl.eu/"]')
+        if link:
+            programme.application_url = link["href"]
 
 
 def _fetch_with_retry(
@@ -169,7 +421,7 @@ def _programme(record: dict, html: str, *, intake_year: int) -> DiscoveredProgra
     if heading is None:
         raise ValueError(f"PSL programme page did not contain a title: {record['url']}")
     title = _normalise(heading.get_text(" ", strip=True))
-    slug = urlparse(record["url"]).path.rstrip("/").rsplit("/", 1)[-1]
+    slug = _programme_slug(record["url"])
     is_national_master = slug.startswith("master-")
     programme_id = f"psl-{slug}"
     name = f"Master {title}" if is_national_master else title

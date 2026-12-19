@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import re
 
+from ..http_client import FetchFailure
 from .base import (
     BaseProgrammeAdapter,
     DiscoveredCatalog,
@@ -21,6 +23,31 @@ APPLICATION_URL = "https://www.unige.ch/immatriculations/en/conditions"
 MASTER_CATEGORY_ID = 273
 
 
+def _check_access(payload: str, url: str) -> None:
+    # UNIGE can return HTTP 200 and a script challenge for all three sources.
+    # Stop before candidate replacement or persisting a spurious source change.
+    if (
+        payload.lstrip().startswith("<")
+        and "please enable javascript to view the page content" in payload.casefold()
+        and re.search(r"""<script\b[^>]*\bsrc\s*=\s*["']/TSPD/""", payload, re.I)
+    ):
+        raise FetchFailure(
+            f"Geneva blocked access with a TSPD JavaScript challenge at {url}",
+            kind="blocked",
+        )
+
+
+def _api_list(payload: str, url: str) -> list:
+    _check_access(payload, url)
+    try:
+        records = json.loads(payload)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Geneva's API returned invalid JSON at {url}") from exc
+    if not isinstance(records, list):
+        raise ValueError(f"Geneva's API expected a JSON list at {url}")
+    return records
+
+
 class GenevaAdapter(BaseProgrammeAdapter):
     university_id = "university-of-geneva"
     catalog_url = CATALOG_URL
@@ -32,19 +59,20 @@ class GenevaAdapter(BaseProgrammeAdapter):
     minimum_expected_programmes = 90
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
-        cards = fetcher(CATALOG_URL)
-        categories = fetcher(CATEGORY_URL)
-        fetcher(APPLICATION_URL)
-        return self.parse_catalog(cards, categories)
+        cards = _api_list(fetcher(CATALOG_URL), CATALOG_URL)
+        categories = _api_list(fetcher(CATEGORY_URL), CATEGORY_URL)
+        _check_access(fetcher(APPLICATION_URL), APPLICATION_URL)
+        return self._catalogue(cards, categories)
 
     def parse_catalog(
         self, cards_payload: str, categories_payload: str
     ) -> DiscoveredCatalog:
-        cards = json.loads(cards_payload)
-        category_groups = json.loads(categories_payload)
-        if not isinstance(cards, list) or not isinstance(category_groups, list):
-            raise ValueError("Geneva's official catalogue API returned invalid JSON")
+        return self._catalogue(
+            _api_list(cards_payload, CATALOG_URL),
+            _api_list(categories_payload, CATEGORY_URL),
+        )
 
+    def _catalogue(self, cards: list, category_groups: list) -> DiscoveredCatalog:
         faculty_by_id = {
             value["id"]: normalise(value.get("text", ""))
             for group in category_groups
