@@ -7251,7 +7251,7 @@ body, :root[data-theme="dark"] body {
 .header-nav a:hover, .nav-more-menu summary:hover { color: var(--accent); }
 .site-header .header-controls { gap: 6px; }
 
-.site-header :is(.header-control, .github-link, .subscribe-link) {
+.site-header :is(.header-control, .github-link) {
   border-color: transparent;
   padding-inline: 10px;
   min-width: 38px;
@@ -7911,7 +7911,7 @@ body, :root[data-theme="dark"] body {
 }
 
 .calendar-page .calendar-event.deadline {
-  color: var(--red);
+  color: color-mix(in srgb, var(--red) 87%, var(--ink));
   background: color-mix(in srgb, var(--red) 9%, transparent);
 }
 
