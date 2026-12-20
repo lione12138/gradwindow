@@ -81,6 +81,7 @@ PUBLIC_FILES = (
     "og-image-undergraduate.png",
     "og-image-business-schools.png",
     "favicon.svg",
+    "campus.svg",
     "cat-avatar.svg",
 )
 LEGACY_SITE_URL = "https://lione12138.github.io/qs-master-applications"

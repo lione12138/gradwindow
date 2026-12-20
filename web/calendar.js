@@ -22,6 +22,8 @@ const state = {
   qsLimit: 200,
   status: "all",
   month: null,
+  monthEvents: [],
+  selectedDate: "",
   language: "en",
   theme: "light",
 };
@@ -111,9 +113,9 @@ function filteredRecords() {
   });
 }
 
-function ensureCalendarMonth(records) {
+function ensureCalendarMonth(events) {
   if (state.month) return;
-  const nextEvent = calendarEvents(records)
+  const nextEvent = events
     .filter((event) => parseDate(event.date) >= todayUtc())
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   state.month = nextEvent
@@ -142,8 +144,59 @@ function makeCalendarEvent(event) {
   return link;
 }
 
-function renderCalendar(records) {
-  ensureCalendarMonth(records);
+function makeDayButton(key, date, events, todayKey) {
+  const day = makeElement("button", {
+    className: "calendar-day",
+    text: date.getUTCDate(),
+  });
+  day.type = "button";
+  day.dataset.calendarDay = key;
+  day.setAttribute("aria-controls", "calendar-list");
+  day.setAttribute("aria-pressed", String(key === state.selectedDate));
+  if (key === todayKey) day.setAttribute("aria-current", "date");
+  const openings = events.filter((event) => event.type === "open").length;
+  const deadlines = events.length - openings;
+  day.setAttribute(
+    "aria-label",
+    [
+      formatDate(key),
+      `${t("calendarOpenLegend")} ${openings}`,
+      `${t("calendarDeadlineLegend")} ${deadlines}`,
+    ].join(" · "),
+  );
+  if (events.length) {
+    const count = makeElement("span", {
+      className: "calendar-count",
+      text: events.length,
+    });
+    if (openings) count.classList.add("has-openings");
+    if (deadlines) count.classList.add("has-deadlines");
+    day.append(count);
+  }
+  day.addEventListener("click", () =>
+    selectDate(key === state.selectedDate ? "" : key),
+  );
+  return day;
+}
+
+function selectDate(key) {
+  const previous = state.selectedDate;
+  state.selectedDate = key;
+  const grid = document.getElementById("calendar-grid");
+  const oldButton = grid.querySelector(`[data-calendar-day="${previous}"]`);
+  oldButton?.setAttribute("aria-pressed", "false");
+  grid
+    .querySelector(`[data-calendar-day="${key}"]`)
+    ?.setAttribute("aria-pressed", "true");
+  renderList();
+  const focusTarget = key
+    ? document.getElementById("calendar-agenda-title")
+    : oldButton;
+  focusTarget?.focus({ preventScroll: true });
+  focusTarget?.scrollIntoView({ block: key ? "start" : "nearest" });
+}
+
+function renderCalendar() {
   document.getElementById("calendar-month-label").textContent = formatMonth(
     state.month,
   );
@@ -167,9 +220,7 @@ function renderCalendar(records) {
     Date.UTC(state.month.getUTCFullYear(), monthIndex, 1 - firstOffset),
   );
   const eventsByDate = new Map();
-  calendarEvents(records).forEach((event) => {
-    if (monthStart(parseDate(event.date)).getTime() !== state.month.getTime())
-      return;
+  state.monthEvents.forEach((event) => {
     const events = eventsByDate.get(event.date) || [];
     events.push(event);
     eventsByDate.set(event.date, events);
@@ -182,42 +233,51 @@ function renderCalendar(records) {
     const cell = makeElement("div", {
       className: `calendar-cell${date.getUTCMonth() === monthIndex ? "" : " muted"}${key === todayKey ? " today" : ""}`,
     });
-    cell.appendChild(
-      makeElement("span", {
-        className: "calendar-day",
-        text: date.getUTCDate(),
-      }),
-    );
+    if (date.getUTCMonth() !== monthIndex) {
+      cell.append(
+        makeElement("span", {
+          className: "calendar-day",
+          text: date.getUTCDate(),
+        }),
+      );
+      return cell;
+    }
     const events = (eventsByDate.get(key) || []).sort((a, b) => {
       if (a.type !== b.type) return a.type === "deadline" ? -1 : 1;
       return a.record.qsRank - b.record.qsRank;
     });
+    cell.append(makeDayButton(key, date, events, todayKey));
     events
       .slice(0, 4)
       .forEach((event) => cell.appendChild(makeCalendarEvent(event)));
     if (events.length > 4) {
-      cell.appendChild(
-        makeElement("span", {
-          className: "calendar-more",
-          text: `+${events.length - 4} ${t("calendarMore")}`,
-        }),
+      const more = makeElement("button", {
+        className: "calendar-more",
+        text: `+${events.length - 4} ${t("calendarMore")}`,
+      });
+      more.type = "button";
+      more.setAttribute(
+        "aria-label",
+        `${more.textContent} · ${formatDate(key)}`,
       );
+      more.setAttribute("aria-controls", "calendar-list");
+      more.addEventListener("click", () => selectDate(key));
+      cell.append(more);
     }
     return cell;
   });
   document.getElementById("calendar-grid").replaceChildren(...cells);
 }
 
-function renderList(records) {
-  const events = calendarEvents(records)
-    .filter(
-      (event) =>
-        monthStart(parseDate(event.date)).getTime() === state.month.getTime(),
-    )
-    .sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) || a.record.qsRank - b.record.qsRank,
-    );
+function renderList() {
+  const events = state.selectedDate
+    ? state.monthEvents.filter((event) => event.date === state.selectedDate)
+    : state.monthEvents;
+  document.getElementById("calendar-clear-day").hidden = !state.selectedDate;
+  document.getElementById("calendar-agenda-title").textContent =
+    state.selectedDate
+      ? formatDate(state.selectedDate)
+      : t("calendarMonthEvents");
   document.getElementById("calendar-result-count").textContent =
     `${events.length} ${t("calendarEventsUnit")}`;
   const list = document.getElementById("calendar-list");
@@ -225,7 +285,11 @@ function renderList(records) {
     list.replaceChildren(
       makeElement("div", {
         className: "empty-state compact",
-        text: t("calendarNoEvents"),
+        text: state.selectedDate
+          ? state.language === "zh"
+            ? "当天没有申请日程"
+            : "No events on this day"
+          : t("calendarNoEvents"),
       }),
     );
     return;
@@ -267,13 +331,39 @@ function renderList(records) {
 }
 
 function render() {
-  const records = filteredRecords();
-  ensureCalendarMonth(records);
-  renderCalendar(records);
-  renderList(records);
+  const events = calendarEvents(filteredRecords());
+  ensureCalendarMonth(events);
+  const monthKey = state.month.toISOString().slice(0, 7);
+  state.monthEvents = events
+    .filter((event) => event.date.startsWith(monthKey))
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) || a.record.qsRank - b.record.qsRank,
+    );
+  renderCalendar();
+  renderList();
+}
+
+function showMonth(month = null) {
+  state.month = month;
+  state.selectedDate = "";
+  render();
 }
 
 function applyStaticTranslations() {
+  const zh = state.language === "zh";
+  document.getElementById("calendar-instruction").textContent = zh
+    ? "选择日期，查看当天开放或截止的项目。"
+    : "Select a date to see which applications open or close that day.";
+  document.getElementById("calendar-clear-day").textContent = zh
+    ? "查看整月"
+    : "Show full month";
+  document
+    .getElementById("calendar-prev")
+    .setAttribute("aria-label", zh ? "上个月" : "Previous month");
+  document
+    .getElementById("calendar-next")
+    .setAttribute("aria-label", zh ? "下个月" : "Next month");
   document.documentElement.lang = state.language === "zh" ? "zh-CN" : "en";
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     const translated = t(node.dataset.i18n);
@@ -309,6 +399,33 @@ function applyTheme() {
 
 function bindEvents() {
   document
+    .getElementById("calendar-clear-day")
+    .addEventListener("click", () => selectDate(""));
+  document
+    .querySelector(".calendar-page")
+    .addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        state.selectedDate &&
+        event.target.closest(".calendar-grid, .calendar-month-list")
+      ) {
+        event.preventDefault();
+        selectDate("");
+      }
+      if (!event.target.matches("[data-calendar-day]")) return;
+      const delta = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[
+        event.key
+      ];
+      if (!delta) return;
+      event.preventDefault();
+      const date = parseDate(event.target.dataset.calendarDay);
+      date.setUTCDate(date.getUTCDate() + delta);
+      if (date.getUTCMonth() !== state.month.getUTCMonth())
+        showMonth(monthStart(date));
+      const key = date.toISOString().slice(0, 10);
+      document.querySelector(`[data-calendar-day="${key}"]`)?.focus();
+    });
+  document
     .getElementById("language-toggle")
     .addEventListener("click", async () => {
       state.language = state.language === "en" ? "zh" : "en";
@@ -326,32 +443,26 @@ function bindEvents() {
     .addEventListener("input", (event) => {
       state.universityId = "";
       state.search = event.target.value;
-      state.month = null;
-      render();
+      showMonth();
     });
   document.getElementById("calendar-qs").addEventListener("change", (event) => {
     state.qsLimit = Number(event.target.value);
-    state.month = null;
-    render();
+    showMonth();
   });
   document
     .getElementById("calendar-status")
     .addEventListener("change", (event) => {
       state.status = event.target.value;
-      state.month = null;
-      render();
+      showMonth();
     });
   document.getElementById("calendar-prev").addEventListener("click", () => {
-    state.month = addMonths(state.month || monthStart(), -1);
-    render();
+    showMonth(addMonths(state.month, -1));
   });
   document.getElementById("calendar-next").addEventListener("click", () => {
-    state.month = addMonths(state.month || monthStart(), 1);
-    render();
+    showMonth(addMonths(state.month, 1));
   });
   document.getElementById("calendar-today").addEventListener("click", () => {
-    state.month = monthStart();
-    render();
+    showMonth(monthStart());
   });
 }
 

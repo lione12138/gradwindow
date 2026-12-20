@@ -9,8 +9,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#1e6548" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101713" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f9f8f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121a2c" media="(prefers-color-scheme: dark)" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="style" href="./styles.css" />
@@ -170,12 +170,17 @@
     <title>{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow</title>
   </head>
   <body>
-    <div class="page-shell">
+    <div class="page-shell masters-page">
       <header class="site-header">
         <a class="brand" href="./" aria-label="GradWindow home">
           <span class="brand-mark">G</span>
           <span>GradWindow</span>
         </a>
+        <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
+          <a href="./" aria-current="page" data-i18n="navMasters"><span lang="en">Master’s</span><span lang="zh-CN">硕士</span></a>
+          <a href="./undergraduate.html" data-i18n="navUndergraduate"><span lang="en">Undergraduate</span><span lang="zh-CN">本科</span></a>
+          <a href="./business-schools.html" data-i18n="navBusinessSchools"><span lang="en">Business schools</span><span lang="zh-CN">商学院</span></a>
+        </nav>
         <div class="header-actions">
           <nav class="header-nav" aria-label="Main navigation">
             <a href="#application-board" data-i18n="navTrackerShort">Tracker</a>
@@ -198,12 +203,6 @@
           </div>
         </div>
       </header>
-
-      <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
-        <a href="./" aria-current="page" data-i18n="navMasters"><span lang="en">Master’s</span><span lang="zh-CN">硕士</span></a>
-        <a href="./undergraduate.html" data-i18n="navUndergraduate"><span lang="en">Undergraduate</span><span lang="zh-CN">本科</span></a>
-        <a href="./business-schools.html" data-i18n="navBusinessSchools"><span lang="en">Business schools</span><span lang="zh-CN">商学院</span></a>
-      </nav>
 
       <div class="auth-panel" id="auth-panel" hidden>
         <button class="auth-backdrop" type="button" data-auth-close aria-label="Close account panel"></button>
@@ -324,6 +323,7 @@
               <a href="#methodology" data-i18n="learnMethodology"><span lang="en">Methodology</span><span lang="zh-CN">核验方法</span></a>
             </p>
           </div>
+          <img class="campus-print" src="./campus.svg" width="610" height="300" alt="" decoding="async" />
         </section>
 
         <section class="board-section" id="application-board">
@@ -484,6 +484,10 @@
                 <span id="results-window-count">{{GRADWINDOW_OPEN_WINDOWS}} <span lang="en">windows</span><span lang="zh-CN">个窗口</span></span>
               </div>
               <div class="active-filter-chips" id="active-filter-chips"></div>
+            </div>
+            <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
+              <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="application-groups"><span data-i18n="bySchool">By school</span></button>
+              <button type="button" data-board-mode="deadline" aria-pressed="false" aria-controls="application-groups"><span data-i18n="byDeadline">By deadline</span></button>
             </div>
             <div class="group-view-actions" id="group-view-actions" hidden>
               <button id="expand-visible-groups" type="button" data-i18n="expandVisibleSchools">Expand schools on this page</button>
@@ -697,10 +701,10 @@
       </footer>
 
       <nav class="mobile-bottom-nav" aria-label="Mobile navigation" data-i18n-aria-label="mobileNavigationLabel">
-        <button class="active" type="button" data-mobile-nav="tracker"><span aria-hidden="true">⌕</span><b data-i18n="mobileNavTracker">Tracker</b></button>
-        <a href="./calendar.html" data-mobile-nav="calendar"><span aria-hidden="true">□</span><b data-i18n="mobileNavCalendar">Calendar</b></a>
-        <button type="button" data-mobile-nav="favorites"><span aria-hidden="true">☆</span><b data-i18n="mobileNavFavorites">Saved</b></button>
-        <button type="button" data-mobile-nav="profile"><span aria-hidden="true">♙</span><b data-i18n="mobileNavProfile">Me</b></button>
+        <button class="active" type="button" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker">Tracker</b></button>
+        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar">Calendar</b></a>
+        <button type="button" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites">Saved</b></button>
+        <button type="button" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile">Me</b></button>
       </nav>
     </div>
 

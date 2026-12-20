@@ -71,10 +71,9 @@
         <section class="calendar-page">
           <div class="calendar-page-heading">
             <div>
-              <span class="section-kicker" data-i18n="calendarKicker">APPLICATION CALENDAR</span>
               <h1 data-i18n="calendarPageTitle">Application calendar</h1>
-              <p data-i18n="calendarPageDescription">
-                Browse opening dates and deadlines as a real monthly calendar.
+              <p id="calendar-instruction">
+                Select a date to see its opening dates and deadlines.
               </p>
             </div>
             <a class="toolbar-button calendar-back-link" href="./#application-board" data-i18n="calendarBack">Back to tracker</a>
@@ -86,6 +85,8 @@
               <input
                 id="calendar-search"
                 type="search"
+                aria-label="Search university, programme, or country"
+                data-i18n-aria-label="searchPlaceholder"
                 placeholder="Search university, programme, or country"
                 data-i18n-placeholder="searchPlaceholder"
               />
@@ -112,11 +113,10 @@
             </label>
           </div>
 
-          <section class="calendar-panel calendar-page-panel" aria-live="polite">
+          <section class="calendar-panel calendar-page-panel" aria-labelledby="calendar-month-label">
             <div class="calendar-panel-header">
               <div>
-                <span class="section-kicker" data-i18n="calendarAllEvents">All events</span>
-                <h2 id="calendar-month-label">--</h2>
+                <h2 id="calendar-month-label" aria-live="polite">--</h2>
                 <div class="calendar-legend">
                   <span><i class="legend-dot open"></i><span data-i18n="calendarOpenLegend">Opening date</span></span>
                   <span><i class="legend-dot deadline"></i><span data-i18n="calendarDeadlineLegend">Deadline</span></span>
@@ -132,10 +132,11 @@
             <div class="calendar-grid" id="calendar-grid"></div>
           </section>
 
-          <section class="calendar-month-list">
+          <section class="calendar-month-list" aria-labelledby="calendar-agenda-title">
             <div class="group-heading">
-              <h3 data-i18n="calendarMonthEvents">Events this month</h3>
-              <p id="calendar-result-count">0</p>
+              <h3 id="calendar-agenda-title" tabindex="-1">Events this month</h3>
+              <p id="calendar-result-count" role="status">0</p>
+              <button id="calendar-clear-day" class="text-button" type="button" hidden>Show full month</button>
             </div>
             <div id="calendar-list" class="calendar-list"></div>
           </section>
