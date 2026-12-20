@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import json
 
-from gradwindow.programme_adapters.grenoble_alpes import GrenobleAlpesAdapter
+import pytest
+
+from gradwindow.programme_adapters.grenoble_alpes import (
+    MON_MASTER_NOTICE_URL,
+    GrenobleAlpesAdapter,
+)
 from gradwindow.programme_adapters.mainz import MainzAdapter
 from gradwindow.programme_adapters.uestc import EXPECTED_GUIDE_SHA256, UESTCAdapter
 from gradwindow.programme_adapters.umass_amherst import (
@@ -143,16 +148,75 @@ def test_umass_requires_official_programme_specific_deadline_guidance() -> None:
     assert [(row.name, row.degree_type) for row in rows] == [("Accounting", "Master")]
 
 
-def test_grenoble_reads_master_mentions_and_checks_application_routing() -> None:
-    html = """
-      <a href="/fr/catalogue/master/data-X.html">Master Data science</a>
-      <a href="/fr/catalogue/licence/history-X.html">Licence Histoire</a>
-    """
-    guidance = "Apply for the first year of a Master's degree via Mon Master."
-    adapter = GrenobleAlpesAdapter(minimum_expected_programmes=1)
+_UGA_CATALOGUE = """
+  <a href="/fr/offre-de-formation/master-XB/master-arts-lettres-et-civilisations-IBC5U816.html">
+    Master Arts, lettres et civilisations</a>
+  <a href="/fr/offre-de-formation/master-XB/master-langues-etrangeres-appliquees-lea-IBC9TA4H.html">
+    Master Langues étrangères appliquées (LEA)</a>
+  <a href="/fr/offre-de-formation/master-XB/master-arts-IBC5U816/parcours-PAR1.html">
+    Master parcours</a>
+  <a href="https://other.example/fr/offre-de-formation/master-XB/master-other.html">
+    Master Other</a>
+"""
+_UGA_ROUTES = """
+  Vous souhaitez candidater en master
+  En première année Mon Master ou Portail pour les études en France (PEF)
+  En deuxième année eCandidat ou PEF
+"""
+_UGA_DATES = """
+  <h3>Calendrier des candidatures 2027</h3>
+  <ul>
+    <li>1er février 2027 : création du compte candidat</li>
+    <li><strong>Du 8 février au 23 mars 2027 :&nbsp;</strong>dépôt des candidatures</li>
+    <li>Du 3 au 14 juin 2027 - Phase d’admission principale</li>
+    <li><strong>Du 17 juin au 15 juillet 2027 - Phase complémentaire :</strong>
+      <ul>
+        <li>Dépôt de nouvelles candidatures et classement par le candidat de ses candidatures
+          (anciennes comme nouvelles) par ordre de préférence : du 17 au 23 juin</li>
+        <li>Admission complémentaire : du 9 au 15 juillet</li>
+      </ul>
+    </li>
+  </ul>
+  <h3>Comment candidater en 1<sup>re</sup> année de master ?</h3>
+  La plateforme nationale monmaster.gouv.fr
+"""
 
-    rows = adapter.parse_catalog_from_fetcher(
-        lambda url: guidance if url == adapter.application_url else html
-    ).programmes
 
-    assert [(row.name, row.degree_type) for row in rows] == [("Data science", "Master")]
+def test_grenoble_separates_eligible_m1_submissions_from_master_mentions() -> None:
+    adapter = GrenobleAlpesAdapter(minimum_expected_programmes=2)
+    pages = {
+        adapter.catalog_url: _UGA_CATALOGUE,
+        adapter.application_url: _UGA_ROUTES,
+        MON_MASTER_NOTICE_URL: _UGA_DATES,
+    }
+    rows = adapter.parse_catalog_from_fetcher(pages.__getitem__).programmes
+    first, second, route = rows
+    assert first.id == "grenoble-alpes-arts-lettres-et-civilisations-master"
+    assert second.id == "grenoble-alpes-langues-etrangeres-appliquees-master"
+    assert second.name == "Langues étrangères appliquées (LEA)"
+    assert not first.windows and not second.windows
+    assert route.id == "grenoble-alpes-mon-master-admissions"
+    assert route.application_url == "https://monmaster.gouv.fr/"
+    assert [(w.opens_at, w.closes_at) for w in route.windows] == [
+        ("2027-02-08", "2027-03-23"),
+        ("2027-06-17", "2027-06-23"),
+    ]
+    assert all(w.intake == "Autumn 2027" for w in route.windows)
+    assert all(w.applicant_categories == ["mon-master-eligible"] for w in route.windows)
+    assert all(w.source_url == MON_MASTER_NOTICE_URL for w in route.windows)
+    assert all(w.opens_at_basis == "official" for w in route.windows)
+
+
+def test_grenoble_never_uses_admissions_or_cross_cycle_dates() -> None:
+    adapter = GrenobleAlpesAdapter(minimum_expected_programmes=2)
+    pages = {adapter.catalog_url: _UGA_CATALOGUE, adapter.application_url: _UGA_ROUTES}
+    pages[MON_MASTER_NOTICE_URL] = _UGA_DATES.replace("du 17 au 23 juin", "en juin")
+    rows = adapter.parse_catalog_from_fetcher(pages.__getitem__).programmes
+    assert [w.closes_at for row in rows for w in row.windows] == ["2027-03-23"]
+    pages[MON_MASTER_NOTICE_URL] = _UGA_DATES.replace("23 mars 2027", "23 mars 2026")
+    with pytest.raises(ValueError, match="Mon Master"):
+        adapter.parse_catalog_from_fetcher(pages.__getitem__)
+    pages[MON_MASTER_NOTICE_URL] = _UGA_DATES
+    pages[adapter.application_url] = "En deuxième année Mon Master"
+    with pytest.raises(ValueError, match="routing"):
+        adapter.parse_catalog_from_fetcher(pages.__getitem__)
