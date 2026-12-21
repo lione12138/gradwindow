@@ -1,7 +1,12 @@
 import pytest
 
 from gradwindow.http_client import FetchedPage
-from gradwindow.undergraduate_ucas import UcasSources, discover_undergraduate_ucas
+from gradwindow.io import read_json
+from gradwindow.undergraduate_ucas import (
+    UCAS_CONFIG_PATH,
+    UcasSources,
+    discover_undergraduate_ucas,
+)
 
 SUBMISSION = "https://www.ucas.com/events/submission"
 CONSIDERATION = "https://www.ucas.com/events/equal-consideration"
@@ -68,6 +73,32 @@ def fake_fetcher(pages: dict[str, str]):
         return FetchedPage(html, raw, url, 200, "text/html", "utf-8", len(raw), False)
 
     return fetch
+
+
+def test_lse_uses_international_section_instead_of_older_deferred_deadline(pages):
+    config = UcasSources.model_validate(read_json(UCAS_CONFIG_PATH))
+    route = next(r for r in config.routes if r.university_id.endswith("-lse"))
+    sources = settings()
+    sources.routes = [route]
+    school = {"id": route.university_id, "officialDomains": ["lse.ac.uk"]}
+    url = str(route.source_url)
+    pages[url] = """<main>
+        <p>Deferred entry. The date for equal consideration is 13 January 2026.</p>
+        <p>UCAS allows international students to apply until 30 June.</p>
+        <p>Everyone including international applicants should meet the January UCAS deadline.</p>
+        <p>The date for equal consideration is 13 January 2027.</p>
+        </main>"""
+    report = discover_undergraduate_ucas(
+        sources, [school], [], fetcher=fake_fetcher(pages)
+    )
+    assert not report["needsReview"]
+    result = report["candidates"][0]["record"]
+    assert result["closesAt"] == "2027-01-13"
+    assert result["applicantScope"] == "international"
+    pages[url] = pages[url].replace("13 January 2027", "January 2027")
+    assert not discover_undergraduate_ucas(
+        sources, [school], [], fetcher=fake_fetcher(pages)
+    )["candidates"]
 
 
 def test_ucas_discovery_uses_submission_date_and_checks_school_deadline(pages):
