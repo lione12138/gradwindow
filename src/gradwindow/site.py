@@ -520,19 +520,30 @@ def home_snapshot(
     ]
     qs_ids = {item["id"] for item in qs_universities}
     target_cycle_year = primary_cycle_year(predictions, today)
-    ranked_rows = [
-        item for item in trusted_applications if item["universityId"] in qs_ids
-    ]
-    rows_by_status = {
-        status: [
-            item for item in ranked_rows if application_status(item, today) == status
-        ]
-        for status in ("open", "upcoming", "future", "closed")
+    # Match the board's source order. Each school counts once per status even
+    # when its windows appear in more than one source section.
+    sources = {
+        "official": trusted_applications,
+        "recurring": recurring_windows,
+        "predicted": predictions,
     }
-    university_counts = {
-        status: len({item["universityId"] for item in items})
-        for status, items in rows_by_status.items()
+    schools_by_status: dict[str, set[str]] = {
+        status: set() for status in ("open", "upcoming", "future", "closed")
     }
+    open_counts: dict[str, Counter[str]] = {}
+    featured: dict[str, list[dict]] = {"open": [], "upcoming": []}
+    for source, records in sources.items():
+        open_counts[source] = Counter()
+        for item in records:
+            university_id = item["universityId"]
+            if university_id not in qs_ids:
+                continue
+            status = application_status(item, today)
+            schools_by_status[status].add(university_id)
+            if status == "open":
+                open_counts[source][university_id] += 1
+            if source == "official" and status in featured:
+                featured[status].append(item)
 
     coverage_by_university = {item["universityId"]: item for item in coverage}
     policies_by_university = {item["universityId"]: item for item in policies}
@@ -656,24 +667,24 @@ def home_snapshot(
         "total_universities": str(len(universities)),
         "official_windows": str(len(trusted_applications)),
         "estimated_windows": str(len(predictions)),
-        "open_universities": str(university_counts["open"]),
-        "upcoming_universities": str(university_counts["upcoming"]),
-        "future_universities": str(university_counts["future"]),
-        "closed_universities": str(university_counts["closed"]),
+        "open_universities": str(len(schools_by_status["open"])),
+        "upcoming_universities": str(len(schools_by_status["upcoming"])),
+        "future_universities": str(len(schools_by_status["future"])),
+        "closed_universities": str(len(schools_by_status["closed"])),
         "manual_check_universities": str(
             sum(needs_manual_check(item) for item in qs_universities)
         ),
         "directory_universities": str(len(qs_universities)),
-        "open_windows": str(len(rows_by_status["open"])),
+        "open_windows": str(sum(counts.total() for counts in open_counts.values())),
         "target_cycle_year": str(target_cycle_year),
         "dataset_date_modified": iso_date(application_payload["meta"]["updatedAt"])
         or today.isoformat(),
         "dataset_temporal_coverage": f"{official_start}/{official_end}",
         "featured_open_links": featured_university_links(
-            rows_by_status["open"], universities_by_id
+            featured["open"], universities_by_id
         ),
         "featured_upcoming_links": featured_university_links(
-            rows_by_status["upcoming"], universities_by_id
+            featured["upcoming"], universities_by_id
         ),
         "search_landing_links": search_landing_links(
             [*trusted_applications, *recurring_windows, *predictions],
@@ -681,27 +692,38 @@ def home_snapshot(
             today,
         ),
         "preview_date": today.isoformat(),
-        "open_preview": open_school_preview(rows_by_status["open"], universities_by_id),
+        "open_preview": open_school_preview(open_counts, universities_by_id),
     }
 
 
-def open_school_preview(records: list[dict], universities: dict[str, dict]) -> str:
-    counts = Counter(item["universityId"] for item in records)
-    school_ids = sorted(counts, key=lambda key: universities[key]["qsPosition"])
+def open_school_preview(
+    open_counts: dict[str, Counter[str]], universities: dict[str, dict]
+) -> str:
+    labels = {
+        "official": ("Verified", "已核验"),
+        "recurring": ("Recurring policy", "固定周期"),
+        "predicted": ("Estimate", "预测"),
+    }
     rows = []
-    for key in school_ids[:10]:
-        school = universities[key]
-        name = html.escape(school["school"])
-        translated = html.escape(school.get("schoolZh") or school["school"])
-        rank = str(school.get("rankDisplay") or school["qsRank"])
-        rank = html.escape(rank if rank.startswith("=") else f"#{rank}")
-        count = counts[key]
-        rows.append(
-            f'<li data-preview-school="{html.escape(key, quote=True)}"><span>{rank}</span>'
-            f'<strong><span lang="en">{name}</span><span lang="zh-CN">{translated}</span></strong>'
-            f'<span><span lang="en">{count} open window{"s" if count != 1 else ""}</span>'
-            f'<span lang="zh-CN">{count} 个开放窗口</span></span></li>'
-        )
+    for source, counts in open_counts.items():
+        label, label_zh = labels[source]
+        for key in sorted(counts, key=lambda key: universities[key]["qsPosition"]):
+            if len(rows) == 10:
+                return "".join(rows)
+            school = universities[key]
+            name = html.escape(school["school"])
+            translated = html.escape(school.get("schoolZh") or school["school"])
+            rank = str(school.get("rankDisplay") or school["qsRank"])
+            rank = html.escape(rank if rank.startswith("=") else f"#{rank}")
+            count = counts[key]
+            rows.append(
+                f'<li data-preview-school="{html.escape(key, quote=True)}" data-preview-source="{source}"><span>{rank}</span>'
+                f'<strong><span lang="en">{name}</span><span lang="zh-CN">{translated}</span></strong>'
+                f'<span><span class="preview-source"><span lang="en">{label}</span>'
+                f'<span lang="zh-CN">{label_zh}</span></span><br>'
+                f'<span lang="en">{count} window{"s" if count != 1 else ""}</span>'
+                f'<span lang="zh-CN">{count} 个窗口</span></span></li>'
+            )
     return "".join(rows)
 
 

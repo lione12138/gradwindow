@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/data/frontend-closed.json", (route) =>
     route.fulfill({ json: { records: { rows: [] } } }),
   );
-  await page.route("**/data/frontend-board.json", async (route) => {
+  await page.route("**/data/frontend-index.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();
     const index = payload.universities.findIndex((u) => u.id === school);

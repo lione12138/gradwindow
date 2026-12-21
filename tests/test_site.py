@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -14,6 +15,69 @@ from gradwindow.paths import ROOT, SITE_DIR, WEB_DIR
 from gradwindow.site import build_site
 
 ANALYTICS_BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+
+
+def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) -> None:
+    schools = [
+        {"id": key, "school": key, "qsRank": rank, "qsPosition": rank}
+        for rank, key in enumerate(("a", "b", "c", "d"), start=1)
+    ]
+    schools.append({"id": "other", "school": "Outside the QS view"})
+    window = {"opensAt": "2031-01-01", "closesAt": "2031-03-01"}
+    official = [
+        {**window, "id": key, "universityId": key, "applicationUrl": "#"}
+        for key in ("d", "b", "c")
+    ]
+    fixtures = {
+        site.UNIVERSITIES_PATH: {"universities": schools},
+        site.APPLICATIONS_PATH: {
+            "meta": {"updatedAt": "2031-01-01"},
+            "applications": official,
+        },
+        site.RECURRING_WINDOWS_PATH: {
+            "recurringWindows": [
+                {**window, "universityId": "a"},
+                {**window, "universityId": "b", "opensAt": "2031-01-30"},
+            ]
+        },
+        site.PREDICTIONS_PATH: {
+            "predictions": [
+                {**window, "universityId": "b"},
+                {**window, "universityId": "c"},
+                {**window, "universityId": "other"},
+                {**window, "universityId": "d", "opensAt": "2031-02-20"},
+                {**window, "universityId": "a", "closesAt": "2031-01-10"},
+            ]
+        },
+        site.WINDOW_POLICIES_PATH: {"policies": []},
+        site.COVERAGE_PATH: {"universities": []},
+    }
+    monkeypatch.setattr(site, "read_json", fixtures.get)
+    audit = {"recordTrustStatuses": {"b": "current", "d": "current", "c": "review"}}
+    snapshot = site.home_snapshot(date(2031, 1, 15), published_audit=audit)
+    assert snapshot["open_universities"] == "4"
+    assert snapshot["open_windows"] == "5"
+    assert snapshot["upcoming_universities"] == "1"
+    assert snapshot["future_universities"] == "1"
+    assert snapshot["closed_universities"] == "1"
+    assert snapshot["official_windows"] == "2"
+    assert snapshot["featured_upcoming_links"] == ""
+    assert re.findall(r"university/(\w+)/", snapshot["featured_open_links"]) == [
+        "b",
+        "d",
+    ]
+    preview = snapshot["open_preview"]
+    assert re.findall(
+        r'data-preview-school="(\w+)" data-preview-source="(\w+)"', preview
+    ) == [
+        ("b", "official"),
+        ("d", "official"),
+        ("a", "recurring"),
+        ("b", "predicted"),
+        ("c", "predicted"),
+    ]
+    assert "Recurring policy" in preview and "固定周期" in preview
+    assert "Estimate" in preview and "预测" in preview
 
 
 def test_build_site_shows_current_data_and_checks_with_an_older_successful_run(

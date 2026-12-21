@@ -8446,9 +8446,14 @@ body, :root[data-theme="dark"] body {
   text-wrap: balance;
 }
 .tracker-page .application-group[data-provenance="official"]:only-child .group-heading > p { display: none; }
-.tracker-page .tracker-results .application-group[data-provenance="official"]:only-child .group-heading {
+.tracker-page .tracker-results .application-group[data-provenance] .group-heading {
   margin: 0;
   min-height: 0;
+}
+.masters-page .mobile-date-kind { display: none; }
+.masters-page .tracker-preview li > span:last-child {
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 .tracker-page .tracker-results .school-country-inline { padding-left: 4px; }
 @media (min-width: 721px) {
@@ -8473,11 +8478,11 @@ body, :root[data-theme="dark"] body {
     white-space: normal;
     padding: 6px;
   }
-  .tracker-page .application-group[data-provenance="official"] .application-table:not(:has(tbody tr:not(.university-group-parent))) {
+  .tracker-page .application-group[data-provenance="official"]:only-child .application-table:not(:has(tbody tr:not(.university-group-parent))) {
     min-width: 46rem;
   }
-  .tracker-page .application-group[data-provenance="official"] .application-table:not(:has(tbody tr:not(.university-group-parent))) :is(th,td):nth-child(n+7) { display: none; }
-  .tracker-page .application-group[data-provenance="official"] .application-table:not(:has(tbody tr:not(.university-group-parent))) :is(th,td):nth-child(6) { text-align: right; }
+  .tracker-page .application-group[data-provenance="official"]:only-child .application-table:not(:has(tbody tr:not(.university-group-parent))) :is(th,td):nth-child(n+7) { display: none; }
+  .tracker-page .application-group[data-provenance="official"]:only-child .application-table:not(:has(tbody tr:not(.university-group-parent))) :is(th,td):nth-child(6) { text-align: right; }
 }
 @media (max-width: 720px) {
   .tracker-page .primary-status-tabs { display: none; }
@@ -8494,7 +8499,8 @@ body, :root[data-theme="dark"] body {
   .tracker-page .tracker-sidebar .primary-filter-row { margin: 0; }
   .tracker-page .toolbar.mobile-filters-open :is(#mobile-status, #business-level) { margin-bottom: 8px; }
   .tracker-page .tracker-sidebar .primary-filter-row .mobile-filter-toggle { color: var(--accent); background: none; border: none; }
-  .tracker-page .tracker-results .application-group[data-provenance="official"][data-status="open"]:only-child .group-heading { display: none; }
+  .masters-page .mobile-date-kind { display: inline; }
+  .masters-page .tracker-results:has(#school-date-label:not([hidden])) .application-group[data-provenance="official"][data-status="open"]:first-child .group-heading { display: none; }
   .tracker-page .tracker-results .results-toolbar { border-bottom: 0; padding-bottom: 4px; }
   .tracker-page .tracker-results .results-context { width: 100%; min-height: 24px; gap: 8px; }
   .tracker-page .tracker-results .table-wrap { margin-top: 0; }

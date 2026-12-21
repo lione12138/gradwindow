@@ -28,7 +28,7 @@ export const state = {
   intake: "all",
   applicantCategory: "all",
   deadlineRange: "all",
-  dateType: "official",
+  dateType: "all",
   status: "open",
   boardMode: "school",
   sort: "rank",

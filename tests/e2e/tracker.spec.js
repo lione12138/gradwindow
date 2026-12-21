@@ -14,13 +14,13 @@ async function openTracker(page, path = "/") {
 
 async function overrideSchoolWindows(page, schoolId, updateRow, fixtureRows) {
   const index = await (
-    await page.request.get("/data/frontend-board.json")
+    await page.request.get("/data/frontend-index.json")
   ).json();
   const schoolIndex = index.universities.findIndex(
     (item) => item.id === schoolId,
   );
   expect(schoolIndex).toBeGreaterThanOrEqual(0);
-  for (const file of ["frontend-board.json", "frontend-closed.json"]) {
+  for (const file of ["frontend-index.json", "frontend-closed.json"]) {
     await page.route(`**/data/${file}`, async (route) => {
       const response = await route.fetch();
       const payload = await response.json();
@@ -29,7 +29,7 @@ async function overrideSchoolWindows(page, schoolId, updateRow, fixtureRows) {
         payload.records.rows = payload.records.rows.filter(
           (row) => row[1] !== schoolIndex,
         );
-        if (file === "frontend-board.json")
+        if (file === "frontend-index.json")
           payload.records.rows.push(...fixtureRows(schoolIndex, dictionaries));
       }
       const trustIndex = (status) => {
@@ -284,13 +284,13 @@ test("UCL exposes its programme catalogue when no verified windows are visible",
   page,
 }) => {
   const index = await (
-    await page.request.get("/data/frontend-board.json")
+    await page.request.get("/data/frontend-index.json")
   ).json();
   const uclIndex = index.universities.findIndex(
     (school) => school.id === "ucl-university-college-london",
   );
   expect(uclIndex).toBeGreaterThanOrEqual(0);
-  for (const file of ["frontend-board.json", "frontend-closed.json"]) {
+  for (const file of ["frontend-index.json", "frontend-closed.json"]) {
     await page.route(`**/data/${file}`, async (route) => {
       const response = await route.fetch();
       const payload = await response.json();
