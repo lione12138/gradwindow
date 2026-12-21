@@ -9,7 +9,7 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f9f8f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121a2c" media="(prefers-color-scheme: dark)" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
@@ -284,12 +284,8 @@
       <main>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <div class="eyebrow">
-              <span class="live-dot"></span>
-              <span data-i18n="eyebrow">Official sources · major rankings · daily monitoring</span>
-            </div>
             <h1 id="hero-title" data-i18n="heroTitle"><span lang="en">{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines</span><span lang="zh-CN">{{GRADWINDOW_TARGET_CYCLE_YEAR}} 硕士申请截止日期</span></h1>
-            <p data-i18n="heroDescription">
+            <p class="sr-only" data-i18n="heroDescription">
               <span lang="en">Official opening dates and deadlines for master's programmes worldwide.</span>
               <span lang="zh-CN">汇总全球硕士项目的官网开放日期与申请截止日期。</span>
             </p>
@@ -306,11 +302,11 @@
               <button type="submit" data-i18n="heroSearchButton">Search</button>
             </form>
             <div class="hero-trust-stats" aria-label="Data coverage" data-i18n-aria-label="applicationStatsLabel">
-              <span><strong id="total-schools">{{GRADWINDOW_TOTAL_UNIVERSITIES}}</strong> <span data-i18n="universities">universities</span></span>
-              <span><strong id="total-records">{{GRADWINDOW_OFFICIAL_WINDOWS}}</strong> <span data-i18n="verifiedWindows">verified records without flags</span></span>
               <details class="refresh-summary" id="refresh-summary">
                 <summary><span data-i18n="updatedDaily">Updated daily</span> <span aria-hidden="true">·</span> <span id="monitoring-health">{{GRADWINDOW_MONITORING_HEALTH}}</span></summary>
                 <div class="update-notes">
+                  <span><strong id="total-schools">{{GRADWINDOW_TOTAL_UNIVERSITIES}}</strong> <span data-i18n="universities">universities</span></span>
+                  <span><strong id="total-records">{{GRADWINDOW_OFFICIAL_WINDOWS}}</strong> <span data-i18n="verifiedWindows">verified records without flags</span></span>
                   <span class="update-note" id="refresh-relative">{{GRADWINDOW_REFRESH_SUMMARY}}</span>
                   <span class="update-note" id="data-refreshed-at">{{GRADWINDOW_DATA_REFRESHED_AT}}</span>
                   <span class="update-note" id="page-checked-at">{{GRADWINDOW_PAGE_CHECKED_AT}}</span>
@@ -327,7 +323,7 @@
         </section>
 
         <section class="board-section" id="application-board">
-          <div class="section-heading">
+          <div class="section-heading sr-only">
             <div>
               <span class="section-kicker" data-i18n="applicationTrackerKicker">APPLICATION TRACKER</span>
               <h2 data-i18n="trackerTitle">Master's application windows</h2>
@@ -343,12 +339,18 @@
           <div class="tracker-workspace">
             <aside class="tracker-sidebar" aria-label="Filters and sorting">
               <div class="quick-filter-panel">
-                <div class="quick-filter-heading">
-                  <strong data-i18n="quickView">Find your next application</strong>
-                  <span data-i18n="quickViewDescription">Search first, then refine only when you need to.</span>
-                </div>
                 <div class="quick-filter-controls">
                   <div class="toolbar">
+                    <select id="mobile-status" aria-label="Application status" data-i18n-aria-label="statusTabsLabel">
+                      <option value="all" data-i18n="statusAll">All universities</option>
+                      <option value="open" selected data-i18n="statusOpen">Open now</option>
+                      <option value="upcoming" data-i18n="statusUpcoming">Opening soon</option>
+                      <option value="future" data-i18n="statusFuture">Future</option>
+                      <option value="saved" data-i18n="statusSaved">Saved</option>
+                      <option value="exception" data-i18n="statusNeedsCheck">Needs check</option>
+                      <option value="closed" data-i18n="statusClosed">Closed</option>
+                      <option value="unknown" data-i18n="browseUniversities">Browse universities</option>
+                    </select>
                     <div class="status-tabs primary-status-tabs" role="tablist" aria-label="Application status" data-i18n-aria-label="statusTabsLabel">
                       <button class="status-tab" data-status="all" role="tab">
                         <span data-i18n="statusAll">All universities</span> <span id="count-all">{{GRADWINDOW_DIRECTORY_UNIVERSITIES}}</span>
@@ -370,15 +372,6 @@
                       </button>
                     </div>
                     <div class="primary-filter-row">
-                      <label class="search-box">
-                        <span aria-hidden="true">⌕</span>
-                        <input
-                          id="search-input"
-                          type="search"
-                          placeholder="Search university, programme, or country"
-                          data-i18n-placeholder="searchPlaceholder"
-                        />
-                      </label>
                       <label class="select-wrap primary-select">
                         <span class="sr-only" data-i18n="rankingFilter">Ranking</span>
                         <select id="ranking-filter">
@@ -406,7 +399,7 @@
                           <option value="all" data-i18n="allIntakes">All intakes</option>
                         </select>
                       </label>
-                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filter-panel">
+                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filter-panel ranking-filter region-filter country-filter intake-filter">
                         <span aria-hidden="true">☷</span>
                         <span id="mobile-filter-toggle-label" data-i18n="showFilters">More filters</span>
                       </button>
@@ -484,6 +477,7 @@
                 <span id="results-window-count">{{GRADWINDOW_OPEN_WINDOWS}} <span lang="en">windows</span><span lang="zh-CN">个窗口</span></span>
               </div>
               <div class="active-filter-chips" id="active-filter-chips"></div>
+              <span id="school-date-label" data-i18n="nextDeadlineLabel" hidden>Next deadline</span>
             </div>
             <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
               <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="application-groups"><span data-i18n="bySchool">By school</span></button>

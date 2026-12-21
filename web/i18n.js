@@ -167,7 +167,7 @@ export const I18N = {
     heroDescription:
       "Official opening dates and deadlines for master's programmes worldwide.",
     heroSearchLabel: "Search application windows",
-    heroSearchPlaceholder: "Search NUS, Oxford, Data Science…",
+    heroSearchPlaceholder: "School or programme",
     heroSearchButton: "Search",
     seoDiscoveryTitle: "Browse by intake and opening month",
     seoDiscoveryDescription:
@@ -804,7 +804,7 @@ export const I18N = {
     heroTitle: "2027 硕士申请截止日期",
     heroDescription: "汇总全球硕士项目的官网开放日期与申请截止日期。",
     heroSearchLabel: "搜索申请窗口",
-    heroSearchPlaceholder: "搜索 NUS、Oxford、Data Science……",
+    heroSearchPlaceholder: "搜索学校或硕士项目",
     heroSearchButton: "搜索",
     seoDiscoveryTitle: "按入学季和开放月份浏览",
     seoDiscoveryDescription:
@@ -907,7 +907,7 @@ export const I18N = {
     searchPlaceholder: "搜索大学、项目或国家/地区",
     quickView: "找到下一项申请",
     quickViewDescription: "先搜索，需要时再展开更多筛选。",
-    showFilters: "更多筛选",
+    showFilters: "筛选",
     hideFilters: "收起筛选",
     clearFilters: "清除筛选",
     activeFilters: "当前筛选",

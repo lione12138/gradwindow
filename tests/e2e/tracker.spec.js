@@ -163,7 +163,7 @@ test("reviewed deadline-only facts do not invent openings or calendar events", a
     ),
   ).toBe(true);
   await page.screenshot({ path: "test-results/deadline-only-mobile.png" });
-  await page.locator('.status-tab[data-status="open"]').click();
+  await page.locator("#mobile-status").selectOption("open");
   await expect(page.locator(".deadline-only-row")).toHaveCount(0);
 });
 
@@ -580,6 +580,43 @@ test("wide desktop places the filters beside the application results", async ({
   expect(secondStatusBox.x).toBe(firstStatusBox.x);
 });
 
+test("one search and a shared type scale survive phone width and larger text", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await openTracker(page);
+  const title = page.locator("#hero-title");
+  const row = page.locator(".university-group-parent").first();
+  const school = row.locator(".school-link");
+  const date = row.locator("td:nth-child(6) .date-primary");
+  await expect(page.locator('input[type="search"]:visible')).toHaveCount(1);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(title).toHaveCSS("font-size", "24px");
+    await expect(school).toHaveCSS("font-size", "16px");
+    await expect(school).toHaveCSS("font-weight", "600");
+    await expect(row.locator(".date-secondary").last()).toHaveCSS(
+      "font-size",
+      "14px",
+    );
+    await expect(date).toBeInViewport();
+  }
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await expect(title).toHaveCSS("font-size", "48px");
+  await expect(school).toHaveCSS("font-size", "32px");
+  await expect(page.locator("#mobile-status")).toBeVisible();
+  await page.locator("#mobile-filter-toggle").click();
+  await expect(page.locator("#country-filter")).toBeVisible();
+  await page.locator("#mobile-filter-apply").click();
+  await expect(page.locator("#mobile-filter-toggle")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
 test("hero search finds NUS across application statuses", async ({ page }) => {
   await openTracker(page);
 
@@ -649,7 +686,12 @@ test("All universities lists schools in rank order with mixed window statuses", 
   await expect(all).toHaveAttribute("aria-selected", "true");
   await expect(rows).toHaveCount(20);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(all).toBeVisible();
+  const mobileStatus = page.locator("#mobile-status");
+  await expect(mobileStatus).toBeVisible();
+  await expect(mobileStatus).toHaveValue("all");
+  const rankPrefix = rows.first().locator(".rank-prefix");
+  await expect(rankPrefix).toBeVisible();
+  await expect(rankPrefix).toHaveText("QS");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -657,16 +699,20 @@ test("All universities lists schools in rank order with mixed window statuses", 
   ).toBe(true);
   await page.locator("#application-groups").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/all-schools-mobile.png" });
+  await page.locator("#mobile-filter-toggle").click();
   await page.locator("#ranking-filter").selectOption("the");
+  await page.locator("#mobile-filter-apply").click();
   await expect(page).toHaveURL(/ranking=the/);
   await expect(rows).toHaveCount(20);
-  await page.locator("#saved-status-tab").click();
+  await expect(rankPrefix).toHaveText("THE");
+  await mobileStatus.selectOption("saved");
+  await expect(mobileStatus).toHaveValue("saved");
   await expect(page.locator("#saved-status-tab")).toHaveAttribute(
     "aria-selected",
     "true",
   );
   await expect(rows).toHaveCount(0);
-  await page.locator('.status-tab[data-status="open"]').click();
+  await mobileStatus.selectOption("open");
   await expect(rows).toHaveCount(0);
   const openHeaders = await page
     .locator(".application-table")
@@ -728,6 +774,7 @@ test("master's country filter follows region and works across rankings and views
 
   for (const width of [820, 390]) {
     await page.setViewportSize({ width, height: 844 });
+    if (width === 390) await page.locator("#mobile-filter-toggle").click();
     const bounds = await country.boundingBox();
     expect(bounds?.width).toBeGreaterThan(100);
   }

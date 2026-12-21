@@ -75,7 +75,7 @@ test("search and saved views share a pending history load", async ({
   await page.goto("/");
   await expectReady(page);
   expect(files).not.toContain("frontend-closed.json");
-  const search = page.locator("#search-input");
+  const search = page.locator("#hero-search-input");
   await search.fill("MI");
   await expect.poll(() => files).toContain("frontend-closed.json");
   await search.fill("MIT");
