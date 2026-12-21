@@ -370,8 +370,8 @@ def build_frontend_payloads(
         "records": _compact_records(initial_records, university_indexes),
     }
     if tracker_dir is not None:
-        # Keep the complete index for calendar clients. The tracker initially
-        # shows only official dates, so it doesn't need forecast dictionaries.
+        # The default tracker and calendar share the full active index.
+        # Official-only links can defer the recurring and forecast dictionaries.
         official = [r for r in initial_records if r["dataStatus"] == "official"]
         additional = [r for r in initial_records if r["dataStatus"] != "official"]
         write_compact_json(

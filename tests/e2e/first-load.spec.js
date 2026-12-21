@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { uclWindowRows } from "./ucl-windows.fixture.js";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
@@ -43,28 +44,36 @@ test("Chinese translations load alongside the index", async ({ page }) => {
     localStorage.setItem("gradwindow:language", "zh"),
   );
   const files = trackData(page);
-  const release = await holdRequest(page, "frontend-board.json");
+  const release = await holdRequest(page, "frontend-index.json");
   await page.goto("/", { waitUntil: "commit" });
   await expect.poll(() => files).toContain("programme-translations.json");
   await expect(page.locator(".tracker-preview li").first()).toBeVisible();
   const schools = await page
     .locator("[data-preview-school]")
     .evaluateAll((rows) => rows.map((row) => row.dataset.previewSchool));
+  const openCount = await page.locator("#count-open").textContent();
   expect(files).not.toContain("frontend-supplement.json");
   release();
   await expectReady(page);
   await expect(page.locator(".tracker-preview")).toHaveCount(0);
+  await expect(page.locator("#count-open")).toHaveText(openCount);
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    openCount,
+  );
   // A school with just one open window has no expandable parent row.
   const actual = await page
-    .locator(
-      '[data-provenance="official"] .window-card-row[data-university-id]',
-    )
+    .locator('[data-status="open"] .window-card-row[data-university-id]')
     .evaluateAll((rows) => rows.map((row) => row.dataset.universityId));
   expect(actual.slice(0, schools.length)).toEqual(schools);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-  for (const file of ["frontend-board.json", "programme-translations.json"]) {
+  for (const file of ["frontend-index.json", "programme-translations.json"]) {
     expect(files.filter((name) => name === file)).toHaveLength(1);
   }
+  expect(files).not.toContain("frontend-board.json");
+  expect(files).not.toContain("frontend-supplement.json");
+  expect(files).not.toContain("frontend-closed.json");
+  expect(files).not.toContain("programs.json");
 });
 
 test("search and saved views share a pending history load", async ({
@@ -131,7 +140,7 @@ test("a saved calendar waits for all requested dates before exporting", async ({
     ids,
   );
   const release = await holdRequest(page, "frontend-supplement.json");
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/?dates=official", { waitUntil: "domcontentloaded" });
   await expectReady(page);
   await page.locator("#mobile-filter-toggle").click();
   const download = page.waitForEvent("download");
@@ -179,18 +188,106 @@ test("failed history can be retried and a slow directory cannot reopen", async (
   await expect(open).toHaveAttribute("aria-selected", "true");
 });
 
-test("predictions are deferred and stay available across filters", async ({
+test("the official-only link defers extra dates and loads them just once", async ({
   page,
 }) => {
   const files = trackData(page);
-  await page.goto("/");
+  await page.goto("/?dates=official");
   await expectReady(page);
+  const dateType = page.locator("#date-type-filter");
+  await expect(dateType).toHaveValue("official");
+  expect(files).toContain("frontend-board.json");
+  expect(files).not.toContain("frontend-index.json");
   expect(files).not.toContain("frontend-supplement.json");
+  await page.locator("#active-filter-chips .active-filter-chip").click();
+  await expect(dateType).toHaveValue("all");
+  await expect(page).not.toHaveURL(/dates=/);
   await page.locator("#mobile-filter-toggle").click();
-  await page.locator("#date-type-filter").selectOption("estimated");
+  await dateType.selectOption("estimated");
   await expect(page).toHaveURL(/dates=estimated/);
-  await page.locator("#date-type-filter").selectOption("official");
-  await page.locator("#date-type-filter").selectOption("all");
-  await expect(page).toHaveURL(/dates=all/);
+  await dateType.selectOption("official");
+  await expect(page).toHaveURL(/dates=official/);
+  await dateType.selectOption("all");
+  await expect(page).not.toHaveURL(/dates=/);
+  await dateType.selectOption("official");
+  await page.locator(".clear-filter-button").click();
+  await expect(dateType).toHaveValue("all");
+  await expect(page).not.toHaveURL(/dates=/);
   expect(files.filter((f) => f === "frontend-supplement.json")).toHaveLength(1);
+  expect(files).not.toContain("frontend-index.json");
+});
+
+test("mixed dates count a school once, retain source labels and reset after a reload", async ({
+  page,
+}) => {
+  const files = trackData(page);
+  await page.clock.setFixedTime(new Date("2026-10-26T12:00:00Z"));
+  const kinds = ["official", "recurring", "predicted"];
+  await page.route("**/data/frontend-index.json", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    const index = payload.universities.findIndex(
+      (u) => u.id === "ucl-university-college-london",
+    );
+    const dict = payload.records.dictionaries;
+    const rows = uclWindowRows(index, dict).slice(0, 4);
+    // Three sources overlap at the same school. Keep one unverified row out.
+    kinds.forEach((kind, i) => {
+      rows[i][12] = dict.statuses.indexOf(kind);
+      rows[i][18] = dict.trustStatuses.indexOf("current");
+    });
+    payload.records.rows = rows;
+    await route.fulfill({ response, json: payload });
+  });
+  const dateType = page.locator("#date-type-filter");
+  const sections = page.locator('.application-group[data-status="open"]');
+  async function expectMixed() {
+    await expect(dateType).toHaveValue("all");
+    await expect(sections).toHaveCount(3);
+    for (const [i, kind] of kinds.entries()) {
+      await expect(sections.nth(i)).toHaveAttribute("data-provenance", kind);
+      await expect(sections.nth(i).locator(".group-heading h3")).toBeVisible();
+    }
+    await expect(page.locator("#count-open")).toHaveText("1");
+    await expect(page.locator("#results-school-count")).toHaveAttribute(
+      "data-count",
+      "1",
+    );
+    await expect(page.locator("#results-window-count")).toHaveText("3 windows");
+    await expect(page.locator("#results-source-note")).toHaveText(
+      "Includes estimates",
+    );
+  }
+  await page.goto("/");
+  await expectMixed();
+  await page.locator("#mobile-filter-toggle").click();
+  await dateType.selectOption("recurring");
+  await expect(page).toHaveURL(/dates=recurring/);
+  await page.reload();
+  await expectReady(page);
+  await expect(dateType).toHaveValue("recurring");
+  await expect(sections).toHaveCount(1);
+  await expect(sections).toHaveAttribute("data-provenance", "recurring");
+  await expect(page.locator("#results-source-note")).toBeHidden();
+  await page.locator(".clear-filter-button").click();
+  await expect(page).not.toHaveURL(/dates=/);
+  await expectMixed();
+  await page.reload();
+  await expectMixed();
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [source, label] of [
+    ["recurring", "Recurring"],
+    ["predicted", "Estimate"],
+  ]) {
+    const kind = page
+      .locator(`[data-provenance="${source}"] .mobile-date-kind`)
+      .first();
+    await expect(kind).toBeVisible();
+    await expect(kind).toContainText(label);
+  }
+  expect(files.filter((name) => name === "frontend-index.json")).toHaveLength(
+    3,
+  );
+  expect(files).not.toContain("frontend-supplement.json");
+  expect(files).not.toContain("frontend-board.json");
 });

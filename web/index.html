@@ -14,7 +14,6 @@
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="style" href="./styles.css" />
-    <link rel="preload" as="fetch" href="./data/frontend-board.json" crossorigin />
     <link
       rel="alternate"
       type="application/json"
@@ -45,6 +44,8 @@
           link.href = "./data/" + name + ".json";
           document.head.append(link);
         };
+        const officialOnly = params.get("dates") === "official";
+        preload(officialOnly ? "frontend-board" : "frontend-index");
         const now = new Date();
         const localDay = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
         if (!location.search && location.hash !== "#my-account" &&
@@ -56,7 +57,7 @@
             params.get("saved") === "1" || ["all", "closed"].includes(params.get("status"))) {
           preload("frontend-closed");
         }
-        if (needsOptions || params.get("saved") === "1" || ["all", "estimated", "recurring"].includes(params.get("dates"))) {
+        if (officialOnly && (needsOptions || params.get("saved") === "1")) {
           preload("frontend-supplement");
         }
         try {
@@ -313,7 +314,7 @@
               </details>
             </div>
             <p class="hero-disclaimer">
-              <span data-i18n="heroTrustNote"><span lang="en">Official sources · Confirm before applying.</span><span lang="zh-CN">官网来源 · 申请前请再次确认。</span></span>
+              <span data-i18n="heroTrustNote"><span lang="en">Confirm dates on the university website.</span><span lang="zh-CN">预测仅供参考，申请前请核对官网。</span></span>
               <a href="#methodology" data-i18n="learnMethodology"><span lang="en">Methodology</span><span lang="zh-CN">核验方法</span></a>
             </p>
           </div>
@@ -432,8 +433,8 @@
                       <label class="select-wrap advanced-filter-control">
                         <span class="sr-only" data-i18n="dateTypeFilterLabel">Date type</span>
                         <select id="date-type-filter">
-                          <option value="official" selected data-i18n="officialOnly">Official exact dates</option>
-                          <option value="all" data-i18n="allDateTypes">All date types</option>
+                          <option value="all" selected data-i18n="allDateTypes">All date types</option>
+                          <option value="official" data-i18n="officialOnly">Official exact dates</option>
                           <option value="recurring" data-i18n="recurringOnly">Recurring policies</option>
                           <option value="estimated" data-i18n="estimatedOnly">Estimated only</option>
                         </select>
@@ -473,6 +474,7 @@
                 <strong id="results-school-count">{{GRADWINDOW_OPEN_UNIVERSITIES}} <span lang="en">universities</span><span lang="zh-CN">所学校</span></strong>
                 <span aria-hidden="true">·</span>
                 <span id="results-window-count">{{GRADWINDOW_OPEN_WINDOWS}} <span lang="en">windows</span><span lang="zh-CN">个窗口</span></span>
+                <span class="date-scope" id="results-source-note" hidden></span>
               </div>
               <div class="active-filter-chips" id="active-filter-chips"></div>
               <span id="school-date-label" data-i18n="nextDeadlineLabel" hidden>Next deadline</span>

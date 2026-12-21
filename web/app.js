@@ -143,6 +143,7 @@ function ensureCatalogue() {
 function recordLoader(path, loadedKey) {
   let pending;
   return () => {
+    if (state[loadedKey]) return Promise.resolve();
     if (!pending) {
       pending = fetchRequiredJson(path)
         .then(({ records }) => {
@@ -355,7 +356,25 @@ function makeResponsiveDeadline(
   secondary,
   primaryClass = "date-primary",
 ) {
-  return makeTextStack(formatRecordDeadline(record), secondary, primaryClass);
+  const stack = makeTextStack(
+    formatRecordDeadline(record),
+    secondary,
+    primaryClass,
+  );
+  // The source column is collapsed on phones. Keep inferred dates labelled
+  // even when their section heading has scrolled out of view.
+  if (
+    secondary &&
+    (isPredictedRecord(record) || isRecurringPolicyRecord(record))
+  ) {
+    stack.lastChild.prepend(
+      makeElement("span", {
+        className: "mobile-date-kind",
+        text: `${t(isPredictedRecord(record) ? "estimate" : "recurringShort")} · `,
+      }),
+    );
+  }
+  return stack;
 }
 
 function recordIntake(record) {
@@ -1032,7 +1051,7 @@ function activeNonStatusFilter() {
     state.intake !== "all" ||
     state.applicantCategory !== "all" ||
     state.deadlineRange !== "all" ||
-    state.dateType !== "official" ||
+    state.dateType !== "all" ||
     state.rankLimit !== "200" ||
     state.favoritesOnly
   );
@@ -1049,7 +1068,8 @@ function syncFilterInputs() {
   updateRankRangeOptions();
 }
 
-function resetFilter(filter) {
+async function resetFilter(filter) {
+  if (filter === "dateType" && !(await restoreAllDates())) return;
   if (filter === "search") state.search = "";
   if (filter === "university") state.selectedUniversityId = "";
   if (filter === "ranking") {
@@ -1062,7 +1082,6 @@ function resetFilter(filter) {
   if (filter === "intake") state.intake = "all";
   if (filter === "applicantCategory") state.applicantCategory = "all";
   if (filter === "deadlineRange") state.deadlineRange = "all";
-  if (filter === "dateType") state.dateType = "official";
   if (filter === "rankLimit") state.rankLimit = "200";
   if (filter === "favorites") state.favoritesOnly = false;
   syncFilterInputs();
@@ -1071,7 +1090,19 @@ function resetFilter(filter) {
   render();
 }
 
-function clearFilters() {
+async function restoreAllDates() {
+  const request = beginViewRequest();
+  if (
+    !(await loadForInteraction(ensureSupplement(), request)) ||
+    request !== viewRequest
+  )
+    return false;
+  state.dateType = "all";
+  return true;
+}
+
+async function clearFilters() {
+  if (!(await restoreAllDates())) return;
   state.search = "";
   state.selectedUniversityId = "";
   state.ranking = "qs";
@@ -1080,7 +1111,6 @@ function clearFilters() {
   state.intake = "all";
   state.applicantCategory = "all";
   state.deadlineRange = "all";
-  state.dateType = "official";
   state.rankLimit = "200";
   state.favoritesOnly = false;
   syncFilterInputs();
@@ -1167,12 +1197,6 @@ function activeFilterItems() {
 }
 
 function makeFilterChip(item) {
-  if (item.key === "dateType" && state.dateType === "official") {
-    return makeElement("span", {
-      className: "date-scope",
-      text: item.label,
-    });
-  }
   const button = makeElement("button", {
     className: "active-filter-chip",
     title: `${t("clearFilters")}: ${item.label}`,
@@ -1212,7 +1236,21 @@ function updateResultsToolbar(
   const resultCount = document.getElementById("results-school-count");
   const boardMode = document.querySelector(".board-mode");
   if (boardMode) boardMode.hidden = !records.length;
-  document.getElementById("school-date-label").hidden =
+  const sourceNote = document.getElementById("results-source-note");
+  const note = records.some(isPredictedRecord)
+    ? "includesEstimates"
+    : records.some(isRecurringPolicyRecord)
+      ? "includesRecurring"
+      : "";
+  sourceNote.hidden = state.dateType !== "all" || !note;
+  sourceNote.textContent = note ? t(note) : "";
+  const dateLabel = document.getElementById("school-date-label");
+  dateLabel.textContent = t(
+    note && records.some((record) => recordProvenance(record) === "official")
+      ? "verifiedDeadlines"
+      : "nextDeadlineLabel",
+  );
+  dateLabel.hidden =
     state.boardMode !== "school" ||
     state.status !== "open" ||
     !records.length ||
@@ -1234,11 +1272,7 @@ function updateResultsToolbar(
   const chipContainer = document.getElementById("active-filter-chips");
   const filters = activeFilterItems();
   chipContainer.replaceChildren(...filters.map(makeFilterChip));
-  if (
-    filters.some(
-      (item) => item.key !== "dateType" || state.dateType !== "official",
-    )
-  ) {
+  if (filters.length) {
     const clearButton = makeElement("button", {
       className: "clear-filter-button",
       text: t("clearFilters"),
@@ -2673,7 +2707,7 @@ function syncUrl() {
     params.set("applicant", state.applicantCategory);
   if (state.deadlineRange !== "all")
     params.set("deadline", state.deadlineRange);
-  if (state.dateType !== "official") params.set("dates", state.dateType);
+  if (state.dateType !== "all") params.set("dates", state.dateType);
   if (state.favoritesOnly) params.set("saved", "1");
   history.replaceState(
     null,
@@ -2699,11 +2733,6 @@ function loadUrlState() {
   state.deadlineRange = ["30", "90", "180"].includes(params.get("deadline"))
     ? params.get("deadline")
     : "all";
-  state.dateType = ["all", "official", "recurring", "estimated"].includes(
-    params.get("dates"),
-  )
-    ? params.get("dates")
-    : "official";
   state.status = params.get("status") || "open";
   state.boardMode = params.get("group") === "deadline" ? "deadline" : "school";
   state.sort = ["rank", "opens", "deadline"].includes(params.get("sort"))
@@ -2997,7 +3026,7 @@ function updateMobileFilterToggle() {
   const hasAdvancedFilters =
     state.applicantCategory !== "all" ||
     state.deadlineRange !== "all" ||
-    state.dateType !== "official" ||
+    state.dateType !== "all" ||
     state.rankLimit !== "200" ||
     state.favoritesOnly;
   const resultCount =
@@ -3235,6 +3264,7 @@ function bindEvents() {
   document
     .getElementById("date-type-filter")
     .addEventListener("change", async (event) => {
+      const request = beginViewRequest();
       const value = event.target.value;
       if (value !== "official") {
         const ready = await loadForInteraction(
@@ -3244,7 +3274,7 @@ function bindEvents() {
           ]),
         );
         if (event.target.value !== value) return;
-        if (!ready) {
+        if (!ready || request !== viewRequest) {
           event.target.value = state.dateType;
           return;
         }
@@ -3328,8 +3358,17 @@ async function init() {
         : "light";
     applyTheme();
     applyStaticTranslations();
+    const dates = new URLSearchParams(location.search).get("dates");
+    if (["official", "recurring", "estimated"].includes(dates)) {
+      state.dateType = dates;
+    }
+    const officialOnly = state.dateType === "official";
     const [payload] = await Promise.all([
-      fetchRequiredJson("./data/frontend-board.json"),
+      fetchRequiredJson(
+        officialOnly
+          ? "./data/frontend-board.json"
+          : "./data/frontend-index.json",
+      ),
       state.language === "zh" && ensureProgrammeTranslations(),
     ]);
     state.universities = payload.universities || [];
@@ -3347,6 +3386,7 @@ async function init() {
     state.recurringCount = state.meta.recurringCount || 0;
     state.closedQsUniversityCount = state.meta.closedQsUniversityCount || 0;
     state.data = decodeRecordBundle(payload.records, state.universities);
+    state.supplementLoaded = !officialOnly;
     state.favorites = loadInitialFavorites();
     loadUrlState();
     if (selectedRankingDefinition().available === false) state.ranking = "qs";
@@ -3364,8 +3404,7 @@ async function init() {
     await Promise.all([
       needsHistory && ensureClosedRecords(),
       state.status === "all" && ensureCatalogue(),
-      (sharedFilter || state.dateType !== "official" || state.favoritesOnly) &&
-        ensureSupplement(),
+      (sharedFilter || state.favoritesOnly) && ensureSupplement(),
     ]);
 
     refreshFilterOptions();
