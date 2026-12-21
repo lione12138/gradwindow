@@ -2,6 +2,111 @@ import { makeElement, makeLink } from "./dom.js";
 import { countryLabel, schoolLabels } from "./localization.js";
 
 const SCHOOLS_PER_PAGE = 20;
+const dateFormatters = new Map();
+
+export function boardDateFormatter(language) {
+  const locale = language === "zh" ? "zh-CN" : "en-GB";
+  if (!dateFormatters.has(locale)) {
+    dateFormatters.set(
+      locale,
+      new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }),
+    );
+  }
+  return dateFormatters.get(locale);
+}
+
+export function universityCountText(count, t) {
+  return t(count === 1 ? "oneUniversity" : "universityCount").replace(
+    "{count}",
+    count,
+  );
+}
+
+export function windowCountText(count, t) {
+  return `${count} ${t(count === 1 ? "oneWindow" : "windows")}`;
+}
+
+export function appendDeadlineDivider(tbody, value, label) {
+  const divider = tbody.insertRow();
+  divider.className = "deadline-divider";
+  divider.dataset.deadline = value;
+  const heading = document.createElement("th");
+  heading.colSpan = 8;
+  const time = makeElement("time", { text: label });
+  time.dateTime = value;
+  heading.append(time);
+  divider.append(heading);
+}
+
+export function updateBoardControls(t, count, hasFilters = false) {
+  const toolbar = document.querySelector(".quick-filter-panel .toolbar");
+  const button = document.getElementById("mobile-filter-toggle");
+  const expanded = toolbar.classList.contains("mobile-filters-open");
+  button.toggleAttribute("data-filtered", hasFilters);
+  button.setAttribute("aria-expanded", String(expanded));
+  button.classList.toggle("active", expanded || hasFilters);
+  document.getElementById("mobile-filter-toggle-label").textContent = t(
+    expanded ? "hideFilters" : "showFilters",
+  );
+  document.getElementById("mobile-filter-apply").textContent = t(
+    Number(count) === 1 ? "showOneUniversity" : "showUniversities",
+  ).replace("{count}", count);
+}
+
+export function bindBoardControls(t, onSearch) {
+  const toolbar = document.querySelector(".quick-filter-panel .toolbar");
+  const toggle = document.getElementById("mobile-filter-toggle");
+  const results = document.querySelector(".application-groups");
+  const scrollTo = (target) => {
+    target.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  };
+  function setOpen(open) {
+    toolbar.classList.toggle("mobile-filters-open", open);
+    toggle.classList.toggle(
+      "active",
+      open || toggle.hasAttribute("data-filtered"),
+    );
+    toggle.setAttribute("aria-expanded", String(open));
+    document.getElementById("mobile-filter-toggle-label").textContent = t(
+      open ? "hideFilters" : "showFilters",
+    );
+    if (!open) toggle.focus({ preventScroll: true });
+  }
+  toggle.addEventListener("click", () => {
+    setOpen(!toolbar.classList.contains("mobile-filters-open"));
+  });
+  toolbar.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      toolbar.classList.contains("mobile-filters-open")
+    ) {
+      setOpen(false);
+    }
+  });
+  document
+    .getElementById("mobile-filter-apply")
+    .addEventListener("click", () => {
+      setOpen(false);
+      scrollTo(results);
+    });
+  document
+    .getElementById("hero-search-form")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (onSearch && (await onSearch()) === false) return;
+      scrollTo(document.getElementById("application-board"));
+    });
+}
 
 export function paginateSchools(items, requestedPage = 1) {
   const total = items.length;
@@ -101,7 +206,7 @@ export function makeSchoolGroupSummary(
       text: t(expanded ? "schoolGroupExpanded" : "schoolGroupCollapsed"),
     }),
   );
-  const programmes = `${programmeCount} ${t("programmes")}`;
+  const programmes = `${programmeCount} ${t(programmeCount === 1 ? "oneProgramme" : "programmes")}`;
   const counts = makeElement("div", { className: "school-group-counts" });
   counts.append(
     makeElement("strong", {
@@ -110,7 +215,7 @@ export function makeSchoolGroupSummary(
     }),
     makeElement("span", {
       className: "school-group-window-count",
-      text: `${windowCount} ${t("windows")}`,
+      text: windowCountText(windowCount, t),
     }),
   );
   const label = expanded
@@ -128,7 +233,8 @@ export function makeSchoolGroupSummary(
   });
   chevron.setAttribute("aria-hidden", "true");
   toggle.append(makeElement("span", { text: label }), chevron);
-  summary.append(heading, counts, toggle);
+  if (windowCount != null) summary.append(heading, counts);
+  summary.append(toggle);
   return { summary, toggle };
 }
 

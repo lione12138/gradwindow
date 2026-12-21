@@ -1,9 +1,16 @@
 import { makeCalendarMenu } from "./calendar-export.js";
+import {
+  deadlineDaysRemaining,
+  formatDeadlineDate,
+} from "./deadline-semantics.js";
 import { makeElement, makeLink, parseDate } from "./dom.js";
 import { translate } from "./i18n.js";
 import { countryLabel, regionLabel, schoolLabels } from "./localization.js";
 import { countUniversitiesByStatus, getApplicationStatus } from "./status.js";
 import {
+  appendDeadlineDivider,
+  bindBoardControls,
+  boardDateFormatter,
   createSchoolPagination,
   createTrackerTable,
   formatRank,
@@ -11,11 +18,16 @@ import {
   makeSchoolDisplay,
   makeSchoolGroupSummary,
   paginateSchools,
+  universityCountText,
+  updateBoardControls,
+  windowCountText,
 } from "./tracker-table.js";
 import { groupWindowRecordsForDisplay } from "./window-grouping.js";
 
 const search = document.getElementById("undergraduate-search");
 const statusFilter = document.getElementById("undergraduate-status");
+const mobileStatus = document.getElementById("mobile-status");
+const boardButtons = document.querySelectorAll("[data-board-mode]");
 const regionFilter = document.getElementById("undergraduate-region");
 const countryFilter = document.getElementById("undergraduate-country");
 const intakeFilter = document.getElementById("undergraduate-intake");
@@ -42,7 +54,9 @@ let language =
   localStorage.getItem("gradwindow:language") === "zh" ? "zh" : "en";
 let records = null;
 let loadFailed = false;
-let currentPage = 1;
+const pages = new Map();
+let byDeadline =
+  new URL(location.href).searchParams.get("group") === "deadline";
 let visibleGroups = [];
 
 function t(key) {
@@ -106,20 +120,24 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
     node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel));
   });
-  search.placeholder = t("searchPlaceholder");
+  search.placeholder = t("programmeSearch");
   refreshFilterOptions();
 }
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeToggle.textContent = theme === "dark" ? "☀" : "◐";
+  themeToggle.textContent = theme === "dark" ? "☀" : "☾";
 }
 
-function dateStack(value, label, formatter) {
+function dateStack(value, label, formatter, deadlineRecord) {
   const stack = document.createDocumentFragment();
   const date = makeElement("time", {
     className: "date-primary",
-    text: formatter.format(parseDate(value)),
+    text: formatDeadlineDate(
+      deadlineRecord,
+      formatter.format(parseDate(value)),
+      language,
+    ),
   });
   date.dateTime = value;
   stack.append(date);
@@ -192,6 +210,8 @@ function applicationRow(
   row.append(
     makeCell(
       t("undergraduateQsRank"),
+      rankDisplay != null &&
+        makeElement("span", { className: "rank-prefix", text: "QS" }),
       makeElement("span", {
         className: "rank-cell",
         text: rankDisplay == null ? "—" : formatRank(rankDisplay),
@@ -247,6 +267,7 @@ function renderWindow(record, formatter) {
       record.closesAt,
       equalConsideration ? deadlineLabel : "",
       formatter,
+      record,
     ),
     action,
     source: sourceLinks(record),
@@ -257,10 +278,6 @@ function renderWindow(record, formatter) {
 
 function renderUniversity(tbody, group, formatter) {
   const windows = group.records;
-  if (!group.collapsible) {
-    tbody.append(renderWindow(windows[0], formatter));
-    return;
-  }
   const expanded = expandedGroups.has(group.key);
   const { summary, toggle } = makeSchoolGroupSummary(
     new Set(windows.map(({ scope }) => scope)).size,
@@ -273,16 +290,37 @@ function renderUniversity(tbody, group, formatter) {
   );
   const dateWindows = active.length ? active : windows;
   const opening = dateWindows.map(({ opensAt }) => opensAt).sort()[0];
-  const deadlines = dateWindows.map(({ closesAt }) => closesAt).sort();
-  const deadline = active.length ? deadlines[0] : deadlines.at(-1);
+  const next = dateWindows.reduce((best, record) =>
+    (
+      active.length
+        ? record.closesAt < best.closesAt
+        : record.closesAt > best.closesAt
+    )
+      ? record
+      : best,
+  );
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = deadlineDaysRemaining(
+    next,
+    (parseDate(next.closesAt) - today) / 86400000,
+  );
+  const open = getApplicationStatus(next) === "open";
+  let note = admissionsStatus(next);
+  if (open && next.round === "equal-consideration") {
+    note = t("undergraduateRound-equal-consideration");
+  } else if (open) {
+    note =
+      days === 0
+        ? t("dueToday")
+        : days === 1
+          ? t("dueTomorrow")
+          : `${days} ${t("daysLeft")}`;
+  }
   const row = applicationRow(windows[0], {
     programme: summary,
     opening: dateStack(opening, t("earliestOpening"), formatter),
-    deadline: dateStack(
-      deadline,
-      t(active.length ? "nextDeadlineLabel" : "undergraduateDeadlinePassed"),
-      formatter,
-    ),
+    deadline: dateStack(next.closesAt, note, formatter, next),
     action: makeElement("span", { text: "—" }),
     source: makeElement("span", {
       className: "source-badge discovered school-group-source",
@@ -294,6 +332,7 @@ function renderUniversity(tbody, group, formatter) {
     `university-group-parent--${expanded ? "expanded" : "collapsed"}`,
   );
   row.dataset.groupKey = group.key;
+  if (open && days <= 7) row.classList.add("closing-week");
   row.dataset.groupState = expanded ? "expanded" : "collapsed";
   toggle.addEventListener("click", () => {
     if (expanded) expandedGroups.delete(group.key);
@@ -343,13 +382,15 @@ function filteredWindows() {
 function updateStatusButtons(windows) {
   const counts = countUniversitiesByStatus(windows);
   counts.all = new Set(windows.map(({ universityId }) => universityId)).size;
-  for (const [status, button] of statusButtons) {
+  for (const [status, { button, option }] of statusButtons) {
     const active = status === selectedStatus;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
     button.firstChild.textContent = t(statusLabels[status]);
     button.lastChild.textContent = counts[status];
+    option.textContent = t(statusLabels[status]);
   }
+  mobileStatus.value = selectedStatus;
 }
 
 function compareWindows(a, b) {
@@ -367,20 +408,30 @@ function compareWindows(a, b) {
 }
 
 function renderFirstPage() {
-  currentPage = 1;
+  pages.clear();
   render();
 }
 
-function changePage(page) {
-  currentPage = page;
+function changePage(status, page) {
+  pages.set(status, page);
   render();
-  const heading = results.querySelector(".group-heading h3");
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
-  heading.scrollIntoView({ block: "start" });
+  const heading = results.querySelector(
+    `[data-status="${status}"] .group-heading h3`,
+  );
+  // A single group omits its heading on narrow screens.
+  const target = heading?.getClientRects().length ? heading : count;
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
 }
 
 function render() {
+  boardButtons.forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String((button.dataset.boardMode === "deadline") === byDeadline),
+    );
+  });
   if (records === null) {
     updateStatusButtons([]);
     count.textContent = t(
@@ -398,17 +449,19 @@ function render() {
     )
     .sort(compareWindows);
   const groups = groupWindowRecordsForDisplay(matches);
-  const pagination = paginateSchools(groups, currentPage);
-  currentPage = pagination.page;
-  visibleGroups = pagination.items.filter(({ collapsible }) => collapsible);
-  groupActions.hidden = visibleGroups.length === 0;
-  expand.disabled = visibleGroups.every(({ key }) => expandedGroups.has(key));
-  collapse.disabled = visibleGroups.every(
-    ({ key }) => !expandedGroups.has(key),
+  document.getElementById("school-date-label").hidden =
+    byDeadline || !matches.length || selectedStatus === "closed";
+  groupActions.hidden = byDeadline || !groups.length;
+  updateBoardControls(
+    t,
+    groups.length,
+    [regionFilter, countryFilter, intakeFilter].some(
+      (filter) => filter.value !== "all",
+    ) || sortFilter.value !== "rank",
   );
-  const windowCount = `${matches.length} ${t("windows")}`;
+  const windowCount = windowCountText(matches.length, t);
   count.replaceChildren(
-    makeElement("strong", { text: `${groups.length} ${t("universities")}` }),
+    makeElement("strong", { text: universityCountText(groups.length, t) }),
     makeElement("span", { text: "·" }),
     makeElement("span", { text: windowCount }),
   );
@@ -416,17 +469,34 @@ function render() {
   results.replaceChildren();
   if (!matches.length) return;
 
-  const formatter = new Intl.DateTimeFormat(document.documentElement.lang, {
-    dateStyle: "long",
-    timeZone: "UTC",
-  });
+  const formatter = boardDateFormatter(language);
+  if (!byDeadline) {
+    renderSection(selectedStatus, groups, formatter);
+    return;
+  }
+  // As on the master's board, keep active deadlines above closed rounds.
+  // A popular date may span pages, so paginate windows and repeat its heading.
+  matches.sort((a, b) => a.closesAt.localeCompare(b.closesAt));
+  for (const status of ["open", "upcoming", "future", "closed"]) {
+    const rows = matches.filter(
+      (record) => getApplicationStatus(record) === status,
+    );
+    if (rows.length) renderSection(status, rows, formatter);
+  }
+}
+
+function renderSection(status, items, formatter) {
+  const pagination = paginateSchools(items, pages.get(status));
+  pages.set(status, pagination.page);
   const { section, tbody } = createTrackerTable({
-    status: selectedStatus,
+    status,
     heading: {
-      title: `${t("verifiedDates")} · ${t(statusLabels[selectedStatus])}`,
+      title: `${t("verifiedDates")} · ${t(statusLabels[status])}`,
       description: t("undergraduateInternational"),
     },
-    countLabel: windowCount,
+    countLabel: byDeadline
+      ? windowCountText(items.length, t)
+      : universityCountText(items.length, t),
     columns: [
       { label: t("undergraduateQsRank"), sort: "rank" },
       t("universityEntry"),
@@ -437,20 +507,42 @@ function render() {
       t("graduateApplication"),
       t("dataSource"),
     ],
-    tableClass: "undergraduate-table",
+    tableClass: byDeadline
+      ? "undergraduate-table deadline-table"
+      : "undergraduate-table",
     sort: sortFilter.value,
     onSort(sort) {
       sortFilter.value = sort;
       renderFirstPage();
       results
-        .querySelector(`[data-sort="${sort}"]`)
+        .querySelector(`[data-status="${status}"] [data-sort="${sort}"]`)
         ?.focus({ preventScroll: true });
     },
   });
-  pagination.items.forEach((group) =>
-    renderUniversity(tbody, group, formatter),
+  if (byDeadline) {
+    let previousDate;
+    for (const record of pagination.items) {
+      if (previousDate !== record.closesAt) {
+        appendDeadlineDivider(
+          tbody,
+          record.closesAt,
+          formatter.format(parseDate(record.closesAt)),
+        );
+        previousDate = record.closesAt;
+      }
+      tbody.append(renderWindow(record, formatter));
+    }
+  } else {
+    visibleGroups = pagination.items;
+    expand.disabled = visibleGroups.every(({ key }) => expandedGroups.has(key));
+    collapse.disabled = visibleGroups.every(
+      ({ key }) => !expandedGroups.has(key),
+    );
+    visibleGroups.forEach((group) => renderUniversity(tbody, group, formatter));
+  }
+  section.append(
+    createSchoolPagination(pagination, t, (page) => changePage(status, page)),
   );
-  section.append(createSchoolPagination(pagination, t, changePage));
   results.append(section);
 }
 
@@ -467,6 +559,8 @@ async function loadWindows() {
 }
 
 Object.keys(statusLabels).forEach((status) => {
+  const option = new Option("", status);
+  mobileStatus.append(option);
   const button = makeElement("button", { className: "status-tab" });
   button.type = "button";
   button.dataset.status = status;
@@ -475,9 +569,25 @@ Object.keys(statusLabels).forEach((status) => {
     selectedStatus = status;
     renderFirstPage();
   });
-  statusButtons.set(status, button);
+  statusButtons.set(status, { button, option });
   statusFilter.append(button);
 });
+mobileStatus.addEventListener("change", () => {
+  selectedStatus = mobileStatus.value;
+  renderFirstPage();
+});
+boardButtons.forEach((button) =>
+  button.addEventListener("click", () => {
+    const nextMode = button.dataset.boardMode === "deadline";
+    if (nextMode === byDeadline) return;
+    byDeadline = nextMode;
+    const url = new URL(location.href);
+    if (byDeadline) url.searchParams.set("group", "deadline");
+    else url.searchParams.delete("group");
+    history.replaceState(history.state, "", url);
+    renderFirstPage();
+  }),
+);
 languageToggle.addEventListener("click", () => {
   language = language === "zh" ? "en" : "zh";
   localStorage.setItem("gradwindow:language", language);
@@ -500,7 +610,18 @@ collapse.addEventListener("click", () => {
   render();
   expand.focus();
 });
-search.addEventListener("input", renderFirstPage);
+search.addEventListener("input", () => {
+  expandedGroups.clear();
+  const query = search.value.trim().toLowerCase();
+  if (query && records) {
+    const scopes = records.filter(({ scope, scopeZh }) =>
+      [scope, scopeZh].some((value) => value.toLowerCase().includes(query)),
+    );
+    for (const { key } of groupWindowRecordsForDisplay(scopes))
+      expandedGroups.add(key);
+  }
+  renderFirstPage();
+});
 regionFilter.addEventListener("change", () => {
   refreshCountryOptions();
   renderFirstPage();
@@ -508,6 +629,7 @@ regionFilter.addEventListener("change", () => {
 [countryFilter, intakeFilter, sortFilter].forEach((filter) =>
   filter.addEventListener("change", renderFirstPage),
 );
+bindBoardControls(t);
 applyLanguage();
 applyTheme(
   localStorage.getItem("gradwindow:theme") === "dark" ? "dark" : "light",

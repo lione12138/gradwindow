@@ -30,6 +30,7 @@ export const state = {
   deadlineRange: "all",
   dateType: "official",
   status: "open",
+  boardMode: "school",
   sort: "rank",
   rankLimit: "200",
   favorites: new Set(),

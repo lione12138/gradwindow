@@ -36,6 +36,7 @@ function render(payload) {
   document.getElementById("admin-last-vote").textContent = formatDate(
     payload.summary?.lastVoteAt,
   );
+  const headers = document.querySelectorAll(".admin-table thead th");
   const rows = (payload.proposals || []).map((proposal) => {
     const row = document.createElement("tr");
     row.append(
@@ -49,6 +50,9 @@ function render(payload) {
       makeElement("td", { text: formatDate(proposal.firstVoteAt) }),
       makeElement("td", { text: formatDate(proposal.lastVoteAt) }),
     );
+    Array.from(row.cells).forEach((cell, index) => {
+      cell.dataset.label = headers[index].textContent;
+    });
     return row;
   });
   document.getElementById("admin-proposals").replaceChildren(...rows);

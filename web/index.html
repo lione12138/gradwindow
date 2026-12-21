@@ -9,8 +9,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#1e6548" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101713" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121a2c" media="(prefers-color-scheme: dark)" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="style" href="./styles.css" />
@@ -170,12 +170,17 @@
     <title>{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow</title>
   </head>
   <body>
-    <div class="page-shell">
+    <div class="page-shell tracker-page masters-page">
       <header class="site-header">
         <a class="brand" href="./" aria-label="GradWindow home">
           <span class="brand-mark">G</span>
           <span>GradWindow</span>
         </a>
+        <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
+          <a href="./" aria-current="page" data-i18n="navMasters"><span lang="en">Master’s</span><span lang="zh-CN">硕士</span></a>
+          <a href="./undergraduate.html" data-i18n="navUndergraduate"><span lang="en">Undergraduate</span><span lang="zh-CN">本科</span></a>
+          <a href="./business-schools.html" data-i18n="navBusinessSchools"><span lang="en">Business schools</span><span lang="zh-CN">商学院</span></a>
+        </nav>
         <div class="header-actions">
           <nav class="header-nav" aria-label="Main navigation">
             <a href="#application-board" data-i18n="navTrackerShort">Tracker</a>
@@ -199,30 +204,15 @@
         </div>
       </header>
 
-      <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
-        <a href="./" aria-current="page" data-i18n="navMasters"><span lang="en">Master’s</span><span lang="zh-CN">硕士</span></a>
-        <a href="./undergraduate.html" data-i18n="navUndergraduate"><span lang="en">Undergraduate</span><span lang="zh-CN">本科</span></a>
-        <a href="./business-schools.html" data-i18n="navBusinessSchools"><span lang="en">Business schools</span><span lang="zh-CN">商学院</span></a>
-      </nav>
-
       <div class="auth-panel" id="auth-panel" hidden>
         <button class="auth-backdrop" type="button" data-auth-close aria-label="Close account panel"></button>
         <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
           <div class="auth-card-header">
             <div>
-              <span class="section-kicker" data-i18n="accountKicker">ACCOUNT</span>
               <h2 id="auth-title" data-i18n="accountTitle">Your GradWindow account</h2>
             </div>
             <button class="icon-button" type="button" data-auth-close aria-label="Close account panel">×</button>
           </div>
-
-          <nav class="mobile-account-menu" aria-label="Mobile account and site menu" data-i18n-aria-label="mobileAccountMenuLabel">
-            <a href="#methodology" data-auth-close data-i18n="navMethod">Methodology</a>
-            <a href="./sources.html" data-i18n="navSources">Sources</a>
-            <a href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
-            <a href="./contact.html" data-i18n="navContact">Contact</a>
-            <button id="mobile-theme-toggle" type="button" data-i18n="mobileTheme">Theme</button>
-          </nav>
 
           <div class="auth-signed-out" id="auth-signed-out">
             <p data-i18n="accountIntro">Sign in with an email code to sync saved universities, opening alerts, and your personal application calendar.</p>
@@ -279,18 +269,21 @@
             <button class="text-button" id="account-password-reset" type="button" data-i18n="forgotPassword">Forgot password / set a password</button>
           </div>
           <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+          <nav class="mobile-account-menu" aria-label="Mobile account and site menu" data-i18n-aria-label="mobileAccountMenuLabel">
+            <a href="#methodology" data-auth-close data-i18n="navMethod">Methodology</a>
+            <a href="./sources.html" data-i18n="navSources">Sources</a>
+            <a href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
+            <a href="./contact.html" data-i18n="navContact">Contact</a>
+            <button id="mobile-theme-toggle" type="button" data-i18n="mobileTheme">Theme</button>
+          </nav>
         </section>
       </div>
 
       <main>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <div class="eyebrow">
-              <span class="live-dot"></span>
-              <span data-i18n="eyebrow">Official sources · major rankings · daily monitoring</span>
-            </div>
             <h1 id="hero-title" data-i18n="heroTitle"><span lang="en">{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines</span><span lang="zh-CN">{{GRADWINDOW_TARGET_CYCLE_YEAR}} 硕士申请截止日期</span></h1>
-            <p data-i18n="heroDescription">
+            <p class="sr-only" data-i18n="heroDescription">
               <span lang="en">Official opening dates and deadlines for master's programmes worldwide.</span>
               <span lang="zh-CN">汇总全球硕士项目的官网开放日期与申请截止日期。</span>
             </p>
@@ -307,11 +300,11 @@
               <button type="submit" data-i18n="heroSearchButton">Search</button>
             </form>
             <div class="hero-trust-stats" aria-label="Data coverage" data-i18n-aria-label="applicationStatsLabel">
-              <span><strong id="total-schools">{{GRADWINDOW_TOTAL_UNIVERSITIES}}</strong> <span data-i18n="universities">universities</span></span>
-              <span><strong id="total-records">{{GRADWINDOW_OFFICIAL_WINDOWS}}</strong> <span data-i18n="verifiedWindows">verified records without flags</span></span>
               <details class="refresh-summary" id="refresh-summary">
                 <summary><span data-i18n="updatedDaily">Updated daily</span> <span aria-hidden="true">·</span> <span id="monitoring-health">{{GRADWINDOW_MONITORING_HEALTH}}</span></summary>
                 <div class="update-notes">
+                  <span><strong id="total-schools">{{GRADWINDOW_TOTAL_UNIVERSITIES}}</strong> <span data-i18n="universities">universities</span></span>
+                  <span><strong id="total-records">{{GRADWINDOW_OFFICIAL_WINDOWS}}</strong> <span data-i18n="verifiedWindows">verified records without flags</span></span>
                   <span class="update-note" id="refresh-relative">{{GRADWINDOW_REFRESH_SUMMARY}}</span>
                   <span class="update-note" id="data-refreshed-at">{{GRADWINDOW_DATA_REFRESHED_AT}}</span>
                   <span class="update-note" id="page-checked-at">{{GRADWINDOW_PAGE_CHECKED_AT}}</span>
@@ -324,10 +317,11 @@
               <a href="#methodology" data-i18n="learnMethodology"><span lang="en">Methodology</span><span lang="zh-CN">核验方法</span></a>
             </p>
           </div>
+          <img class="campus-print" src="./campus.svg" width="610" height="300" alt="" decoding="async" />
         </section>
 
         <section class="board-section" id="application-board">
-          <div class="section-heading">
+          <div class="section-heading sr-only">
             <div>
               <span class="section-kicker" data-i18n="applicationTrackerKicker">APPLICATION TRACKER</span>
               <h2 data-i18n="trackerTitle">Master's application windows</h2>
@@ -343,12 +337,18 @@
           <div class="tracker-workspace">
             <aside class="tracker-sidebar" aria-label="Filters and sorting">
               <div class="quick-filter-panel">
-                <div class="quick-filter-heading">
-                  <strong data-i18n="quickView">Find your next application</strong>
-                  <span data-i18n="quickViewDescription">Search first, then refine only when you need to.</span>
-                </div>
                 <div class="quick-filter-controls">
                   <div class="toolbar">
+                    <select id="mobile-status" aria-label="Application status" data-i18n-aria-label="statusTabsLabel">
+                      <option value="all" data-i18n="statusAll">All universities</option>
+                      <option value="open" selected data-i18n="statusOpen">Open now</option>
+                      <option value="upcoming" data-i18n="statusUpcoming">Opening soon</option>
+                      <option value="future" data-i18n="statusFuture">Future</option>
+                      <option value="saved" data-i18n="statusSaved">Saved</option>
+                      <option value="exception" data-i18n="statusNeedsCheck">Needs check</option>
+                      <option value="closed" data-i18n="statusClosed">Closed</option>
+                      <option value="unknown" data-i18n="browseUniversities">Browse universities</option>
+                    </select>
                     <div class="status-tabs primary-status-tabs" role="tablist" aria-label="Application status" data-i18n-aria-label="statusTabsLabel">
                       <button class="status-tab" data-status="all" role="tab">
                         <span data-i18n="statusAll">All universities</span> <span id="count-all">{{GRADWINDOW_DIRECTORY_UNIVERSITIES}}</span>
@@ -370,15 +370,6 @@
                       </button>
                     </div>
                     <div class="primary-filter-row">
-                      <label class="search-box">
-                        <span aria-hidden="true">⌕</span>
-                        <input
-                          id="search-input"
-                          type="search"
-                          placeholder="Search university, programme, or country"
-                          data-i18n-placeholder="searchPlaceholder"
-                        />
-                      </label>
                       <label class="select-wrap primary-select">
                         <span class="sr-only" data-i18n="rankingFilter">Ranking</span>
                         <select id="ranking-filter">
@@ -406,7 +397,7 @@
                           <option value="all" data-i18n="allIntakes">All intakes</option>
                         </select>
                       </label>
-                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filter-panel">
+                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filter-panel ranking-filter region-filter country-filter intake-filter">
                         <span aria-hidden="true">☷</span>
                         <span id="mobile-filter-toggle-label" data-i18n="showFilters">More filters</span>
                       </button>
@@ -484,6 +475,11 @@
                 <span id="results-window-count">{{GRADWINDOW_OPEN_WINDOWS}} <span lang="en">windows</span><span lang="zh-CN">个窗口</span></span>
               </div>
               <div class="active-filter-chips" id="active-filter-chips"></div>
+              <span id="school-date-label" data-i18n="nextDeadlineLabel" hidden>Next deadline</span>
+            </div>
+            <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
+              <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="application-groups"><span data-i18n="bySchool">By school</span></button>
+              <button type="button" data-board-mode="deadline" aria-pressed="false" aria-controls="application-groups"><span data-i18n="byDeadline">By deadline</span></button>
             </div>
             <div class="group-view-actions" id="group-view-actions" hidden>
               <button id="expand-visible-groups" type="button" data-i18n="expandVisibleSchools">Expand schools on this page</button>
@@ -543,7 +539,6 @@
           <aside class="review-drawer" role="dialog" aria-modal="true" aria-labelledby="review-title">
             <div class="review-header">
               <div>
-                <span class="section-kicker" data-i18n="schoolReviewsKicker">SCHOOL REVIEWS</span>
                 <h2 id="review-title" data-i18n="schoolReviewsTitle">School comments</h2>
                 <p id="review-school-name" class="review-school-name"></p>
               </div>
@@ -594,7 +589,6 @@
 
         <section class="methodology" id="methodology" aria-labelledby="method-title">
           <div class="method-heading">
-            <span class="section-kicker" data-i18n="methodologyKicker">HOW IT WORKS</span>
             <h2 id="method-title" data-i18n="methodTitle">Where do the dates come from?</h2>
           </div>
           <div class="method-flow" aria-label="Verification process">
@@ -609,13 +603,7 @@
         </section>
 
         <section class="qa-section" id="qa">
-          <div class="section-heading">
-            <div>
-              <span class="section-kicker" data-i18n="qaKicker">Q&A</span>
-              <h2 data-i18n="qaTitle">Questions about the data</h2>
-            </div>
-            <p><span data-i18n="qaIntro">Three quick answers about how to read the tracker.</span> <a href="./sources.html" data-i18n="qaMoreLink">Read the full methodology and sources.</a></p>
-          </div>
+          <h2 data-i18n="qaTitle">Questions about the data</h2>
           <div class="qa-grid">
             <article>
               <h3 data-i18n="qaOfficialTitle">Are these dates official?</h3>
@@ -640,7 +628,7 @@
             </p>
           </div>
           <details class="subscribe-disclosure">
-            <summary class="primary-button" data-i18n="subscribeCtaButton">Set up alerts</summary>
+            <summary class="primary-button"><span data-i18n="subscribeCtaButton">Set up alerts</span><span data-i18n="hideSubscribeForm">Hide form</span></summary>
             <form class="subscribe-form" id="subscribe-form">
             <label for="subscribe-email" data-i18n="emailAddress">Email address</label>
             <div class="subscribe-row">
@@ -697,10 +685,10 @@
       </footer>
 
       <nav class="mobile-bottom-nav" aria-label="Mobile navigation" data-i18n-aria-label="mobileNavigationLabel">
-        <button class="active" type="button" data-mobile-nav="tracker"><span aria-hidden="true">⌕</span><b data-i18n="mobileNavTracker">Tracker</b></button>
-        <a href="./calendar.html" data-mobile-nav="calendar"><span aria-hidden="true">□</span><b data-i18n="mobileNavCalendar">Calendar</b></a>
-        <button type="button" data-mobile-nav="favorites"><span aria-hidden="true">☆</span><b data-i18n="mobileNavFavorites">Saved</b></button>
-        <button type="button" data-mobile-nav="profile"><span aria-hidden="true">♙</span><b data-i18n="mobileNavProfile">Me</b></button>
+        <button class="active" type="button" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker">Tracker</b></button>
+        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar">Calendar</b></a>
+        <button type="button" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites">Saved</b></button>
+        <button type="button" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile">Me</b></button>
       </nav>
     </div>
 

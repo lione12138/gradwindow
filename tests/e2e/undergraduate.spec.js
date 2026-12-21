@@ -20,11 +20,14 @@ test("mobile visitors can switch to the undergraduate board and expand a school"
     }),
   });
   await expect(imperial).toContainText("International applicants eligible");
+  await expect(imperial).toContainText("UCAS equal consideration");
+  await expect(imperial.locator(".rank-prefix")).toHaveText("QS");
   await expect(imperial.locator("time").last()).toHaveAttribute(
     "datetime",
     "2027-01-13",
   );
-  await page.getByRole("button", { name: /Open now/ }).click();
+  await expect(imperial.locator("time").last()).toHaveText("13 Jan 2027");
+  await page.locator("#mobile-status").selectOption("open");
   await expect(
     page.getByText("Computer Science BA", { exact: true }),
   ).toHaveCount(0);
@@ -69,6 +72,7 @@ test("wide undergraduate board shares the tracker sidebar and ranked table", asy
   );
   expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.locator(".group-heading h3")).toBeFocused();
   await page.locator("#undergraduate-region").selectOption("Europe");
   await expect(
     page.getByRole("button", { name: "Previous page" }),
@@ -125,7 +129,8 @@ test("mobile undergraduate pagination keeps all windows for each school together
   expect(seen).toHaveLength(schools.size);
   expect(new Set(seen)).toEqual(schools);
   await expect(next).toBeDisabled();
-  await expect(page.locator(".group-heading h3")).toBeFocused();
+  await expect(page.locator(".group-heading h3")).toBeHidden();
+  await expect(page.locator("#undergraduate-count")).toBeFocused();
   await previous.click();
   await expect(schoolLinks).toHaveCount(20);
   await expect(table.locator(".university-group-child")).toHaveCount(0);
@@ -149,10 +154,13 @@ test("undergraduate country choices follow the region and filter schools", async
   const search = page.locator("#undergraduate-search");
 
   await expect(country.locator('option[value="Canada"]')).toHaveCount(1);
+  await page.locator("#mobile-filter-toggle").click();
   await region.selectOption("Europe");
   await expect(country.locator('option[value="Canada"]')).toHaveCount(0);
   await expect(country.locator('option[value="France"]')).toHaveCount(1);
+  await page.locator("#mobile-filter-apply").click();
   await page.getByRole("button", { name: "Next page" }).click();
+  await page.locator("#mobile-filter-toggle").click();
   await country.selectOption("United Kingdom");
   await expect(page.locator(".pagination-summary")).toHaveText(/^1-20 \/ /);
 
@@ -161,12 +169,16 @@ test("undergraduate country choices follow the region and filter schools", async
   await expect(schools.filter({ hasText: "University of Oxford" })).toHaveCount(
     0,
   );
+  await page.locator("#mobile-filter-apply").click();
   await search.fill("EDHEC");
   await expect(schools).toHaveText(["EDHEC Business School"]);
   await search.clear();
+  await page.locator("#mobile-filter-toggle").click();
   await region.selectOption("all");
   await expect(country).toHaveValue("France");
+  await page.locator("#mobile-filter-apply").click();
   await page.getByRole("button", { name: "Switch language" }).click();
+  await page.locator("#mobile-filter-toggle").click();
   await expect(country).toHaveAccessibleName("国家或地区");
   await expect(country.locator("option:checked")).toHaveText("法国");
   await region.selectOption("Asia");
@@ -174,6 +186,7 @@ test("undergraduate country choices follow the region and filter schools", async
   await expect(country.locator('option[value="France"]')).toHaveCount(0);
   await expect(country.locator('option[value="Japan"]')).toHaveText("日本");
   await expect(schools.filter({ hasText: "EDHEC" })).toHaveCount(0);
+  await page.locator("#mobile-filter-apply").click();
 
   await page.setViewportSize({ width: 820, height: 900 });
   for (const filter of await page.locator(".primary-filter-row select").all()) {
@@ -190,6 +203,12 @@ test("UCAS windows show the submission dates and the official application route"
   await page.locator("#undergraduate-search").fill("University of Bath");
   await page.getByRole("button", { name: /Open now/ }).click();
   const row = page.locator(".undergraduate-window-row");
+  await expect(row).toHaveCount(0);
+  const toggle = page.locator(".university-group-toggle");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toBeFocused();
   await expect(row).toHaveCount(1);
   await expect(row.getByText(/UCAS equal consideration/)).toBeVisible();
   await expect(row.locator('time[datetime="2026-09-01"]')).toBeVisible();
@@ -214,6 +233,7 @@ test("a UCAS deadline can be added to Google Calendar or Outlook", async ({
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("/undergraduate.html");
   await page.locator("#undergraduate-search").fill("University of Bath");
+  await page.locator(".university-group-toggle").click();
   const row = page.locator(".undergraduate-window-row");
   await expect(
     row.getByText("UCAS equal-consideration deadline"),
@@ -252,6 +272,7 @@ test("mobile visitors can download a Chinese undergraduate calendar event", asyn
   await page.goto("/undergraduate.html");
   await page.getByRole("button", { name: "Switch language" }).click();
   await page.locator("#undergraduate-search").fill("巴斯大学");
+  await page.locator(".university-group-toggle").click();
 
   const row = page.locator(".undergraduate-window-row");
   const calendar = row.locator(".calendar-menu-trigger");
@@ -281,12 +302,14 @@ test("CUHK separates the Advance Offer Round from the Medicine deadline", async 
     .locator("#undergraduate-search")
     .fill("Chinese University of Hong Kong");
   await page.getByRole("button", { name: /Deadline passed/ }).click();
+  await page.locator(".university-group-toggle").click();
 
   const rows = page.locator(".undergraduate-window-row");
   await expect(rows).toHaveCount(1);
   await expect(rows.getByText(/Advance Offer Round/)).toBeVisible();
   await expect(rows.getByText(/excluding Medicine/)).toBeVisible();
   await expect(rows.locator('time[datetime="2026-11-12"]')).toBeVisible();
+  await page.locator(".university-group-toggle").click();
 
   await page.getByRole("button", { name: /Open now/ }).click();
   await page.locator(".university-group-toggle").click();
@@ -306,6 +329,7 @@ test("KAIST windows distinguish spring and fall undergraduate admissions", async
   const rows = page.locator(".undergraduate-window-row");
 
   await intake.selectOption("Spring 2027");
+  await page.locator(".university-group-toggle").click();
   await expect(rows).toHaveCount(1);
   await expect(rows.getByText("Spring 2027 · Early Round")).toBeVisible();
   await expect(rows.locator('time[datetime="2026-10-22"]')).toBeVisible();
@@ -327,6 +351,7 @@ test("Helsinki keeps the SAT or ACT and diploma application windows separate", a
 
   const rows = page.locator(".undergraduate-window-row");
   await page.getByRole("button", { name: /Open now/ }).click();
+  await page.locator(".university-group-toggle").click();
   await expect(rows).toHaveCount(1);
   await expect(rows.getByText(/Admission Group 1, SAT or ACT/)).toBeVisible();
   await expect(rows.locator('time[datetime="2027-01-05"]')).toBeVisible();
@@ -390,4 +415,67 @@ test("EDHEC shows the later international BBA rounds with their own dates", asyn
   const fifthRound = rows.filter({ hasText: "第五轮" });
   await expect(fifthRound.locator('time[datetime="2027-04-06"]')).toBeVisible();
   await expect(fifthRound.locator('time[datetime="2027-06-08"]')).toBeVisible();
+});
+
+test("a programme search opens the matching school and clearing restores summaries", async ({
+  page,
+}) => {
+  await page.goto("/undergraduate.html");
+  await page
+    .locator("#undergraduate-search")
+    .fill("Economics, Finance and Data Science");
+  await expect(
+    page.locator(".university-group-child .program-link").first(),
+  ).toContainText("Economics, Finance and Data Science");
+  await page.locator("#undergraduate-search").clear();
+  await expect(page.locator(".university-group-parent")).toHaveCount(20);
+  await expect(page.locator(".university-group-child")).toHaveCount(0);
+});
+
+test("undergraduate deadlines group and paginate by date within each status, preserving source links", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-11-21T12:00:00Z"));
+  await page.goto("/undergraduate.html");
+  const deadline = page.locator('[data-board-mode="deadline"]');
+  await deadline.click();
+  await expect(page).toHaveURL(/group=deadline/);
+  await expect(deadline).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#undergraduate-group-actions")).toBeHidden();
+  await expect(page.locator(".university-group-parent")).toHaveCount(0);
+  const open = page.locator(
+    '#undergraduate-results .application-group[data-status="open"]',
+  );
+  const dividers = open.locator(".deadline-divider");
+  await expect(dividers.first()).toBeVisible();
+  const dates = await dividers.evaluateAll((list) =>
+    list.map((row) => row.dataset.deadline),
+  );
+  expect(dates).toEqual([...new Set(dates)].sort());
+  await expect(open.locator(".undergraduate-window-row")).toHaveCount(20);
+  await open.getByRole("button", { name: "Next page" }).click();
+  await expect(open.locator(".group-heading h3")).toBeFocused();
+  await expect(open.locator("tbody tr").first()).toHaveClass(
+    /deadline-divider/,
+  );
+  await expect(open.locator(".pagination-summary")).toHaveText(/^21-40 \/ /);
+  await page.reload();
+  await expect(deadline).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#undergraduate-search").fill("University of Bath");
+  await expect(open.locator(".deadline-divider time")).toHaveAttribute(
+    "datetime",
+    "2027-01-13",
+  );
+  await expect(open.locator(".source-link").first()).toHaveAttribute(
+    "href",
+    /bath\.ac\.uk/,
+  );
+  await page.locator("#language-toggle").click();
+  await expect(open.locator(".deadline-divider time")).toHaveText(
+    "2027年1月13日",
+  );
+  await page.locator('[data-board-mode="school"]').click();
+  await expect(page).not.toHaveURL(/group=deadline/);
+  await expect(page.locator(".university-group-parent")).toHaveCount(1);
+  await expect(page.locator(".deadline-divider")).toHaveCount(0);
 });

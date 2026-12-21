@@ -1,0 +1,185 @@
+/* Account, review and application panels. Keep labels close to their inputs. */
+.masters-page :is(.auth-card, .review-drawer, .window-detail-card) {
+  min-width: 0;
+  background: var(--white);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.masters-page .auth-panel {
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(8px, 3vw, 24px);
+}
+.masters-page .auth-card {
+  width: min(100%, 30rem);
+  border: none;
+  border-radius: 12px;
+  padding: clamp(16px, 4vw, 28px);
+  max-height: calc(100dvh - 2 * clamp(8px, 3vw, 24px));
+}
+.masters-page :is(.auth-card-header, .review-header) { align-items: center; padding-bottom: 12px; }
+.masters-page :is(.auth-card-header, .review-header) h2 { margin: 0; }
+.masters-page :is(.auth-card-header, .review-header, .window-detail-header) > button {
+  min-width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--type-title);
+  font-weight: 400;
+}
+.masters-page :is(.auth-signed-out, .auth-signed-in, .auth-form, .review-form) {
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0;
+}
+.masters-page :is(.auth-signed-out, .auth-signed-in) { padding-top: 12px; }
+.masters-page .auth-form .account-tabs { gap: 0 16px; margin-bottom: 6px; }
+.masters-page .account-tabs [data-auth-mode] {
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 0;
+  min-height: 42px;
+}
+.masters-page .account-tabs [aria-pressed="true"] { color: var(--accent); border-color: currentColor; }
+.masters-page .auth-form :is(label, .auth-user-line) { font-weight: 600; }
+.masters-page :is(.auth-form, .review-form, .subscribe-row) :is(input:not([type="checkbox"]), textarea) {
+  font-size: var(--type-lead);
+  line-height: 1.5;
+  min-width: 0;
+  border-radius: 6px;
+  border: 1px solid var(--control-edge);
+  padding: 9px 12px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.masters-page :is(.auth-form, .review-form) :is(input, textarea) { margin-bottom: 4px; }
+.masters-page .auth-form .muted { color: var(--muted); margin: -4px 0 4px; }
+.masters-page :is(.auth-turnstile, .auth-status, .subscribe-status, .review-status):empty { display: none; }
+.masters-page :is(.auth-card, .review-drawer, .window-detail-card, .subscribe-section) .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--paper);
+  text-align: center;
+  box-shadow: none;
+}
+.masters-page :is(.auth-card, .review-drawer, .window-detail-card, .subscribe-section) .primary-button:hover {
+  background: var(--accent-strong);
+}
+.masters-page .auth-card .text-button:not(.account-tabs button) { min-height: 36px; color: var(--accent); }
+.masters-page .auth-privacy { color: var(--muted); }
+.masters-page .auth-status { margin: 8px 0 0; }
+.masters-page .auth-card a { color: var(--accent); text-underline-offset: 3px; }
+.masters-page .review-drawer {
+  height: 100dvh;
+  display: block;
+  overflow-y: auto;
+  padding: clamp(16px, 4vw, 28px);
+}
+.masters-page .review-list { max-height: 45dvh; overflow-y: auto; }
+.masters-page .review-empty { padding: 12px 0; text-align: start; border: none; }
+.masters-page .review-item { padding: 12px 0; border: none; border-bottom: 1px solid var(--line); background: none; }
+.masters-page .review-form { margin-top: 18px; }
+.masters-page .review-header .review-school-name { margin: 4px 0 0; color: var(--muted); }
+.masters-page .window-detail-header { margin-bottom: 0; background: var(--white); }
+.masters-page .window-detail-header-actions { flex: none; }
+.masters-page .window-detail-card :is(.window-detail-heading, .window-detail-deadline, .window-detail-section) {
+  padding: 18px 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.masters-page .window-detail-heading .school-meta { margin: 4px 0 0; color: var(--muted); }
+.masters-page .window-detail-programme { margin-top: 8px; color: var(--accent); text-underline-offset: 3px; }
+.masters-page .window-detail-deadline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+}
+.masters-page .window-detail-deadline strong {
+  font-size: var(--type-lead);
+  line-height: 1.5;
+  margin: 0;
+  color: var(--ink);
+}
+.masters-page .window-detail-deadline small { color: var(--accent); }
+.masters-page .window-detail-field { padding: 8px 0; border-color: var(--line); flex-wrap: wrap; gap: 4px 10px; }
+.masters-page .window-detail-field strong { font-weight: 400; margin-inline-start: auto; }
+.masters-page .window-detail-section:last-child { border: 0; }
+.masters-page .window-detail-source-header { flex-wrap: wrap; }
+.masters-page .window-detail-source .source-badge { padding: 0; color: var(--muted); background: none; }
+.masters-page .window-detail-evidence { border-color: var(--line); color: var(--muted); }
+.masters-page .empty-state {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 36px 0;
+  text-align: start;
+  color: var(--muted);
+}
+.masters-page .empty-state strong { color: var(--ink); font-size: var(--type-lead); line-height: 1.5; }
+.masters-page .review-window-heading .window-group-toggle {
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  text-align: start;
+  width: 100%;
+  font-weight: 600;
+  white-space: normal;
+}
+.masters-page .review-window-heading .window-group-toggle:hover { color: var(--accent); }
+.masters-page .window-detail-school-row .rank-cell { flex: none; }
+.masters-page .window-detail-card { container: detail / inline-size; }
+@container detail (width < 19rem) {
+  .masters-page .window-detail-field { flex-direction: column; }
+  .masters-page .window-detail-field strong { max-width: none; text-align: start; margin-inline-start: 0; }
+  .masters-page .window-detail-header { flex-wrap: wrap; }
+}
+@media (min-width: 721px) {
+  .masters-page .window-detail-card :is(.calendar-menu-trigger, .calendar-menu-label, .favorite-button) {
+    font-size: var(--type-body);
+    font-weight: 400;
+  }
+}
+@media (max-width: 720px) {
+  .masters-page .mobile-account-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+    margin: 16px 0 0;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .masters-page .mobile-account-menu :is(a, button) {
+    min-height: 36px;
+    padding: 0;
+    color: var(--muted);
+    background: none;
+    border: none;
+  }
+  .masters-page .mobile-account-menu :is(a, button):hover { color: var(--accent); text-decoration: underline; }
+  .masters-page .window-detail-card :is(.window-detail-heading, .window-detail-deadline, .window-detail-section) { padding-block: 14px; }
+  .masters-page .window-detail-header { gap: 8px; }
+  .masters-page .window-detail-header-actions { gap: 4px; }
+  .masters-page .review-window-heading td { padding-block: 4px; }
+  .masters-page .application-table .school-history-toggle { min-height: 36px; padding: 4px 0; }
+}

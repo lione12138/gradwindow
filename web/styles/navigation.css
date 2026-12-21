@@ -1,0 +1,80 @@
+/* Keep the wordmark intact when a reader increases the base font size. */
+.page-shell .brand {
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  color: var(--ink);
+  letter-spacing: -.04em;
+}
+.page-shell .brand-mark { flex: none; }
+.page-shell .brand span:last-child { overflow-wrap: anywhere; }
+.page-shell .site-header { flex-wrap: wrap; }
+.page-shell .nav-more-popover {
+  z-index: 88;
+  top: calc(100% + 6px);
+  background: var(--white);
+  width: min(15rem, 76vw);
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(15 29 44 / .1);
+}
+.page-shell .nav-more-popover a {
+  display: block;
+  color: var(--ink);
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.page-shell .nav-more-popover a:is(:hover, :focus-visible, [aria-current]) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.page-shell .nav-more-menu summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.page-shell .header-nav > [aria-current] { text-decoration: underline; text-underline-offset: 8px; }
+.page-shell .site-header .degree-nav { row-gap: 0; min-width: 0; }
+.page-shell .site-header .degree-nav a { overflow-wrap: anywhere; }
+.page-shell .header-actions { flex-wrap: wrap; max-width: 100%; }
+.page-shell:not(.masters-page) .header-actions .header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.page-shell:not(.masters-page) .header-actions .header-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 6px;
+}
+@media (max-width: 980px) {
+  .page-shell:not(.masters-page) .site-header .header-nav { display: flex; }
+  .page-shell .header-actions { gap: 12px; }
+  .page-shell .site-header .degree-nav { order: 3; flex-basis: 100%; }
+}
+@media (max-width: 720px) {
+  .page-shell:not(.masters-page) .header-nav > a { display: none; }
+  .page-shell .site-header { row-gap: 0; column-gap: 8px; }
+  .page-shell .site-header .degree-nav { column-gap: 12px; }
+  .page-shell .site-header .degree-nav a { padding-block: 6px; }
+  .page-shell .header-actions { gap: 6px; }
+  .page-shell:not(.masters-page) .header-actions .header-control {
+    min-width: 32px;
+    padding-inline: 3px;
+  }
+  .page-shell .header-actions .nav-more-popover { right: -68px; }
+}
+@media (max-width: 23rem) {
+  .page-shell .site-header .header-actions { margin-left: auto; }
+  .page-shell .header-actions .nav-more-popover { right: -54px; }
+}
+@media (max-width: 400px) {
+  .page-shell .brand { font-size: min(var(--type-title), 9vw); }
+}

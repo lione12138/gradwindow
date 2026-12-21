@@ -19,6 +19,9 @@ import {
 } from "./review.js";
 import { acronym, makeElement, makeLink, parseDate } from "./dom.js";
 import {
+  appendDeadlineDivider,
+  bindBoardControls,
+  boardDateFormatter,
   createSchoolPagination,
   createTrackerTable,
   formatRank,
@@ -26,6 +29,9 @@ import {
   makeSchoolDisplay,
   makeSchoolGroupSummary,
   paginateSchools,
+  universityCountText,
+  updateBoardControls,
+  windowCountText,
 } from "./tracker-table.js";
 import {
   deadlineDaysRemaining,
@@ -54,7 +60,10 @@ import {
   searchWithoutDeepLinkAction,
   universityDeepLink,
 } from "./university-deep-link.js";
-import { groupWindowRecordsForDisplay } from "./window-grouping.js";
+import {
+  groupEquivalentWindows,
+  groupWindowRecordsForDisplay,
+} from "./window-grouping.js";
 import {
   calendarTitlePrefix,
   groupRecordsByProvenance,
@@ -69,7 +78,6 @@ import {
   turnstileToken,
 } from "./turnstile.js";
 
-const dateFormatters = new Map();
 let recordSearchTextCache = new WeakMap();
 const recordIntakeCache = new WeakMap();
 let selectedRankingCache = null;
@@ -227,22 +235,6 @@ function statusLabels() {
   };
 }
 
-function dateFormatter() {
-  const locale = state.language === "zh" ? "zh-CN" : "en-GB";
-  if (!dateFormatters.has(locale)) {
-    dateFormatters.set(
-      locale,
-      new Intl.DateTimeFormat(locale, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      }),
-    );
-  }
-  return dateFormatters.get(locale);
-}
-
 function makeActionsCell(...children) {
   const stack = makeElement("div", { className: "application-actions" });
   stack.append(...children);
@@ -347,7 +339,7 @@ function daysUntil(dateValue) {
 }
 
 function formatDate(value) {
-  return dateFormatter().format(parseDate(value));
+  return boardDateFormatter(state.language).format(parseDate(value));
 }
 
 function formatRecordDeadline(record) {
@@ -827,6 +819,20 @@ function rankColumnLabel() {
   return `${rankingShortLabel()} ${t("rank")}`;
 }
 
+function makeRankCell(rankDisplay) {
+  return makeCell(
+    t("rank"),
+    makeElement("span", {
+      className: "rank-prefix",
+      text: rankingShortLabel(),
+    }),
+    makeElement("span", {
+      className: "rank-cell",
+      text: formatRank(rankDisplay),
+    }),
+  );
+}
+
 function rankRangeLabel(limit) {
   return t("rankRangeTop")
     .replace("{ranking}", rankingShortLabel())
@@ -1032,14 +1038,8 @@ function activeNonStatusFilter() {
   );
 }
 
-function localizedCount(count, labelKey) {
-  return state.language === "zh"
-    ? `${count}${t(labelKey)}`
-    : `${count} ${t(labelKey)}`;
-}
-
 function syncFilterInputs() {
-  document.getElementById("search-input").value = state.search;
+  document.getElementById("hero-search-input").value = state.search;
   document.getElementById("ranking-filter").value = state.ranking;
   refreshFilterOptions();
   document.getElementById("intake-filter").value = state.intake;
@@ -1167,6 +1167,12 @@ function activeFilterItems() {
 }
 
 function makeFilterChip(item) {
+  if (item.key === "dateType" && state.dateType === "official") {
+    return makeElement("span", {
+      className: "date-scope",
+      text: item.label,
+    });
+  }
   const button = makeElement("button", {
     className: "active-filter-chip",
     title: `${t("clearFilters")}: ${item.label}`,
@@ -1204,19 +1210,35 @@ function updateResultsToolbar(
     universities.forEach((university) => universityIds.add(university.id));
   }
   const resultCount = document.getElementById("results-school-count");
-  resultCount.textContent = localizedCount(
-    universityIds.size,
-    "universitiesShown",
-  );
+  const boardMode = document.querySelector(".board-mode");
+  if (boardMode) boardMode.hidden = !records.length;
+  document.getElementById("school-date-label").hidden =
+    state.boardMode !== "school" ||
+    state.status !== "open" ||
+    !records.length ||
+    hasActiveSearch() ||
+    state.favoritesOnly;
+  document.querySelectorAll("[data-board-mode]").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.boardMode === state.boardMode),
+    );
+  });
+  resultCount.textContent = universityCountText(universityIds.size, t);
   resultCount.dataset.count = String(universityIds.size);
   document.getElementById("results-window-count").textContent = windowCountText(
     records.length + pendingReviewRecords.length,
+    t,
   );
 
   const chipContainer = document.getElementById("active-filter-chips");
   const filters = activeFilterItems();
   chipContainer.replaceChildren(...filters.map(makeFilterChip));
-  if (filters.length) {
+  if (
+    filters.some(
+      (item) => item.key !== "dateType" || state.dateType !== "official",
+    )
+  ) {
     const clearButton = makeElement("button", {
       className: "clear-filter-button",
       text: t("clearFilters"),
@@ -1265,6 +1287,9 @@ function setVisibleUniversityGroups(expanded) {
 }
 
 function updateStatusTabs(focusStatus = "") {
+  document.getElementById("mobile-status").value = state.favoritesOnly
+    ? "saved"
+    : state.status;
   document.querySelectorAll('[role="tab"]').forEach((tab) => {
     const active = tab.hasAttribute("data-saved-tab")
       ? state.favoritesOnly
@@ -1300,13 +1325,9 @@ function createRow(record, status, windowGroup = null) {
       ? "deadline-soon"
       : "";
 
-  const rank = makeElement("span", {
-    className: "rank-cell",
-    text: formatRank(
-      selectedRankForUniversity(record.universityId)?.rankDisplay ||
-        record.qsRank,
-    ),
-  });
+  const rank =
+    selectedRankForUniversity(record.universityId)?.rankDisplay ||
+    record.qsRank;
   const school = makeSchoolDisplay(record, state.language);
   const intake = intakeLabel(recordIntake(record), state.language);
   const programme = makeLinkedTextStack(
@@ -1373,14 +1394,14 @@ function createRow(record, status, windowGroup = null) {
   };
   row.addEventListener("click", openDetails);
   row.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.target === row && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       openDetails(event);
     }
   });
 
   row.append(
-    makeCell(t("rank"), rank),
+    makeRankCell(rank),
     makeCell(t("university"), school),
     makeCell(t("programme"), programme),
     makeCell(
@@ -1408,10 +1429,6 @@ function createRow(record, status, windowGroup = null) {
   return row;
 }
 
-function windowCountText(count) {
-  return `${count} ${t("windows")}`;
-}
-
 function programmeCountText(count) {
   return `${count} ${t("programmes")}`;
 }
@@ -1426,13 +1443,9 @@ function createUniversityGroupRow(universityGroup, status) {
   row.dataset.groupKey = universityGroup.key;
   row.dataset.groupState = expanded ? "expanded" : "collapsed";
   const records = universityGroup.records;
-  const rank = makeElement("span", {
-    className: "rank-cell",
-    text: formatRank(
-      selectedRankForUniversity(representative.universityId)?.rankDisplay ||
-        representative.qsRank,
-    ),
-  });
+  const rank =
+    selectedRankForUniversity(representative.universityId)?.rankDisplay ||
+    representative.qsRank;
   const school = makeSchoolDisplay(representative, state.language);
 
   const programmes = new Set(records.map((record) => record.scopeId));
@@ -1498,6 +1511,14 @@ function createUniversityGroupRow(universityGroup, status) {
       ? b.closesAt.localeCompare(a.closesAt)
       : a.closesAt.localeCompare(b.closesAt),
   )[0];
+  const deadlineStatus = status === "all" ? getStatus(nearestDeadline) : status;
+  const daysLeft = deadlineDaysRemaining(
+    nearestDeadline,
+    daysUntil(nearestDeadline.closesAt),
+  );
+  if (deadlineStatus === "open" && daysLeft >= 0 && daysLeft <= 7) {
+    row.classList.add("closing-week");
+  }
   const source = makeElement("span", {
     className: `source-badge ${isPredictedRecord(records[0]) ? "predicted" : isRecurringPolicyRecord(records[0]) ? "recurring" : "discovered"} school-group-source`,
     text: groupRecordsByProvenance(records)
@@ -1506,7 +1527,7 @@ function createUniversityGroupRow(universityGroup, status) {
   });
 
   row.append(
-    makeCell(t("rank"), rank),
+    makeRankCell(rank),
     makeCell(t("university"), school),
     makeCell(t("programme"), programmeSummary),
     makeCell(
@@ -1526,7 +1547,7 @@ function createUniversityGroupRow(universityGroup, status) {
       t("deadline"),
       makeResponsiveDeadline(
         nearestDeadline,
-        `${t("nextDeadlineLabel")} · ${deadlineNote(nearestDeadline, status === "all" ? getStatus(nearestDeadline) : status)}`,
+        deadlineNote(nearestDeadline, deadlineStatus),
       ),
     ),
     makeActionsCell(makeElement("span", { text: "—" })),
@@ -1629,24 +1650,37 @@ function applicationColumns() {
 function createGroup(status, records, kind) {
   const heading = provenanceHeading(kind, status);
   const groupKey = `${status}:${kind}`;
+  const byDeadline = state.boardMode === "deadline";
   const { section, tbody } = createTableSection(
     status,
     heading,
     `${records.length} ${t("windows")}`,
     applicationColumns(),
+    byDeadline ? "deadline-table" : "",
   );
   section.dataset.provenance = kind;
-  const universityGroups = groupWindowRecordsForDisplay(records, {
-    keyPrefix: groupKey,
-  });
+  // Paginate equivalent windows, not whole dates. A popular deadline may
+  // include hundreds of courses. Existing sorting breaks ties within a date.
+  const groups = byDeadline
+    ? groupEquivalentWindows(records).sort((a, b) =>
+        a.records[0].closesAt.localeCompare(b.records[0].closesAt),
+      )
+    : groupWindowRecordsForDisplay(records, { keyPrefix: groupKey });
   const { items, start, end, total, page, totalPages } = paginate(
     groupKey,
-    universityGroups,
+    groups,
   );
-  items.forEach((universityGroup) => {
-    const start = tbody.children.length;
-    appendUniversityRows(tbody, universityGroup, status);
-    tbody.children[start].dataset.universityId = universityGroup.universityId;
+  let lastDeadline;
+  items.forEach((group) => {
+    const { closesAt, universityId } = group.records[0];
+    if (byDeadline && lastDeadline !== closesAt) {
+      appendDeadlineDivider(tbody, closesAt, formatDate(closesAt));
+      lastDeadline = closesAt;
+    }
+    const rowStart = tbody.children.length;
+    if (byDeadline) appendWindowGroupRows(tbody, group, status);
+    else appendUniversityRows(tbody, group, status);
+    tbody.children[rowStart].dataset.universityId = universityId;
   });
   section.appendChild(
     createPagination(groupKey, { start, end, total, page, totalPages }),
@@ -1826,13 +1860,7 @@ function createSchoolWithoutWindowsRow(university) {
     ),
   );
   row.append(
-    makeCell(
-      t("rank"),
-      makeElement("span", {
-        className: "rank-cell",
-        text: formatRank(university.rankDisplay),
-      }),
-    ),
+    makeRankCell(university.rankDisplay),
     makeCell(t("university"), school),
     makeCell(t("programme"), programmeInfo),
     makeCell(t("applicantGroup"), makeElement("span", { text: "—" })),
@@ -2124,13 +2152,7 @@ function appendReviewRows(
       }),
     );
     row.append(
-      makeCell(
-        t("rank"),
-        makeElement("span", {
-          className: "rank-cell",
-          text: formatRank(university.rankDisplay),
-        }),
-      ),
+      makeRankCell(university.rankDisplay),
       makeCell(t("university"), makeSchoolDisplay(record, state.language)),
       makeCell(
         t("programme"),
@@ -2186,9 +2208,12 @@ function createAllSchoolsGroup(
   pendingReviewRecords,
   historicalRecords,
 ) {
+  const byDeadline = state.boardMode === "deadline";
   const { section, tbody } = createTableSection(
     "all",
-    statusLabels().all,
+    byDeadline
+      ? { title: t("otherDatesTitle"), description: t("otherDatesDescription") }
+      : statusLabels().all,
     `${universities.length} ${t("schools")}`,
     applicationColumns(),
   );
@@ -2209,7 +2234,7 @@ function createAllSchoolsGroup(
     const group = groups.get(university.id);
     const start = tbody.children.length;
     if (group) {
-      appendUniversityRows(tbody, group, "all");
+      if (!byDeadline) appendUniversityRows(tbody, group, "all");
       const deadlineProgrammeIds = new Set(
         state.reviewedDeadlines
           .filter((deadline) => deadline.universityId === university.id)
@@ -2294,7 +2319,6 @@ function createUniversityGroup(universities, status = "unknown") {
   items.forEach((university) => {
     const [statusLabel, statusClass] = directoryStatus(university);
     const [monitorLabel, monitorClass] = monitorStatus(university);
-    const rankLabel = formatRank(university.rankDisplay);
     const directUrl = university.admissionsUrl;
     const directLabel = t("applicationEntry");
     const row = document.createElement("tr");
@@ -2324,10 +2348,7 @@ function createUniversityGroup(universities, status = "unknown") {
     const [mastersPrimary, mastersSecondary] =
       mastersAvailabilityDescription(university);
     row.append(
-      makeCell(
-        t("rank"),
-        makeElement("span", { className: "rank-cell", text: rankLabel }),
-      ),
+      makeRankCell(university.rankDisplay),
       makeCell(t("universityEntry"), school),
       makeCell(
         t("mastersScope"),
@@ -2448,20 +2469,16 @@ function render() {
   const emptyState = document.getElementById("empty-state");
   document.body.dataset.viewStatus = state.status;
   container.replaceChildren();
-  if (state.status === "all" && baseUniversities.length) {
-    container.appendChild(
-      createAllSchoolsGroup(
-        baseUniversities,
-        records,
-        pendingReviewRecords,
-        historicalRecords,
-      ),
-    );
-  }
-
+  const allByDeadline =
+    state.status === "all" && state.boardMode === "deadline";
   ["open", "upcoming", "future", "closed"].forEach((status) => {
-    if (state.status === "all") return;
-    if (!hasActiveSearch() && !state.favoritesOnly && state.status !== status)
+    if (state.status === "all" && !allByDeadline) return;
+    if (
+      !allByDeadline &&
+      !hasActiveSearch() &&
+      !state.favoritesOnly &&
+      state.status !== status
+    )
       return;
     const groupRecords = records
       .filter((record) => getStatus(record) === status)
@@ -2470,8 +2487,29 @@ function render() {
       container.appendChild(createGroup(status, records, kind));
     });
   });
+  if (state.status === "all" && baseUniversities.length) {
+    // Keep catalogue-only schools and reviewed deadline-only facts accessible
+    // after the dated sections without repeating complete windows.
+    let schools = baseUniversities;
+    if (allByDeadline) {
+      const dated = new Set(records.map((record) => record.universityId));
+      const partial = new Set(
+        state.reviewedDeadlines.map((record) => record.universityId),
+      );
+      schools = schools.filter(({ id }) => !dated.has(id) || partial.has(id));
+    }
+    if (schools.length)
+      container.appendChild(
+        createAllSchoolsGroup(
+          schools,
+          records,
+          allByDeadline ? [] : pendingReviewRecords,
+          allByDeadline ? [] : historicalRecords,
+        ),
+      );
+  }
   if (
-    state.status !== "all" &&
+    (state.status !== "all" || allByDeadline) &&
     showPendingReview &&
     pendingReviewRecords.length
   ) {
@@ -2498,8 +2536,8 @@ function render() {
     container.appendChild(section);
   }
   if (
-    state.status !== "all" &&
-    (hasActiveSearch() || state.favoritesOnly) &&
+    (state.status !== "all" || allByDeadline) &&
+    (hasActiveSearch() || state.favoritesOnly || allByDeadline) &&
     historicalRecords.length
   ) {
     const key = "history-results";
@@ -2573,6 +2611,13 @@ function render() {
     container.appendChild(createUniversityGroup([...directoryUniversities]));
   }
 
+  const noFavorites = state.favoritesOnly && !state.favorites.size;
+  emptyState.querySelector("strong").textContent = t(
+    noFavorites ? "noFavoritesTitle" : "emptyTitle",
+  );
+  emptyState.querySelector("span").textContent = t(
+    noFavorites ? "noFavoritesText" : "emptyText",
+  );
   emptyState.hidden =
     !activeNonStatusFilter() ||
     records.length > 0 ||
@@ -2621,6 +2666,7 @@ function syncUrl() {
   if (state.country !== "all") params.set("country", state.country);
   if (state.intake !== "all") params.set("intake", state.intake);
   if (state.status !== "open") params.set("status", state.status);
+  if (state.boardMode === "deadline") params.set("group", "deadline");
   if (state.sort !== "rank") params.set("sort", state.sort);
   if (state.rankLimit !== "200") params.set("rank", state.rankLimit);
   if (state.applicantCategory !== "all")
@@ -2659,6 +2705,7 @@ function loadUrlState() {
     ? params.get("dates")
     : "official";
   state.status = params.get("status") || "open";
+  state.boardMode = params.get("group") === "deadline" ? "deadline" : "school";
   state.sort = ["rank", "opens", "deadline"].includes(params.get("sort"))
     ? params.get("sort")
     : "rank";
@@ -2947,29 +2994,15 @@ function setMobileNavActive(name) {
 }
 
 function updateMobileFilterToggle() {
-  const toolbar = document.querySelector(".quick-filter-panel .toolbar");
-  const button = document.getElementById("mobile-filter-toggle");
-  const label = document.getElementById("mobile-filter-toggle-label");
-  if (!toolbar || !button || !label) return;
-  const expanded = toolbar.classList.contains("mobile-filters-open");
   const hasAdvancedFilters =
     state.applicantCategory !== "all" ||
     state.deadlineRange !== "all" ||
     state.dateType !== "official" ||
     state.rankLimit !== "200" ||
     state.favoritesOnly;
-  button.setAttribute("aria-expanded", String(expanded));
-  button.classList.toggle("active", expanded || hasAdvancedFilters);
-  label.textContent = t(expanded ? "hideFilters" : "showFilters");
-  const applyButton = document.getElementById("mobile-filter-apply");
   const resultCount =
     document.getElementById("results-school-count")?.dataset.count || "0";
-  if (applyButton) {
-    applyButton.textContent = t("showUniversities").replace(
-      "{count}",
-      resultCount,
-    );
-  }
+  updateBoardControls(t, resultCount, hasAdvancedFilters);
 }
 
 async function showSavedApplications() {
@@ -3012,6 +3045,15 @@ async function activateStatus(status, focusStatus = "") {
 }
 
 function bindEvents() {
+  document.querySelectorAll("[data-board-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (state.boardMode === button.dataset.boardMode) return;
+      state.boardMode = button.dataset.boardMode;
+      resetPages();
+      syncUrl();
+      render();
+    });
+  });
   document
     .getElementById("language-toggle")
     .addEventListener("click", async () => {
@@ -3027,46 +3069,21 @@ function bindEvents() {
     .addEventListener("click", () => {
       document.getElementById("theme-toggle").click();
     });
-  document
-    .getElementById("mobile-filter-toggle")
-    .addEventListener("click", () => {
-      document
-        .querySelector(".quick-filter-panel .toolbar")
-        .classList.toggle("mobile-filters-open");
-      updateMobileFilterToggle();
-    });
-  document
-    .getElementById("mobile-filter-apply")
-    .addEventListener("click", () => {
-      document
-        .querySelector(".quick-filter-panel .toolbar")
-        .classList.remove("mobile-filters-open");
-      updateMobileFilterToggle();
-      document
-        .getElementById("application-groups")
-        .scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  document
-    .getElementById("hero-search-form")
-    .addEventListener("submit", async (event) => {
-      event.preventDefault();
-      beginViewRequest();
-      state.selectedUniversityId = "";
-      state.search = document.getElementById("hero-search-input").value.trim();
-      document.getElementById("search-input").value = state.search;
-      resetPages();
-      syncUrl();
+  bindBoardControls(t, async () => {
+    beginViewRequest();
+    state.selectedUniversityId = "";
+    state.search = document.getElementById("hero-search-input").value.trim();
+    document.getElementById("hero-search-input").value = state.search;
+    resetPages();
+    syncUrl();
+    render();
+    if (state.search && !state.closedLoaded) {
+      if (!(await loadForInteraction(ensureClosedRecords()))) return false;
       render();
-      if (state.search && !state.closedLoaded) {
-        if (!(await loadForInteraction(ensureClosedRecords()))) return;
-        render();
-      }
-      document
-        .getElementById("application-board")
-        .scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    }
+  });
   document
-    .getElementById("search-input")
+    .getElementById("hero-search-input")
     .addEventListener("input", async (event) => {
       beginViewRequest();
       state.selectedUniversityId = "";
@@ -3126,6 +3143,14 @@ function bindEvents() {
       resetPages();
       syncUrl();
       render();
+    });
+  document
+    .getElementById("mobile-status")
+    .addEventListener("change", async (event) => {
+      const status = event.target.value;
+      if (status === "saved") await showSavedApplications();
+      else await activateStatus(status);
+      updateStatusTabs();
     });
   document.querySelectorAll(".status-tab").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -3263,7 +3288,7 @@ function bindEvents() {
         state.selectedUniversityId = "";
         state.favoritesOnly = false;
         state.status = "open";
-        document.getElementById("search-input").value = "";
+        document.getElementById("hero-search-input").value = "";
         updateStatusTabs();
         resetPages();
         syncUrl();
@@ -3370,7 +3395,6 @@ async function init() {
     ) {
       state.intake = "all";
     }
-    document.getElementById("search-input").value = state.search;
     document.getElementById("hero-search-input").value = state.search;
     document.getElementById("intake-filter").value = state.intake;
     document.getElementById("applicant-filter").value = state.applicantCategory;

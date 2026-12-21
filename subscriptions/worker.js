@@ -1093,13 +1093,48 @@ async function unsubscribe(env, url) {
     ).bind(emailHash, new Date().toISOString()).run();
   }
   return new Response(
-    `<!doctype html><meta charset="utf-8"><title>GradWindow</title>
-     <main style="max-width:640px;margin:80px auto;font:16px/1.7 system-ui;padding:20px">
-     <h1>Unsubscribed / 已退订</h1>
-     <p>You will no longer receive GradWindow alerts.</p>
-     <p>你将不再收到 GradWindow 邮件提醒。</p>
-     <p><a href="${escapeHtml(env.PUBLIC_SITE_URL)}">Return to GradWindow</a></p>
-     </main>`,
+    `<!doctype html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="referrer" content="no-referrer">
+      <meta name="robots" content="noindex">
+      <title>Unsubscribed / 已退订 · GradWindow</title>
+      <style>
+        :root { color-scheme: light dark; --paper: #faf9f5; --ink: #222628; --accent: #304e71; --line: #d5d8d7; }
+        @media (prefers-color-scheme: dark) {
+          :root { --paper: #121828; --ink: #f4f1e9; --accent: #a9bffd; --line: #394255; }
+        }
+        body { margin: auto; max-width: 40rem; background: var(--paper); color: var(--ink);
+          padding: 1rem; font: 400 .875rem/1.57 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; overflow-wrap: anywhere; }
+        header { display: flex; align-items: center; gap: 9px; padding-bottom: 1rem; border-bottom: 1px solid var(--line);
+          font: 600 min(1.5rem, 9vw)/1.2 Georgia, serif; }
+        svg { width: 26px; height: 30px; flex: none; color: var(--accent); }
+        h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.3334; margin: 2rem 0 1rem; }
+        p { margin: .5rem 0; }
+        a { display: inline-block; padding-block: .75rem; color: var(--accent); text-underline-offset: 3px; }
+      </style>
+    </head>
+    <body>
+      <header>
+        <svg viewBox="0 0 36 38" fill="currentColor" aria-hidden="true">
+          <path d="M2 36V17a16 16 0 0 1 32 0v19H2Z"/>
+          <path d="M6 31V17a12 12 0 0 1 24 0v14Z" fill="var(--paper)"/>
+          <circle cx="24" cy="16" r="4.5"/>
+          <path d="M5 31v-6l11-8v14h4v-6l11-5v11Z"/>
+          <path d="M18 4v29" stroke="currentColor" stroke-width="3"/>
+        </svg>
+        GradWindow
+      </header>
+      <main>
+        <h1>Unsubscribed / <span lang="zh-CN">已退订</span></h1>
+        <p>You will no longer receive GradWindow alerts.</p>
+        <p lang="zh-CN">你将不再收到 GradWindow 邮件提醒。</p>
+        <a href="${escapeHtml(env.PUBLIC_SITE_URL)}">Return to GradWindow / <span lang="zh-CN">返回看板</span></a>
+      </main>
+    </body>
+    </html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8" } },
   );
 }

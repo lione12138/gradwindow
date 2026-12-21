@@ -81,6 +81,7 @@ PUBLIC_FILES = (
     "og-image-undergraduate.png",
     "og-image-business-schools.png",
     "favicon.svg",
+    "campus.svg",
     "cat-avatar.svg",
 )
 LEGACY_SITE_URL = "https://lione12138.github.io/qs-master-applications"
@@ -176,6 +177,10 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
 
     for filename in PUBLIC_FILES:
         shutil.copy2(WEB_DIR / filename, output_dir / filename)
+    # Keep page rules separate in source, but ship one versioned stylesheet.
+    with (output_dir / "styles.css").open("a", encoding="utf-8") as stylesheet:
+        for module in sorted((WEB_DIR / "styles").glob("*.css")):
+            stylesheet.write("\n" + module.read_text(encoding="utf-8"))
     for page_name in (
         "index.html",
         "undergraduate.html",
@@ -260,10 +265,14 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
     (output_dir / "sources.html").write_text(
         render_sources_page(public_site_url), encoding="utf-8"
     )
+    # Version the shared stylesheet as nested pages are written, avoiding a
+    # second read and rewrite of every university and date listing.
+    asset_version = version_public_assets(output_dir)
     generated_urls = generate_index_pages(
         output_dir,
         public_site_url,
         build_date,
+        asset_version=asset_version,
         quarantined_record_ids=seo_excluded_record_ids(published_audit),
     )
     data_lastmod = public_data_lastmod()
@@ -285,7 +294,6 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         f"User-agent: *\nAllow: /\nSitemap: {public_site_url}/sitemap.xml\n",
         encoding="utf-8",
     )
-    version_public_assets(output_dir)
     return output_dir / "index.html"
 
 
@@ -729,6 +737,7 @@ def generate_index_pages(
     public_site_url: str,
     today: date | None = None,
     *,
+    asset_version: str | None = None,
     quarantined_record_ids: set[str] | None = None,
 ) -> list[tuple[str, str | None]]:
     today = today or date.today()
@@ -894,6 +903,7 @@ def generate_index_pages(
                     (university["school"], canonical),
                 ],
                 indexable=indexable,
+                asset_version=asset_version,
                 date_modified=latest_date(
                     records_lastmod(all_records), monitor_item.get("checkedAt")
                 ),
@@ -922,7 +932,7 @@ def generate_index_pages(
         canonical = f"{public_site_url}/country/{country_slug}/"
         body = (
             '<p class="back"><a href="../../">Back to tracker</a></p>'
-            f"<p>{len(items)} QS Top 200 universities.</p><ul>{rows}</ul>"
+            f'<p>{len(items)} QS Top 200 universities.</p><ul class="country-schools">{rows}</ul>'
         )
         (country_dir / "index.html").write_text(
             render_static_page(
@@ -938,6 +948,7 @@ def generate_index_pages(
                     ("GradWindow", f"{public_site_url}/"),
                     (country, canonical),
                 ],
+                asset_version=asset_version,
             ),
             encoding="utf-8",
         )
@@ -973,7 +984,8 @@ def generate_index_pages(
         )
         canonical = f"{public_site_url}/deadline/{month}/"
         body = (
-            f'<p class="back"><a href="../../">Back to tracker</a></p><ul>{rows}</ul>'
+            '<p class="back"><a href="../../">Back to tracker</a></p>'
+            f'<ul class="month-deadlines">{rows}</ul>'
         )
         (month_dir / "index.html").write_text(
             render_static_page(
@@ -989,6 +1001,7 @@ def generate_index_pages(
                     ("GradWindow", f"{public_site_url}/"),
                     (f"Deadlines in {month}", canonical),
                 ],
+                asset_version=asset_version,
             ),
             encoding="utf-8",
         )
@@ -1033,6 +1046,7 @@ def generate_index_pages(
                     ("GradWindow", f"{public_site_url}/"),
                     (f"Applications opening in {label}", canonical),
                 ],
+                asset_version=asset_version,
                 date_modified=records_lastmod([item for item, _ in items]),
             ),
             encoding="utf-8",
@@ -1062,6 +1076,7 @@ def generate_index_pages(
                     ("GradWindow", f"{public_site_url}/"),
                     (f"{label} intake", canonical),
                 ],
+                asset_version=asset_version,
                 date_modified=records_lastmod([item for item, _ in items]),
             ),
             encoding="utf-8",
@@ -1472,8 +1487,11 @@ def render_static_page(
     *,
     indexable: bool = True,
     date_modified: str | None = None,
+    asset_root: str = "../../",
+    asset_version: str | None = None,
 ) -> str:
     escaped_title = html.escape(title)
+    cache_key = f"?v={asset_version}" if asset_version else ""
     escaped_description = html.escape(description, quote=True)
     escaped_canonical = html.escape(canonical, quote=True)
     public_site_url = canonical.split("/", 3)[:3]
@@ -1511,7 +1529,9 @@ def render_static_page(
         ensure_ascii=False,
     ).replace("</", "<\\/")
     breadcrumb_links = '<span aria-hidden="true">/</span>'.join(
-        f'<a href="{html.escape(url, quote=True)}">{html.escape(name)}</a>'
+        f'<span aria-current="page">{html.escape(name)}</span>'
+        if url == canonical
+        else f'<a href="{html.escape(url, quote=True)}">{html.escape(name)}</a>'
         for name, url in breadcrumbs
     )
     return f"""<!doctype html>
@@ -1523,7 +1543,8 @@ def render_static_page(
   <meta name="description" content="{escaped_description}">
   <meta name="robots" content="{"index, follow, max-image-preview:large" if indexable else "noindex, follow"}">
   <link rel="canonical" href="{escaped_canonical}">
-  <link rel="icon" href="{public_site_url}/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{asset_root}favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{asset_root}styles.css{cache_key}">
   <meta property="og:title" content="{escaped_title} · GradWindow">
   <meta property="og:description" content="{escaped_description}">
   <meta property="og:type" content="website">
@@ -1538,52 +1559,34 @@ def render_static_page(
   <meta name="twitter:description" content="{escaped_description}">
   <meta name="twitter:image" content="{social_image}">
   <script type="application/ld+json">{structured_data}</script>
-  <style>
-    body {{ margin: 0; background: #f7f5ef; color: #17231d; font: 16px/1.65 system-ui, sans-serif; }}
-    .static-header {{ display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 16px max(16px, calc((100% - 820px) / 2)); border-bottom: 1px solid #d9ddd7; background: #fffef9; }}
-    .brand {{ display: inline-flex; gap: 10px; align-items: center; color: #17231d; font-weight: 750; text-decoration: none; }}
-    .brand-mark {{ display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #1e6548; color: white; }}
-    .header-links {{ display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }}
-    main {{ width: min(820px, calc(100% - 32px)); margin: 32px auto 48px; }}
-    h1 {{ line-height: 1.2; }}
-    h2 {{ margin-top: 36px; }}
-    li {{ margin: 12px 0; }}
-    a {{ color: #1e6548; }}
-    small {{ color: #68736d; }}
-    .back {{ margin-bottom: 28px; }}
-    .record-summary, .trust-note {{ padding: 18px 22px; border: 1px solid #d9ddd7; border-radius: 12px; background: #fffef9; }}
-    .record-summary h2 {{ margin-top: 0; }}
-    .product-actions {{ margin: 28px 0; padding: 22px; border-radius: 16px; background: #173f31; color: #f8fbf8; box-shadow: 0 14px 34px rgba(23, 63, 49, .16); }}
-    .product-actions-kicker {{ margin: 0 0 10px; color: #bbd9cb; font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }}
-    .primary-action {{ display: inline-block; color: white; font-size: 20px; font-weight: 750; text-underline-offset: 4px; }}
-    .secondary-actions {{ display: flex; gap: 10px 18px; flex-wrap: wrap; margin-top: 16px; }}
-    .secondary-actions a {{ color: #dff2e8; }}
-    .intake-links {{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }}
-    .landing-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }}
-    .landing-card {{ padding: 18px 20px; border: 1px solid #d9ddd7; border-radius: 12px; background: #fffef9; }}
-    .landing-card h2 {{ margin-top: 0; font-size: 19px; }}
-    .landing-card p {{ margin: 8px 0; }}
-    .breadcrumbs {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; color: #68736d; font-size: 14px; }}
-    .site-links {{ display: flex; gap: 18px; flex-wrap: wrap; padding-top: 28px; margin-top: 42px; border-top: 1px solid #d9ddd7; font-size: 14px; }}
-    @media (max-width: 680px) {{ .static-header {{ align-items: flex-start; flex-direction: column; }} .landing-grid {{ grid-template-columns: 1fr; }} }}
-  </style>
+  <script>
+    try {{
+      const theme = localStorage.getItem("gradwindow:theme");
+      if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches)) {{
+        document.documentElement.dataset.theme = "dark";
+      }}
+    }} catch {{}}
+  </script>
 </head>
-<body><header class="static-header">
-  <a class="brand" href="{public_site_url}/"><span class="brand-mark" aria-hidden="true">G</span><span>GradWindow</span></a>
+<body><div class="page-shell static-page">
+<header class="static-header">
+  <a class="brand" href="{asset_root}" aria-label="GradWindow home">
+    <span class="brand-mark" aria-hidden="true"></span><span>GradWindow</span>
+  </a>
   <nav class="header-links" aria-label="Main navigation">
-    <a href="{public_site_url}/#application-board">Tracker</a>
-    <a href="{public_site_url}/calendar.html">Calendar</a>
-    <a href="{public_site_url}/#subscribe">Alerts</a>
+    <a href="{asset_root}#application-board">Tracker</a>
+    <a href="{asset_root}calendar.html">Calendar</a>
+    <a href="{asset_root}#subscribe">Alerts</a>
   </nav>
 </header><main>
   <nav class="breadcrumbs" aria-label="Breadcrumb">{breadcrumb_links}</nav>
   <h1>{escaped_title}</h1>{body}
   <nav class="site-links" aria-label="GradWindow pages">
-    <a href="{public_site_url}/">Application tracker</a>
-    <a href="{public_site_url}/calendar.html">Application calendar</a>
-    <a href="{public_site_url}/sources.html">Sources and coverage</a>
+    <a href="{asset_root}">Application tracker</a>
+    <a href="{asset_root}calendar.html">Application calendar</a>
+    <a href="{asset_root}sources.html">Sources and coverage</a>
   </nav>
-</main>{CLOUDFLARE_ANALYTICS}</body>
+</main></div>{CLOUDFLARE_ANALYTICS}</body>
 </html>
 """
 
@@ -1673,132 +1676,54 @@ def render_sources_page(public_site_url: str) -> str:
         )
         rows.append(
             "<tr>"
-            f"<td>{html.escape(university.get('rankDisplay') or '—')}</td>"
+            f'<td data-label="QS">{html.escape(university.get("rankDisplay") or "—")}</td>'
             f'<td><a href="university/{university["id"]}/">'
             f"{html.escape(university['school'])}</a>"
             f'<br><a class="official-link" href="{html.escape(university["homepageUrl"], quote=True)}">'
             "Official university website</a></td>"
-            f"<td>{html.escape(university['country'])}</td>"
-            f"<td>{html.escape(university['admissionsDiscovery'])}</td>"
-            f"<td>{admissions}</td>"
-            f"<td>{html.escape(monitor_item.get('status', 'not-checked'))}</td>"
+            f'<td data-label="Country/region">{html.escape(university["country"])}</td>'
+            f'<td data-label="Entry status">{html.escape(university["admissionsDiscovery"])}</td>'
+            f'<td data-label="Application page">{admissions}</td>'
+            f'<td data-label="Monitoring">{html.escape(monitor_item.get("status", "not-checked"))}</td>'
             "</tr>"
         )
-    title = "Sources and coverage · GradWindow"
+    title = "Sources and coverage"
     description = (
         "Review GradWindow's official university sources, graduate application "
         "entry discovery status, and latest monitoring results across supported rankings."
     )
     canonical = f"{public_site_url}/sources.html"
-    structured_data = json.dumps(
-        [
-            {
-                "@context": "https://schema.org",
-                "@type": "CollectionPage",
-                "name": "Sources and coverage",
-                "description": description,
-                "url": canonical,
-                "isPartOf": {
-                    "@type": "WebSite",
-                    "name": "GradWindow",
-                    "url": f"{public_site_url}/",
-                },
-            },
-            {
-                "@context": "https://schema.org",
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                    {
-                        "@type": "ListItem",
-                        "position": 1,
-                        "name": "GradWindow",
-                        "item": f"{public_site_url}/",
-                    },
-                    {
-                        "@type": "ListItem",
-                        "position": 2,
-                        "name": "Sources and coverage",
-                        "item": canonical,
-                    },
-                ],
-            },
-        ],
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}</title>
-  <meta name="description" content="{html.escape(description, quote=True)}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="{canonical}">
-  <link rel="icon" href="{public_site_url}/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="{title}">
-  <meta property="og:description" content="{html.escape(description, quote=True)}">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="GradWindow">
-  <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{public_site_url}/og-image-multiranking.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{title}">
-  <meta name="twitter:description" content="{html.escape(description, quote=True)}">
-  <meta name="twitter:image" content="{public_site_url}/og-image-multiranking.png">
-  <script type="application/ld+json">{structured_data}</script>
-  <style>
-    body {{ margin: 0; background: #f7f5ef; color: #17231d; font: 14px/1.6 system-ui, sans-serif; }}
-    main {{ width: min(1180px, calc(100% - 32px)); margin: 48px auto; }}
-    a {{ color: #1e6548; }}
-    .breadcrumbs {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; color: #68736d; font-size: 14px; }}
-    h1 {{ margin-bottom: 8px; }}
-    h2 {{ margin-top: 36px; }}
-    p {{ color: #68736d; }}
-    .browse-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }}
-    .browse-list {{ columns: 2; padding-left: 20px; }}
-    .browse-list li {{ break-inside: avoid; margin: 6px 0; }}
-    .official-link {{ color: #68736d; font-size: 12px; }}
-    .table-wrap {{ overflow-x: auto; border: 1px solid #d9ddd7; border-radius: 10px; background: #fffef9; }}
-    table {{ width: 100%; min-width: 900px; border-collapse: collapse; }}
-    th, td {{ padding: 11px 14px; border-bottom: 1px solid #e7e9e5; text-align: left; }}
-    th {{ background: #f1f4ef; font-size: 11px; text-transform: uppercase; color: #68736d; }}
-    @media (max-width: 760px) {{ .browse-grid {{ grid-template-columns: 1fr; }} .browse-list {{ columns: 1; }} }}
-  </style>
-</head>
-<body>
-  <main>
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="./">GradWindow</a><span aria-hidden="true">/</span><span>Sources and coverage</span>
-    </nav>
-    <h1>Sources and coverage</h1>
+    body = f"""
     <p>Public list of {len(universities)} monitored universities, official websites, admissions-entry discovery status, and latest monitoring result.</p>
     <section class="browse-grid" aria-label="Browse application deadline pages">
-      <div>
-        <h2>Browse by country or region</h2>
+      <details>
+        <summary><h2>Browse by country or region</h2></summary>
         <ul class="browse-list">{country_links}</ul>
-      </div>
-      <div>
-        <h2>Browse by deadline month</h2>
+      </details>
+      <details>
+        <summary><h2>Browse by deadline month</h2></summary>
         <ul class="browse-list">{deadline_links}</ul>
-      </div>
-      <div>
-        <h2>Browse by opening month</h2>
+      </details>
+      <details>
+        <summary><h2>Browse by opening month</h2></summary>
         <ul class="browse-list">{opening_links}</ul>
-      </div>
-      <div>
-        <h2>Browse by intake</h2>
+      </details>
+      <details>
+        <summary><h2>Browse by intake</h2></summary>
         <ul class="browse-list">{intake_links}</ul>
-      </div>
+      </details>
     </section>
-    <h2>University directory and official sources</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>QS</th><th>University</th><th>Country/region</th><th>Entry status</th><th>Application page</th><th>Monitoring</th></tr></thead>
-        <tbody>{"".join(rows)}</tbody>
-      </table>
-    </div>
-  </main>
-  {CLOUDFLARE_ANALYTICS}
-</body>
-</html>
+    <h2 id="directory-heading">University directory and official sources</h2>
+    <table class="source-directory" aria-labelledby="directory-heading">
+      <thead><tr><th scope="col">QS</th><th scope="col">University</th><th scope="col">Country/region</th><th scope="col">Entry status</th><th scope="col">Application page</th><th scope="col">Monitoring</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody>
+    </table>
 """
+    return render_static_page(
+        title,
+        description,
+        body,
+        canonical,
+        [("GradWindow", f"{public_site_url}/"), (title, canonical)],
+        asset_root="./",
+    )

@@ -1,0 +1,163 @@
+/* Feedback, voting and the private report use the same form geometry. */
+.page-shell :is(.contact-page, .roadmap-page, .admin-page, .legal-content) {
+  max-width: none;
+  width: min(100% - var(--gutter) * 2, 65rem);
+  margin: 0 auto;
+  padding: 32px 0 72px;
+  overflow-wrap: anywhere;
+}
+.page-shell :is(.contact-page, .roadmap-page, .admin-page, .legal-content) :is(h1, h2, h3, p) { margin: 0; }
+.page-shell :is(.contact-page, .roadmap-page) .section-kicker { display: none; }
+.page-shell :is(.contact-form, .roadmap-submit-section, .roadmap-card, .community-section,
+  .admin-stat-card, .admin-auth-card, .admin-table-card) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  overflow: visible;
+}
+.page-shell :is(.contact-form, .roadmap-form) { width: 100%; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.page-shell :is(.contact-form, .roadmap-form, .admin-auth-card) label {
+  min-width: 0;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.page-shell :is(.contact-form, .roadmap-form, .admin-auth-card) :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--control-edge);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--type-lead);
+  line-height: 1.5;
+}
+.page-shell :is(.contact-page, .roadmap-page, .admin-page) .primary-button {
+  min-height: 44px;
+  justify-self: start;
+  background: var(--accent);
+  color: var(--paper);
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  white-space: normal;
+}
+.page-shell :is(.contact-page, .roadmap-page, .admin-page) .primary-button:hover { background: var(--accent-strong); }
+.page-shell :is(.contact-page, .roadmap-submit-section) {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 84px);
+}
+.page-shell :is(.contact-copy, .roadmap-heading, .roadmap-submit-section > div, .admin-heading) p { margin-top: 8px; }
+.page-shell .contact-copy .contact-email { margin-top: 20px; }
+.contact-email a { color: var(--accent); text-underline-offset: 3px; }
+.page-shell .contact-form .school-meta { display: block; }
+
+/* One row per idea, with aligned status, vote count and action. */
+.roadmap-page .roadmap-heading { margin: 0; align-items: start; gap: 8px 20px; }
+.roadmap-page .roadmap-heading p { max-width: 68ch; }
+.roadmap-page .roadmap-back { padding: 4px 0; }
+.page-shell .roadmap-page .roadmap-notice { margin: 12px 0 0; min-height: 0; color: var(--accent); }
+.roadmap-page .roadmap-notice:empty, .roadmap-page #roadmap-turnstile:empty { display: none; }
+.roadmap-page .roadmap-section-heading { margin: 32px 0 12px; gap: 4px 20px; }
+.roadmap-page .roadmap-section-heading p { max-width: none; }
+.roadmap-page .roadmap-grid { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+.roadmap-page .roadmap-card {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 10rem 5rem 5rem;
+  grid-template-areas: "copy progress votes action";
+  gap: 12px 24px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+  min-height: 0;
+}
+.roadmap-page .roadmap-card-top { display: contents; }
+.roadmap-page .roadmap-card-top > div { grid-area: copy; }
+.page-shell .roadmap-card h3, .page-shell .community-toggle strong, .page-shell .admin-stat-card strong {
+  font-size: var(--type-lead);
+  line-height: 1.5;
+  max-width: none;
+  margin: 0;
+}
+.page-shell .roadmap-card .roadmap-description { margin-top: 4px; max-width: 68ch; }
+.roadmap-page .vote-button { grid-area: action; min-height: 40px; padding: 6px; border: 1px solid var(--control-edge); border-radius: 6px; }
+.roadmap-page .vote-button:hover:not(:disabled) { color: var(--paper); background: var(--accent); }
+.roadmap-page .vote-button:disabled { opacity: 1; color: var(--muted); border-color: var(--line); }
+.roadmap-page .roadmap-card-footer { grid-area: votes; justify-content: end; gap: 4px; margin: 0; }
+.roadmap-page .vote-count { margin: 0; }
+.roadmap-page .roadmap-progress { grid-area: progress; margin: 0; padding: 0; }
+.roadmap-page .roadmap-progress-meta { gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+.roadmap-page .roadmap-progress-track { height: 3px; background: var(--line); }
+.roadmap-page .roadmap-submit-section, .roadmap-page .community-section { border-top: 1px solid var(--line); margin: 12px 0 0; padding: 24px 0; }
+.roadmap-page .community-toggle { padding: 0; gap: 12px; min-height: 40px; flex-wrap: wrap; }
+.roadmap-page .community-toggle-label { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
+.roadmap-page .community-section .roadmap-card { grid-template-columns: minmax(0, 1fr) 5rem 5rem; grid-template-areas: "copy votes action"; }
+
+/* The report's summary and full table share a single reading surface. */
+.admin-page .admin-auth-card { margin-top: 24px; max-width: 40rem; }
+.page-shell .admin-auth-card p { margin-top: 8px; }
+.admin-page .admin-auth-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.admin-page .admin-summary-grid { padding: 20px 0; border-block: 1px solid var(--line); }
+.admin-page .admin-table-heading { padding: 0 0 12px; }
+.admin-page .admin-table :is(th, td) { padding: 12px 8px; }
+.admin-page .admin-table :first-child:is(th, td) { padding-left: 0; }
+.admin-page .admin-table :is(th, td):nth-child(3) { text-align: right; }
+.admin-page .admin-table td:first-child { font-weight: 600; }
+.admin-page .secondary-button { min-height: 40px; color: var(--accent); border: 1px solid var(--control-edge); border-radius: 6px; background: transparent; padding: 6px 14px; }
+
+/* Each paragraph is paired with its translation. Let narrow screens read them in sequence. */
+body.legal-page.page-shell { overflow: visible; }
+.legal-page .legal-content { display: grid; row-gap: 12px; }
+.legal-page .legal-content, .legal-content li { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 68px); }
+.legal-content :is(h1, h2, .legal-date, ul) { grid-column: 1 / -1; }
+.legal-content .legal-date { color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.legal-page .legal-content h2 { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 12px; }
+.legal-content ul { margin: 0; padding: 0; }
+.legal-content li { display: grid; row-gap: 8px; }
+.legal-content li + li { margin-top: 12px; }
+.legal-content li span { position: relative; padding-left: 16px; }
+.legal-content li span::before { content: ""; position: absolute; top: .62em; left: 0; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
+.site-header .support-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+.support-nav a { display: inline-flex; align-items: center; min-height: 36px; gap: .3em; text-decoration: none; color: var(--muted); }
+.support-nav a:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
+
+@media (max-width: 52rem) {
+  .page-shell :is(.contact-page, .roadmap-submit-section, .legal-content, .legal-content li) { grid-template-columns: minmax(0, 1fr); }
+  .page-shell :is(.contact-page, .roadmap-submit-section) { gap: 20px; }
+  .page-shell .contact-copy .contact-email { margin-top: 10px; }
+  .page-shell :is(.contact-page, .roadmap-page, .admin-page, .legal-content) { padding-block: 20px 48px; }
+  .roadmap-page .roadmap-card, .roadmap-page .community-section .roadmap-card {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "copy copy copy" "progress votes action";
+    gap: 12px;
+    padding-block: 16px;
+  }
+  .roadmap-page .vote-button { min-width: 64px; }
+  .roadmap-page .roadmap-progress { max-width: 12rem; }
+  .admin-page .admin-summary-grid { gap: 12px; grid-template-columns: 1fr; }
+  .admin-page .admin-stat-card { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .admin-page .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-page .admin-table, .admin-page .admin-table :is(tbody, tr) { display: block; }
+  .legal-content li span[lang]::before { display: none; }
+  .legal-content h2 span[lang] { display: inline-block; }
+  .admin-page .admin-table tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .admin-page .admin-table tr td { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 2px 0; gap: 4px 12px; border: 0; white-space: normal; }
+  .admin-page .admin-table td:not(:first-child)::before { content: attr(data-label); color: var(--muted); }
+}
+@media (max-width: 34rem) {
+  .admin-page .admin-auth-row { grid-template-columns: minmax(0, 1fr); }
+  :is(.legal-page, .site-shell:has(.admin-page)) .site-header { flex-wrap: wrap; gap: 4px 16px; }
+  .support-nav a[href="./"] { display: none; }
+  .roadmap-page .roadmap-back { padding-block: 0; }
+}
+@media (max-width: 22rem) {
+  .roadmap-page .roadmap-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy copy" "progress progress" "votes action"; }
+  .roadmap-page .roadmap-card-footer { justify-content: start; }
+}
