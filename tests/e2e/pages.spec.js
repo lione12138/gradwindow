@@ -37,6 +37,32 @@ test("the two degree boards share navigation and keep the active study level", a
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("tablets keep direct tracker, calendar and saved links above the mobile breakpoint", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1024 });
+  for (const path of [
+    "/",
+    "/undergraduate.html",
+    "/business-schools.html",
+    "/calendar.html",
+    "/contact.html",
+    "/roadmap.html",
+  ]) {
+    await page.goto(path);
+    const links = page.locator(".header-nav > a");
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) await expect(link).toBeVisible();
+    await expect(page.locator(".header-nav > .calendar-nav")).toHaveAttribute(
+      "href",
+      "./calendar.html",
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(820);
+  }
+});
+
 test("source directory opens a school page with the shared stylesheet", async ({
   page,
 }) => {

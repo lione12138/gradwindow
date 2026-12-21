@@ -56,11 +56,11 @@
 }
 @media (max-width: 980px) {
   .page-shell:not(.masters-page) .site-header .header-nav { display: flex; }
-  .page-shell:not(.masters-page) .header-nav > a { display: none; }
   .page-shell .header-actions { gap: 12px; }
   .page-shell .site-header .degree-nav { order: 3; flex-basis: 100%; }
 }
 @media (max-width: 720px) {
+  .page-shell:not(.masters-page) .header-nav > a { display: none; }
   .page-shell .site-header { row-gap: 0; column-gap: 8px; }
   .page-shell .site-header .degree-nav { column-gap: 12px; }
   .page-shell .site-header .degree-nav a { padding-block: 6px; }
