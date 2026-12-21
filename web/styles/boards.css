@@ -80,6 +80,34 @@
 .business-table .source-link { white-space: normal; }
 .business-table tr.university-group-parent { cursor: pointer; }
 .business-page .application-table.business-table:not(.university-table) { min-width: 0; }
+.undergraduate-guide {
+  padding: 14px 0 18px;
+  text-align: start;
+  color: var(--ink);
+  font: 400 var(--type-body)/1.57 var(--ui-font);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.undergraduate-guide h3 { margin: 0 0 8px; font: 600 var(--type-lead)/1.5 var(--ui-font); }
+.undergraduate-guide > div { display: grid; grid-template-columns: 13em 1fr; padding: 5px 0; align-items: baseline; }
+.undergraduate-guide a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.undergraduate-guide > div > a { width: fit-content; }
+.undergraduate-guide ul { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; padding: 0; margin: 0; }
+.undergraduate-guide li span { color: var(--muted); margin-inline-start: 6px; }
+.undergraduate-guide p { margin: 10px 0 0; color: var(--muted); }
+.undergraduate-guide p a { display: inline-block; }
+.undergraduate-page .application-table tr.undergraduate-guide-row > td:first-child {
+  padding: 0;
+  width: auto;
+  max-width: none;
+  text-align: start;
+}
+@media (max-width: 720px) {
+  .undergraduate-guide > div { grid-template-columns: 1fr; row-gap: 6px; }
+  .undergraduate-guide > div > a { color: var(--ink); font-weight: 600; }
+  .undergraduate-page .application-table tr.undergraduate-guide-row,
+  .undergraduate-page .application-table tr.undergraduate-guide-row > td:first-child { display: block; }
+}
 .undergraduate-table :is(th, td, time, .date-secondary) { overflow-wrap: anywhere; white-space: normal; }
 .undergraduate-table .application-action-summary { display: block; }
 .undergraduate-table th button { text-align: start; }

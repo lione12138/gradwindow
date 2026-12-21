@@ -39,7 +39,7 @@ from .predictions import (
     shift_intake_one_year,
 )
 from .reviewed_deadlines import load_reviewed_deadlines
-from .undergraduate import load_undergraduate_windows
+from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 APPLICATION_FIELDS = {
     "id",
@@ -442,6 +442,7 @@ def validate_data(
             errors.append(str(exc))
         try:
             summary["undergraduateWindows"] = len(load_undergraduate_windows())
+            load_undergraduate_guides()
         except ValueError as exc:
             errors.append(str(exc))
     return errors, summary

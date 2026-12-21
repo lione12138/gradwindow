@@ -1,6 +1,74 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+test("Polimi programme links and remaining-place rounds stay separate", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
+  await page.goto("/undergraduate.html?q=polimi");
+  const guide = page.locator(".undergraduate-guide");
+  const rows = page.locator(".undergraduate-window-row");
+  await expect(guide.locator("li a")).toHaveCount(9);
+  await expect(guide.locator("time, button")).toHaveCount(0);
+  await expect(page.locator("#undergraduate-count")).toContainText("3 windows");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("Remaining places");
+  await expect(rows.locator("time[datetime='2027-07-22']")).toBeVisible();
+  await expect(guide.getByText("Industrial Engineering")).toHaveAttribute(
+    "href",
+    /polimi\.it\/.*\/industrial-engineering$/,
+  );
+  await page.locator("#mobile-status").selectOption("open");
+  await expect(guide).toHaveCount(0);
+  await expect(page.locator("#undergraduate-empty")).toBeVisible();
+  await page.locator("#mobile-status").selectOption("all");
+  await page.locator("#language-toggle").click();
+  await page.locator("#undergraduate-search").fill("建筑设计");
+  await expect(guide.locator("li a")).toHaveCount(1);
+  await expect(guide.getByText("建筑设计")).toHaveAttribute(
+    "href",
+    /polimi\.it\/.*\/architectural-design$/,
+  );
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator("#undergraduate-count")).toContainText("0 个窗口");
+  await expect(page.locator("#undergraduate-empty")).toBeHidden();
+  await page.locator("#undergraduate-search").fill("米兰理工");
+  await page.locator('[data-board-mode="deadline"]').click();
+  await page.reload();
+  await expect(rows).toHaveCount(3);
+  await expect(page.locator(".deadline-divider")).toHaveCount(3);
+  await expect(guide).toHaveCount(1);
+  await expect(guide).toContainText("交互设计");
+  await expect(rows.first()).toContainText("余位补录");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
+
+test("Italian schools distinguish admission guides, remaining places and pre-selection", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/undergraduate.html");
+  await page.locator("#undergraduate-country").selectOption("Italy");
+  const parents = page.locator(".university-group-parent");
+  const polimi = parents.filter({ hasText: "Politecnico di Milano" });
+  await expect(polimi).toContainText("Remaining places only");
+  await polimi.locator("button").click();
+  await expect(page.locator(".undergraduate-guide-row li")).toHaveCount(9);
+  const sapienza = parents.filter({ hasText: "Sapienza" });
+  await expect(sapienza).toContainText("Pre-selection only");
+  await sapienza.locator("button").click();
+  await expect(
+    page
+      .locator(".undergraduate-window-row")
+      .filter({ hasText: "Pre-selection only" }),
+  ).toHaveCount(7);
+  await page.locator("#undergraduate-region").selectOption("Asia");
+  await expect(page.locator(".undergraduate-guide")).toHaveCount(0);
+});
+
 test("mobile visitors can switch to the undergraduate board and expand a school", async ({
   page,
 }) => {

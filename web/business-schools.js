@@ -2,6 +2,7 @@ import { makeElement, makeLink } from "./dom.js";
 import { translate } from "./i18n.js";
 import {
   bindBoardControls,
+  bindDirectorySearch,
   createTrackerTable,
   makeCell,
   makeSchoolGroupSummary,
@@ -292,11 +293,14 @@ for (const button of [expand, collapse]) {
   });
 }
 bindBoardControls(t);
-search.addEventListener("input", () => {
+function expandMatches() {
   expanded.clear();
   if (search.value.trim()) {
     for (const { school } of matchingGroups()) expanded.add(school.id);
   }
+}
+bindDirectorySearch(search, () => {
+  expandMatches();
   render();
 });
 region.addEventListener("change", render);
@@ -316,6 +320,7 @@ themeToggle.addEventListener("click", () => {
 applyTheme(
   localStorage.getItem("gradwindow:theme") === "dark" ? "dark" : "light",
 );
+expandMatches();
 applyLanguage();
 document.getElementById("business-filters").hidden = false;
 document.getElementById("hero-search-form").hidden = false;

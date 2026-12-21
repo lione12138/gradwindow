@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("visitors can find Paris-area undergraduate business programmes", async ({
   page,
@@ -44,26 +45,31 @@ test("visitors can find Paris-area undergraduate business programmes", async ({
 test("business school rows expand by keyboard and preserve their state across views", async ({
   page,
 }) => {
+  const directory = JSON.parse(
+    await readFile("data/business-schools.json", "utf8"),
+  );
+  const entries = directory.flatMap((school) => school.programmes);
+  const mbaCount = entries.filter((entry) => entry.level === "mba").length;
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/business-schools.html");
   const schools = page.locator(".business-table .university-group-parent");
   const programmes = page.locator(".business-table .business-programme-row");
   const toggle = schools.first().locator(".university-group-toggle");
-  await expect(schools).toHaveCount(12);
+  await expect(schools).toHaveCount(directory.length);
   await expect(programmes).toHaveCount(0);
   await toggle.press("Enter");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(programmes).toHaveCount(2);
   await page.locator("#business-expand").click();
-  await expect(programmes).toHaveCount(24);
+  await expect(programmes).toHaveCount(entries.length);
   await page.locator("#business-collapse").click();
   await expect(programmes).toHaveCount(0);
   await toggle.click();
   await page.locator('[data-board-mode="degree"]').click();
   await expect(page).toHaveURL(/group=degree/);
   await expect(schools).toHaveCount(0);
-  await expect(programmes).toHaveCount(24);
+  await expect(programmes).toHaveCount(entries.length);
   await expect(page.locator(".business-table")).toHaveCount(3);
   await expect(page.locator("#business-group-actions")).toBeHidden();
   await page.locator('[data-board-mode="school"]').click();
@@ -74,7 +80,28 @@ test("business school rows expand by keyboard and preserve their state across vi
     "true",
   );
   await page.locator('.status-tab[data-level="mba"]').click();
-  await expect(programmes).toHaveCount(3);
+  await expect(programmes).toHaveCount(mbaCount);
   await expect(page.locator(".business-table")).toHaveCount(1);
-  await expect(programmes.locator("a.program-link")).toHaveCount(3);
+  await expect(programmes.locator("a.program-link")).toHaveCount(mbaCount);
+});
+
+test("a Chinese school search finds POLIMI and links to its official programmes", async ({
+  page,
+}) => {
+  await page.goto("/business-schools.html?group=degree");
+  await page.getByRole("searchbox").fill("米兰理工");
+  await page.reload();
+  await expect(page.getByRole("searchbox")).toHaveValue("米兰理工");
+  const links = page.locator(".business-programme-row a.program-link");
+  await expect(links.filter({ hasText: "Fintech" })).toHaveAttribute(
+    "href",
+    "https://www.gsom.polimi.it/en/course/international-master-fintech-finance-digital-innovation",
+  );
+  await page.locator('.status-tab[data-level="mba"]').click();
+  await expect(
+    links.filter({ hasText: "International Full-Time MBA" }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.gsom.polimi.it/en/course/international-full-time-mba",
+  );
 });

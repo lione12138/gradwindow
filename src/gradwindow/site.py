@@ -36,7 +36,7 @@ from .paths import (
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import REVIEWED_DEADLINES_PATH, load_reviewed_deadlines
-from .undergraduate import load_undergraduate_windows
+from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 PUBLIC_FILES = (
     "CNAME",
@@ -156,6 +156,9 @@ def _safe_build_output_dir(output_dir: Path) -> Path:
 def build_site(output_dir: Path = SITE_DIR) -> Path:
     load_reviewed_deadlines()
     undergraduate_windows = load_undergraduate_windows()
+    guides = json.dumps(
+        load_undergraduate_guides(), ensure_ascii=False, separators=(",", ":")
+    ).replace("<", "\\u003c")
     business_school_list = render_business_schools()
     output_dir = _safe_build_output_dir(output_dir)
     public_site_url = site_url()
@@ -208,6 +211,13 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
             ),
             encoding="utf-8",
         )
+    undergraduate_path = output_dir / "undergraduate.html"
+    undergraduate_path.write_text(
+        undergraduate_path.read_text(encoding="utf-8").replace(
+            "<!-- UNDERGRADUATE_GUIDES -->", guides
+        ),
+        encoding="utf-8",
+    )
     business_schools_path = output_dir / "business-schools.html"
     business_schools_path.write_text(
         business_schools_path.read_text(encoding="utf-8").replace(
