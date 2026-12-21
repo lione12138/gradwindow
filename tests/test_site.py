@@ -281,6 +281,24 @@ def test_built_site_has_complete_directory(tmp_path) -> None:
     assert 'href="intake/2027-spring/"' in sources_html
     assert "Official university website" in sources_html
     index_html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    stylesheet = re.search(r'\./styles\.css\?v=([0-9a-f]{12})"', index_html)
+    assert stylesheet is not None
+    version = stylesheet.group(1)
+    assert f'href="./styles.css?v={version}"' in sources_html
+    assert 'class="source-directory"' in sources_html
+    assert 'data-label="Monitoring"' in sources_html
+    for section, slug in (
+        ("university", "university-of-cambridge"),
+        ("country", "united-kingdom"),
+        ("deadline", "2026-02"),
+        ("opening", "2026-09"),
+        ("intake", "2027-fall"),
+    ):
+        landing = (tmp_path / section / slug / "index.html").read_text(encoding="utf-8")
+        assert f'href="../../styles.css?v={version}"' in landing
+        assert 'href="../../calendar.html"' in landing
+        assert 'class="page-shell static-page"' in landing
+        assert 'aria-current="page"' in landing
     assert 'data-status="predicted"' not in index_html
     assert 'id="language-toggle"' in index_html
     assert 'id="theme-toggle"' in index_html

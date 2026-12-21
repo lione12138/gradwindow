@@ -112,7 +112,7 @@ function applyLanguage() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeToggle.textContent = theme === "dark" ? "☀" : "◐";
+  themeToggle.textContent = theme === "dark" ? "☀" : "☾";
 }
 
 function dateStack(value, label, formatter) {

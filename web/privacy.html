@@ -27,46 +27,65 @@
       }
     </script>
     <title>Privacy Policy | GradWindow</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      const savedTheme = localStorage.getItem("gradwindow:theme");
+      if (savedTheme === "dark" || (!savedTheme && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body class="legal-page">
+  <body class="legal-page page-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="GradWindow home">
+        <span class="brand-mark">G</span>
+        <span>GradWindow</span>
+      </a>
+      <nav class="support-nav" aria-label="Main navigation">
+        <a href="./">Home / <span lang="zh-CN">首页</span></a>
+        <a href="./contact.html">Contact / <span lang="zh-CN">联系</span></a>
+      </nav>
+    </header>
     <main class="legal-content">
-      <p><a href="./">← GradWindow</a></p>
-      <h1>Privacy Policy / 隐私政策</h1>
-      <p><strong>Effective date / 生效日期：</strong> 20 June 2026 / 2026年6月20日</p>
+      <h1>Privacy Policy / <span lang="zh-CN">隐私政策</span></h1>
+      <p class="legal-date">
+        <span>Effective date / <span lang="zh-CN">生效日期</span></span>
+        <time datetime="2026-06-20">20 June 2026 / <span lang="zh-CN">2026年6月20日</span></time>
+      </p>
 
-      <h2>Email alerts / 邮件提醒</h2>
+      <h2>Email alerts / <span lang="zh-CN">邮件提醒</span></h2>
       <p>
         GradWindow collects your email address and preferred interface language
         only when you request application-opening alerts. Subscription requires
         confirmation through a link sent to that address.
       </p>
-      <p>
+      <p lang="zh-CN">
         仅当你主动订阅申请开放提醒时，GradWindow 才会收集你的邮箱地址和界面语言。
         订阅必须通过发送至该邮箱的链接再次确认。
       </p>
 
-      <h2>How email addresses are protected / 如何保护邮箱</h2>
+      <h2>How email addresses are protected / <span lang="zh-CN">如何保护邮箱</span></h2>
       <ul>
-        <li>Email addresses are encrypted before storage using AES-GCM. / 邮箱使用 AES-GCM 加密后保存。</li>
-        <li>A keyed, irreversible hash is used for lookup and deduplication. / 查询和去重仅使用带密钥的不可逆摘要。</li>
-        <li>Emails are not stored in GitHub, public site files, analytics, or browser storage. / 邮箱不会进入 GitHub、公开网站文件、访客分析或浏览器存储。</li>
-        <li>Confirmation and unsubscribe tokens are single-purpose and time-limited where applicable. / 确认和退订令牌仅用于单一用途，并在适用时设置有效期。</li>
-        <li>GradWindow does not sell subscriber information. / GradWindow 不会出售订阅者信息。</li>
+        <li><span>Email addresses are encrypted before storage using AES-GCM.</span><span lang="zh-CN">邮箱使用 AES-GCM 加密后保存。</span></li>
+        <li><span>A keyed, irreversible hash is used for lookup and deduplication.</span><span lang="zh-CN">查询和去重仅使用带密钥的不可逆摘要。</span></li>
+        <li><span>Emails are not stored in GitHub, public site files, analytics, or browser storage.</span><span lang="zh-CN">邮箱不会进入 GitHub、公开网站文件、访客分析或浏览器存储。</span></li>
+        <li><span>Confirmation and unsubscribe tokens are single-purpose and time-limited where applicable.</span><span lang="zh-CN">确认和退订令牌仅用于单一用途，并在适用时设置有效期。</span></li>
+        <li><span>GradWindow does not sell subscriber information.</span><span lang="zh-CN">GradWindow 不会出售订阅者信息。</span></li>
       </ul>
 
-      <h2>Processors / 服务提供方</h2>
+      <h2>Processors / <span lang="zh-CN">服务提供方</span></h2>
       <p>
         Cloudflare Workers and D1 process and store subscription records.
         Resend processes email addresses when delivering confirmation and alert
         emails. Email open and click tracking must remain disabled.
       </p>
-      <p>
+      <p lang="zh-CN">
         Cloudflare Workers 和 D1 负责处理及保存订阅记录；Resend 在发送确认邮件和提醒邮件时
         处理邮箱地址。邮件打开和链接点击追踪必须保持关闭。
       </p>
 
-      <h2>Feature voting / 功能投票</h2>
+      <h2>Feature voting / <span lang="zh-CN">功能投票</span></h2>
       <p>
         The feature-voting page creates a random browser identifier. Before it
         reaches the database, that identifier is transformed with a keyed,
@@ -74,7 +93,7 @@
         from the same browser. No account, email address, or browser history is
         required to vote.
       </p>
-      <p>
+      <p lang="zh-CN">
         功能投票页面会生成随机浏览器标识。该标识在写入数据库前会转换为带密钥的不可逆摘要，
         仅用于限制同一浏览器对同一想法重复投票。投票不要求账号、邮箱或浏览历史。
       </p>
@@ -85,13 +104,13 @@
         suggestions are public after submission; do not include personal,
         sensitive, or confidential information.
       </p>
-      <p>
+      <p lang="zh-CN">
         为限制自动化滥用，Worker 可能从请求 IP 地址生成另一份带密钥摘要，并仅保留短期的频率
         限制计数。GradWindow 不保存原始 IP 地址。社区建议提交后会公开显示，请不要填写个人、
         敏感或保密信息。
       </p>
 
-      <h2>Accounts and school comments / 账号与学校评论</h2>
+      <h2>Accounts and school comments / <span lang="zh-CN">账号与学校评论</span></h2>
       <p>
         GradWindow supports password sign-in and email verification codes. Passwords
         are sent securely to Supabase Auth for storage and verification; GradWindow
@@ -102,7 +121,7 @@
         hashes, optional profile fields such as display name, country/region,
         and target intake, plus synced favourite item keys.
       </p>
-      <p>
+      <p lang="zh-CN">
         GradWindow 支持密码登录与邮箱验证码。邮箱和密码通过加密连接交给 Supabase Auth
         保存与验证，GradWindow 自身不保存密码或密码哈希；
         注册或重设密码需要验证邮箱，重设后原有会话失效。Worker 会保存加密邮箱、带密钥的
@@ -117,13 +136,13 @@
         private contact details, confidential admissions information, or
         sensitive personal data.
       </p>
-      <p>
+      <p lang="zh-CN">
         学校评论是公开内容。发表评论需要登录，公开显示的是你的显示名称而不是邮箱地址。
         如果选择匿名展示，公开评论会显示为 “good people” 和默认头像，但 GradWindow
         仍会保留账号关联用于审核和防滥用。请不要发布私人联系方式、保密申请信息或敏感个人数据。
       </p>
 
-      <h2>Retention and deletion / 保留与删除</h2>
+      <h2>Retention and deletion / <span lang="zh-CN">保留与删除</span></h2>
       <p>
         Unconfirmed subscriptions expire automatically. Unsubscribing disables
         future alerts immediately and removes the encrypted email value.
@@ -133,33 +152,33 @@
         or deleted by the operator. If you need account deletion, use the
         contact page and do not include private details in a public issue.
       </p>
-      <p>
+      <p lang="zh-CN">
         未确认的订阅会自动过期。退订后将立即停止提醒并删除加密邮箱值；不可逆的抑制记录
         最多保留 30 天后删除。登录验证码会自动过期，账号会话 30 天后过期。公开评论可能
         持续显示，除非由运营者隐藏或删除。如需删除账号，请使用联系页面，不要在公开 issue
         中包含私人信息。
       </p>
 
-      <h2>What is not collected / 不收集的内容</h2>
+      <h2>What is not collected / <span lang="zh-CN">不收集的内容</span></h2>
       <p>
         GradWindow does not intentionally store raw IP addresses or browsing
         history. If you sign in, synced favourites and comments are stored as
         account data so the account features can work. Cloudflare may process
         network metadata under its own terms to provide security and delivery.
       </p>
-      <p>
+      <p lang="zh-CN">
         GradWindow 不会主动保存原始 IP 地址或浏览历史。如果你登录，同步收藏和评论会作为账号
         数据保存，以便账号功能正常运行。Cloudflare 可能依据其自身条款处理保障安全和传输所需的网络元数据。
       </p>
 
-      <h2>Important / 重要说明</h2>
+      <h2>Important / <span lang="zh-CN">重要说明</span></h2>
       <p>
         Alerts are informational. University websites remain authoritative and
         delivery is not guaranteed. This policy should be reviewed before a
         production launch and updated with the operator's private contact
         address and applicable legal jurisdiction.
       </p>
-      <p>
+      <p lang="zh-CN">
         邮件提醒仅供参考，大学官网始终是权威来源，且邮件送达不作保证。正式开放订阅前，
         应补充运营者的非公开联系邮箱及适用法律管辖信息。
       </p>

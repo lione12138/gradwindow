@@ -363,6 +363,7 @@ function setAuthMode(mode) {
   const password = document.getElementById("auth-password");
   const confirm = document.getElementById("auth-password-confirm");
   const setting = ["register", "reset"].includes(mode);
+  document.querySelector('[data-i18n="passwordHelp"]').hidden = !setting;
   document.getElementById("auth-password-fields").hidden = mode === "code";
   password.required = mode !== "code";
   password.autocomplete = setting ? "new-password" : "current-password";

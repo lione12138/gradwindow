@@ -32,6 +32,8 @@ function applyTranslations() {
   });
   document.getElementById("language-toggle").textContent =
     state.language === "zh" ? "EN" : "中文";
+  document.getElementById("theme-toggle").textContent =
+    state.theme === "dark" ? "☀" : "☾";
   document
     .getElementById("theme-toggle")
     .setAttribute(
@@ -192,6 +194,7 @@ function loadTurnstile() {
   };
   const widget = makeElement("div", { className: "cf-turnstile" });
   widget.setAttribute("data-sitekey", siteKey);
+  widget.setAttribute("data-size", "flexible");
   widget.setAttribute("data-action", "turnstile-spin-v1");
   widget.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
   widget.setAttribute("data-error-callback", "gradwindowRoadmapTurnstileError");

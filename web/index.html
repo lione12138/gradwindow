@@ -209,19 +209,10 @@
         <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
           <div class="auth-card-header">
             <div>
-              <span class="section-kicker" data-i18n="accountKicker">ACCOUNT</span>
               <h2 id="auth-title" data-i18n="accountTitle">Your GradWindow account</h2>
             </div>
             <button class="icon-button" type="button" data-auth-close aria-label="Close account panel">×</button>
           </div>
-
-          <nav class="mobile-account-menu" aria-label="Mobile account and site menu" data-i18n-aria-label="mobileAccountMenuLabel">
-            <a href="#methodology" data-auth-close data-i18n="navMethod">Methodology</a>
-            <a href="./sources.html" data-i18n="navSources">Sources</a>
-            <a href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
-            <a href="./contact.html" data-i18n="navContact">Contact</a>
-            <button id="mobile-theme-toggle" type="button" data-i18n="mobileTheme">Theme</button>
-          </nav>
 
           <div class="auth-signed-out" id="auth-signed-out">
             <p data-i18n="accountIntro">Sign in with an email code to sync saved universities, opening alerts, and your personal application calendar.</p>
@@ -278,6 +269,13 @@
             <button class="text-button" id="account-password-reset" type="button" data-i18n="forgotPassword">Forgot password / set a password</button>
           </div>
           <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+          <nav class="mobile-account-menu" aria-label="Mobile account and site menu" data-i18n-aria-label="mobileAccountMenuLabel">
+            <a href="#methodology" data-auth-close data-i18n="navMethod">Methodology</a>
+            <a href="./sources.html" data-i18n="navSources">Sources</a>
+            <a href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
+            <a href="./contact.html" data-i18n="navContact">Contact</a>
+            <button id="mobile-theme-toggle" type="button" data-i18n="mobileTheme">Theme</button>
+          </nav>
         </section>
       </div>
 
@@ -541,7 +539,6 @@
           <aside class="review-drawer" role="dialog" aria-modal="true" aria-labelledby="review-title">
             <div class="review-header">
               <div>
-                <span class="section-kicker" data-i18n="schoolReviewsKicker">SCHOOL REVIEWS</span>
                 <h2 id="review-title" data-i18n="schoolReviewsTitle">School comments</h2>
                 <p id="review-school-name" class="review-school-name"></p>
               </div>
@@ -592,7 +589,6 @@
 
         <section class="methodology" id="methodology" aria-labelledby="method-title">
           <div class="method-heading">
-            <span class="section-kicker" data-i18n="methodologyKicker">HOW IT WORKS</span>
             <h2 id="method-title" data-i18n="methodTitle">Where do the dates come from?</h2>
           </div>
           <div class="method-flow" aria-label="Verification process">
@@ -607,13 +603,7 @@
         </section>
 
         <section class="qa-section" id="qa">
-          <div class="section-heading">
-            <div>
-              <span class="section-kicker" data-i18n="qaKicker">Q&A</span>
-              <h2 data-i18n="qaTitle">Questions about the data</h2>
-            </div>
-            <p><span data-i18n="qaIntro">Three quick answers about how to read the tracker.</span> <a href="./sources.html" data-i18n="qaMoreLink">Read the full methodology and sources.</a></p>
-          </div>
+          <h2 data-i18n="qaTitle">Questions about the data</h2>
           <div class="qa-grid">
             <article>
               <h3 data-i18n="qaOfficialTitle">Are these dates official?</h3>
@@ -638,7 +628,7 @@
             </p>
           </div>
           <details class="subscribe-disclosure">
-            <summary class="primary-button" data-i18n="subscribeCtaButton">Set up alerts</summary>
+            <summary class="primary-button"><span data-i18n="subscribeCtaButton">Set up alerts</span><span data-i18n="hideSubscribeForm">Hide form</span></summary>
             <form class="subscribe-form" id="subscribe-form">
             <label for="subscribe-email" data-i18n="emailAddress">Email address</label>
             <div class="subscribe-row">

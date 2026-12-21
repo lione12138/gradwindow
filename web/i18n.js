@@ -348,6 +348,10 @@ export const I18N = {
     statusException: "Needs manual check",
     statusDirectory: "University directory",
     emptyTitle: "No matching application windows",
+    hideSubscribeForm: "Hide form",
+    noFavoritesTitle: "No saved applications yet",
+    noFavoritesText:
+      "Open a school’s programme list and select the star to save a deadline here.",
     emptyText: "Adjust your search or filters and try again.",
     methodTitle: "Where do the dates come from?",
     method1Title: "Locate official pages",
@@ -978,6 +982,10 @@ export const I18N = {
     statusException: "异常，须自主查看",
     statusDirectory: "学校目录",
     emptyTitle: "没有匹配的申请窗口",
+    hideSubscribeForm: "收起表单",
+    noFavoritesTitle: "还没有收藏",
+    noFavoritesText:
+      "展开学校的项目列表，点星标收藏项目，就能在这里查看截止日期。",
     emptyText: "调整搜索词或筛选条件后再试。",
     methodTitle: "日期来自哪里？",
     method1Title: "锁定官网页面",

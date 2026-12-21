@@ -34,41 +34,54 @@
           <span class="brand-mark">G</span>
           <span>GradWindow</span>
         </a>
-        <div class="header-controls">
-          <button class="header-control" id="language-toggle" type="button" aria-label="Switch language">中文</button>
-          <button class="header-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+        <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
+          <a href="./" data-i18n="navMasters">Master’s</a>
+          <a href="./undergraduate.html" aria-current="page" data-i18n="navUndergraduate">Undergraduate</a>
+          <a href="./business-schools.html" data-i18n="navBusinessSchools">Business schools</a>
+        </nav>
+        <div class="header-actions">
+          <nav class="header-nav" aria-label="Main navigation">
+            <a href="./#application-board" data-i18n="navTrackerShort">Tracker</a>
+            <a class="calendar-nav" href="./calendar.html" data-i18n="navCalendar">Calendar</a>
+            <a href="./?saved=1#application-board" data-i18n="navSaved">Saved</a>
+            <details class="nav-more-menu">
+              <summary data-i18n="navMore">More</summary>
+              <div class="nav-more-popover">
+                <a href="./#methodology" data-i18n="navMethod">Methodology</a>
+                <a href="./sources.html" data-i18n="navSources">Sources</a>
+                <a class="roadmap-nav" href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
+                <a href="./#subscribe" data-i18n="navSubscribe">Subscribe</a>
+                <a href="./contact.html" data-i18n="navContact">Contact</a>
+                <a href="https://github.com/lione12138/gradwindow" data-i18n="navGithub">GitHub</a>
+              </div>
+            </details>
+          </nav>
+          <div class="header-controls">
+            <button class="header-control" id="language-toggle" type="button" aria-label="Switch language">中文</button>
+            <button class="header-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+          </div>
         </div>
       </header>
-
-      <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
-        <a href="./" data-i18n="navMasters">Master’s</a>
-        <a href="./undergraduate.html" aria-current="page" data-i18n="navUndergraduate">Undergraduate</a>
-        <a href="./business-schools.html" data-i18n="navBusinessSchools">Business schools</a>
-      </nav>
 
       <main>
         <section class="board-section undergraduate-board" id="application-board" aria-labelledby="undergraduate-title">
           <div class="section-heading">
             <div>
               <h1 id="undergraduate-title" data-i18n="undergraduateTitle">Undergraduate application tracker</h1>
+              <label class="search-box">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></svg>
+                <span class="sr-only" data-i18n="searchPlaceholder">Search university, programme, or country</span>
+                <input id="undergraduate-search" type="search" autocomplete="off" placeholder="Search university, programme, or country" data-i18n-placeholder="searchPlaceholder" />
+              </label>
               <p data-i18n="undergraduateIntro">Browse verified application windows open to international applicants.</p>
             </div>
           </div>
           <div class="tracker-workspace">
             <aside class="tracker-sidebar" aria-label="Filters and sorting" data-i18n-aria-label="undergraduateFilters">
               <div class="quick-filter-panel">
-                <div class="quick-filter-heading">
-                  <strong data-i18n="quickView">Find your next application</strong>
-                  <span data-i18n="quickViewDescription">Search first, then refine only when you need to.</span>
-                </div>
                 <div class="toolbar">
                   <div id="undergraduate-status" class="status-tabs primary-status-tabs" role="group" aria-label="Application status" data-i18n-aria-label="statusTabsLabel"></div>
                   <div class="primary-filter-row">
-                    <label class="search-box">
-                      <span aria-hidden="true">⌕</span>
-                      <span class="sr-only" data-i18n="searchPlaceholder">Search university, programme, or country</span>
-                      <input id="undergraduate-search" type="search" autocomplete="off" placeholder="Search university, programme, or country" data-i18n-placeholder="searchPlaceholder" />
-                    </label>
                     <label class="select-wrap primary-select">
                       <span class="sr-only" data-i18n="regionFilterLabel">Region</span>
                       <select id="undergraduate-region">

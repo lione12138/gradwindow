@@ -34,16 +34,34 @@
           <span class="brand-mark">G</span>
           <span>GradWindow</span>
         </a>
-        <div class="header-controls">
-          <button class="header-control" id="language-toggle" type="button" aria-label="Switch language">中文</button>
-          <button class="header-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+        <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
+          <a href="./" data-i18n="navMasters">Master’s</a>
+          <a href="./undergraduate.html" data-i18n="navUndergraduate">Undergraduate</a>
+          <a href="./business-schools.html" aria-current="page" data-i18n="navBusinessSchools">Business schools</a>
+        </nav>
+        <div class="header-actions">
+          <nav class="header-nav" aria-label="Main navigation">
+            <a href="./#application-board" data-i18n="navTrackerShort">Tracker</a>
+            <a class="calendar-nav" href="./calendar.html" data-i18n="navCalendar">Calendar</a>
+            <a href="./?saved=1#application-board" data-i18n="navSaved">Saved</a>
+            <details class="nav-more-menu">
+              <summary data-i18n="navMore">More</summary>
+              <div class="nav-more-popover">
+                <a href="./#methodology" data-i18n="navMethod">Methodology</a>
+                <a href="./sources.html" data-i18n="navSources">Sources</a>
+                <a class="roadmap-nav" href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
+                <a href="./#subscribe" data-i18n="navSubscribe">Subscribe</a>
+                <a href="./contact.html" data-i18n="navContact">Contact</a>
+                <a href="https://github.com/lione12138/gradwindow" data-i18n="navGithub">GitHub</a>
+              </div>
+            </details>
+          </nav>
+          <div class="header-controls">
+            <button class="header-control" id="language-toggle" type="button" aria-label="Switch language">中文</button>
+            <button class="header-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+          </div>
         </div>
       </header>
-      <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
-        <a href="./" data-i18n="navMasters">Master’s</a>
-        <a href="./undergraduate.html" data-i18n="navUndergraduate">Undergraduate</a>
-        <a href="./business-schools.html" aria-current="page" data-i18n="navBusinessSchools">Business schools</a>
-      </nav>
       <main>
         <section class="board-section business-directory" aria-labelledby="business-title">
           <div class="section-heading">
@@ -54,7 +72,7 @@
           </div>
           <div id="business-filters" class="business-filters" hidden>
             <label class="search-box">
-              <span aria-hidden="true">⌕</span>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></svg>
               <span class="sr-only" data-i18n="businessSearch">Search school, location, or programme</span>
               <input id="business-search" type="search" autocomplete="off" placeholder="Search school, location, or programme" />
             </label>

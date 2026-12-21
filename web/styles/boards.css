@@ -1,0 +1,287 @@
+/* Undergraduate windows and business programmes share the tracker's reading scale. */
+/* A programme directory row also includes monitoring and review actions. */
+.masters-page .university-card-row td:nth-child(2) .date-primary {
+  color: var(--ink);
+  font-size: var(--type-lead);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.masters-page .university-table .review-button {
+  font: 400 var(--type-body)/1.57 var(--ui-font);
+  width: auto;
+  height: auto;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--accent);
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.masters-page .university-table .review-button::before { content: none; }
+@media (max-width: 720px) {
+  .masters-page .university-card-row {
+    padding: 16px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .masters-page .university-card-row td:is(:nth-child(3),:nth-child(8)) {
+    padding: 6px 0;
+    background: transparent;
+  }
+  .masters-page .university-card-row td:is(:nth-child(3),:nth-child(8))::before {
+    color: var(--muted);
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .masters-page .university-card-row .source-badge { background: none; color: var(--muted); padding: 0; }
+  .masters-page .university-card-row td:nth-child(7) :is(.school-link,.source-link) {
+    font-size: var(--type-body);
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    color: var(--accent);
+    border: none;
+    padding: 0;
+    min-height: 36px;
+  }
+  .masters-page .university-card-row td:nth-child(7) { gap: 4px 14px; }
+  .masters-page .review-window-heading { padding-block: 0; }
+}
+:is(.undergraduate-board, .business-directory) {
+  padding-block: 24px 48px;
+  min-width: 0;
+}
+:is(.undergraduate-board, .business-directory) .section-heading {
+  margin: 0 0 16px;
+  align-items: start;
+  border-radius: 0;
+}
+:is(.undergraduate-board, .business-directory) .section-heading > div {
+  width: 100%;
+  min-width: 0;
+}
+:is(.undergraduate-board, .business-directory) .section-heading h1 { margin: 0; }
+:is(.undergraduate-board, .business-directory) .section-heading p {
+  max-width: 70ch;
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+:is(.undergraduate-board, .business-directory) .search-box {
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 8px;
+  padding-inline: 12px;
+  gap: 12px;
+  background: var(--paper);
+  color: var(--muted);
+}
+:is(.undergraduate-board, .business-directory) .search-box svg { flex: none; }
+:is(.undergraduate-board, .business-directory) .search-box input {
+  padding: 10px 0;
+  font-size: var(--type-lead);
+  line-height: 1.5;
+  color: var(--ink);
+  min-width: 0;
+}
+:is(.undergraduate-board, .business-directory) .select-wrap {
+  min-width: 0;
+  border-radius: 6px;
+  background: var(--paper);
+}
+:is(.undergraduate-board, .business-directory) select { width: 100%; min-width: 0; }
+.undergraduate-board .section-heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.undergraduate-board .search-box { max-width: 640px; width: 100%; margin: 12px 0 8px; }
+.undergraduate-board :is(.quick-filter-panel, .toolbar) { background: transparent; box-shadow: none; border: 0; margin: 0; }
+.undergraduate-board .primary-status-tabs {
+  background: transparent;
+  border: none;
+  padding: 0;
+  gap: 2px 6px;
+}
+.undergraduate-board .status-tab {
+  min-width: 0;
+  text-transform: none;
+  white-space: normal;
+  border-radius: 4px;
+  box-shadow: none;
+  padding-inline: 10px;
+}
+.undergraduate-board .status-tab.active {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.undergraduate-board .status-tab span { background: transparent; color: inherit; padding: 0; }
+.undergraduate-board .primary-filter-row .select-wrap { display: grid; align-content: center; }
+.undergraduate-board .results-toolbar { padding-bottom: 8px; }
+.undergraduate-board .table-wrap { margin: 0; }
+.undergraduate-board .results-counts { white-space: normal; flex-wrap: wrap; min-width: 0; }
+.undergraduate-board .group-heading { padding: 8px 0; margin: 0; }
+.undergraduate-board .group-heading .status-indicator { display: none; }
+.undergraduate-board .group-heading h3 { padding: 0; }
+.undergraduate-board .group-heading h3::before { content: none; }
+.undergraduate-board .group-heading p { display: none; }
+.undergraduate-board .group-view-actions { flex-wrap: wrap; max-width: 100%; }
+.undergraduate-board .group-view-actions button { white-space: normal; }
+.undergraduate-table :is(th, td, time, .date-secondary) { overflow-wrap: anywhere; white-space: normal; }
+.undergraduate-table th { text-transform: none; }
+.undergraduate-table th button { white-space: normal; text-align: start; }
+.undergraduate-table :is(.school-group-source, .source-link, .applicant-category, .application-action-summary, .date-secondary) {
+  background: transparent;
+  padding: 0;
+  color: var(--muted);
+}
+.undergraduate-table :is(.program-link, .undergraduate-apply, .calendar-menu-trigger, .university-group-toggle) {
+  color: var(--accent);
+}
+.undergraduate-table :is(.source-link, .program-link, .university-group-toggle span:first-child) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--control-edge);
+}
+.undergraduate-table a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.undergraduate-table td:nth-child(6) time { color: var(--ink); font-weight: 600; }
+.undergraduate-table .school-group-counts { flex-wrap: wrap; gap: 0 8px; }
+.undergraduate-table :is(.calendar-menu-trigger, .undergraduate-apply) {
+  height: auto;
+  max-width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--control-edge);
+  border-radius: 6px;
+  white-space: normal;
+  font: 400 var(--type-body)/1.57 var(--ui-font);
+}
+.undergraduate-table :is(.calendar-menu, .calendar-menu-options, .undergraduate-window-actions) { min-width: 0; max-width: 100%; }
+.undergraduate-table .calendar-menu-options button { white-space: normal; }
+@media (min-width: 721px) {
+  .undergraduate-table :is(th,td) { padding-inline: 6px; }
+  .undergraduate-table :is(th,td):first-child { width: 8%; }
+  .undergraduate-table :is(th,td):nth-child(2) { width: 15%; }
+  .undergraduate-table :is(th,td):nth-child(3) { width: 18%; }
+  .undergraduate-table :is(th,td):nth-child(4) { width: 10%; }
+  .undergraduate-table :is(th,td):nth-child(5),
+  .undergraduate-table :is(th,td):nth-child(6) { width: 12%; }
+  .undergraduate-table :is(th,td):nth-child(7) { width: 13%; }
+  .undergraduate-table :is(th,td):nth-child(8) { width: 12%; }
+}
+@media (max-width: 1399px) {
+  .undergraduate-board .primary-filter-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .undergraduate-board .primary-status-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .undergraduate-board .status-tab { flex: none; max-width: 100%; }
+}
+@media (max-width: 720px) {
+  :is(.undergraduate-board, .business-directory) { padding-top: 16px; }
+  .undergraduate-board .section-heading { margin-bottom: 8px; padding-bottom: 8px; }
+  .undergraduate-board .primary-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .undergraduate-board:lang(en) .primary-filter-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .undergraduate-board .select-wrap select { padding-inline: 6px; }
+  .undergraduate-board .primary-status-tabs { gap: 0 4px; }
+  .undergraduate-board .status-tab span:last-child { margin-left: 4px; }
+  .undergraduate-board .status-tab { padding-inline: 6px; min-height: 36px; gap: 0; }
+  .undergraduate-board .primary-filter-row { margin-top: 6px; }
+  .undergraduate-board .results-toolbar { padding-block: 10px; margin: 0; }
+  .undergraduate-board .group-heading { padding-block: 4px; }
+  .undergraduate-table tbody { gap: 0; }
+  .undergraduate-table tbody tr.window-card-row {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    padding: 12px 0;
+    gap: 4px 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "school rank" "program program" "applicant applicant"
+      "opening opening" "deadline deadline" "source source" "actions actions";
+  }
+  .undergraduate-table tr.window-card-row.university-group-parent {
+    grid-template-areas: "school rank" "program program" "deadline deadline";
+  }
+  .undergraduate-table tr.window-card-row.university-group-parent td:is(:nth-child(4), :nth-child(5), :nth-child(7), :nth-child(8)) { display: none; }
+  .undergraduate-table tbody tr.window-card-row td {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    background: transparent;
+  }
+  .undergraduate-table .rank-cell::before { content: "QS "; }
+  .undergraduate-table .school-country-inline { margin-inline-start: 4px; }
+  .undergraduate-table .school-group-summary { gap: 0; }
+  .undergraduate-table .school-group-counts { display: none; }
+  .undergraduate-table .university-group-toggle { justify-content: start; gap: 6px; }
+  .undergraduate-table .application-action-summary { margin-inline-end: 8px; }
+  .undergraduate-table tr.window-card-row td:is(:nth-child(5), :nth-child(6), :nth-child(8)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: start;
+    gap: 4px 8px;
+    max-width: 100%;
+  }
+  .undergraduate-table td:nth-child(6) time { font-size: var(--type-lead); line-height: 1.5; }
+  .undergraduate-table td:nth-child(6):not(:has(.date-secondary))::after {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+  .undergraduate-table tr.window-card-row td:nth-child(6) .date-secondary {
+    max-width: none;
+    text-align: start;
+    border: none;
+  }
+  .undergraduate-table .undergraduate-window-actions { gap: 8px; }
+  .undergraduate-table .application-source-cell .source-link { min-height: 24px; }
+}
+
+/* Read a school's location next to its list of official programme links. */
+.business-directory .business-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) repeat(2, minmax(12rem, 20%));
+}
+.business-directory .results-counts { margin-block: 12px 8px; color: var(--ink); font-weight: 600; }
+.business-directory .business-school h2 a { color: var(--ink); text-decoration: none; }
+.business-directory .business-school a:hover { text-decoration: underline; color: var(--accent); }
+.business-directory .business-programmes li:not([hidden]) {
+  grid-template-columns: 8rem minmax(0, 1fr);
+  padding-block: 2px;
+}
+.business-directory:lang(zh-CN) .business-programmes li:not([hidden]) { grid-template-columns: 3rem minmax(0, 1fr); }
+.business-directory .business-programmes a {
+  min-height: 24px;
+  color: var(--accent);
+  text-decoration-color: var(--control-edge);
+  width: fit-content;
+}
+.business-directory .business-school-location { margin: 4px 0 8px; }
+@media (min-width: 48rem) {
+  .business-directory .business-school:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0 24px;
+  }
+  .business-directory .business-programmes { grid-area: 1 / 2 / 3 / 3; }
+  .business-directory .business-school-location { margin-bottom: 0; }
+}
+@media (max-width: 51rem) {
+  .business-directory .business-filters:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .business-directory .search-box { grid-column: 1 / -1; }
+}
+@media (max-width: 22rem) {
+  .undergraduate-board:lang(en) .primary-filter-row { grid-template-columns: minmax(0, 1fr); }
+  :is(.undergraduate-board, .business-directory) .search-box input { text-overflow: ellipsis; }
+  .business-directory .select-wrap select { padding-inline: 6px; }
+  .business-directory:lang(en) .business-programmes li:not([hidden]) { grid-template-columns: 1fr; gap: 0; }
+}

@@ -8131,6 +8131,18 @@ body, :root[data-theme="dark"] body {
 .masters-page .campus-print { width: 100%; max-width: 304px; }
 .masters-page .hero-copy { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
 .masters-page .hero h1 { margin: 0; width: 100%; }
+.masters-page .hero-copy h1 { text-align: start; }
+.masters-page .results-toolbar :is(.results-counts, .active-filter-chips) {
+  flex-wrap: wrap;
+  max-width: 100%;
+  white-space: normal;
+}
+.masters-page .results-toolbar .results-context { min-width: 0; max-width: 100%; }
+.masters-page .results-toolbar :is(.active-filter-chip, .clear-filter-button) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .masters-page .hero-search { margin: 4px 0 0; flex: 1 0 100%; max-width: 640px; min-height: 48px; gap: 12px; }
 .masters-page .hero-search button { background: var(--accent); color: var(--paper); font-weight: 600; min-height: 40px; }
 .masters-page .hero-search button:hover { background: var(--accent-strong); }
@@ -8248,6 +8260,44 @@ body, :root[data-theme="dark"] body {
   .masters-page .hero { grid-template-columns: 1fr; }
   .masters-page .primary-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .masters-page .mobile-filter-toggle { grid-column: 1 / -1; }
+}
+@media (min-width: 721px) and (max-width: 1399px) {
+  .masters-page .toolbar.mobile-filters-open .advanced-filter-panel {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .masters-page .advanced-filter-panel :is(.toolbar-button, .select-wrap) {
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    white-space: normal;
+  }
+  .masters-page .tracker-sidebar .primary-status-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    height: auto;
+    gap: 4px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .masters-page .tracker-sidebar .primary-status-tabs .status-tab {
+    text-transform: none;
+    padding-inline: 10px;
+    flex: none;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .masters-page .tracker-sidebar .mobile-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--control-edge);
+    border-radius: 6px;
+  }
 }
 @media (max-width: 720px) {
   .masters-page .hero { grid-template-columns: 1fr; padding: 16px 0 8px; }

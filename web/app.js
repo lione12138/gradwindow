@@ -2642,6 +2642,13 @@ function render() {
     container.appendChild(createUniversityGroup([...directoryUniversities]));
   }
 
+  const noFavorites = state.favoritesOnly && !state.favorites.size;
+  emptyState.querySelector("strong").textContent = t(
+    noFavorites ? "noFavoritesTitle" : "emptyTitle",
+  );
+  emptyState.querySelector("span").textContent = t(
+    noFavorites ? "noFavoritesText" : "emptyText",
+  );
   emptyState.hidden =
     !activeNonStatusFilter() ||
     records.length > 0 ||
