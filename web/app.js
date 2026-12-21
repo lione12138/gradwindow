@@ -19,6 +19,9 @@ import {
 } from "./review.js";
 import { acronym, makeElement, makeLink, parseDate } from "./dom.js";
 import {
+  appendDeadlineDivider,
+  bindBoardControls,
+  boardDateFormatter,
   createSchoolPagination,
   createTrackerTable,
   formatRank,
@@ -26,6 +29,9 @@ import {
   makeSchoolDisplay,
   makeSchoolGroupSummary,
   paginateSchools,
+  universityCountText,
+  updateBoardControls,
+  windowCountText,
 } from "./tracker-table.js";
 import {
   deadlineDaysRemaining,
@@ -72,7 +78,6 @@ import {
   turnstileToken,
 } from "./turnstile.js";
 
-const dateFormatters = new Map();
 let recordSearchTextCache = new WeakMap();
 const recordIntakeCache = new WeakMap();
 let selectedRankingCache = null;
@@ -230,22 +235,6 @@ function statusLabels() {
   };
 }
 
-function dateFormatter() {
-  const locale = state.language === "zh" ? "zh-CN" : "en-GB";
-  if (!dateFormatters.has(locale)) {
-    dateFormatters.set(
-      locale,
-      new Intl.DateTimeFormat(locale, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      }),
-    );
-  }
-  return dateFormatters.get(locale);
-}
-
 function makeActionsCell(...children) {
   const stack = makeElement("div", { className: "application-actions" });
   stack.append(...children);
@@ -350,7 +339,7 @@ function daysUntil(dateValue) {
 }
 
 function formatDate(value) {
-  return dateFormatter().format(parseDate(value));
+  return boardDateFormatter(state.language).format(parseDate(value));
 }
 
 function formatRecordDeadline(record) {
@@ -1049,12 +1038,6 @@ function activeNonStatusFilter() {
   );
 }
 
-function localizedCount(count, labelKey) {
-  return state.language === "zh"
-    ? `${count}${t(labelKey)}`
-    : `${count} ${t(labelKey)}`;
-}
-
 function syncFilterInputs() {
   document.getElementById("hero-search-input").value = state.search;
   document.getElementById("ranking-filter").value = state.ranking;
@@ -1241,13 +1224,11 @@ function updateResultsToolbar(
       String(button.dataset.boardMode === state.boardMode),
     );
   });
-  resultCount.textContent = localizedCount(
-    universityIds.size,
-    "universitiesShown",
-  );
+  resultCount.textContent = universityCountText(universityIds.size, t);
   resultCount.dataset.count = String(universityIds.size);
   document.getElementById("results-window-count").textContent = windowCountText(
     records.length + pendingReviewRecords.length,
+    t,
   );
 
   const chipContainer = document.getElementById("active-filter-chips");
@@ -1446,10 +1427,6 @@ function createRow(record, status, windowGroup = null) {
     makeSourceCell(source),
   );
   return row;
-}
-
-function windowCountText(count) {
-  return `${count} ${t("windows")}`;
 }
 
 function programmeCountText(count) {
@@ -1697,15 +1674,7 @@ function createGroup(status, records, kind) {
   items.forEach((group) => {
     const { closesAt, universityId } = group.records[0];
     if (byDeadline && lastDeadline !== closesAt) {
-      const divider = tbody.insertRow();
-      divider.className = "deadline-divider";
-      divider.dataset.deadline = closesAt;
-      const heading = document.createElement("th");
-      heading.colSpan = 8;
-      const time = makeElement("time", { text: formatDate(closesAt) });
-      time.dateTime = closesAt;
-      heading.appendChild(time);
-      divider.appendChild(heading);
+      appendDeadlineDivider(tbody, closesAt, formatDate(closesAt));
       lastDeadline = closesAt;
     }
     const rowStart = tbody.children.length;
@@ -3025,29 +2994,15 @@ function setMobileNavActive(name) {
 }
 
 function updateMobileFilterToggle() {
-  const toolbar = document.querySelector(".quick-filter-panel .toolbar");
-  const button = document.getElementById("mobile-filter-toggle");
-  const label = document.getElementById("mobile-filter-toggle-label");
-  if (!toolbar || !button || !label) return;
-  const expanded = toolbar.classList.contains("mobile-filters-open");
   const hasAdvancedFilters =
     state.applicantCategory !== "all" ||
     state.deadlineRange !== "all" ||
     state.dateType !== "official" ||
     state.rankLimit !== "200" ||
     state.favoritesOnly;
-  button.setAttribute("aria-expanded", String(expanded));
-  button.classList.toggle("active", expanded || hasAdvancedFilters);
-  label.textContent = t(expanded ? "hideFilters" : "showFilters");
-  const applyButton = document.getElementById("mobile-filter-apply");
   const resultCount =
     document.getElementById("results-school-count")?.dataset.count || "0";
-  if (applyButton) {
-    applyButton.textContent = t("showUniversities").replace(
-      "{count}",
-      resultCount,
-    );
-  }
+  updateBoardControls(t, resultCount, hasAdvancedFilters);
 }
 
 async function showSavedApplications() {
@@ -3114,44 +3069,19 @@ function bindEvents() {
     .addEventListener("click", () => {
       document.getElementById("theme-toggle").click();
     });
-  document
-    .getElementById("mobile-filter-toggle")
-    .addEventListener("click", () => {
-      document
-        .querySelector(".quick-filter-panel .toolbar")
-        .classList.toggle("mobile-filters-open");
-      updateMobileFilterToggle();
-    });
-  document
-    .getElementById("mobile-filter-apply")
-    .addEventListener("click", () => {
-      document
-        .querySelector(".quick-filter-panel .toolbar")
-        .classList.remove("mobile-filters-open");
-      updateMobileFilterToggle();
-      document
-        .getElementById("application-groups")
-        .scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  document
-    .getElementById("hero-search-form")
-    .addEventListener("submit", async (event) => {
-      event.preventDefault();
-      beginViewRequest();
-      state.selectedUniversityId = "";
-      state.search = document.getElementById("hero-search-input").value.trim();
-      document.getElementById("hero-search-input").value = state.search;
-      resetPages();
-      syncUrl();
+  bindBoardControls(t, async () => {
+    beginViewRequest();
+    state.selectedUniversityId = "";
+    state.search = document.getElementById("hero-search-input").value.trim();
+    document.getElementById("hero-search-input").value = state.search;
+    resetPages();
+    syncUrl();
+    render();
+    if (state.search && !state.closedLoaded) {
+      if (!(await loadForInteraction(ensureClosedRecords()))) return false;
       render();
-      if (state.search && !state.closedLoaded) {
-        if (!(await loadForInteraction(ensureClosedRecords()))) return;
-        render();
-      }
-      document
-        .getElementById("application-board")
-        .scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    }
+  });
   document
     .getElementById("hero-search-input")
     .addEventListener("input", async (event) => {

@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="page-shell undergraduate-page">
+    <div class="page-shell tracker-page undergraduate-page">
       <header class="site-header">
         <a class="brand" href="./" aria-label="GradWindow home">
           <span class="brand-mark">G</span>
@@ -64,57 +64,76 @@
       </header>
 
       <main>
-        <section class="board-section undergraduate-board" id="application-board" aria-labelledby="undergraduate-title">
-          <div class="section-heading">
-            <div>
-              <h1 id="undergraduate-title" data-i18n="undergraduateTitle">Undergraduate application tracker</h1>
-              <label class="search-box">
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></svg>
-                <span class="sr-only" data-i18n="searchPlaceholder">Search university, programme, or country</span>
-                <input id="undergraduate-search" type="search" autocomplete="off" placeholder="Search university, programme, or country" data-i18n-placeholder="searchPlaceholder" />
-              </label>
-              <p data-i18n="undergraduateIntro">Browse verified application windows open to international applicants.</p>
-            </div>
+        <section class="hero" aria-labelledby="undergraduate-title">
+          <div class="hero-copy">
+            <h1 id="undergraduate-title" data-i18n="undergraduateTitle">Undergraduate application tracker</h1>
+            <form class="hero-search" id="hero-search-form" role="search">
+              <label class="sr-only" for="undergraduate-search" data-i18n="searchPlaceholder">Search university, programme, or country</label>
+              <span aria-hidden="true">⌕</span>
+              <input id="undergraduate-search" type="search" autocomplete="off" placeholder="School or programme" data-i18n-placeholder="programmeSearch" />
+              <button type="submit" data-i18n="heroSearchButton">Search</button>
+            </form>
+            <p class="hero-disclaimer" data-i18n="undergraduateIntro">Browse verified application windows open to international applicants.</p>
           </div>
+          <img class="campus-print" src="./campus.svg" width="610" height="300" alt="" decoding="async" />
+        </section>
+
+        <section class="board-section undergraduate-board" id="application-board" aria-labelledby="undergraduate-title">
           <div class="tracker-workspace">
-            <aside class="tracker-sidebar" aria-label="Filters and sorting" data-i18n-aria-label="undergraduateFilters">
+            <aside class="tracker-sidebar" aria-label="Filters" data-i18n-aria-label="undergraduateFilters">
               <div class="quick-filter-panel">
-                <div class="toolbar">
-                  <div id="undergraduate-status" class="status-tabs primary-status-tabs" role="group" aria-label="Application status" data-i18n-aria-label="statusTabsLabel"></div>
-                  <div class="primary-filter-row">
-                    <label class="select-wrap primary-select">
-                      <span class="sr-only" data-i18n="regionFilterLabel">Region</span>
-                      <select id="undergraduate-region">
-                        <option value="all" data-i18n="allRegions">All regions</option>
-                      </select>
-                    </label>
-                    <label class="select-wrap primary-select">
-                      <span class="sr-only" data-i18n="countryFilterLabel">Country or territory</span>
-                      <select id="undergraduate-country">
-                        <option value="all" data-i18n="allCountries">All countries / territories</option>
-                      </select>
-                    </label>
-                    <label class="select-wrap primary-select">
-                      <span class="sr-only" data-i18n="intakeFilterLabel">Intake</span>
-                      <select id="undergraduate-intake">
-                        <option value="all" data-i18n="allIntakes">All intakes</option>
-                      </select>
-                    </label>
-                    <label class="select-wrap primary-select">
-                      <span class="sr-only" data-i18n="mobileSortLabel">Sort</span>
-                      <select id="undergraduate-sort">
-                        <option value="rank" data-i18n="undergraduateQsRank">QS rank</option>
-                        <option value="opens" data-i18n="opens">Opening date</option>
-                        <option value="deadline" data-i18n="deadline">Deadline</option>
-                      </select>
-                    </label>
+                <div class="quick-filter-controls">
+                  <div class="toolbar">
+                    <select id="mobile-status" aria-label="Application status" data-i18n-aria-label="statusTabsLabel"></select>
+                    <div id="undergraduate-status" class="status-tabs primary-status-tabs" role="group" aria-label="Application status" data-i18n-aria-label="statusTabsLabel"></div>
+                    <div class="primary-filter-row">
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="regionFilterLabel">Region</span>
+                        <select id="undergraduate-region">
+                          <option value="all" data-i18n="allRegions">All regions</option>
+                        </select>
+                      </label>
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="countryFilterLabel">Country or territory</span>
+                        <select id="undergraduate-country">
+                          <option value="all" data-i18n="allCountries">All countries / territories</option>
+                        </select>
+                      </label>
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="intakeFilterLabel">Intake</span>
+                        <select id="undergraduate-intake">
+                          <option value="all" data-i18n="allIntakes">All intakes</option>
+                        </select>
+                      </label>
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="mobileSortLabel">Sort</span>
+                        <select id="undergraduate-sort">
+                          <option value="rank" data-i18n="undergraduateQsRank">QS rank</option>
+                          <option value="opens" data-i18n="opens">Opening date</option>
+                          <option value="deadline" data-i18n="deadline">Deadline</option>
+                        </select>
+                      </label>
+                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="undergraduate-region undergraduate-country undergraduate-intake undergraduate-sort">
+                        <span aria-hidden="true">☷</span>
+                        <span id="mobile-filter-toggle-label" data-i18n="showFilters">More filters</span>
+                      </button>
+                    </div>
+                    <button class="mobile-filter-apply" id="mobile-filter-apply" type="button"></button>
                   </div>
                 </div>
               </div>
             </aside>
+
             <div class="tracker-results">
               <div class="results-toolbar">
-                <div class="results-counts" id="undergraduate-count" role="status" data-i18n="undergraduateLoading">Loading application windows…</div>
+                <div class="results-context">
+                  <div class="results-counts" id="undergraduate-count" role="status" data-i18n="undergraduateLoading">Loading application windows…</div>
+                  <span id="school-date-label" data-i18n="nextDeadlineLabel" hidden>Next deadline</span>
+                </div>
+                <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
+                  <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="undergraduate-results"><span data-i18n="bySchool">By school</span></button>
+                  <button type="button" data-board-mode="deadline" aria-pressed="false" aria-controls="undergraduate-results"><span data-i18n="byDeadline">By deadline</span></button>
+                </div>
                 <div class="group-view-actions" id="undergraduate-group-actions" hidden>
                   <button id="undergraduate-expand" type="button" data-i18n="expandVisibleSchools">Expand schools on this page</button>
                   <button id="undergraduate-collapse" type="button" data-i18n="collapseVisibleSchools">Collapse all</button>
@@ -129,6 +148,12 @@
           </div>
         </section>
       </main>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation" data-i18n-aria-label="mobileNavigationLabel">
+        <a class="active" href="#application-board" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker">Tracker</b></a>
+        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar">Calendar</b></a>
+        <a href="./?saved=1#application-board" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites">Saved</b></a>
+        <a href="./#my-account" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile">Me</b></a>
+      </nav>
     </div>
     <script src="./undergraduate.js" type="module"></script>
   </body>

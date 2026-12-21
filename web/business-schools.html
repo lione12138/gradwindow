@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="page-shell">
+    <div class="page-shell tracker-page business-page">
       <header class="site-header">
         <a class="brand" href="./" aria-label="GradWindow home">
           <span class="brand-mark">G</span>
@@ -63,48 +63,86 @@
         </div>
       </header>
       <main>
-        <section class="board-section business-directory" aria-labelledby="business-title">
-          <div class="section-heading">
-            <div>
-              <h1 id="business-title" data-i18n="businessTitle">Business school directory</h1>
-              <p data-i18n="businessIntro">Find programmes by location and degree. Follow the official links for application dates and requirements.</p>
+        <section class="hero" aria-labelledby="business-title">
+          <div class="hero-copy">
+            <h1 id="business-title" data-i18n="businessTitle">Business school directory</h1>
+            <form class="hero-search" id="hero-search-form" role="search" hidden>
+              <label class="sr-only" for="business-search" data-i18n="businessSearch">Search school, location, or programme</label>
+              <span aria-hidden="true">⌕</span>
+              <input id="business-search" type="search" autocomplete="off" placeholder="School or programme" data-i18n-placeholder="programmeSearch" />
+              <button type="submit" data-i18n="heroSearchButton">Search</button>
+            </form>
+            <p class="hero-disclaimer" data-i18n="businessIntro">Follow programme websites for application dates and requirements.</p>
+          </div>
+          <img class="campus-print" src="./campus.svg" width="610" height="300" alt="" decoding="async" />
+        </section>
+
+        <section class="board-section business-directory" id="application-board" aria-labelledby="business-title">
+          <div class="tracker-workspace">
+            <aside class="tracker-sidebar" aria-label="Filters" data-i18n-aria-label="showFilters" id="business-filters" hidden>
+              <div class="quick-filter-panel">
+                <div class="quick-filter-controls">
+                  <div class="toolbar">
+                    <select id="business-level" aria-label="Degree level" data-i18n-aria-label="businessDegree">
+                      <option value="all" data-i18n="businessAllDegrees">All degrees</option>
+                      <option value="undergraduate" data-i18n="businessLevel-undergraduate">Undergraduate</option>
+                      <option value="masters" data-i18n="businessLevel-masters">Master’s</option>
+                      <option value="mba" data-i18n="businessLevel-mba">MBA</option>
+                    </select>
+                    <div id="business-status" class="status-tabs primary-status-tabs" role="group" aria-label="Degree level" data-i18n-aria-label="businessDegree"></div>
+                    <div class="primary-filter-row">
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="regionFilterLabel">Region</span>
+                        <select id="business-region">
+                          <option value="all" data-i18n="allRegions">All regions</option>
+                          <option value="paris" data-i18n="businessParis">Paris region</option>
+                          <option value="france" data-i18n="businessFrance">France</option>
+                          <option value="other" data-i18n="businessOtherLocations">Outside France</option>
+                        </select>
+                      </label>
+                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="business-region">
+                        <span aria-hidden="true">☷</span>
+                        <span id="mobile-filter-toggle-label" data-i18n="showFilters">More filters</span>
+                      </button>
+                    </div>
+                    <button class="mobile-filter-apply" id="mobile-filter-apply" type="button"></button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <div class="tracker-results">
+              <div class="results-toolbar" id="business-toolbar" hidden>
+                <div class="results-context">
+                  <div class="results-counts" id="business-count" role="status"></div>
+                  <span class="degree-label" data-i18n="businessDegree">Degree level</span>
+                </div>
+                <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
+                  <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="business-results"><span data-i18n="bySchool">By school</span></button>
+                  <button type="button" data-board-mode="degree" aria-pressed="false" aria-controls="business-results"><span data-i18n="byDegree">By degree</span></button>
+                </div>
+                <div class="group-view-actions" id="business-group-actions" hidden>
+                  <button id="business-expand" type="button" data-i18n="expandVisibleSchools">Expand schools on this page</button>
+                  <button id="business-collapse" type="button" data-i18n="collapseVisibleSchools">Collapse all</button>
+                </div>
+              </div>
+              <div id="business-results" class="application-groups business-school-list">
+                <!-- BUSINESS_SCHOOLS -->
+              </div>
+              <div class="empty-state" id="business-empty" hidden>
+                <strong data-i18n="businessEmpty">No matching business schools</strong>
+                <span data-i18n="emptyText">Adjust your search or filters and try again.</span>
+              </div>
             </div>
-          </div>
-          <div id="business-filters" class="business-filters" hidden>
-            <label class="search-box">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></svg>
-              <span class="sr-only" data-i18n="businessSearch">Search school, location, or programme</span>
-              <input id="business-search" type="search" autocomplete="off" placeholder="Search school, location, or programme" />
-            </label>
-            <label class="select-wrap">
-              <span class="sr-only" data-i18n="regionFilterLabel">Region</span>
-              <select id="business-region">
-                <option value="all" data-i18n="allRegions">All regions</option>
-                <option value="paris" data-i18n="businessParis">Paris region</option>
-                <option value="france" data-i18n="businessFrance">France</option>
-                <option value="other" data-i18n="businessOtherLocations">Outside France</option>
-              </select>
-            </label>
-            <label class="select-wrap">
-              <span class="sr-only" data-i18n="businessDegree">Degree level</span>
-              <select id="business-level">
-                <option value="all" data-i18n="businessAllDegrees">All degrees</option>
-                <option value="undergraduate" data-i18n="businessLevel-undergraduate">Undergraduate</option>
-                <option value="masters" data-i18n="businessLevel-masters">Master’s</option>
-                <option value="mba" data-i18n="businessLevel-mba">MBA</option>
-              </select>
-            </label>
-          </div>
-          <p id="business-count" class="results-counts" role="status"></p>
-          <div class="business-school-list">
-            <!-- BUSINESS_SCHOOLS -->
-          </div>
-          <div id="business-empty" class="empty-state" hidden>
-            <strong data-i18n="businessEmpty">No matching business schools</strong>
-            <span data-i18n="emptyText">Adjust your search or filters and try again.</span>
           </div>
         </section>
       </main>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation" data-i18n-aria-label="mobileNavigationLabel">
+        <a class="active" href="#application-board" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker">Tracker</b></a>
+        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar">Calendar</b></a>
+        <a href="./?saved=1#application-board" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites">Saved</b></a>
+        <a href="./#my-account" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile">Me</b></a>
+      </nav>
     </div>
     <script src="./business-schools.js" type="module"></script>
   </body>
