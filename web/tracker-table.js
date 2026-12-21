@@ -31,6 +31,18 @@ export function windowCountText(count, t) {
   return `${count} ${t(count === 1 ? "oneWindow" : "windows")}`;
 }
 
+export function bindDirectorySearch(input, onInput) {
+  input.value = new URL(location.href).searchParams.get("q") || "";
+  input.addEventListener("input", () => {
+    const url = new URL(location.href);
+    const query = input.value.trim();
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    history.replaceState(history.state, "", url);
+    onInput();
+  });
+}
+
 export function appendDeadlineDivider(tbody, value, label) {
   const divider = tbody.insertRow();
   divider.className = "deadline-divider";
@@ -206,7 +218,10 @@ export function makeSchoolGroupSummary(
       text: t(expanded ? "schoolGroupExpanded" : "schoolGroupCollapsed"),
     }),
   );
-  const programmes = `${programmeCount} ${t(programmeCount === 1 ? "oneProgramme" : "programmes")}`;
+  const programmes =
+    programmeCount == null
+      ? windowCountText(windowCount, t)
+      : `${programmeCount} ${t(programmeCount === 1 ? "oneProgramme" : "programmes")}`;
   const counts = makeElement("div", { className: "school-group-counts" });
   counts.append(
     makeElement("strong", {
@@ -233,7 +248,8 @@ export function makeSchoolGroupSummary(
   });
   chevron.setAttribute("aria-hidden", "true");
   toggle.append(makeElement("span", { text: label }), chevron);
-  if (windowCount != null) summary.append(heading, counts);
+  if (windowCount != null && programmeCount != null)
+    summary.append(heading, counts);
   summary.append(toggle);
   return { summary, toggle };
 }

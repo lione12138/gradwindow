@@ -10,6 +10,7 @@ import { countUniversitiesByStatus, getApplicationStatus } from "./status.js";
 import {
   appendDeadlineDivider,
   bindBoardControls,
+  bindDirectorySearch,
   boardDateFormatter,
   createSchoolPagination,
   createTrackerTable,
@@ -40,6 +41,11 @@ const expand = document.getElementById("undergraduate-expand");
 const collapse = document.getElementById("undergraduate-collapse");
 const languageToggle = document.getElementById("language-toggle");
 const themeToggle = document.getElementById("theme-toggle");
+const guides = new Map(
+  JSON.parse(document.getElementById("undergraduate-guides").textContent).map(
+    (guide) => [guide.universityId, guide],
+  ),
+);
 const statusLabels = {
   all: "statusAll",
   open: "statusOpen",
@@ -63,6 +69,81 @@ function t(key) {
   return translate(language, key);
 }
 
+function matchesSchool(record, query) {
+  const aliases = guides.get(record.universityId)?.aliases || [];
+  return [record.school, record.schoolZh, ...aliases].some((name) =>
+    name.toLowerCase().includes(query),
+  );
+}
+
+// Programme pages have no dates. A match such as Architectural Design must
+// never inherit another department's deadlines or calendar actions.
+function matchingGuides() {
+  const query = search.value.trim().toLowerCase();
+  if (!query || intakeFilter.value !== "all") return [];
+  const matches = [];
+  for (const guide of guides.values()) {
+    if (!matchesLocation(guide)) continue;
+    const schoolMatch = matchesSchool(guide, query);
+    const named = (item) =>
+      [item.name, item.nameZh].some((name) =>
+        name.toLowerCase().includes(query),
+      );
+    const subjects = guide.subjects
+      .map((subject) => ({
+        ...subject,
+        programmes:
+          schoolMatch || named(subject)
+            ? subject.programmes
+            : subject.programmes.filter(named),
+      }))
+      .filter((subject) => subject.programmes.length);
+    if (subjects.length) matches.push({ ...guide, subjects });
+  }
+  return matches;
+}
+
+function renderGuide(guide) {
+  const section = makeElement("section", { className: "undergraduate-guide" });
+  const name = (item) => (language === "zh" ? item.nameZh : item.name);
+  const total = guide.subjects.reduce(
+    (sum, subject) => sum + subject.programmes.length,
+    0,
+  );
+  const heading = makeElement("h3", {
+    text: `${schoolLabels(guide, language).primary} · ${t("undergraduateProgrammePages")} (${total})`,
+  });
+  section.append(heading);
+  for (const subject of guide.subjects) {
+    const group = makeElement("div");
+    const title =
+      language === "zh"
+        ? name(subject) + t("undergraduateAdmissions")
+        : `${name(subject)} ${t("undergraduateAdmissions")}`;
+    group.append(makeLink(title, subject.admissionsUrl));
+    const list = makeElement("ul");
+    for (const programme of subject.programmes) {
+      const item = makeElement("li");
+      item.append(
+        makeLink(name(programme), programme.url),
+        makeElement("span", { text: t(`teaching-${programme.language}`) }),
+      );
+      list.append(item);
+    }
+    group.append(list);
+    section.append(group);
+  }
+  const note = makeElement("p", {
+    text: language === "zh" ? guide.noteZh : guide.note,
+  });
+  note.append(
+    " ",
+    makeLink(t("undergraduateEligibilitySource"), guide.eligibilitySourceUrl),
+  );
+  section.append(note);
+  return section;
+}
+
 function populateFilter(select, options) {
   const selected = select.value;
   select.replaceChildren(
@@ -75,6 +156,13 @@ function populateFilter(select, options) {
 
 function matchesRegion({ region }) {
   return regionFilter.value === "all" || regionFilter.value === region;
+}
+
+function matchesLocation(record) {
+  return (
+    matchesRegion(record) &&
+    (countryFilter.value === "all" || countryFilter.value === record.country)
+  );
 }
 
 function refreshCountryOptions() {
@@ -276,11 +364,13 @@ function renderWindow(record, formatter) {
   return row;
 }
 
-function renderUniversity(tbody, group, formatter) {
+function renderUniversity(tbody, group, formatter, shownGuides) {
   const windows = group.records;
   const expanded = expandedGroups.has(group.key);
   const { summary, toggle } = makeSchoolGroupSummary(
-    new Set(windows.map(({ scope }) => scope)).size,
+    windows.every((record) => record.round.startsWith("remaining-places-"))
+      ? null
+      : new Set(windows.map(({ scope }) => scope)).size,
     windows.length,
     expanded,
     t,
@@ -307,7 +397,11 @@ function renderUniversity(tbody, group, formatter) {
   );
   const open = getApplicationStatus(next) === "open";
   let note = admissionsStatus(next);
-  if (open && next.round === "equal-consideration") {
+  if (next.round.startsWith("remaining-places-")) {
+    note = t("undergraduateRemaining");
+  } else if (next.round === "pre-selection") {
+    note = t("undergraduateRound-pre-selection");
+  } else if (open && next.round === "equal-consideration") {
     note = t("undergraduateRound-equal-consideration");
   } else if (open) {
     note =
@@ -349,6 +443,21 @@ function renderUniversity(tbody, group, formatter) {
   });
   tbody.append(row);
   if (expanded) {
+    const guide = guides.get(group.universityId);
+    if (
+      guide &&
+      selectedStatus === "all" &&
+      intakeFilter.value === "all" &&
+      !shownGuides.some(
+        ({ universityId }) => universityId === group.universityId,
+      )
+    ) {
+      const guideRow = tbody.insertRow();
+      guideRow.className = "undergraduate-guide-row";
+      const cell = guideRow.insertCell();
+      cell.colSpan = 8;
+      cell.append(renderGuide(guide));
+    }
     const children = windows.map((record) => renderWindow(record, formatter));
     children.forEach((child) => {
       child.classList.add("university-group-child");
@@ -363,25 +472,26 @@ function renderUniversity(tbody, group, formatter) {
 function filteredWindows() {
   const query = search.value.trim().toLowerCase();
   return records.filter((record) => {
-    if (!matchesRegion(record)) return false;
-    if (countryFilter.value !== "all" && countryFilter.value !== record.country)
-      return false;
+    if (!matchesLocation(record)) return false;
     if (intakeFilter.value !== "all" && intakeFilter.value !== record.intake)
       return false;
-    return [
-      record.school,
-      record.schoolZh,
-      record.scope,
-      record.scopeZh,
-      record.country,
-      countryLabel(record.country, "zh"),
-    ].some((value) => value.toLowerCase().includes(query));
+    return (
+      matchesSchool(record, query) ||
+      [
+        record.scope,
+        record.scopeZh,
+        record.country,
+        countryLabel(record.country, "zh"),
+      ].some((value) => value.toLowerCase().includes(query))
+    );
   });
 }
 
-function updateStatusButtons(windows) {
+function updateStatusButtons(windows, directories = []) {
   const counts = countUniversitiesByStatus(windows);
-  counts.all = new Set(windows.map(({ universityId }) => universityId)).size;
+  counts.all = new Set(
+    [...windows, ...directories].map(({ universityId }) => universityId),
+  ).size;
   for (const [status, { button, option }] of statusButtons) {
     const active = status === selectedStatus;
     button.classList.toggle("active", active);
@@ -391,6 +501,7 @@ function updateStatusButtons(windows) {
     option.textContent = t(statusLabels[status]);
   }
   mobileStatus.value = selectedStatus;
+  return counts[selectedStatus];
 }
 
 function compareWindows(a, b) {
@@ -440,7 +551,9 @@ function render() {
     return;
   }
   const windows = filteredWindows();
-  updateStatusButtons(windows);
+  const directories = matchingGuides();
+  const schoolCount = updateStatusButtons(windows, directories);
+  const shownGuides = selectedStatus === "all" ? directories : [];
   const matches = windows
     .filter(
       (record) =>
@@ -454,24 +567,24 @@ function render() {
   groupActions.hidden = byDeadline || !groups.length;
   updateBoardControls(
     t,
-    groups.length,
+    schoolCount,
     [regionFilter, countryFilter, intakeFilter].some(
       (filter) => filter.value !== "all",
     ) || sortFilter.value !== "rank",
   );
   const windowCount = windowCountText(matches.length, t);
   count.replaceChildren(
-    makeElement("strong", { text: universityCountText(groups.length, t) }),
+    makeElement("strong", { text: universityCountText(schoolCount, t) }),
     makeElement("span", { text: "·" }),
     makeElement("span", { text: windowCount }),
   );
-  empty.hidden = matches.length > 0;
-  results.replaceChildren();
+  empty.hidden = matches.length > 0 || shownGuides.length > 0;
+  results.replaceChildren(...shownGuides.map(renderGuide));
   if (!matches.length) return;
 
   const formatter = boardDateFormatter(language);
   if (!byDeadline) {
-    renderSection(selectedStatus, groups, formatter);
+    renderSection(selectedStatus, groups, formatter, shownGuides);
     return;
   }
   // As on the master's board, keep active deadlines above closed rounds.
@@ -485,7 +598,7 @@ function render() {
   }
 }
 
-function renderSection(status, items, formatter) {
+function renderSection(status, items, formatter, shownGuides = []) {
   const pagination = paginateSchools(items, pages.get(status));
   pages.set(status, pagination.page);
   const { section, tbody } = createTrackerTable({
@@ -538,7 +651,9 @@ function renderSection(status, items, formatter) {
     collapse.disabled = visibleGroups.every(
       ({ key }) => !expandedGroups.has(key),
     );
-    visibleGroups.forEach((group) => renderUniversity(tbody, group, formatter));
+    visibleGroups.forEach((group) =>
+      renderUniversity(tbody, group, formatter, shownGuides),
+    );
   }
   section.append(
     createSchoolPagination(pagination, t, (page) => changePage(status, page)),
@@ -552,6 +667,7 @@ async function loadWindows() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     records = await response.json();
     refreshFilterOptions();
+    expandSearchMatches();
   } catch {
     loadFailed = true;
   }
@@ -610,16 +726,23 @@ collapse.addEventListener("click", () => {
   render();
   expand.focus();
 });
-search.addEventListener("input", () => {
+function expandSearchMatches() {
   expandedGroups.clear();
   const query = search.value.trim().toLowerCase();
   if (query && records) {
-    const scopes = records.filter(({ scope, scopeZh }) =>
-      [scope, scopeZh].some((value) => value.toLowerCase().includes(query)),
+    const scopes = records.filter(
+      (record) =>
+        [record.scope, record.scopeZh].some((value) =>
+          value.toLowerCase().includes(query),
+        ) ||
+        (guides.has(record.universityId) && matchesSchool(record, query)),
     );
     for (const { key } of groupWindowRecordsForDisplay(scopes))
       expandedGroups.add(key);
   }
+}
+bindDirectorySearch(search, () => {
+  expandSearchMatches();
   renderFirstPage();
 });
 regionFilter.addEventListener("change", () => {

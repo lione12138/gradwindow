@@ -12,6 +12,7 @@ from .models import SLUG_PATTERN, DataModel
 from .paths import ROOT, UNIVERSITIES_PATH
 
 UNDERGRADUATE_PATH = ROOT / "data" / "undergraduate-applications.json"
+GUIDES_PATH = ROOT / "data" / "undergraduate-programmes.json"
 ADMISSIONS_PLATFORM_DOMAINS = ["ucas.com", "commonapp.org"]
 
 
@@ -43,6 +44,10 @@ class UndergraduateWindow(DataModel):
         "restrictive-early-action",
         "early-decision",
         "regular-decision",
+        "pre-selection",
+        "remaining-places-2",
+        "remaining-places-3",
+        "remaining-places-4",
     ]
     opens_at: date = Field(alias="opensAt")
     closes_at: date = Field(alias="closesAt")
@@ -63,6 +68,71 @@ class UndergraduateWindow(DataModel):
 
 
 WINDOWS = TypeAdapter(list[UndergraduateWindow])
+
+
+class ProgrammeLink(DataModel):
+    name: str = Field(min_length=1)
+    name_zh: str = Field(alias="nameZh", min_length=1)
+    language: Literal["en", "it", "it-en"]
+    url: AnyHttpUrl
+
+
+class SubjectGuide(DataModel):
+    name: str = Field(min_length=1)
+    name_zh: str = Field(alias="nameZh", min_length=1)
+    admissions_url: AnyHttpUrl = Field(alias="admissionsUrl")
+    programmes: list[ProgrammeLink] = Field(min_length=1)
+
+
+class UndergraduateGuide(DataModel):
+    university_id: str = Field(alias="universityId", pattern=SLUG_PATTERN)
+    aliases: list[str] = Field(default_factory=list)
+    eligibility_source_url: AnyHttpUrl = Field(alias="eligibilitySourceUrl")
+    verified_at: date = Field(alias="verifiedAt")
+    note: str = Field(min_length=1)
+    note_zh: str = Field(alias="noteZh", min_length=1)
+    subjects: list[SubjectGuide] = Field(min_length=1)
+
+
+def load_undergraduate_guides(path: Path = GUIDES_PATH) -> list[dict]:
+    """Official programme links are independent of dated application rounds."""
+    schools = {
+        school["id"]: school for school in read_json(UNIVERSITIES_PATH)["universities"]
+    }
+    guides = TypeAdapter(list[UndergraduateGuide]).validate_python(read_json(path))
+    result = []
+    seen = set()
+    for guide in guides:
+        key = guide.university_id
+        if key not in schools or key in seen:
+            raise ValueError(f"{key}: unknown or duplicate undergraduate guide")
+        seen.add(key)
+        school = schools[key]
+        if guide.verified_at > date.today():
+            raise ValueError(f"{key}: verifiedAt cannot be in the future")
+        links = [guide.eligibility_source_url]
+        programmes = set()
+        for subject in guide.subjects:
+            links.append(subject.admissions_url)
+            for programme in subject.programmes:
+                if programme.url in programmes:
+                    raise ValueError(f"{key}: duplicate undergraduate programme")
+                programmes.add(programme.url)
+                links.append(programme.url)
+        if not all(
+            same_official_domain(str(url), school["officialDomains"]) for url in links
+        ):
+            raise ValueError(f"{key}: expected official undergraduate links")
+        result.append(
+            {
+                **guide.model_dump(mode="json", by_alias=True),
+                **{
+                    field: school[field]
+                    for field in ("school", "schoolZh", "country", "region")
+                },
+            }
+        )
+    return result
 
 
 def load_undergraduate_windows(path: Path = UNDERGRADUATE_PATH) -> list[dict]:
