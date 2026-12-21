@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+async function readDirectory() {
+  return JSON.parse(await readFile("data/business-schools.json", "utf8"));
+}
+
 test("visitors can find Paris-area undergraduate business programmes", async ({
   page,
 }) => {
@@ -18,7 +22,19 @@ test("visitors can find Paris-area undergraduate business programmes", async ({
   await page.locator("#mobile-filter-apply").click();
 
   const schools = page.locator(".business-school:visible");
-  await expect(schools).toHaveCount(4);
+  const parisSchools = (await readDirectory()).filter(
+    (school) =>
+      school.region === "paris" &&
+      school.programmes.some(
+        (programme) => programme.level === "undergraduate",
+      ),
+  );
+  await expect(schools.getByRole("heading")).toHaveText(
+    parisSchools.map((school) => school.name),
+  );
+  await expect(
+    schools.getByRole("heading", { name: "Audencia Business School" }),
+  ).toBeVisible();
   await expect(page.locator(".business-programme-row")).toHaveCount(0);
   await schools.first().locator(".university-group-toggle").click();
   await expect(page.getByText("INSEAD", { exact: true })).not.toBeVisible();
@@ -45,9 +61,7 @@ test("visitors can find Paris-area undergraduate business programmes", async ({
 test("business school rows expand by keyboard and preserve their state across views", async ({
   page,
 }) => {
-  const directory = JSON.parse(
-    await readFile("data/business-schools.json", "utf8"),
-  );
+  const directory = await readDirectory();
   const entries = directory.flatMap((school) => school.programmes);
   const mbaCount = entries.filter((entry) => entry.level === "mba").length;
   await page.setViewportSize({ width: 1440, height: 900 });
