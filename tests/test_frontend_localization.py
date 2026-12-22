@@ -45,6 +45,9 @@ def test_frontend_localizes_chinese_record_labels() -> None:
         country: countryLabel("United Kingdom", "zh"),
         countryUs: countryLabel("United States", "zh"),
         countryHk: countryLabel("Hong Kong SAR", "zh"),
+        countryEe: countryLabel("Estonia", "zh"),
+        countryLv: countryLabel("Latvia", "zh"),
+        countryMo: countryLabel("Macao", "zh"),
         region: regionLabel("Europe", "zh"),
         school: schoolLabels({{
           school: "UCL (University College London)",
@@ -78,6 +81,9 @@ def test_frontend_localizes_chinese_record_labels() -> None:
         "country": "英国",
         "countryUs": "美国",
         "countryHk": "中国香港",
+        "countryEe": "爱沙尼亚",
+        "countryLv": "拉脱维亚",
+        "countryMo": "中国澳门",
         "region": "欧洲",
         "school": {
             "primary": "伦敦大学学院",

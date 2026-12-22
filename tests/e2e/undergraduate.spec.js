@@ -265,6 +265,41 @@ test("undergraduate country choices follow the region and filter schools", async
   }
 });
 
+test("undergraduate locations group country aliases and support Chinese search", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto("/undergraduate.html");
+  const country = page.locator("#undergraduate-country");
+  const search = page.locator("#undergraduate-search");
+  const schools = page.locator(".university-group-parent .school-link");
+  await expect(country.locator('option[value="Estonia"]')).toHaveText(
+    "爱沙尼亚",
+  );
+  await expect(country.locator('option[value="Latvia"]')).toHaveText(
+    "拉脱维亚",
+  );
+  await expect(country.locator('option[value="Macao"]')).toHaveText("中国澳门");
+  await search.fill("爱沙尼亚");
+  await expect(schools.filter({ hasText: "塔林理工大学" })).toBeVisible();
+  await search.fill("拉脱维亚");
+  await expect(schools.filter({ hasText: "里加斯特拉金什大学" })).toBeVisible();
+  await expect(
+    country.locator('option[value="China"], option[value="Hong Kong"]'),
+  ).toHaveCount(0);
+  await country.selectOption({ label: "中国大陆" });
+  await search.fill("厦门大学");
+  await expect(schools).toHaveText(["厦门大学"]);
+  await search.fill("北京大学");
+  await expect(schools).toHaveText(["北京大学"]);
+  await country.selectOption({ label: "中国香港" });
+  await search.clear();
+  await expect(schools.filter({ hasText: "香港教育大学" })).toBeVisible();
+  await expect(schools.filter({ hasText: "香港科技大学" })).toBeVisible();
+});
+
 test("UCAS windows show the submission dates and the official application route", async ({
   page,
 }) => {

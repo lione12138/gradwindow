@@ -43,7 +43,7 @@ const languageToggle = document.getElementById("language-toggle");
 const themeToggle = document.getElementById("theme-toggle");
 const guides = new Map(
   JSON.parse(document.getElementById("undergraduate-guides").textContent).map(
-    (guide) => [guide.universityId, guide],
+    (guide) => [guide.universityId, normalizeCountry(guide)],
   ),
 );
 const statusLabels = {
@@ -152,6 +152,15 @@ function populateFilter(select, options) {
   );
   select.value = selected;
   if (select.selectedIndex === -1) select.selectedIndex = 0;
+}
+
+// The shared directory uses both short and ranking-specific country names.
+function normalizeCountry(record) {
+  if (record.country === "China")
+    return { ...record, country: "China (Mainland)" };
+  if (record.country === "Hong Kong")
+    return { ...record, country: "Hong Kong SAR" };
+  return record;
 }
 
 function matchesRegion({ region }) {
@@ -665,7 +674,7 @@ async function loadWindows() {
   try {
     const response = await fetch("./data/undergraduate-applications.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    records = await response.json();
+    records = (await response.json()).map(normalizeCountry);
     refreshFilterOptions();
     expandSearchMatches();
   } catch {
