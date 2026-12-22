@@ -8,7 +8,7 @@ from pathlib import Path
 
 from gradwindow.frontend import build_frontend_payloads
 from gradwindow.io import read_json
-from gradwindow.paths import APPLICATIONS_PATH
+from gradwindow.paths import APPLICATIONS_PATH, UNIVERSITIES_PATH
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,6 +30,13 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     assert board["records"]["dictionaries"]["statuses"] == ["official"]
     assert "official" not in supplement["records"]["dictionaries"]["statuses"]
     assert board["universities"] == frontend["universities"]
+    graduate_ids = [
+        school["id"]
+        for school in read_json(UNIVERSITIES_PATH)["universities"]
+        if not school.get("undergraduateOnly")
+    ]
+    assert [school["id"] for school in frontend["universities"]] == graduate_ids
+    assert frontend["meta"]["recordCount"] == len(graduate_ids)
     assert board["meta"] == frontend["meta"]
     assert [r[0] for r in board["records"]["rows"] + supplement["records"]["rows"]] == [
         r[0] for r in initial_rows

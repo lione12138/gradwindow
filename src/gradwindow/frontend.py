@@ -233,6 +233,8 @@ def build_frontend_payloads(
 
     universities = []
     for item in universities_payload["universities"]:
+        if item.get("undergraduateOnly"):
+            continue
         university = {
             key: item[key]
             for key in (
