@@ -78,3 +78,8 @@
 @media (max-width: 400px) {
   .page-shell .brand { font-size: min(var(--type-title), 9vw); }
 }
+@media (max-width: 430px) {
+  html:lang(en) .degree-nav a[data-compact] > span { display: none; }
+  html:lang(en) .degree-nav a[data-compact]::before { content: attr(data-compact); }
+  .page-shell .site-header .degree-nav { column-gap: clamp(6px, 3vw, 12px); }
+}

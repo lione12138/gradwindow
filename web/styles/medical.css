@@ -1,0 +1,58 @@
+.medical-page .medical-table :is(th, td, .school-link, .program-link) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.medical-page .medical-table tr.window-card-row td {
+  line-height: 1.5;
+  vertical-align: top;
+}
+.medical-page .medical-table .medical-caption, .medical-reviewed {
+  display: block;
+  margin-top: 4px;
+  font: 400 var(--type-body)/1.5 var(--ui-font);
+  color: var(--muted);
+}
+.medical-page .medical-table .medical-evidence, .medical-timing a {
+  display: block;
+  width: fit-content;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: 5px;
+}
+.medical-table .medical-programme-row p { margin: 10px 0 0; }
+.medical-page .medical-table td:nth-child(4) strong { display: block; }
+.medical-actions, .medical-timing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  justify-items: start;
+}
+.medical-page .medical-actions :is(.calendar-menu, .calendar-menu-options, .calendar-menu-item) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+.medical-page .medical-reviewed { margin-block: 24px; }
+.medical-page .results-counts { flex-wrap: wrap; }
+.medical-page .medical-school { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.medical-page .medical-school a { color: var(--accent); text-decoration: underline; }
+@media (min-width: 721px) {
+  .medical-page .application-table.business-table :is(th, td):nth-child(1) { width: 21%; }
+  .medical-page .application-table.business-table :is(th, td):nth-child(2) { width: 20%; }
+  .medical-page .application-table.business-table :is(th, td):nth-child(3) { width: 25%; }
+  .medical-page .application-table.business-table :is(th, td):nth-child(4) { width: 21%; }
+  .medical-page .application-table.business-table :is(th, td):nth-child(5) { width: 13%; }
+  .medical-page .medical-table tr.university-group-parent td { vertical-align: middle; }
+}
+@media (max-width: 720px) {
+  .medical-page .application-table.business-table tr.medical-programme-row {
+    grid-template-areas: "school" "program" "location" "degree" "actions";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .medical-page .medical-table tr.medical-programme-row td:nth-child(4) { text-align: start; }
+  .medical-page .medical-table tr.medical-programme-row td:nth-child(5) { display: block; grid-area: actions; }
+  .medical-page .medical-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+}
