@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Medical school admissions | GradWindow</title>
+    <meta name="description" content="Compare medical schools, international entry requirements and verified application deadlines for MBBS, MBChB and MD programmes." />
+    <link rel="canonical" href="https://gradwindow.com/medical-schools.html" />
+    <meta property="og:title" content="Medical school admissions | GradWindow" />
+    <meta property="og:description" content="Compare medical schools, international entry requirements and verified application deadlines for MBBS, MBChB and MD programmes." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gradwindow.com/medical-schools.html" />
+    <meta property="og:image" content="https://gradwindow.com/og-image-multiranking.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Medical school admissions | GradWindow" />
+    <meta name="twitter:description" content="Compare medical schools, international entry requirements and verified application deadlines for MBBS, MBChB and MD programmes." />
+    <meta name="twitter:image" content="https://gradwindow.com/og-image-multiranking.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Medical school admissions",
+        "url": "https://gradwindow.com/medical-schools.html",
+        "isPartOf": { "@type": "WebSite", "name": "GradWindow", "url": "https://gradwindow.com/" }
+      }
+    </script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell tracker-page business-page medical-page">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="GradWindow home">
+          <span class="brand-mark">G</span>
+          <span>GradWindow</span>
+        </a>
+        <nav class="degree-nav" aria-label="Study boards" data-i18n-aria-label="degreeNavigation">
+          <a href="./" data-i18n="navMasters">Master’s</a>
+          <a href="./undergraduate.html" aria-label="Undergraduate" data-i18n-aria-label="navUndergraduate" data-compact="Undergrad"><span data-i18n="navUndergraduate">Undergraduate</span></a>
+          <a href="./business-schools.html" aria-label="Business schools" data-i18n-aria-label="navBusinessSchools" data-compact="Business"><span data-i18n="navBusinessSchools">Business schools</span></a>
+          <a href="./medical-schools.html" aria-current="page" data-i18n="navMedicalSchools">Medicine</a>
+        </nav>
+        <div class="header-actions">
+          <nav class="header-nav" aria-label="Main navigation">
+            <a href="./#application-board" data-i18n="navTrackerShort">Tracker</a>
+            <a class="calendar-nav" href="./calendar.html" data-i18n="navCalendar">Calendar</a>
+            <a href="./?saved=1#application-board" data-i18n="navSaved">Saved</a>
+            <details class="nav-more-menu">
+              <summary data-i18n="navMore">More</summary>
+              <div class="nav-more-popover">
+                <a href="./#methodology" data-i18n="navMethod">Methodology</a>
+                <a href="./sources.html" data-i18n="navSources">Sources</a>
+                <a class="roadmap-nav" href="./roadmap.html" data-i18n="navRoadmap">Feature voting</a>
+                <a href="./#subscribe" data-i18n="navSubscribe">Subscribe</a>
+                <a href="./contact.html" data-i18n="navContact">Contact</a>
+                <a href="https://github.com/lione12138/gradwindow" data-i18n="navGithub">GitHub</a>
+              </div>
+            </details>
+          </nav>
+          <div class="header-controls">
+            <button class="header-control" id="language-toggle" type="button" aria-label="Switch language">中文</button>
+            <button class="header-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="medical-title">
+          <div class="hero-copy">
+            <h1 id="medical-title" data-i18n="medicalTitle">Medical school admissions</h1>
+            <form class="hero-search" id="hero-search-form" role="search" hidden>
+              <label class="sr-only" for="medical-search" data-i18n="medicalSearch">Search school, country or programme</label>
+              <span aria-hidden="true">⌕</span>
+              <input id="medical-search" type="search" autocomplete="off" placeholder="School or programme" data-i18n-placeholder="programmeSearch" />
+              <button type="submit" data-i18n="heroSearchButton">Search</button>
+            </form>
+            <p class="hero-disclaimer" data-i18n="medicalIntro">Explore medicine programmes open to international students. Check the entry route and applicant group before using a deadline.</p>
+          </div>
+          <img class="campus-print" src="./campus.svg" width="610" height="300" alt="" decoding="async" />
+        </section>
+
+        <section class="board-section business-directory" id="application-board" aria-labelledby="medical-title">
+          <div class="tracker-workspace">
+            <aside class="tracker-sidebar" aria-label="Filters" data-i18n-aria-label="showFilters" id="medical-filters" hidden>
+              <div class="quick-filter-panel">
+                <div class="quick-filter-controls">
+                  <div class="toolbar">
+                    <select id="mobile-status" aria-label="Entry route" data-i18n-aria-label="medicalEntry">
+                      <option value="all" data-i18n="medicalAll">All routes</option>
+                      <option value="direct" data-i18n="medicalDirect">After high school</option>
+                      <option value="graduate" data-i18n="medicalGraduate">Prior university study</option>
+                    </select>
+                    <div id="medical-routes" class="status-tabs primary-status-tabs" role="group" aria-label="Entry route" data-i18n-aria-label="medicalEntry"></div>
+                    <div class="primary-filter-row">
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="countryFilterLabel">Country or territory</span>
+                        <select id="medical-country">
+                          <option value="all" data-i18n="allCountries">All countries / territories</option>
+                        </select>
+                      </label>
+                      <label class="select-wrap primary-select">
+                        <span class="sr-only" data-i18n="medicalDates">Application dates</span>
+                        <select id="medical-status">
+                          <option value="all" data-i18n="medicalAllDates">All dates</option>
+                          <option value="confirmed" data-i18n="medicalConfirmed">Verified dates</option>
+                          <option value="open" data-i18n="statusOpen">Open now</option>
+                          <option value="upcoming" data-i18n="medicalPending">Not yet open</option>
+                          <option value="closed" data-i18n="statusClosed">Closed</option>
+                          <option value="undated" data-i18n="medicalUndated">Check school website</option>
+                        </select>
+                      </label>
+                      <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="medical-country medical-status">
+                        <span aria-hidden="true">☷</span>
+                        <span id="mobile-filter-toggle-label" data-i18n="showFilters">More filters</span>
+                      </button>
+                    </div>
+                    <button class="mobile-filter-apply" id="mobile-filter-apply" type="button"></button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <div class="tracker-results">
+              <div class="results-toolbar" id="medical-toolbar" hidden>
+                <div class="results-context">
+                  <div class="results-counts" id="medical-count" role="status"></div>
+                </div>
+                <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
+                  <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="medical-results"><span data-i18n="bySchool">By school</span></button>
+                  <button type="button" data-board-mode="deadline" aria-pressed="false" aria-controls="medical-results"><span data-i18n="byDeadline">By deadline</span></button>
+                </div>
+                <div class="group-view-actions" id="medical-group-actions" hidden>
+                  <button id="medical-expand" type="button" data-i18n="expandVisibleSchools">Expand schools on this page</button>
+                  <button id="medical-collapse" type="button" data-i18n="collapseVisibleSchools">Collapse all</button>
+                </div>
+              </div>
+              <div id="medical-results" class="application-groups business-school-list">
+                <!-- MEDICAL_SCHOOLS -->
+              </div>
+              <div class="empty-state" id="medical-empty" hidden>
+                <strong data-i18n="medicalEmpty">No matching medicine programmes</strong>
+                <span data-i18n="emptyText">Adjust your search or filters and try again.</span>
+              </div>
+              <p class="medical-reviewed" id="medical-reviewed"></p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation" data-i18n-aria-label="mobileNavigationLabel">
+        <a class="active" href="#application-board" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker">Tracker</b></a>
+        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar">Calendar</b></a>
+        <a href="./?saved=1#application-board" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites">Saved</b></a>
+        <a href="./#my-account" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile">Me</b></a>
+      </nav>
+    </div>
+    <script src="./medical-schools.js" type="module"></script>
+  </body>
+</html>

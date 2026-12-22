@@ -692,6 +692,15 @@ def test_build_site_uses_configured_public_url(tmp_path, monkeypatch) -> None:
     assert f"<loc>{public_url}/business-schools.html</loc>" in sitemap
     assert 'href="./business-schools.html"' in index_html
     assert 'href="./business-schools.html"' in undergraduate_html
+    medical_html = (tmp_path / "medical-schools.html").read_text(encoding="utf-8")
+    assert f'rel="canonical" href="{public_url}/medical-schools.html"' in medical_html
+    assert f"<loc>{public_url}/medical-schools.html</loc>" in sitemap
+    assert 'id="medical-data"' in medical_html
+    assert "<!-- MEDICAL_SCHOOLS -->" not in medical_html
+    assert medical_html.count('<article class="medical-school">') >= 80
+    assert (tmp_path / "medical-schools.js").exists()
+    for board in (index_html, undergraduate_html, business_html):
+        assert 'href="./medical-schools.html"' in board
     assert 'href="https://www.hec.edu/en/bachelor-programs/admissions"' in business_html
     assert "Bachelor in Data, Society and Organisations (with Bocconi)" in business_html
     assert f"Sitemap: {public_url}/sitemap.xml" in robots

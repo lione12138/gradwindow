@@ -9,6 +9,7 @@ from pydantic import BaseModel, ValidationError
 from .discovery import same_official_domain
 from .evidence_store import read_evidence_bundle, read_evidence_snapshot
 from .io import read_json
+from .medical_schools import load_medical_schools
 from .models import (
     ApplicantCategory,
     ApplicationWindow,
@@ -441,7 +442,9 @@ def validate_data(
         except ValueError as exc:
             errors.append(str(exc))
         try:
-            summary["undergraduateWindows"] = len(load_undergraduate_windows())
+            undergraduate_windows = load_undergraduate_windows()
+            summary["undergraduateWindows"] = len(undergraduate_windows)
+            load_medical_schools(undergraduate_windows)
             load_undergraduate_guides()
         except ValueError as exc:
             errors.append(str(exc))

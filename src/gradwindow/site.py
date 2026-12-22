@@ -13,6 +13,7 @@ from pathlib import Path
 from .business_schools import render_business_schools
 from .frontend import build_frontend_payloads, write_compact_json
 from .io import read_json
+from .medical_schools import load_medical_schools, render_medical_schools
 from .paths import (
     APPLICANT_CATEGORIES_PATH,
     APPLICATION_SOURCE_STATE_PATH,
@@ -44,6 +45,7 @@ PUBLIC_FILES = (
     "index.html",
     "undergraduate.html",
     "business-schools.html",
+    "medical-schools.html",
     "calendar.html",
     "contact.html",
     "roadmap.html",
@@ -52,6 +54,7 @@ PUBLIC_FILES = (
     "app.js",
     "undergraduate.js",
     "business-schools.js",
+    "medical-schools.js",
     "calendar.js",
     "contact.js",
     "roadmap.js",
@@ -188,6 +191,7 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         "index.html",
         "undergraduate.html",
         "business-schools.html",
+        "medical-schools.html",
         "calendar.html",
         "contact.html",
         "roadmap.html",
@@ -222,6 +226,14 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
     business_schools_path.write_text(
         business_schools_path.read_text(encoding="utf-8").replace(
             "<!-- BUSINESS_SCHOOLS -->", business_school_list
+        ),
+        encoding="utf-8",
+    )
+    medical_path = output_dir / "medical-schools.html"
+    medical_path.write_text(
+        medical_path.read_text(encoding="utf-8").replace(
+            "<!-- MEDICAL_SCHOOLS -->",
+            render_medical_schools(load_medical_schools(undergraduate_windows)),
         ),
         encoding="utf-8",
     )
@@ -290,6 +302,7 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         (public_site_url, data_lastmod),
         f"{public_site_url}/undergraduate.html",
         f"{public_site_url}/business-schools.html",
+        f"{public_site_url}/medical-schools.html",
         (f"{public_site_url}/calendar.html", data_lastmod),
         f"{public_site_url}/contact.html",
         f"{public_site_url}/roadmap.html",
