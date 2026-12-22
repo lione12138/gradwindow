@@ -166,6 +166,8 @@ test("mobile undergraduate pagination keeps all windows for each school together
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/undergraduate.html");
+  // Traverse every page without waiting for a full smooth scroll between clicks.
+  await page.addStyleTag({ content: "html { scroll-behavior: auto }" });
   const response = await page.request.get(
     "/data/undergraduate-applications.json",
   );
