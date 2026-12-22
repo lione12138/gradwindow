@@ -332,13 +332,20 @@ test("UCAS windows show the submission dates and the official application route"
   await page.goto("/undergraduate.html");
   await page.locator("#undergraduate-search").fill("University of Bath");
   await page.getByRole("button", { name: /Open now/ }).click();
-  const row = page.locator(".undergraduate-window-row");
-  await expect(row).toHaveCount(0);
+  const rows = page.locator(".undergraduate-window-row");
+  await expect(rows).toHaveCount(0);
   const toggle = page.locator(".university-group-toggle");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(toggle).toBeFocused();
+  const course = rows.filter({ hasText: "UCAS C121" });
+  await expect(course).toHaveCount(1);
+  await expect(course.locator(".program-link")).toHaveAttribute(
+    "href",
+    /bath\.ac\.uk\/courses\/undergraduate-2027\/.*accounting-and-finance-with-work-placement/,
+  );
+  const row = rows.filter({ hasText: "Standard undergraduate UCAS entry" });
   await expect(row).toHaveCount(1);
   await expect(row.getByText(/UCAS equal consideration/)).toBeVisible();
   await expect(row.locator('time[datetime="2026-09-01"]')).toBeVisible();
@@ -364,7 +371,9 @@ test("a UCAS deadline can be added to Google Calendar or Outlook", async ({
   await page.goto("/undergraduate.html");
   await page.locator("#undergraduate-search").fill("University of Bath");
   await page.locator(".university-group-toggle").click();
-  const row = page.locator(".undergraduate-window-row");
+  const row = page
+    .locator(".undergraduate-window-row")
+    .filter({ hasText: "Standard undergraduate UCAS entry" });
   await expect(
     row.getByText("UCAS equal-consideration deadline"),
   ).toBeVisible();
@@ -404,7 +413,9 @@ test("mobile visitors can download a Chinese undergraduate calendar event", asyn
   await page.locator("#undergraduate-search").fill("巴斯大学");
   await page.locator(".university-group-toggle").click();
 
-  const row = page.locator(".undergraduate-window-row");
+  const row = page
+    .locator(".undergraduate-window-row")
+    .filter({ hasText: "本科 UCAS 常规申请" });
   const calendar = row.locator(".calendar-menu-trigger");
   await expect(calendar).toHaveAccessibleName("添加日历");
   await calendar.click();
