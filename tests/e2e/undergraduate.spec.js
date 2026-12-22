@@ -161,6 +161,31 @@ test("wide undergraduate board shares the tracker sidebar and ranked table", asy
   await expect(table.locator(".university-group-child")).toHaveCount(0);
 });
 
+test("exact undergraduate school searches avoid substrings in programme names", async ({
+  page,
+}) => {
+  await page.goto("/undergraduate.html");
+  const search = page.locator("#undergraduate-search");
+  const schools = page.locator(".undergraduate-table .school-link");
+  const programmes = page.locator(".undergraduate-table .program-link");
+  await search.fill("  uCl  ");
+  await expect(schools).toHaveText(["UCL"]);
+  await search.fill("Nuclear");
+  await expect(
+    programmes.filter({ hasText: "Materials with Nuclear Engineering" }),
+  ).toBeVisible();
+  await search.fill("J5H8");
+  await expect(page.locator(".university-group-toggle")).toHaveCount(1);
+  await expect(page.locator(".university-group-child .school-link")).toHaveText(
+    ["Imperial College London"],
+  );
+  await expect(programmes).toHaveText([
+    "Materials with Nuclear Engineering MEng (UCAS J5H8)",
+  ]);
+  await search.fill("莱顿大学");
+  await expect(schools).toHaveText(["Leiden University"]);
+});
+
 test("mobile undergraduate pagination keeps all windows for each school together", async ({
   page,
 }) => {

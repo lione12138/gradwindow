@@ -54,6 +54,7 @@ const statusLabels = {
   closed: "undergraduateDeadlinePassed",
 };
 const expandedGroups = new Set();
+const schoolNames = new Set();
 const statusButtons = new Map();
 let selectedStatus = "all";
 let language =
@@ -69,10 +70,24 @@ function t(key) {
   return translate(language, key);
 }
 
-function matchesSchool(record, query) {
+function namesForSchool(record) {
   const aliases = guides.get(record.universityId)?.aliases || [];
-  return [record.school, record.schoolZh, ...aliases].some((name) =>
-    name.toLowerCase().includes(query),
+  return [record.school, record.schoolZh, ...aliases];
+}
+
+// A full school name such as UCL should not match "Nuclear Engineering".
+function matchesText(value, query) {
+  const text = value.toLowerCase();
+  return schoolNames.has(query) ? text === query : text.includes(query);
+}
+
+function matchesSchool(record, query) {
+  return namesForSchool(record).some((name) => matchesText(name, query));
+}
+
+function matchesProgramme(record, query) {
+  return [record.scope, record.scopeZh].some((name) =>
+    matchesText(name, query),
   );
 }
 
@@ -86,9 +101,7 @@ function matchingGuides() {
     if (!matchesLocation(guide)) continue;
     const schoolMatch = matchesSchool(guide, query);
     const named = (item) =>
-      [item.name, item.nameZh].some((name) =>
-        name.toLowerCase().includes(query),
-      );
+      [item.name, item.nameZh].some((name) => matchesText(name, query));
     const subjects = guide.subjects
       .map((subject) => ({
         ...subject,
@@ -486,12 +499,9 @@ function filteredWindows() {
       return false;
     return (
       matchesSchool(record, query) ||
-      [
-        record.scope,
-        record.scopeZh,
-        record.country,
-        countryLabel(record.country, "zh"),
-      ].some((value) => value.toLowerCase().includes(query))
+      matchesProgramme(record, query) ||
+      matchesText(record.country, query) ||
+      matchesText(countryLabel(record.country, "zh"), query)
     );
   });
 }
@@ -675,6 +685,10 @@ async function loadWindows() {
     const response = await fetch("./data/undergraduate-applications.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     records = (await response.json()).map(normalizeCountry);
+    for (const school of [...records, ...guides.values()]) {
+      for (const name of namesForSchool(school))
+        schoolNames.add(name.toLowerCase());
+    }
     refreshFilterOptions();
     expandSearchMatches();
   } catch {
@@ -741,9 +755,7 @@ function expandSearchMatches() {
   if (query && records) {
     const scopes = records.filter(
       (record) =>
-        [record.scope, record.scopeZh].some((value) =>
-          value.toLowerCase().includes(query),
-        ) ||
+        matchesProgramme(record, query) ||
         (guides.has(record.universityId) && matchesSchool(record, query)),
     );
     for (const { key } of groupWindowRecordsForDisplay(scopes))
