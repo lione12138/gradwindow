@@ -140,6 +140,10 @@ def test_every_published_scope_has_a_chinese_translation() -> None:
         record["scopeId"]
         for record in [*applications, *predictions, *recurring_windows]
     }
+    displayed_scope_ids.update(
+        item["programmeId"]
+        for item in read_json(ROOT / "data" / "reviewed-deadlines.json")["deadlines"]
+    )
     missing = sorted(displayed_scope_ids - translations.keys())
     empty = sorted(
         scope_id
