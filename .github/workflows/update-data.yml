@@ -16,6 +16,8 @@ on:
       - "data/applications.json"
       - "data/predictions.json"
       - "data/programs.json"
+      - "data/programme-guidance.json"
+      - "data/reviewed-deadlines.json"
       - "data/refresh-status.json"
       - "data/programme-groups.json"
       - "data/programme-translations.json"
@@ -61,6 +63,25 @@ jobs:
 
       - name: Install
         run: pip install -e ".[dev]"
+
+      # Read the checkout before a new run can advance the local success timestamp.
+      - name: Summarize published master's coverage and review queue
+        id: masters_review
+        if: ${{ !inputs.translation_only }}
+        continue-on-error: true
+        run: |
+          python -m gradwindow.masters_maintenance --output "$RUNNER_TEMP/masters-maintenance"
+          cat "$RUNNER_TEMP/masters-maintenance/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain grouped master's review tasks
+        if: steps.masters_review.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: masters-maintenance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/masters-maintenance/
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Validate pushed data
         if: github.event_name == 'push'
