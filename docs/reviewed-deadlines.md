@@ -11,8 +11,56 @@ including a separate cycle source when necessary. Never fill an unknown opening
 with the first of a month, a shared default or the day the page was checked.
 Search snippets and unreviewed programme candidates are insufficient.
 
-Prepare a JSON draft matching `reviewed-deadline.schema.json`, omitting
-`reviewedBy`, then explicitly approve it:
+## Review a pending observation
+
+From the repository root, install the package or set `PYTHONPATH=src`. The
+following commands use the same working directory as the main CLI.
+
+```shell
+python -m gradwindow.deadline_review list --limit 20
+python -m gradwindow.deadline_review list --university the-university-of-manchester
+```
+
+The read-only queue sorts pending guidance for known programmes by closing day.
+It requires official full-text provenance, an official deadline URL, a missing
+opening date and a known applicant category. Confirm the category manually,
+especially for legacy UK records. An explicit overseas or international route
+can map to `international-students`. The queue does not infer nationality from
+home fee status. A deadline specified as “before” disappears on its boundary
+date. Published deadlines and full windows with the same intake, round and
+applicant categories are excluded, including group and institution scopes.
+Multiple conflicting pending observations for that scope need separate review.
+
+1. Open the programme and deadline links. Check the degree, intake year, campus,
+   applicant group and round against the full page. Check for updated opening
+   information, including any central university policy. If a complete official
+   range is now available, use the normal application-window review instead.
+2. Copy a single `draft` object into a scratch JSON file. Keep all its fields.
+   Add `verifiedAt` in ISO format and an `evidence` array. Include the exact
+   deadline on the draft's source page, plus other official links when the year
+   or programme is confirmed elsewhere. Each evidence item requires
+   `sourceUrl` and `excerpt`. The date check accepts ISO and English month
+   names with an explicit four-digit year, such as 2 January 2027.
+3. Approve the completed draft individually. The command reloads the queue and
+   checks the observation ID, scope, date, source and evidence before writing.
+   If the observation changed or disappeared, recheck the current source.
+   Run validation and inspect the diff for the intended fact.
+
+```shell
+python -m gradwindow.deadline_review approve path/to/draft.json --reviewer reviewer-name
+gradwindow validate
+git diff -- data/reviewed-deadlines.json
+```
+
+This writes only the deadline-only collection. The operational observation
+stays available to discovery, which can later find a full window. The
+published scope drops out of subsequent shortlists. Neither listing nor
+scheduled discovery executes the approval command.
+
+## Review a fact outside the shortlist
+
+For independently researched facts, prepare a JSON draft matching
+`reviewed-deadline.schema.json`, omitting `reviewedBy`, then explicitly approve it:
 
 ```
 gradwindow approve-deadline path/to/draft.json --reviewer reviewer-name
@@ -31,8 +79,10 @@ lists December 1, 2026, and the GSAS application page identifies the 2027–2028
 academic year. Reviewed on October 15, 2026. The application page says September
 without an exact opening day, so `opensAt` stays null. The public UI displays the
 verification date and links to the official page; it does not assert current
-availability. At this stage these facts are manually maintained and shown in
-the All universities programme catalogue, not included in window-only filters.
+availability. The December 23, 2026 review also cross-checked the Yale GSAS
+January 2 deadline against individual MA and MS pages. Manchester's Stage 2,
+3 and 4 dates refer to when applications must be received. Later rounds remain
+subject to availability.
 
 Follow-up work: systematic rechecking of these sources, extension to more
 reviewed Stanford/Harvard programmes, and programme-specific full-window

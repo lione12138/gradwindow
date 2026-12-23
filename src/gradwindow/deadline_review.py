@@ -1,0 +1,216 @@
+"""Read-only shortlist for human review of known programmes missing an opening."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+from .discovery import same_official_domain
+from .io import read_json
+from .paths import (
+    APPLICANT_CATEGORIES_PATH,
+    APPLICATIONS_PATH,
+    PROGRAMME_CANDIDATES_PATH,
+    PROGRAMS_PATH,
+    UNIVERSITIES_PATH,
+)
+from .reviewed_deadlines import (
+    ReviewedDeadline,
+    approve_deadline,
+    load_reviewed_deadlines,
+)
+
+
+def _scope(record):
+    return (
+        record["intake"].strip().casefold(),
+        record["round"].strip().casefold(),
+        tuple(sorted(record["applicantCategories"])),
+    )
+
+
+def _categories(window):
+    # Legacy UK adapters used shortened labels. Only normalize the explicit
+    # international route. A home fee status need not be a domestic student.
+    if window.get("applicantCategories") == ["international"] and window.get(
+        "round"
+    ) in {"International applicants", "Overseas applicants"}:
+        return {**window, "applicantCategories": ["international-students"]}
+    return window
+
+
+def _eligible(window, today, domains, categories):
+    if window.get("opensAt") is not None or window.get("opensAtBasis") != "missing":
+        return False
+    try:
+        closes = date.fromisoformat(window["closesAt"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    semantics = window.get("deadlineSemantics", "on")
+    applicants = window.get("applicantCategories")
+    return (
+        window["closesAt"] == closes.isoformat()
+        and (closes > today or (closes == today and semantics == "on"))
+        and semantics in {"on", "before"}
+        and bool(window.get("intake"))
+        and window["intake"].casefold() != "varies by programme"
+        and bool(window.get("round"))
+        and bool(applicants)
+        and set(applicants) <= categories
+        and same_official_domain(window.get("sourceUrl") or "", domains)
+    )
+
+
+def _draft(candidate, window):
+    # Bind the draft to the precise observation. A replacement observation
+    # must be reviewed again even if its programme ID is unchanged.
+    identity = json.dumps(
+        [candidate["id"], candidate.get("detectedAt"), window], sort_keys=True
+    )
+    token = hashlib.sha256(identity.encode()).hexdigest()[:16]
+    pid = candidate["programme"]["id"]
+    return {
+        "id": f"{pid}-deadline-{token}",
+        "universityId": candidate["universityId"],
+        "programmeId": pid,
+        "intake": window["intake"],
+        "round": window["round"],
+        "applicantCategories": sorted(window["applicantCategories"]),
+        "closesAt": window["closesAt"],
+        "deadlineSemantics": window.get("deadlineSemantics", "on"),
+        "opensAt": None,
+        "dataStatus": "deadline-only",
+        "sourceUrl": window["sourceUrl"],
+    }
+
+
+def review_queue(*, today: date, university_id: str | None = None) -> list[dict]:
+    """Return unpublished facts; never change candidates or public datasets."""
+    schools = {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]}
+    programmes = {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]}
+    categories = {c["id"] for c in read_json(APPLICANT_CATEGORIES_PATH)["categories"]}
+    published = defaultdict(set)
+    for record in read_json(APPLICATIONS_PATH)["applications"]:
+        uid, kind = record["universityId"], record["scopeType"]
+        key = uid if kind == "institution" else record["scopeId"]
+        published[uid, kind, key].add(_scope(record))
+    for record in load_reviewed_deadlines()["deadlines"]:
+        published[record["universityId"], "programme", record["programmeId"]].add(
+            _scope(record)
+        )
+
+    rows = {}
+    conflicts = set()
+    for candidate in read_json(PROGRAMME_CANDIDATES_PATH)["items"]:
+        uid = candidate.get("universityId")
+        evidence = candidate.get("discoveryEvidence") or {}
+        pid = (candidate.get("programme") or {}).get("id")
+        programme = programmes.get(pid)
+        if (
+            (university_id is not None and uid != university_id)
+            or uid not in schools
+            or candidate.get("status") != "pending"
+            or candidate.get("type") != "known-programme-window-guidance"
+            or evidence.get("evidenceQuality") != "official-full-text"
+            or not programme
+            or programme["universityId"] != uid
+            or programme.get("admissionStatus") == "paused"
+        ):
+            continue
+        group = programme.get("programmeGroupId")
+        for original in candidate.get("windows", []):
+            window = _categories(original)
+            if not _eligible(
+                window, today, schools[uid]["officialDomains"], categories
+            ):
+                continue
+            scope = _scope(window)
+            if (
+                scope in published[uid, "programme", pid]
+                or scope in published[uid, "institution", uid]
+                or scope in published[uid, "programme-group", group]
+            ):
+                continue
+            key = (pid, scope)
+            draft = _draft(candidate, window)
+            if key in rows and rows[key]["draft"] != draft:
+                conflicts.add(key)
+                continue
+            rows[key] = {
+                "candidateId": candidate["id"],
+                "programme": programme["name"],
+                "programmeUrl": programme["sourceUrl"],
+                "detectedAt": candidate.get("detectedAt"),
+                "draft": draft,
+            }
+
+    return sorted(
+        (row for key, row in rows.items() if key not in conflicts),
+        key=lambda row: (row["draft"]["closesAt"], row["draft"]["id"]),
+    )
+
+
+def _mentions_deadline(excerpt: str, deadline: date) -> bool:
+    # Only unambiguous dates qualify here. Other languages and date formats
+    # still have the separate manual approve-deadline workflow.
+    day = rf"0?{deadline.day}"
+    month = rf"(?:{deadline:%B}|{deadline:%b})"
+    return bool(
+        re.search(
+            rf"\b(?:{deadline.isoformat()}|"
+            rf"(?:{month} {day}|{day} {month}),? {deadline.year})\b",
+            " ".join(excerpt.split()),
+            re.IGNORECASE,
+        )
+    )
+
+
+def approve_review(draft: dict, reviewer: str, *, today: date) -> dict:
+    """Recheck one reviewer-completed draft against the latest queue snapshot."""
+    record = ReviewedDeadline.model_validate({**draft, "reviewedBy": reviewer})
+    if record.verified_at > today or not any(
+        entry.source_url == record.source_url
+        and _mentions_deadline(entry.excerpt, record.closes_at)
+        for entry in record.evidence
+    ):
+        raise ValueError("Record the exact closing date from its official source")
+    fields = record.model_dump(
+        mode="json", by_alias=True, exclude={"verified_at", "reviewed_by", "evidence"}
+    )
+    queue = review_queue(today=today, university_id=record.university_id)
+    match = next((row for row in queue if row["draft"] == fields), None)
+    if match is None:
+        raise ValueError("No matching pending observation; review the latest queue")
+    detected = match.get("detectedAt")
+    if detected and record.verified_at < date.fromisoformat(detected[:10]):
+        raise ValueError("Verification predates the latest observation")
+    return approve_deadline(draft, reviewer)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    listing = commands.add_parser("list", help="Print unsigned, incomplete drafts")
+    listing.add_argument("--university")
+    listing.add_argument("--limit", type=int)
+    approval = commands.add_parser("approve", help="Publish one verified deadline")
+    approval.add_argument("draft", type=Path)
+    approval.add_argument("--reviewer", required=True)
+    args = parser.parse_args()
+    if args.command == "list":
+        rows = review_queue(today=date.today(), university_id=args.university)
+        print(json.dumps(rows[: args.limit], indent=2))
+    else:
+        result = approve_review(
+            read_json(args.draft), args.reviewer, today=date.today()
+        )
+        print(f"Approved {result['id']} as a deadline only.")
+
+
+if __name__ == "__main__":
+    main()
