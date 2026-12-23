@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import pytest
+
 from gradwindow.programme_adapters.bristol import (
     CATALOG_URL,
     BristolAdapter,
     _catalogue_programmes,
+    _parse_detail,
 )
 
 CATALOGUE = """
@@ -83,6 +86,103 @@ AWARD_SPECIFIC = """
   </dd>
 </dl></body></html>
 """
+
+# Current course pages, checked 2026-12-23. The January and September
+# deadlines on the same page do not necessarily use the same applicant scope.
+CLINICAL_2027 = """
+<dl>
+  <dt>Start date</dt><dd>January 2027<br>September 2027<br>January 2028</dd>
+  <dt>Application deadline</dt><dd>
+    January 2027 start: 5 January 2027.<br>
+    September 2027 start, Overseas applicants: 12 August 2027.<br>
+    September 2027 start, Home applicants: 9 September 2027.
+  </dd>
+</dl>
+"""
+
+ORAL_MEDICINE_2027 = """
+<dl>
+  <dt>Start date</dt><dd>February 2027 / September 2027</dd>
+  <dt>Application deadline</dt><dd>
+    For February 2027 start date: Friday 18th December<br>
+    For September 2027 start date:<br>
+    Overseas applicants: 15 July 2027.<br>Home applicants: 5 August 2027.
+  </dd>
+</dl>
+"""
+
+
+@pytest.mark.parametrize(
+    ("page", "slug", "expected"),
+    [
+        (
+            CLINICAL_2027,
+            "clinical-neuropsychology",
+            [
+                ("January 2027", ["all"], "2027-01-05"),
+                ("September 2027", ["international"], "2027-08-12"),
+                ("September 2027", ["home"], "2027-09-09"),
+            ],
+        ),
+        (
+            ORAL_MEDICINE_2027,
+            "oral-medicine",
+            [
+                ("September 2027", ["international"], "2027-07-15"),
+                ("September 2027", ["home"], "2027-08-05"),
+            ],
+        ),
+    ],
+    ids=["clinical-neuropsychology", "oral-medicine"],
+)
+def test_bristol_scopes_each_deadline_to_its_own_start(page, slug, expected):
+    catalogue = CATALOGUE.replace("clinical-neuropsychology", slug).replace(
+        "Clinical Neuropsychology", slug.replace("-", " ").title()
+    )
+    course = next(p for p in _catalogue_programmes(catalogue) if p.id.endswith(slug))
+    result = _parse_detail(course, page)
+    assert result.parse_status == "incomplete"
+    assert [
+        (w.intake, w.applicant_categories, w.closes_at) for w in result.windows
+    ] == expected
+    assert all(
+        w.opens_at is None and w.source_url == course.source_url for w in result.windows
+    )
+
+
+@pytest.mark.parametrize(
+    "start",
+    [
+        "",
+        "To be confirmed",
+        "January 2027 / September 2027",
+        "January or September 2027",
+        "September 2026",
+    ],
+)
+def test_bristol_keeps_unmatched_deadline_for_review(start):
+    deadline = "Overseas applicants: 12 August 2027."
+    html = (
+        f"<dl><dt>Start date</dt><dd>{start}</dd>"
+        f"<dt>Application deadline</dt><dd>{deadline}</dd></dl>"
+    )
+    result = _parse_detail(_catalogue_programmes(CATALOGUE)[0], html)
+    assert result.windows == []
+    assert result.parse_status == "needs-review"
+    assert result.deadline_text == deadline
+
+
+def test_bristol_withholds_conflicting_dates_only_for_the_affected_route():
+    html = CLINICAL_2027.replace(
+        "September 2027 start, Home",
+        "September 2027 start, Overseas applicants: 10 August 2027.<br>"
+        "September 2027 start, Home",
+    )
+    result = _parse_detail(_catalogue_programmes(CATALOGUE)[0], html)
+    assert [(w.intake, w.round) for w in result.windows] == [
+        ("January 2027", "Final application deadline"),
+        ("September 2027", "Home applicants"),
+    ]
 
 
 def test_bristol_adapter_reads_current_masters_and_deadline_variants() -> None:

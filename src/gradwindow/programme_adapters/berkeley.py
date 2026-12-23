@@ -11,10 +11,12 @@ from .base import (
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
+    Fetcher,
 )
 
 UNIVERSITY_ID = "university-of-california-berkeley-ucb"
 CATALOG_URL = "https://grad.berkeley.edu/admissions/our-programs/"
+MDES_URL = "https://design.berkeley.edu/admissions/apply"
 EXISTING_EECS_MENG_ID = "berkeley-eecs-meng"
 EECS_MENG_APPLICATION_URL = (
     "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/"
@@ -33,9 +35,31 @@ class BerkeleyAdapter(BaseProgrammeAdapter):
     intake = "Varies by programme"
     application_opens_at_basis = "missing"
     replace_pending_candidates = True
+    window_watch_urls = (MDES_URL,)
 
     def __init__(self, minimum_expected_programmes: int = 105) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
+
+    def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
+        catalog = super().parse_catalog_from_fetcher(fetcher)
+        for programme in catalog.programmes:
+            if (
+                programme.source_url != "https://grad.berkeley.edu/program/design-mdes/"
+                or programme.degree_type != "MDes"
+                or len(programme.windows) != 1
+                or programme.windows[0].intake != "Fall admission"
+            ):
+                continue
+            try:
+                detail = fetcher(MDES_URL)
+            except Exception as exc:
+                reason = f"MDes admissions page unavailable: {type(exc).__name__}"
+            else:
+                if _apply_mdes_dates(programme, detail):
+                    continue
+                reason = "MDes dates missing, ambiguous or inconsistent with directory."
+            catalog.warnings.append({"sourceUrl": MDES_URL, "reason": reason})
+        return catalog
 
     def parse_catalog(self, html: str) -> DiscoveredCatalog:
         programmes = [_programme(record) for record in _catalogue_records(html)]
@@ -46,6 +70,61 @@ class BerkeleyAdapter(BaseProgrammeAdapter):
                 f"{self.minimum_expected_programmes}"
             )
         return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+
+
+def _apply_mdes_dates(programme: DiscoveredProgramme, html: str) -> bool:
+    """Only use the programme's own dates for the same fall intake and deadline."""
+    soup = BeautifulSoup(html, "html.parser")
+    if not soup.title or "Berkeley MDes" not in soup.title.get_text():
+        return False
+    schedules = soup.select("h2 + p + ul")
+    schedules = [
+        schedule
+        for schedule in schedules
+        if schedule.find_previous("h2").get_text(strip=True)
+        == "Key Dates for Next Admissions Cycle"
+    ]
+    if len(schedules) != 1:
+        return False
+    schedule = schedules[0]
+    scope = _normalise(schedule.find_previous_sibling("p").get_text(" ", strip=True))
+    cycle = re.search(r"starting the program in (Fall (20\d{2})):$", scope)
+    lines = [
+        _normalise(li.get_text(" ", strip=True))
+        for li in schedule.find_all("li", recursive=False)
+    ]
+    if not cycle or len(lines) < 2:
+        return False
+    dates = []
+    for line, action in zip(lines[:2], ("opens", "closes"), strict=True):
+        match = re.fullmatch(
+            r"([A-Za-z]+ \d{1,2}, 20\d{2})(?: at|,) "
+            rf"\d{{1,2}}:\d{{2}}\s*[ap]m P[SD]?T: Application {action}",
+            line,
+            re.I,
+        )
+        if not match:
+            return False
+        try:
+            dates.append(datetime.strptime(match.group(1), _FULL_DATE_FORMAT).date())
+        except ValueError:
+            return False
+    opening, closing = dates
+    window = programme.windows[0]
+    if (
+        closing.isoformat() != window.closes_at
+        or closing.year != int(cycle[2])
+        or opening.year != closing.year - 1
+    ):
+        return False
+    window.intake = cycle[1]
+    window.opens_at = opening.isoformat()
+    window.opens_at_basis = "official"
+    window.source_url = MDES_URL
+    programme.application_url = "https://gradapp.berkeley.edu/apply/"
+    programme.deadline_text = f"{cycle[1]}: {lines[0]}. {lines[1]}."
+    programme.parse_status = "parsed"
+    return True
 
 
 def _catalogue_records(html: str) -> list[dict[str, str]]:
@@ -126,9 +205,9 @@ def _programme(record: dict[str, str]) -> DiscoveredProgramme:
     if windows:
         deadline_text = (
             f"Berkeley's official Graduate Division directory lists {deadline} "
-            f"for {record['admitTerms']} admission. The central application policy "
-            "does not state an exact application opening date, so the closing date "
-            "remains a review candidate and no opening date is inferred."
+            f"for {record['admitTerms']} admission. The directory does not establish "
+            "an exact application opening date for this programme. No opening date "
+            "is inferred."
         )
     else:
         deadline_text = (

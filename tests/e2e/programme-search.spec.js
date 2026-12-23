@@ -179,3 +179,108 @@ test("multiple reviewed rounds stay attached to one programme", async ({
   await expect(page.locator("#results-window-count")).toHaveText("1 programme");
   await expect(rows.locator(".calendar-menu")).toHaveCount(0);
 });
+
+test("reviewed dates can be browsed by school and deadline without fetching the full catalogue", async ({
+  page,
+}) => {
+  const files = [];
+  page.on("request", (r) => files.push(r.url().split("/").pop()));
+  await page.goto("/");
+  const tab = page.locator('.status-tab[data-status="deadlines"]');
+  await expect(page.locator("#count-deadlines")).toHaveText(/^[1-9]\d*$/);
+  const count = await page.locator("#count-deadlines").innerText();
+  const all = await page.locator("#count-all").innerText();
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#count-all")).toHaveText(all);
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    count,
+  );
+  const group = page.locator(
+    '[data-group-key="catalogue:the-university-of-manchester"]',
+  );
+  await expect(group).toContainText("1 Jan 2027");
+  await group.locator(".university-group-toggle").click();
+  await expect(
+    page
+      .locator('[data-programme-id="manchester-msc-artificial-intelligence"]')
+      .first(),
+  ).toBeVisible();
+  await page.locator('[data-board-mode="deadline"]').click();
+  const rows = page.locator("[data-deadline-only]");
+  await expect(rows.first()).toBeVisible();
+  const dates = await rows.evaluateAll((nodes) =>
+    nodes.map((node) => node.dataset.closesAt),
+  );
+  expect(dates).toEqual([...dates].sort());
+  expect(dates.every((d) => d >= "2026-12-23")).toBeTruthy();
+  await expect(page.locator("#application-groups .calendar-menu")).toHaveCount(
+    0,
+  );
+  await expect(
+    page.locator("#application-groups [data-provenance]"),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(/status=deadlines&group=deadline/);
+  await page.reload();
+  await expect(rows.first()).toBeVisible();
+  expect(files).not.toContain("programme-index.json");
+  expect(files).not.toContain("frontend-closed.json");
+  await page.locator('.status-tab[data-status="open"]').click();
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator("[data-provenance]").first()).toBeVisible();
+});
+
+test("deadline-only search respects intake, applicant category, expiry and language", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto(
+    "/?q=MSc+Social+Work&university=university-of-bristol&status=deadlines&group=deadline&intake=fall%3A2027&applicant=international-students",
+  );
+  const row = page.locator('[data-programme-id="bristol-msc-social-work"]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute("data-closes-at", "2027-06-18");
+  await expect(row).toContainText("提前截止");
+  await expect(page.locator("#intake-filter")).toHaveValue("fall:2027");
+  await expect(page.locator("#mobile-status")).toHaveValue("deadlines");
+  await page.goto(
+    "/?q=MSc+Social+Work&university=university-of-bristol&status=deadlines&group=deadline&applicant=domestic-students",
+  );
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await page.clock.setFixedTime(new Date("2027-06-19T12:00:00Z"));
+  await page.goto(
+    "/?q=MSc+Social+Work&university=university-of-bristol&status=deadlines&group=deadline",
+  );
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(row).toHaveCount(0);
+});
+
+test("fall intake includes reviewed dates without treating an academic year as a fall intake", async ({
+  page,
+}) => {
+  await page.goto("/?q=Social+Data+Science&intake=fall%3A2027");
+  await expect(
+    page.locator(
+      '[data-programme-id="oxford-social-data-science-msc-full-time"]',
+    ),
+  ).toBeVisible();
+  await page.goto(
+    "/?status=deadlines&group=deadline&university=yale-university&intake=fall%3A2027",
+  );
+  await expect(
+    page.locator('[data-programme-id="yale-computer-science-ms"]'),
+  ).toBeVisible();
+  await page.goto(
+    "/?status=deadlines&group=deadline&university=harvard-university&intake=fall%3A2027",
+  );
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await page.locator("#intake-filter").selectOption("academic:2027");
+  await expect(
+    page.locator('[data-programme-id="harvard-middle-eastern-studies-am"]'),
+  ).toBeVisible();
+});

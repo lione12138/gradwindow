@@ -32,11 +32,20 @@ DEGREE_RE = re.compile(
     r"MMus|MusM|MArch|MClin\s+Res|Master(?:'s)?(?:\s+of)?)\b",
     re.I,
 )
-DATE_TEXT = r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d{2}"
+DATE_TEXT = r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d{2}\b"
 STAGE_DEADLINE_RE = re.compile(
-    rf"(?:Stage|Round)\s*(?P<number>\d+)\s*:?.{{0,80}}?"
-    rf"Application(?:s)?\s+received\s+by\s*(?P<date>{DATE_TEXT})",
+    r"\b(?:Stage|Round)\s*(?P<number>[1-9]\d*)\b\s*[:.–—-]?\s*"
+    rf"(?:Complete\s+)?Applications?\s+received\s+by\s*(?P<date>{DATE_TEXT})",
     re.I,
+)
+UNCONFIRMED_RE = re.compile(
+    r"\b(?:application (?:deadlines?|closing dates?)|deadlines? for applications)"
+    r"(?: for (?:(?:September )?20\d{2} entry|this course))?"
+    r"\s*(?:is |are |: *)?(?:yet )?(?:to be confirmed|TBC)\b",
+    re.I,
+)
+APPLICATION_YEAR_RE = re.compile(
+    r"\bApplications for (?:September )?(20\d{2}) entry\b", re.I
 )
 NAMED_DEADLINE_RE = re.compile(
     rf"(?:the\s+)?application\s+(?:closing\s+)?deadline"
@@ -67,7 +76,6 @@ class ManchesterAdapter(BaseProgrammeAdapter):
     application_url = APPLICATION_URL
     application_opens_at_basis = "missing"
     replace_pending_candidates = True
-    intake = "September 2026"
 
     def __init__(
         self,
@@ -157,23 +165,24 @@ def _parse_detail(
     title = heading_text if DEGREE_RE.search(heading_text) else programme.name
     page_text = _normalise(soup.get_text(" ", strip=True))
     intake_match = INTAKE_RE.search(page_text)
-    intake = "September 2026"
+    intake = None
     if intake_match:
         year = intake_match.group("label_year") or intake_match.group("title_year")
         intake = f"September {year}"
     application_text, links_to_ambs_deadlines = _application_section(
         soup, programme.source_url
     )
-    windows = _application_windows(application_text, intake, programme.source_url)
+    windows, excerpt = _application_windows(
+        application_text, intake, programme.source_url
+    )
     department = _definition_value(soup, "Department")
     faculty = _definition_value(soup, "School/Faculty") or department
     degree_type = _degree_type(title)
-    excerpt = _deadline_excerpt(application_text)
     parse_status = "incomplete" if windows else "no-deadline"
     if (
         ambs_rule is not None
         and not windows
-        and intake_match is not None
+        and not excerpt
         and intake == ambs_rule.intake
         and faculty == "Alliance Manchester Business School"
         and degree_type in {"MSc", "MA"}
@@ -212,7 +221,7 @@ def _parse_ambs_rule(html: str) -> SharedDeadlineRule | None:
         text,
         re.I,
     )
-    if opening is None:
+    if opening is None or UNCONFIRMED_RE.search(text):
         return None
     tables = [
         table
@@ -226,7 +235,9 @@ def _parse_ambs_rule(html: str) -> SharedDeadlineRule | None:
     if len(tables) != 1:
         return None
     intake = f"September {opening.group('intake')}"
-    opens_at = _date(opening.group("opens"))
+    opens_at = _cycle_date(opening.group("opens"), intake)
+    if not opens_at:
+        return None
     windows = []
     evidence = [opening.group(0) + "."]
     previous_deadline = opens_at
@@ -236,9 +247,8 @@ def _parse_ambs_rule(html: str) -> SharedDeadlineRule | None:
         ]
         if len(cells) < 2 or not cells[0].isdigit():
             continue
-        try:
-            closes_at = _date(cells[1])
-        except ValueError:
+        closes_at = _cycle_date(cells[1], intake)
+        if not closes_at:
             return None
         if int(cells[0]) != len(windows) + 1 or closes_at <= previous_deadline:
             return None
@@ -297,61 +307,66 @@ def _application_section(soup: BeautifulSoup, source_url: str) -> tuple[str, boo
 
 def _application_windows(
     text: str,
-    intake: str,
+    intake: str | None,
     source_url: str,
-) -> list[DiscoveredWindow]:
+) -> tuple[list[DiscoveredWindow], str]:
+    # Return a reason as well as an empty list on conflicts. A shared school
+    # calendar must not override ambiguous programme-specific instructions.
+    if not intake:
+        return [], "No confirmed year of entry on the programme page."
+    if notice := UNCONFIRMED_RE.search(text):
+        return [], notice.group(0) + "."
+    for entry in APPLICATION_YEAR_RE.finditer(text):
+        if not intake.endswith(entry.group(1)):
+            return [], entry.group(0) + ": conflicts with the course year."
+
+    matches = list(STAGE_DEADLINE_RE.finditer(text))
+    if not matches:
+        matches = [
+            match
+            for pattern in (NAMED_DEADLINE_RE, CLOSES_RE)
+            for match in pattern.finditer(text)
+        ]
     windows = []
-    seen_dates = set()
-    previous_stage_date = ""
-    for match in STAGE_DEADLINE_RE.finditer(text):
-        closes_at = _date(match.group("date"))
-        if closes_at in seen_dates or (
-            previous_stage_date and closes_at <= previous_stage_date
-        ):
+    evidence = []
+    deadlines = {}
+    for match in matches:
+        closes_at = _cycle_date(match.group("date"), intake)
+        if not closes_at:
             continue
-        seen_dates.add(closes_at)
-        previous_stage_date = closes_at
+        stage = match.groupdict().get("number")
+        label = f"Stage {stage}" if stage else "Application deadline"
+        if label in deadlines and deadlines[label] != closes_at:
+            return [], f"Conflicting course deadlines for {label}."
+        if windows and closes_at <= windows[-1].closes_at:
+            continue
+        deadlines[label] = closes_at
+        evidence.append(match.group(0))
         windows.append(
             DiscoveredWindow(
-                round=f"Stage {match.group('number')}",
+                round=label,
                 opens_at=None,
                 closes_at=closes_at,
                 intake=intake,
                 source_url=source_url,
             )
         )
-    if windows:
-        return windows
-    for pattern in (NAMED_DEADLINE_RE, CLOSES_RE):
-        for match in pattern.finditer(text):
-            closes_at = _date(match.group("date"))
-            if closes_at in seen_dates:
-                continue
-            seen_dates.add(closes_at)
-            windows.append(
-                DiscoveredWindow(
-                    round="Application deadline",
-                    opens_at=None,
-                    closes_at=closes_at,
-                    intake=intake,
-                    source_url=source_url,
-                )
-            )
-    return windows
+    if matches and not windows:
+        return [], "No valid application deadlines for the stated entry cycle."
+    return windows, ". ".join(evidence)
 
 
-def _deadline_excerpt(text: str) -> str:
-    if not text:
-        return ""
-    sentences = re.split(r"(?<=[.!?])\s+", text)
-    relevant = [
-        sentence
-        for sentence in sentences
-        if STAGE_DEADLINE_RE.search(sentence)
-        or NAMED_DEADLINE_RE.search(sentence)
-        or CLOSES_RE.search(sentence)
-    ]
-    return " ".join(relevant)[:1500]
+def _cycle_date(value: str, intake: str) -> str | None:
+    # September entry pages sometimes retain a previous year's schedule.
+    # Keep only dates from the preceding September through the intake month.
+    year = int(intake[-4:])
+    try:
+        parsed = _date(value)
+    except ValueError:
+        return None
+    if f"{year - 1}-09" <= parsed[:7] <= f"{year}-09":
+        return parsed
+    return None
 
 
 def _definition_value(soup: BeautifulSoup, label: str) -> str:

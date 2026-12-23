@@ -36,7 +36,7 @@ from .paths import (
 )
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
-from .reviewed_deadlines import REVIEWED_DEADLINES_PATH, load_reviewed_deadlines
+from .reviewed_deadlines import load_reviewed_deadlines
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 PUBLIC_FILES = (
@@ -114,7 +114,6 @@ CLOUDFLARE_ANALYTICS = (
     "</script>"
 )
 PUBLIC_DATA = (
-    REVIEWED_DEADLINES_PATH,
     UNIVERSITIES_PATH,
     APPLICATIONS_PATH,
     PREDICTIONS_PATH,
@@ -158,7 +157,7 @@ def _safe_build_output_dir(output_dir: Path) -> Path:
 
 
 def build_site(output_dir: Path = SITE_DIR) -> Path:
-    load_reviewed_deadlines()
+    reviewed = load_reviewed_deadlines()
     undergraduate_windows = load_undergraduate_windows()
     guides = json.dumps(
         load_undergraduate_guides(), ensure_ascii=False, separators=(",", ":")
@@ -274,6 +273,7 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         build_date,
         published_audit=published_audit,
         tracker_dir=data_dir,
+        reviewed_deadlines=reviewed["deadlines"],
     )
     write_compact_json(
         data_dir / REFRESH_STATUS_PATH.name, frontend_index["meta"]["refreshStatus"]

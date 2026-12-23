@@ -52,6 +52,18 @@ gradwindow validate
 git diff -- data/reviewed-deadlines.json
 ```
 
+For several individually verified records, save the completed drafts as a
+JSON array. Run the command below only after checking each source, year,
+intake, applicant group and round. It checks every entry against the same
+queue snapshot and validates the full collection before writing once. A stale
+observation, missing cycle year, conflicting scope or invalid proof rejects
+the entire list. Separate the unresolved drafts and review those sources again.
+
+```shell
+python -m gradwindow.deadline_review approve-batch reviewed-list.json --reviewer reviewer-name
+gradwindow validate
+```
+
 This writes only the deadline-only collection. The operational observation
 stays available to discovery, which can later find a full window. The
 published scope drops out of subsequent shortlists. Neither listing nor
@@ -84,6 +96,10 @@ January 2 deadline against individual MA and MS pages. Manchester's Stage 2,
 3 and 4 dates refer to when applications must be received. Later rounds remain
 subject to availability.
 
-Follow-up work: systematic rechecking of these sources, extension to more
-reviewed Stanford/Harvard programmes, and programme-specific full-window
-discovery where faculty pages supply exact opening dates.
+The master's board at `/?status=deadlines` lists only unexpired reviewed
+deadlines. Use `&group=deadline` for chronological browsing. The build adds
+intake details and a small programme index to the public review file. The
+initial board loads neither the full catalogue nor the review file. A school
+count uses its last possible submission day and excludes paused programmes.
+Check official course pages for early closures and prerequisites, particularly
+for staged Manchester rounds and Bristol overseas routes.

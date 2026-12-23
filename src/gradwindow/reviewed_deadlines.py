@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import AnyHttpUrl, Field
 
 from .discovery import same_official_domain
+from .intakes import parse_intake_details
 from .io import read_json, write_json
 from .models import DataModel
 from .paths import APPLICANT_CATEGORIES_PATH, PROGRAMS_PATH, ROOT, UNIVERSITIES_PATH
@@ -58,13 +59,17 @@ def validate_reviewed_deadlines(payload, universities, programmes, categories):
             errors.append(f"reviewed deadline: {exc}")
             continue
         label = record.id
+        try:
+            parse_intake_details(record.intake)
+        except ValueError as exc:
+            errors.append(f"{label}: {exc}")
         if label in seen:
             errors.append(f"{label}: duplicate deadline")
         seen.add(label)
         scope = (
             record.programme_id,
-            record.intake,
-            record.round,
+            record.intake.strip().casefold(),
+            record.round.strip().casefold(),
             tuple(sorted(record.applicant_categories)),
         )
         if scope in seen_scopes:
@@ -112,16 +117,26 @@ def approve_deadline_file(draft_path: Path, reviewer: str):
 
 
 def approve_deadline(draft: dict, reviewer: str):
-    """Validate the entire updated collection before publishing a reviewed fact."""
-    record = ReviewedDeadline.model_validate(
-        {**draft, "reviewedBy": reviewer}
-    ).model_dump(mode="json", by_alias=True)
+    return approve_deadlines([draft], reviewer)[0]
+
+
+def approve_deadlines(drafts: list[dict], reviewer: str) -> list[dict]:
+    """Validate every reviewed fact and the resulting collection before writing once."""
+    if not drafts:
+        raise ValueError("No deadlines supplied")
+    records = [
+        ReviewedDeadline.model_validate({**draft, "reviewedBy": reviewer}).model_dump(
+            mode="json", by_alias=True
+        )
+        for draft in drafts
+    ]
     payload = load_reviewed_deadlines()
-    if any(item["id"] == record["id"] for item in payload["deadlines"]):
+    existing_ids = {item["id"] for item in payload["deadlines"]}
+    if any(record["id"] in existing_ids for record in records):
         raise ValueError(
             "Deadline already exists; review changes explicitly before replacing it"
         )
-    payload["deadlines"].append(record)
+    payload["deadlines"].extend(records)
     errors = validate_reviewed_deadlines(
         payload,
         read_json(UNIVERSITIES_PATH)["universities"],
@@ -131,4 +146,4 @@ def approve_deadline(draft: dict, reviewer: str):
     if errors:
         raise ValueError("\n".join(errors))
     write_json(REVIEWED_DEADLINES_PATH, payload)
-    return record
+    return records

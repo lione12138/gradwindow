@@ -89,6 +89,7 @@ let selectedRankingCache = null;
 let programmeTranslationsPromise = null;
 let programmeCataloguePromise = null;
 let programmeIndex = new Map();
+let deadlineIndex = new Map();
 let pausedProgrammeIds = new Set();
 let programmeTextCache = new WeakMap();
 let programmeLookup = null;
@@ -143,23 +144,44 @@ function ensureCatalogue() {
         console.warn("Programme catalogue unavailable", error);
       });
   }
+  return Promise.all([
+    programmeCataloguePromise,
+    ensureReviewedDeadlines(),
+    /\p{Script=Han}/u.test(state.search) && ensureProgrammeTranslations(),
+  ]);
+}
+
+function ensureReviewedDeadlines() {
   if (!reviewedDeadlinePromise) {
     reviewedDeadlinePromise = fetchRequiredJson(
       "./data/reviewed-deadlines.json",
     )
       .then((payload) => {
+        if (payload.programmeIndex) {
+          deadlineIndex = indexProgrammes(
+            decodeProgrammeIndex(payload.programmeIndex),
+          );
+        }
         state.reviewedDeadlines = payload.deadlines || [];
+        programmeLookup = null;
+        if (trackerReady) refreshFilterOptions();
       })
       .catch((error) => {
         reviewedDeadlinePromise = null;
         console.warn("Reviewed deadlines unavailable", error);
       });
   }
-  return Promise.all([
-    programmeCataloguePromise,
-    reviewedDeadlinePromise,
+  return reviewedDeadlinePromise;
+}
+
+async function ensureDeadlineView() {
+  await Promise.all([
+    ensureReviewedDeadlines(),
     /\p{Script=Han}/u.test(state.search) && ensureProgrammeTranslations(),
   ]);
+  // An older cached deadline file still needs the full programme catalogue.
+  if (!deadlineIndex.size && state.reviewedDeadlines.length)
+    await ensureCatalogue();
 }
 
 // Share the entire operation. Two keystrokes must never append a bundle twice.
@@ -247,6 +269,10 @@ function statusLabels() {
       description: t("upcomingDescription"),
     },
     future: { title: t("futureTitle"), description: t("futureDescription") },
+    deadlines: {
+      title: t("reviewedDeadlineOnly"),
+      description: t("deadlinesDescription"),
+    },
     closed: { title: t("closedTitle"), description: t("closedDescription") },
     exception: {
       title: t("exceptionTitle"),
@@ -703,6 +729,14 @@ function populateSelect(elementId, values, labeler, requestedValue) {
   return select.value;
 }
 
+function filterOptionRecords() {
+  return recordsInSelectedRanking().concat(
+    state.reviewedDeadlines.filter((r) =>
+      selectedRankForUniversity(r.universityId),
+    ),
+  );
+}
+
 function populateIntakeSelect() {
   const select = document.getElementById("intake-filter");
   const selected = state.intake;
@@ -713,9 +747,13 @@ function populateIntakeSelect() {
   select.appendChild(allOption);
 
   const intakes = new Map();
-  recordsInSelectedRanking().forEach((record) => {
+  filterOptionRecords().forEach((record) => {
     const intake = recordIntake(record);
-    if (intake.term === "academic") return;
+    if (
+      !Number.isFinite(intake.year) ||
+      (intake.term === "academic" && record.dataStatus !== "deadline-only")
+    )
+      return;
     intakes.set(intake.key, intake);
   });
   [...intakes.values()].sort(compareIntakes).forEach((intake) => {
@@ -921,7 +959,7 @@ function refreshFilterOptions() {
   populateSelect(
     "applicant-filter",
     uniqueSorted(
-      recordsInSelectedRanking().flatMap(
+      filterOptionRecords().flatMap(
         (record) => record.applicantCategories || [],
       ),
     ),
@@ -1031,16 +1069,22 @@ function directoryUniversities() {
 }
 
 function catalogueMatches() {
+  const index =
+    state.status === "deadlines" && deadlineIndex.size
+      ? deadlineIndex
+      : programmeIndex;
   if (
     programmeLookup?.query !== state.search ||
+    programmeLookup.index !== index ||
     programmeLookup.ranking !== state.ranking
   ) {
     programmeLookup = {
       query: state.search,
       ranking: state.ranking,
+      index,
       ...findProgrammes(
         selectedDirectoryUniversities(),
-        programmeIndex,
+        index,
         state.search,
         programmeTextCache,
       ),
@@ -1058,8 +1102,9 @@ function matchesReviewedDeadline(record) {
     return false;
   if (state.intake !== "all" && recordIntake(record).key !== state.intake)
     return false;
-  if (state.deadlineRange === "all") return true;
   const remaining = deadlineDaysRemaining(record, daysUntil(record.closesAt));
+  if (state.status === "deadlines" && remaining < 0) return false;
+  if (state.deadlineRange === "all") return true;
   return remaining >= 0 && remaining <= Number(state.deadlineRange);
 }
 
@@ -1276,6 +1321,7 @@ function updateResultsToolbar(
   }
   if (
     state.status === "all" ||
+    state.status === "deadlines" ||
     state.status === "unknown" ||
     hasActiveSearch()
   ) {
@@ -1283,7 +1329,9 @@ function updateResultsToolbar(
   }
   const resultCount = document.getElementById("results-school-count");
   const boardMode = document.querySelector(".board-mode");
-  if (boardMode) boardMode.hidden = !records.length;
+  if (boardMode)
+    boardMode.hidden =
+      !records.length && !(state.status === "deadlines" && catalogueCount);
   const sourceNote = document.getElementById("results-source-note");
   const note = records.some(isPredictedRecord)
     ? "includesEstimates"
@@ -1975,6 +2023,7 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
     row.dataset.catalogueSchool = university.id;
     row.dataset.programmeId = programme.id;
     row.dataset.deadlineOnly = deadline.id;
+    row.dataset.closesAt = deadline.closesAt;
     row.children[2].replaceChildren(
       makeLinkedTextStack(
         programmeLabel(programme.id, programme.name, state.language),
@@ -2011,7 +2060,9 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
           formatDate(deadline.closesAt),
           state.language,
         ),
-        t("reviewedDeadlineOnly"),
+        deadlineDaysRemaining(deadline, daysUntil(deadline.closesAt)) < 0
+          ? `${t("statusClosed")} · ${t("reviewedDeadlineOnly")}`
+          : t("reviewedDeadlineOnly"),
       ),
     );
     row.children[6].replaceChildren(makeElement("span", { text: "—" }));
@@ -2111,6 +2162,22 @@ function appendCatalogueRows(tbody, university, programmes = []) {
     if (!event.target.closest("a, button")) toggleGroup();
   });
   const reviewedCount = programmes.filter((p) => p.deadlines.length).length;
+  if (state.status === "deadlines") {
+    const nearest = programmes[0].deadlines[0];
+    parent.children[4].replaceChildren(
+      makeTextStack("—", t("openingNotVerified")),
+    );
+    parent.children[5].replaceChildren(
+      makeTextStack(
+        formatDeadlineDate(
+          nearest,
+          formatDate(nearest.closesAt),
+          state.language,
+        ),
+        t("nextDeadlineLabel"),
+      ),
+    );
+  }
   summary.append(
     heading,
     counts,
@@ -2130,6 +2197,9 @@ function appendCatalogueRows(tbody, university, programmes = []) {
   const sorted = [...programmes].sort(
     (a, b) =>
       priority(a) - priority(b) ||
+      (a.deadlines.length &&
+        b.deadlines.length &&
+        a.deadlines[0].closesAt.localeCompare(b.deadlines[0].closesAt)) ||
       a.programme.name.localeCompare(b.programme.name),
   );
   sorted
@@ -2332,6 +2402,53 @@ function appendReviewRows(
     row.appendChild(cell);
     tbody.appendChild(row);
   }
+}
+
+function createReviewedGroup(universities, catalogue, count) {
+  const key = "deadlines";
+  const byDeadline = state.boardMode === "deadline";
+  const { section, tbody } = createTableSection(
+    key,
+    statusLabels().deadlines,
+    programmeCountText(count),
+    applicationColumns().map((col) => col.label || col),
+    byDeadline ? "deadline-table" : "",
+  );
+  const byDate = (a, b) => a.closesAt.localeCompare(b.closesAt);
+  for (const university of universities) {
+    const programmes = catalogue.get(university.id);
+    programmes.forEach(({ deadlines }) => deadlines.sort(byDate));
+    programmes.sort((a, b) => byDate(a.deadlines[0], b.deadlines[0]));
+  }
+  if (byDeadline) {
+    // Each round has its own date even when one programme spans pages.
+    const rows = universities
+      .flatMap((university) =>
+        catalogue
+          .get(university.id)
+          .flatMap(({ programme, deadlines }) =>
+            deadlines.map((deadline) => ({ university, programme, deadline })),
+          ),
+      )
+      .sort((a, b) => byDate(a.deadline, b.deadline));
+    const page = paginate(key, rows);
+    let lastDate;
+    for (const { university, programme, deadline } of page.items) {
+      if (lastDate !== deadline.closesAt) {
+        lastDate = deadline.closesAt;
+        appendDeadlineDivider(tbody, lastDate, formatDate(lastDate));
+      }
+      appendDeadlineOnlyRows(tbody, university, programme, [deadline]);
+    }
+    section.appendChild(createPagination(key, page));
+  } else {
+    const page = paginate(key, universities);
+    for (const university of page.items) {
+      appendCatalogueRows(tbody, university, catalogue.get(university.id));
+    }
+    section.appendChild(createPagination(key, page));
+  }
+  return section;
 }
 
 function createAllSchoolsGroup(
@@ -2569,15 +2686,17 @@ function renderCounts(records, universities) {
 function render() {
   const matches = catalogueMatches();
   const baseRecords = filteredRecords(matches);
-  const reviewRecords = baseRecords.filter(requiresReview);
+  const deadlineView = state.status === "deadlines";
+  const reviewRecords = deadlineView ? [] : baseRecords.filter(requiresReview);
   const pendingReviewRecords = reviewRecords.filter(
     (record) => getStatus(record) !== "closed",
   );
   const historicalRecords = reviewRecords.filter(
     (record) => getStatus(record) === "closed",
   );
-  const records = recordsForCurrentView(baseRecords);
-  const showCatalogue = state.status === "all" || hasActiveSearch();
+  const records = deadlineView ? [] : recordsForCurrentView(baseRecords);
+  const showCatalogue =
+    deadlineView || state.status === "all" || hasActiveSearch();
   const windowFilters =
     state.intake !== "all" ||
     state.applicantCategory !== "all" ||
@@ -2588,7 +2707,7 @@ function render() {
         matches.programmes,
         records,
         state.reviewedDeadlines.filter(matchesReviewedDeadline),
-        !windowFilters,
+        !windowFilters && !deadlineView,
       )
     : new Map();
   const matchingIds = new Set(baseRecords.map((r) => r.universityId));
@@ -2596,7 +2715,7 @@ function render() {
   const baseUniversities = directory.filter(
     ({ id }) =>
       catalogue.has(id) ||
-      (!windowFilters && matches.schoolMatches.has(id)) ||
+      (!deadlineView && !windowFilters && matches.schoolMatches.has(id)) ||
       (state.status === "all" && matchingIds.has(id)),
   );
   const catalogueSchools = baseUniversities.filter((u) => catalogue.has(u.id));
@@ -2614,11 +2733,41 @@ function render() {
   ) {
     catalogueExpandedFor = state.search;
     for (const { id } of catalogueSchools) {
-      if (!matches.schoolMatches.has(id))
+      if (deadlineView || !matches.schoolMatches.has(id))
         state.expandedUniversityGroups.add(`catalogue:${id}`);
     }
   }
-  renderCounts(baseRecords, baseUniversities);
+  const countDirectory =
+    deadlineView && !windowFilters
+      ? directory.filter(
+          ({ id }) => catalogue.has(id) || matches.schoolMatches.has(id),
+        )
+      : baseUniversities;
+  renderCounts(baseRecords, countDirectory);
+  const deadlineCount = document.getElementById("count-deadlines");
+  if (deadlineView) {
+    deadlineCount.textContent = catalogueSchools.length;
+  } else if (!windowFilters && !state.search.trim()) {
+    const latest = state.meta.lastReviewedDeadlineBySchool;
+    deadlineCount.textContent = latest
+      ? directory.filter(({ id }) => latest[id] && daysUntil(latest[id]) >= 0)
+          .length
+      : "";
+  } else if (reviewedDeadlinePromise) {
+    const schoolIds = new Set(directory.map(({ id }) => id));
+    const active = state.reviewedDeadlines.filter(
+      (d) =>
+        schoolIds.has(d.universityId) &&
+        !pausedProgrammeIds.has(d.programmeId) &&
+        (matches.schoolMatches.has(d.universityId) ||
+          matches.scopes.get(d.universityId)?.has(d.programmeId)) &&
+        matchesReviewedDeadline(d) &&
+        deadlineDaysRemaining(d, daysUntil(d.closesAt)) >= 0,
+    );
+    deadlineCount.textContent = new Set(active.map((d) => d.universityId)).size;
+  } else {
+    deadlineCount.textContent = "";
+  }
   const exceptionUniversities = baseUniversities.filter(isExceptionUniversity);
   const showPendingReview =
     state.status === "all" ||
@@ -2647,7 +2796,11 @@ function render() {
       container.appendChild(createGroup(status, records, kind));
     });
   });
-  if (state.status === "all" && baseUniversities.length) {
+  if (deadlineView && catalogueSchools.length) {
+    container.appendChild(
+      createReviewedGroup(catalogueSchools, catalogue, catalogueCount),
+    );
+  } else if (state.status === "all" && baseUniversities.length) {
     // Keep catalogue-only schools and reviewed deadline-only facts accessible
     // after the dated sections without repeating complete windows.
     let schools = baseUniversities;
@@ -2768,6 +2921,7 @@ function render() {
       )
     : baseUniversities;
   if (
+    !deadlineView &&
     state.status !== "all" &&
     (state.status === "unknown" || hasActiveSearch()) &&
     universityEntries.length
@@ -2788,7 +2942,7 @@ function render() {
   );
   if (
     showCatalogue &&
-    (!programmeCataloguePromise || !reviewedDeadlinePromise)
+    ((!programmeCataloguePromise && !deadlineView) || !reviewedDeadlinePromise)
   ) {
     const notice = document.getElementById("tracker-load-error");
     notice.textContent = t("catalogueLoadError");
@@ -2798,12 +2952,13 @@ function render() {
     noFavorites ? "noFavoritesText" : "emptyText",
   );
   emptyState.hidden =
-    !activeNonStatusFilter() ||
+    (!deadlineView && !activeNonStatusFilter()) ||
     records.length > 0 ||
     (showPendingReview && pendingReviewRecords.length > 0) ||
     ((hasActiveSearch() || state.favoritesOnly) && reviewRecords.length > 0) ||
     (state.status === "exception" && exceptionUniversities.length > 0) ||
-    ((state.status === "all" ||
+    ((deadlineView ||
+      state.status === "all" ||
       state.status === "unknown" ||
       hasActiveSearch()) &&
       baseUniversities.length > 0);
@@ -2881,6 +3036,12 @@ function loadUrlState() {
     ? params.get("deadline")
     : "all";
   state.status = params.get("status") || "open";
+  if (
+    state.status === "deadlines" &&
+    ["recurring", "estimated"].includes(state.dateType)
+  ) {
+    state.dateType = "all";
+  }
   state.boardMode = params.get("group") === "deadline" ? "deadline" : "school";
   state.sort = ["rank", "opens", "deadline"].includes(params.get("sort"))
     ? params.get("sort")
@@ -3188,7 +3349,8 @@ async function showSavedApplications() {
     request !== viewRequest
   )
     return;
-  if (state.status === "all") state.status = "open";
+  if (state.status === "all" || state.status === "deadlines")
+    state.status = "open";
   state.favoritesOnly = true;
   state.dateType = "all";
   document.getElementById("date-type-filter").value = state.dateType;
@@ -3203,11 +3365,21 @@ async function showSavedApplications() {
 
 async function activateStatus(status, focusStatus = "") {
   const request = beginViewRequest();
-  if (status === "closed" || status === "all") {
+  if (status === "deadlines") {
+    if (
+      !(await loadForInteraction(ensureDeadlineView())) ||
+      request !== viewRequest
+    )
+      return;
+    if (["estimated", "recurring"].includes(state.dateType)) {
+      state.dateType = "all";
+      document.getElementById("date-type-filter").value = state.dateType;
+    }
+  } else if (status === "closed" || status === "all" || hasActiveSearch()) {
     const ready = await loadForInteraction(
       Promise.all([
         ensureClosedRecords(),
-        status === "all" && ensureCatalogue(),
+        (status === "all" || hasActiveSearch()) && ensureCatalogue(),
       ]),
     );
     if (!ready || request !== viewRequest) return;
@@ -3229,7 +3401,10 @@ async function updateProgrammeSearch(query) {
     render();
     return true;
   }
-  const pending = Promise.all([ensureClosedRecords(), ensureCatalogue()]);
+  const pending =
+    state.status === "deadlines"
+      ? ensureDeadlineView()
+      : Promise.all([ensureClosedRecords(), ensureCatalogue()]);
   if (!programmeIndex.size || !state.closedLoaded) render();
   const ready = await loadForInteraction(pending, request);
   if (request !== viewRequest) return false;
@@ -3422,6 +3597,13 @@ function bindEvents() {
         }
       }
       state.dateType = value;
+      if (
+        state.status === "deadlines" &&
+        ["recurring", "estimated"].includes(value)
+      ) {
+        state.status = "open";
+        if (hasActiveSearch()) await updateProgrammeSearch(state.search);
+      }
       resetPages();
       syncUrl();
       render();
@@ -3544,8 +3726,10 @@ async function init() {
       hasActiveSearch() ||
       state.favoritesOnly;
     await Promise.all([
-      needsHistory && ensureClosedRecords(),
-      (state.status === "all" || hasActiveSearch()) && ensureCatalogue(),
+      needsHistory && state.status !== "deadlines" && ensureClosedRecords(),
+      state.status === "deadlines"
+        ? ensureDeadlineView()
+        : (state.status === "all" || hasActiveSearch()) && ensureCatalogue(),
       (sharedFilter || state.favoritesOnly) && ensureSupplement(),
     ]);
 
@@ -3563,6 +3747,7 @@ async function init() {
       "open",
       "upcoming",
       "future",
+      "deadlines",
       "closed",
       "exception",
       "unknown",

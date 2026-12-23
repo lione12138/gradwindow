@@ -17,6 +17,18 @@ def load_module():
     return module
 
 
+def test_translation_catalog_includes_reviewed_programmes_once():
+    module = load_module()
+    catalog = module.build_scope_catalog()
+    deadlines = module.read_json(module.DATA_DIR / "reviewed-deadlines.json")[
+        "deadlines"
+    ]
+    for item in deadlines:
+        entry = catalog[item["programmeId"]]
+        assert entry["scopeType"] == "programme"
+        assert entry["english"] and entry["english"] != item["programmeId"]
+
+
 def completion_response(
     status_code: int,
     *,

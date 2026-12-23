@@ -249,6 +249,93 @@ def test_manchester_adapter_limits_shared_stages_to_confirmed_courses(
     )
 
 
+def _course_result(section: str, *, entry: str = "2027"):
+    url = "https://www.manchester.ac.uk/study/masters/courses/list/20641/ma-digital-media-culture-and-society/"
+    pages = {
+        CATALOG_URL: f'<a href="{url}">Digital Media, Culture and Society MA</a>',
+        AMBS_APPLICATION_URL: AMBS_2027_DEADLINES,
+        url: (
+            "<h1>MA Digital Media, Culture and Society</h1>"
+            f"<p>Year of entry: {entry}</p>"
+            f"<h2>Application and selection</h2>{section}<h2>Course details</h2>"
+        ),
+    }
+    adapter = ManchesterAdapter(minimum_expected_programmes=1, detail_workers=1)
+    return adapter.parse_catalog_from_fetcher(pages.__getitem__).programmes[0]
+
+
+def test_manchester_parses_joined_ordinals_without_counting_updates() -> None:
+    course = _course_result(
+        "<p>Applications for 2027 entry:</p>"
+        "<p>Stage 1: Application received by6th December 2026; Application update by19th February 2027</p>"
+        "<p>Stage 2: Application received by1st March 2027; Application update by2nd May 2027</p>"
+        "<p>Stage 3: Application received by4th May 2027; Application update by18th June 2027</p>"
+        "<p>Stage 4: Application received by4th July 2027; Application update by30th July 2027</p>"
+        "<p>Stage 5: Application received by 23rd August 2027; Application update by30th August 2027</p>"
+    )
+    assert [(w.round, w.closes_at) for w in course.windows] == [
+        ("Stage 1", "2026-12-06"),
+        ("Stage 2", "2027-03-01"),
+        ("Stage 3", "2027-05-04"),
+        ("Stage 4", "2027-07-04"),
+        ("Stage 5", "2027-08-23"),
+    ]
+    assert all(w.opens_at is None for w in course.windows)
+    assert "Application update" not in course.deadline_text
+
+
+def test_manchester_keeps_only_confirmed_rounds_in_the_entry_cycle() -> None:
+    course = _course_result(
+        "<p>Stage 1: Application received by 6th December 2025</p>"
+        "<p>Stage 2: Application received by 31 February 2027</p>"
+        "<p>Stage 3: Application update by 18 June 2027</p>"
+        "<p>Stage 4: Application received by4th July 2027</p>"
+        "<p>Stage 5: Application received by 23rd August 2028</p>"
+    )
+    assert [(w.round, w.closes_at) for w in course.windows] == [
+        ("Stage 4", "2027-07-04")
+    ]
+    assert "2025" not in course.deadline_text
+    assert "2028" not in course.deadline_text
+
+
+@pytest.mark.parametrize(
+    "notice",
+    [
+        "Application deadlines for 2027 entry are to be confirmed.",
+        "Application deadline: TBC",
+        "Applications for 2026 entry:",
+    ],
+)
+def test_manchester_rejects_conflicting_course_or_shared_dates(notice: str) -> None:
+    course = _course_result(
+        "<dl><dt>School/Faculty</dt><dd>Alliance Manchester Business School</dd></dl>"
+        f'<p>See <a href="{AMBS_APPLICATION_URL}">Staged Admissions Deadlines</a>.</p>'
+        f"<p>{notice}</p>"
+        "<p>Stage 2 : Complete application received by 01 March 2027.</p>"
+        "<p>Decision (including interview invite) by 12 April 2027.</p>"
+    )
+    assert course.windows == []
+    assert course.parse_status == "no-deadline"
+    assert notice in course.deadline_text
+
+
+def test_manchester_requires_a_cycle_and_keeps_unrelated_tbc_separate() -> None:
+    section = "<p>Interview dates TBC. Applications close on 1 March 2027.</p>"
+    assert not _course_result(section, entry="").windows
+    assert not _course_result(section, entry="2028").windows
+    assert _course_result(section).windows[0].closes_at == "2027-03-01"
+
+
+def test_manchester_cannot_choose_between_conflicting_dates_in_one_stage() -> None:
+    course = _course_result(
+        "<p>Stage 2: Application received by 01 March 2027.</p>"
+        "<p>Stage 2: Application received by 04 May 2027.</p>"
+    )
+    assert course.windows == []
+    assert "Conflicting course deadlines for Stage 2" in course.deadline_text
+
+
 def test_manchester_adapter_keeps_temporarily_failed_detail_page() -> None:
     adapter = ManchesterAdapter(minimum_expected_programmes=4, detail_workers=1)
 

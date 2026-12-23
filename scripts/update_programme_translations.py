@@ -89,8 +89,19 @@ def build_scope_catalog() -> dict[str, dict[str, str]]:
         "recurringWindows"
     ]
 
+    reviewed = read_json(DATA_DIR / "reviewed-deadlines.json")["deadlines"]
+    # A reviewed date makes the programme searchable even without an opening.
+    # Reuse the published programme's title, never a crawler candidate's name.
+    reviewed_scopes = [
+        {
+            "scopeId": item["programmeId"],
+            "scopeType": "programme",
+            "universityId": item["universityId"],
+        }
+        for item in reviewed
+    ]
     catalog: dict[str, dict[str, str]] = {}
-    for record in [*applications, *predictions, *recurring_windows]:
+    for record in [*reviewed_scopes, *applications, *predictions, *recurring_windows]:
         scope_id = record["scopeId"]
         university = universities.get(record["universityId"], {})
         if record["scopeType"] == "programme":

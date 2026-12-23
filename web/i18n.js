@@ -464,8 +464,11 @@ export const I18N = {
       "Shared window · {scope}. Check the round and applicant category.",
     openingNotVerified: "Exact opening date not verified",
     reviewedDeadlineOnly: "Reviewed deadline only",
+    statusDeadlines: "Deadline only",
+    deadlinesDescription:
+      "Upcoming deadlines with no verified opening date. Places may fill early. Check the programme page before applying.",
     deadlineOnlyNotice:
-      "Opening date unknown; this does not confirm that applications are open. Check the official page before applying.",
+      "Check availability on the official page. Applications may close early.",
     historicalDatesReview: "Historical dates · pending review",
     pendingReviewDates: "Dates pending recheck",
     pendingReviewDatesDescription: "Recorded dates; recheck required",
@@ -1144,8 +1147,10 @@ export const I18N = {
     catalogueDatesUnverified: "申请日期待核实 · 请查看课程官网",
     openingNotVerified: "精确开放日期尚未核实",
     reviewedDeadlineOnly: "仅截止日期已核验",
-    deadlineOnlyNotice:
-      "开放日期未知，不代表当前可以申请；申请前请查看官网确认。",
+    statusDeadlines: "仅有截止日",
+    deadlinesDescription:
+      "以下截止日尚未过期，具体开放日待核实。部分项目可能提前满位，请先查看项目官网。",
+    deadlineOnlyNotice: "部分项目可能提前截止，请到官网确认当前是否接受申请。",
     historicalDatesReview: "历史日期 · 待复核",
     pendingReviewDates: "申请日期 · 待复核",
     pendingReviewDatesDescription: "保留最近核验日期，申请前请确认官网",
