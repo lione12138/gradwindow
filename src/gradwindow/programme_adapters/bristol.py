@@ -5,11 +5,12 @@ import re
 import unicodedata
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import datetime
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
-from .applicant_deadlines import DeadlineRule, applicant_deadlines, parse_day_month_year
+from .applicant_deadlines import DeadlineRule, applicant_deadlines
 from .base import (
     BaseProgrammeAdapter,
     DiscoveredCatalog,
@@ -22,7 +23,6 @@ CATALOG_URL = "https://www.bristol.ac.uk/study/postgraduate/search/"
 APPLICATION_URL = (
     "https://www.bristol.ac.uk/study/postgraduate/apply/start-application/"
 )
-DEFAULT_INTAKE = "September 2026"
 CURRENT_TAUGHT_PATH_RE = re.compile(r"^/study/postgraduate/taught/[^/]+/?$", re.I)
 MASTER_AWARD_RE = re.compile(
     r"\b(?:MSc|MA|MRes|MEd|LLM|MBA|MPH|MFA|MMus|MArch|MSci|Master)\b",
@@ -33,9 +33,13 @@ DEGREE_RE = re.compile(
     re.I,
 )
 FULL_DATE_TEXT = r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d{2}"
-INTAKE_DEADLINE_RE = re.compile(
-    rf"For\s+(?P<intake>[A-Z][a-z]+\s+20\d{{2}})\s+start\s*:\s*"
-    rf"(?P<date>{FULL_DATE_TEXT})",
+MONTH = (
+    r"(?:January|February|March|April|May|June|July|August|September|October|"
+    r"November|December)"
+)
+INTAKE_RE = re.compile(rf"\b{MONTH}(?:\s+(?P<year>20\d{{2}}))?\b", re.I)
+INTAKE_HEADING_RE = re.compile(
+    rf"\b(?:For\s+)?(?P<intake>{MONTH}\s+20\d{{2}})\s+start(?:\s+date)?\s*[:,]\s*",
     re.I,
 )
 OVERSEAS_DEADLINE_RE = re.compile(
@@ -51,9 +55,9 @@ APPLICANT_DEADLINES = (
     DeadlineRule(HOME_DEADLINE_RE, "Home applicants", "home"),
 )
 FINAL_DEADLINE = DeadlineRule(
-    re.compile(rf"(?P<date>{FULL_DATE_TEXT})"), "Final application deadline"
+    re.compile(rf"^(?:Application deadline:\s*)?(?P<date>{FULL_DATE_TEXT})\b", re.I),
+    "Final application deadline",
 )
-INTAKE_RE = re.compile(r"\b(?P<month>[A-Z][a-z]+)\s+(?P<year>20\d{2})\b")
 PROGRAMME_ID_ALIASES = {
     "MSc Computer Science (Conversion)": "bristol-computer-science-conversion-msc",
 }
@@ -65,7 +69,6 @@ class BristolAdapter(BaseProgrammeAdapter):
     application_url = APPLICATION_URL
     application_opens_at_basis = "missing"
     replace_pending_candidates = True
-    intake = DEFAULT_INTAKE
 
     def __init__(
         self,
@@ -155,6 +158,9 @@ def _parse_detail(
     deadline_text = _definition_value(soup, "Application deadline")
     start_text = _definition_value(soup, "Start date")
     windows = _parse_windows(deadline_text, start_text, programme.source_url)
+    status = "incomplete" if windows else "no-deadline"
+    if not windows and re.search(FULL_DATE_TEXT, deadline_text, re.I):
+        status = "needs-review"
     faculty = _meta_content(soup, "faculty")
     department = _meta_content(soup, "schools")
     return replace(
@@ -167,7 +173,7 @@ def _parse_detail(
             "The current official programme page does not publish an exact "
             "application deadline."
         ),
-        parse_status="incomplete" if windows else "no-deadline",
+        parse_status=status,
     )
 
 
@@ -179,26 +185,40 @@ def _parse_windows(
     if not deadline_text:
         return []
 
-    intake_matches = list(INTAKE_DEADLINE_RE.finditer(deadline_text))
-    if intake_matches:
-        return [
-            DiscoveredWindow(
-                round="Final application deadline",
-                closes_at=parse_day_month_year(match.group("date")),
-                applicant_categories=["all"],
-                intake=_normalise(match.group("intake")),
-                source_url=source_url,
-            )
-            for match in intake_matches
-        ]
+    headings = list(INTAKE_HEADING_RE.finditer(deadline_text))
+    sections = []
+    if headings:
+        # The intake heading may repeat once per applicant type or introduce
+        # both types together. Never search through the next intake heading.
+        for i, heading in enumerate(headings):
+            end = headings[i + 1].start() if i + 1 < len(headings) else None
+            section = deadline_text[heading.end() : end]
+            # A date immediately after the heading is the general deadline.
+            # A later, unscoped applicant note cannot replace that date.
+            if direct := FINAL_DEADLINE.pattern.match(section):
+                section = direct["date"]
+            sections.append((_normalise(heading["intake"]).title(), section))
+    elif intake := _single_intake(start_text):
+        sections.append((intake.title(), deadline_text))
 
-    return applicant_deadlines(
-        deadline_text,
-        _single_intake(start_text) or DEFAULT_INTAKE,
-        source_url,
-        rules=APPLICANT_DEADLINES,
-        fallback=FINAL_DEADLINE,
-    )
+    windows: dict[tuple[str, str], DiscoveredWindow] = {}
+    conflicts = set()
+    for intake, section in sections:
+        start_month = datetime.strptime(intake, "%B %Y").strftime("%Y-%m")
+        for window in applicant_deadlines(
+            section,
+            intake,
+            source_url,
+            rules=APPLICANT_DEADLINES,
+            fallback=FINAL_DEADLINE,
+        ):
+            key = (intake, window.round)
+            if window.closes_at[:7] > start_month or (
+                key in windows and windows[key].closes_at != window.closes_at
+            ):
+                conflicts.add(key)
+            windows[key] = window
+    return [window for key, window in windows.items() if key not in conflicts]
 
 
 def _definition_value(node, label: str) -> str:
@@ -238,7 +258,7 @@ def _degree_type(name: str) -> str | None:
 
 def _single_intake(value: str) -> str | None:
     matches = list(INTAKE_RE.finditer(value))
-    if len(matches) != 1:
+    if len(matches) != 1 or matches[0]["year"] is None:
         return None
     return _normalise(matches[0].group(0))
 
