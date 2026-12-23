@@ -23,6 +23,7 @@ from .paths import (
     UNIVERSITIES_PATH,
     WINDOW_POLICIES_PATH,
 )
+from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 
 LIVE_RANKINGS = {"the", "arwu"}
@@ -126,6 +127,7 @@ def _trim_rankings(payload: dict) -> dict:
 
 
 def _compact_records(records: list[dict], university_indexes: dict[str, int]) -> dict:
+    prediction_ids = _Dictionary()
     scopes = _Dictionary()
     intakes = _Dictionary()
     rounds = _Dictionary()
@@ -140,9 +142,16 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
     rows: list[list[Any]] = []
 
     for record in records:
+        # Forecast IDs repeat both the scope slug and the cycle/round. Keep the
+        # literal ID for irregular formats; only share losslessly split pairs.
+        identity = record["id"]
+        if record["dataStatus"] == "predicted" and record.get("scopeId"):
+            prefix, scope, suffix = identity.partition(record["scopeId"])
+            if scope:
+                identity = prediction_ids.add([prefix, suffix])
         rows.append(
             [
-                record["id"],
+                identity,
                 university_indexes[record["universityId"]],
                 scopes.add(
                     [
@@ -171,8 +180,9 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
         )
 
     return {
-        "version": 3,
+        "version": 4,
         "dictionaries": {
+            "predictionIds": prediction_ids.values,
             "scopes": scopes.values,
             "intakes": intakes.values,
             "rounds": rounds.values,
@@ -185,6 +195,41 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
             "deadlineSemantics": deadline_semantics.values,
             "trustStatuses": trust_statuses.values,
         },
+        "rows": rows,
+    }
+
+
+def build_programme_index(programmes: list[dict]) -> dict:
+    """Public catalogue for search. Never index unapproved discovery records."""
+    schools = _Dictionary()
+    faculties = _Dictionary()
+    degrees = _Dictionary()
+    urls = _Dictionary()
+    rows = []
+    for programme in programmes:
+        row = [
+            programme["id"],
+            schools.add(programme["universityId"]),
+            programme["name"],
+            degrees.add(programme.get("degreeType")),
+            faculties.add(programme.get("faculty")),
+            urls.add(programme["sourceUrl"]),
+            urls.add(programme["applicationUrl"]),
+        ]
+        optional = [
+            programme.get("programmeGroupId"),
+            programme.get("inheritsWindowFrom"),
+            programme.get("admissionStatus"),
+        ]
+        while optional and not optional[-1]:
+            optional.pop()
+        rows.append(row + optional)
+    return {
+        "version": 1,
+        "schools": schools.values,
+        "degrees": degrees.values,
+        "faculties": faculties.values,
+        "urls": urls.values,
         "rows": rows,
     }
 
@@ -372,6 +417,9 @@ def build_frontend_payloads(
         "records": _compact_records(initial_records, university_indexes),
     }
     if tracker_dir is not None:
+        catalogue = build_programme_index(list(programs.values()))
+        catalogue["guidance"] = load_programme_guidance(today=today)
+        write_compact_json(tracker_dir / "programme-index.json", catalogue)
         # The default tracker and calendar share the full active index.
         # Official-only links can defer the recurring and forecast dictionaries.
         official = [r for r in initial_records if r["dataStatus"] == "official"]

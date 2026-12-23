@@ -61,6 +61,7 @@ PUBLIC_FILES = (
     "admin.js",
     "exception-status.js",
     "frontend-data.js",
+    "programme-search.js",
     "deadline-semantics.js",
     "status.js",
     "tracker-table.js",
@@ -432,16 +433,23 @@ def intake_page_label(slug: str) -> str:
     return f"{term.title()} {year}"
 
 
-def primary_cycle_year(predictions: list[dict], today: date) -> int:
-    cycle_counts = Counter(
-        details["cycleYear"]
-        for item in predictions
-        if (details := item.get("intakeDetails") or {}).get("cycleYear")
-        and details["cycleYear"] >= today.year
-    )
-    if not cycle_counts:
-        return today.year + 1
-    return max(cycle_counts, key=lambda year: (cycle_counts[year], -year))
+def primary_cycle_year(
+    predictions: list[dict], today: date, official: list[dict] | None = None
+) -> int:
+    """Keep next-cycle forecasts from displacing an ongoing admissions cycle."""
+    for records in (official or [], predictions):
+        counts = Counter(
+            details["cycleYear"]
+            for item in records
+            if (details := item.get("intakeDetails") or {}).get("cycleYear")
+            and details["cycleYear"] >= today.year
+            and (
+                not item.get("closesAt") or application_status(item, today) != "closed"
+            )
+        )
+        if counts:
+            return max(counts, key=lambda year: (counts[year], -year))
+    return today.year + 1
 
 
 def featured_university_links(
@@ -542,7 +550,7 @@ def home_snapshot(
         item for item in universities if item.get("qsPosition") is not None
     ]
     qs_ids = {item["id"] for item in qs_universities}
-    target_cycle_year = primary_cycle_year(predictions, today)
+    target_cycle_year = primary_cycle_year(predictions, today, trusted_applications)
     # Match the board's source order. Each school counts once per status even
     # when its windows appear in more than one source section.
     sources = {
@@ -810,7 +818,7 @@ def generate_index_pages(
     indexed_countries = {
         item["country"] for item in universities if item.get("qsPosition") is not None
     }
-    target_cycle_year = primary_cycle_year(predictions, today)
+    target_cycle_year = primary_cycle_year(predictions, today, aggregate_applications)
     generated_urls: list[tuple[str, str | None]] = []
     all_records = [
         *aggregate_applications,

@@ -2,6 +2,31 @@ function valueAt(values, index, fallback = null) {
   return index >= 0 ? values[index] : fallback;
 }
 
+export function decodeProgrammeIndex(
+  payload,
+  today = new Date().toISOString().slice(0, 10),
+) {
+  if (payload.version !== 1) throw new Error("Unknown programme index");
+  const guidance = new Map(
+    Object.entries(payload.guidance || {}).filter(
+      ([, item]) => item.verifiedAt <= today && today <= item.reviewThrough,
+    ),
+  );
+  return payload.rows.map((row) => ({
+    id: row[0],
+    universityId: payload.schools[row[1]],
+    name: row[2],
+    degreeType: valueAt(payload.degrees, row[3], ""),
+    faculty: valueAt(payload.faculties, row[4], ""),
+    sourceUrl: payload.urls[row[5]],
+    applicationUrl: payload.urls[row[6]],
+    programmeGroupId: row[7] || undefined,
+    inheritsWindowFrom: row[8] || undefined,
+    admissionStatus: row[9] || undefined,
+    guidance: guidance.get(row[0]) || null,
+  }));
+}
+
 export function decodeRecordBundle(bundle, universities) {
   const dictionaries = bundle?.dictionaries || {};
   const scopes = dictionaries.scopes || [];
@@ -21,8 +46,13 @@ export function decodeRecordBundle(bundle, universities) {
     const [scopeId = "", scopeType = "institution", program = scopeId] =
       scopes[row[2]] || [];
     const [intake = "", intakeDetails = {}] = intakes[row[3]] || [];
+    let id = row[0];
+    if (typeof id === "number") {
+      const [prefix, suffix] = dictionaries.predictionIds[id];
+      id = prefix + scopeId + suffix;
+    }
     return {
-      id: row[0],
+      id,
       universityId: university.id || "",
       scopeId,
       scopeType,

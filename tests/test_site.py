@@ -17,6 +17,20 @@ from gradwindow.site import build_site
 ANALYTICS_BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
 
 
+def test_primary_cycle_follows_live_official_dates_before_forecasts():
+    today = date(2031, 12, 20)
+    current = {
+        "opensAt": "2031-12-01",
+        "closesAt": "2032-01-01",
+        "intakeDetails": {"cycleYear": 2032},
+    }
+    forecasts = [{**current, "intakeDetails": {"cycleYear": 2033}}] * 10
+    assert site.primary_cycle_year(forecasts, today, [current]) == 2032
+    expired = {**current, "closesAt": "2031-12-20", "deadlineSemantics": "before"}
+    assert site.primary_cycle_year(forecasts, today, [expired]) == 2033
+    assert site.primary_cycle_year([], today, []) == 2032
+
+
 def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) -> None:
     schools = [
         {"id": key, "school": key, "qsRank": rank, "qsPosition": rank}
@@ -423,16 +437,18 @@ def test_built_site_has_complete_directory(tmp_path) -> None:
     assert "application/ld+json" in index_html
     assert '"@type": "Dataset"' in index_html
     assert '"@type": "DataDownload"' in index_html
-    assert '"dateModified": "2026-' in index_html
+    snapshot = site.home_snapshot()
+    assert f'"dateModified": "{snapshot["dataset_date_modified"]}"' in index_html
     assert '"temporalCoverage": "' in index_html
-    assert "master's application deadlines 2027" in index_html
+    assert (
+        f"master's application deadlines {snapshot['target_cycle_year']}" in index_html
+    )
     assert 'rel="alternate"' in index_html
     assert "./data/applications.json" in index_html
     assert "Source code" in index_html
     assert "AGPL-3.0" in index_html
     assert "Data: CC BY-NC 4.0" in index_html
     assert index_html.count(ANALYTICS_BEACON) == 1
-    snapshot = site.home_snapshot()
     assert "{{GRADWINDOW_" not in index_html
     assert "Loading data…" not in index_html
     assert "Post anonymously as good people" not in index_html
@@ -608,8 +624,9 @@ def test_search_landing_pages_and_thin_university_indexing(tmp_path) -> None:
         encoding="utf-8"
     )
 
+    year = site.home_snapshot()["target_cycle_year"]
     assert (
-        "National University of Singapore (NUS) Master's Application Deadlines 2027"
+        f"National University of Singapore (NUS) Master's Application Deadlines {year}"
         in nus_html
     )
     assert "Application-window summary" in nus_html
