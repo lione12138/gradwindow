@@ -119,3 +119,69 @@ def test_berkeley_adapter_rejects_a_truncated_catalogue() -> None:
 
 def test_berkeley_adapter_uses_the_official_graduate_program_directory() -> None:
     assert CATALOG_URL == "https://grad.berkeley.edu/admissions/our-programs/"
+
+
+MDES_PAGE = """
+<title>Apply - Berkeley MDes</title>
+<h2>Key Dates for Next Admissions Cycle</h2>
+<p><span>Below are the specific admissions dates for applicants interested in
+starting the program in Fall 2027:</span></p>
+<ul>
+<li><span>September 24, 2026 at 12:00pm PT: Application opens</span></li>
+<li>January 6, 2027, 8:59 PM PST: Application closes</li>
+<li>April 15, 2027: Deadline for admits to submit their Statement of Intent to Register (SIR)</li>
+</ul>
+"""
+MDES_URL = "https://design.berkeley.edu/admissions/apply"
+
+
+def _discover_mdes(detail):
+    def fetch(url):
+        if url == CATALOG_URL:
+            return CATALOG_HTML.replace("January 6, 2026", "January 6, 2027")
+        assert url == MDES_URL
+        if detail is None:
+            raise OSError("unavailable")
+        return detail
+
+    return BerkeleyAdapter(minimum_expected_programmes=3).parse_catalog_from_fetcher(
+        fetch
+    )
+
+
+def test_mdes_dates_apply_only_to_the_matched_programme():
+    catalog = _discover_mdes(MDES_PAGE)
+    eecs, design, mids = catalog.programmes
+    assert not catalog.warnings
+    assert catalog.application_opens_at is None
+    assert eecs.windows[0].opens_at is None
+    assert not mids.windows
+    (window,) = design.windows
+    assert (window.opens_at, window.closes_at) == ("2026-09-24", "2027-01-06")
+    assert window.intake == "Fall 2027"
+    assert window.opens_at_basis == "official"
+    assert window.source_url == MDES_URL
+    assert window.applicant_categories == ["all"]
+    assert design.application_url == "https://gradapp.berkeley.edu/apply/"
+    assert "8:59 PM PST" in design.deadline_text
+
+
+@pytest.mark.parametrize(
+    "detail",
+    [
+        None,
+        MDES_PAGE.replace("MDes", "MBA"),
+        MDES_PAGE.replace("Fall 2027", "Fall 2028"),
+        MDES_PAGE.replace("January 6", "January 7"),
+        MDES_PAGE.replace("September 24", "September"),
+        MDES_PAGE.replace("Application closes", "Scholarship application closes"),
+        MDES_PAGE + MDES_PAGE,
+    ],
+)
+def test_uncertain_mdes_details_preserve_the_directory_deadline_only(detail):
+    catalog = _discover_mdes(detail)
+    design = catalog.programmes[1]
+    assert design.windows[0].opens_at is None
+    assert design.windows[0].closes_at == "2027-01-06"
+    assert design.parse_status == "incomplete"
+    assert catalog.warnings[0]["sourceUrl"] == MDES_URL
