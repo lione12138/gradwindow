@@ -192,6 +192,59 @@ def test_changed_candidates_or_unsupported_evidence_cannot_be_approved(sources):
     assert not read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]
 
 
+def test_batch_reviews_all_or_nothing_and_only_once(sources, monkeypatch):
+    sources["windows"].append({**sources["windows"][0], "round": "Second round"})
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    first = reviewed_draft()
+    second = {**first, **queue()[1]["draft"]}
+    path = reviewed_deadlines.REVIEWED_DEADLINES_PATH
+    for bad in [
+        [],
+        [first, first],
+        [first, {**second, "intake": "Fall 2028"}],
+        [first, {**second, "evidence": []}],
+        [first, {**second, "verifiedAt": "2026-12-20"}],
+        [first, {**second, "verifiedAt": "2026-12-24"}],
+    ]:
+        with pytest.raises(ValueError):
+            deadline_review.approve_reviews(bad, "reviewer", today=TODAY)
+        assert read_json(path) == {"deadlines": []}
+
+    original = deadline_review.review_queue
+    calls = []
+
+    def counted(**kwargs):
+        calls.append(kwargs)
+        return original(**kwargs)
+
+    monkeypatch.setattr(deadline_review, "review_queue", counted)
+    approved = deadline_review.approve_reviews([first, second], "reviewer", today=TODAY)
+    assert len(calls) == 1
+    assert [d["round"] for d in approved] == [first["round"], second["round"]]
+    assert read_json(path)["deadlines"] == approved
+    assert not read_json(deadline_review.APPLICATIONS_PATH)["applications"]
+    assert not queue()
+    with pytest.raises(ValueError, match="matching pending"):
+        deadline_review.approve_reviews([first, second], "reviewer", today=TODAY)
+
+
+def test_review_blocks_unspecified_intake_year_even_with_full_closing_date(sources):
+    sources["windows"][0]["intake"] = "Fall admission"
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    with pytest.raises(ValueError, match="cycle year"):
+        deadline_review.approve_review(reviewed_draft(), "reviewer", today=TODAY)
+    assert not read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]
+
+
+def test_review_blocks_stale_intake_even_when_deadline_is_still_ahead(sources):
+    sources["windows"][0]["intake"] = "September 2026"
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    assert "later than" in queue()[0]["reviewBlocker"]
+    with pytest.raises(ValueError, match="later than"):
+        deadline_review.approve_review(reviewed_draft(), "reviewer", today=TODAY)
+    assert not read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]
+
+
 def test_review_command_only_writes_on_explicit_approval(
     sources, monkeypatch, tmp_path, capsys
 ):

@@ -172,13 +172,21 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     monkeypatch.setattr(
         masters_maintenance,
         "review_queue",
-        lambda **kw: [{"draft": {"programmeId": "p"}}],
+        lambda **kw: [
+            {"draft": {"programmeId": "p"}},
+            {
+                "draft": {"programmeId": "old"},
+                "reviewBlocker": "Missing intake cycle year",
+            },
+        ],
     )
     masters_maintenance.main()
     assert "::warning" in capsys.readouterr().out
     report = read_json(tmp_path / "maintenance.json")
     assert report["coverage"]["schools"] == 1
     assert report["deadlineReview"][0]["draft"]["programmeId"] == "p"
+    assert len(report["deadlineReview"]) == 1
+    assert report["blockedIntakes"][0]["draft"]["programmeId"] == "old"
     assert report["guidanceDue"] == [{"reviewThrough": "2026-01-01"}]
     assert report["reviewGroups"][0]["priority"] == "unresolved"
     assert (tmp_path / "summary.md").read_text(encoding="utf-8") == render_summary(

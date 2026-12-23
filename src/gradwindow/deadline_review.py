@@ -1,4 +1,4 @@
-"""Read-only shortlist for human review of known programmes missing an opening."""
+"""Shortlist and explicitly review known programmes missing an opening date."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from .discovery import same_official_domain
+from .intakes import parse_intake_details
 from .io import read_json
 from .paths import (
     APPLICANT_CATEGORIES_PATH,
@@ -21,7 +22,7 @@ from .paths import (
 )
 from .reviewed_deadlines import (
     ReviewedDeadline,
-    approve_deadline,
+    approve_deadlines,
     load_reviewed_deadlines,
 )
 
@@ -64,6 +65,25 @@ def _eligible(window, today, domains, categories):
         and set(applicants) <= categories
         and same_official_domain(window.get("sourceUrl") or "", domains)
     )
+
+
+def _intake_blocker(window):
+    # A January deadline alone doesn't identify the year of a fall intake.
+    label = window["intake"]
+    try:
+        intake = parse_intake_details(label)
+    except ValueError:
+        return "Missing intake cycle year"
+    if re.fullmatch(r"[A-Za-z]+\s+20\d{2}", label.strip()):
+        month = intake["startMonth"]
+        # Do not turn a season into a guessed start day.
+        if (
+            month
+            and label.split()[0].lower() == date(2000, month, 1).strftime("%B").lower()
+        ):
+            if window["closesAt"][:7] > f"{intake['cycleYear']}-{month:02d}":
+                return "Deadline later than named intake month"
+    return None
 
 
 def _draft(candidate, window):
@@ -148,6 +168,8 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
                 "detectedAt": candidate.get("detectedAt"),
                 "draft": draft,
             }
+            if reason := _intake_blocker(window):
+                rows[key]["reviewBlocker"] = reason
 
     return sorted(
         (row for key, row in rows.items() if key not in conflicts),
@@ -172,6 +194,24 @@ def _mentions_deadline(excerpt: str, deadline: date) -> bool:
 
 def approve_review(draft: dict, reviewer: str, *, today: date) -> dict:
     """Recheck one reviewer-completed draft against the latest queue snapshot."""
+    return approve_reviews([draft], reviewer, today=today)[0]
+
+
+def approve_reviews(drafts: list[dict], reviewer: str, *, today: date) -> list[dict]:
+    """Check one snapshot for the whole batch. No discovery code calls this."""
+    if (
+        not isinstance(drafts, list)
+        or not drafts
+        or not all(isinstance(d, dict) for d in drafts)
+    ):
+        raise ValueError("Supply a nonempty list of reviewed drafts")
+    queue = {row["draft"]["id"]: row for row in review_queue(today=today)}
+    for draft in drafts:
+        _check_observation(draft, reviewer, today, queue)
+    return approve_deadlines(drafts, reviewer)
+
+
+def _check_observation(draft, reviewer, today, queue):
     record = ReviewedDeadline.model_validate({**draft, "reviewedBy": reviewer})
     if record.verified_at > today or not any(
         entry.source_url == record.source_url
@@ -182,14 +222,14 @@ def approve_review(draft: dict, reviewer: str, *, today: date) -> dict:
     fields = record.model_dump(
         mode="json", by_alias=True, exclude={"verified_at", "reviewed_by", "evidence"}
     )
-    queue = review_queue(today=today, university_id=record.university_id)
-    match = next((row for row in queue if row["draft"] == fields), None)
-    if match is None:
+    match = queue.get(record.id)
+    if match is None or match["draft"] != fields:
         raise ValueError("No matching pending observation; review the latest queue")
+    if match.get("reviewBlocker"):
+        raise ValueError(match["reviewBlocker"])
     detected = match.get("detectedAt")
     if detected and record.verified_at < date.fromisoformat(detected[:10]):
         raise ValueError("Verification predates the latest observation")
-    return approve_deadline(draft, reviewer)
 
 
 def main() -> None:
@@ -201,10 +241,20 @@ def main() -> None:
     approval = commands.add_parser("approve", help="Publish one verified deadline")
     approval.add_argument("draft", type=Path)
     approval.add_argument("--reviewer", required=True)
+    batch = commands.add_parser(
+        "approve-batch", help="Publish a reviewed JSON list together"
+    )
+    batch.add_argument("drafts", type=Path)
+    batch.add_argument("--reviewer", required=True)
     args = parser.parse_args()
     if args.command == "list":
         rows = review_queue(today=date.today(), university_id=args.university)
         print(json.dumps(rows[: args.limit], indent=2))
+    elif args.command == "approve-batch":
+        records = approve_reviews(
+            read_json(args.drafts), args.reviewer, today=date.today()
+        )
+        print(f"Approved {len(records)} deadline-only records.")
     else:
         result = approve_review(
             read_json(args.draft), args.reviewer, today=date.today()

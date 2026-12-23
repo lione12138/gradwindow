@@ -46,6 +46,11 @@ The artifact also includes `deadlineReview`, a shortlist from the checked-in
 candidate observations. Follow [the review procedure](reviewed-deadlines.md)
 before publishing any row. The queue may contain several rounds per programme.
 
+`blockedIntakes` keeps observations whose intake has no year or whose deadline
+falls after a stated intake month out of that shortlist. Check the source
+and refresh the candidate before approval. The command-line list retains the
+original observation with a `reviewBlocker` explanation.
+
 `guidanceDue` lists expired policies and those due within seven days. Check each
 official source and its exact programme and intake before updating
 `data/programme-guidance.json`. A programme may have one current guidance item.

@@ -197,7 +197,8 @@ def snapshot(now: datetime) -> dict:
     return {
         "asOf": today.isoformat(),
         "guidanceDue": due,
-        "deadlineReview": candidates,
+        "deadlineReview": [r for r in candidates if not r.get("reviewBlocker")],
+        "blockedIntakes": [r for r in candidates if r.get("reviewBlocker")],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
         "coverage": coverage(
             schools,
@@ -246,9 +247,10 @@ def render_summary(report: dict) -> str:
             "",
             f"Deadline-only review queue · {len(drafts)} observations for "
             f"{len(programmes)} programmes pending verification.",
+            f"Intake year or month requires correction · {len(report.get('blockedIntakes', []))} observations.",
             f"Guidance expiring within a week or expired · {len(report['guidanceDue'])} policies.",
-            "See deadlineReview and guidanceDue in maintenance.json. "
-            "Neither collection authorizes automatic publication.",
+            "See deadlineReview, blockedIntakes and guidanceDue in maintenance.json. "
+            "These lists do not authorize automatic publication.",
         ]
     if urgent:
         lines += ["", "#### Most urgent groups", ""]
