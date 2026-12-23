@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
+from .intakes import parse_intake_details
 from .io import read_json
 from .paths import (
     APPLICANT_CATEGORIES_PATH,
@@ -234,11 +235,25 @@ def build_programme_index(programmes: list[dict]) -> dict:
     }
 
 
+def build_deadline_index(deadlines: list[dict], programs: dict, guidance: dict) -> dict:
+    """Keep the deadline-only view independent of the much larger catalogue."""
+    ids = {record["programmeId"] for record in deadlines}
+    index = build_programme_index([programs[pid] for pid in sorted(ids)])
+    index["guidance"] = {pid: item for pid, item in guidance.items() if pid in ids}
+    rows = []
+    for deadline in deadlines:
+        label = deadline["intake"]
+        details = parse_intake_details(label.replace("–", "-"))
+        rows.append({**deadline, "intakeDetails": {**details, "label": label}})
+    return {"deadlines": rows, "programmeIndex": index}
+
+
 def build_frontend_payloads(
     today: date | None = None,
     *,
     published_audit: dict | None = None,
     tracker_dir: Path | None = None,
+    reviewed_deadlines: list[dict] | None = None,
 ) -> tuple[dict, dict, dict[str, dict]]:
     today = today or date.today()
     applications_payload = read_json(APPLICATIONS_PATH)
@@ -409,6 +424,20 @@ def build_frontend_payloads(
         }
         for item in categories_payload.get("categories", [])
     }
+    # A few last submission dates let the unopened tab count schools without
+    # downloading the course directory or evidence on first paint.
+    if reviewed_deadlines is not None:
+        latest: dict[str, str] = {}
+        for item in reviewed_deadlines:
+            if programs[item["programmeId"]].get("admissionStatus") == "paused":
+                continue
+            uid = item["universityId"]
+            last = date.fromisoformat(item["closesAt"])
+            if item.get("deadlineSemantics") == "before":
+                last -= timedelta(days=1)
+            latest[uid] = max(latest.get(uid, ""), last.isoformat())
+        meta["lastReviewedDeadlineBySchool"] = latest
+
     index_payload = {
         "meta": meta,
         "universities": universities,
@@ -420,6 +449,13 @@ def build_frontend_payloads(
         catalogue = build_programme_index(list(programs.values()))
         catalogue["guidance"] = load_programme_guidance(today=today)
         write_compact_json(tracker_dir / "programme-index.json", catalogue)
+        if reviewed_deadlines is not None:
+            write_compact_json(
+                tracker_dir / "reviewed-deadlines.json",
+                build_deadline_index(
+                    reviewed_deadlines, programs, catalogue["guidance"]
+                ),
+            )
         # The default tracker and calendar share the full active index.
         # Official-only links can defer the recurring and forecast dictionaries.
         official = [r for r in initial_records if r["dataStatus"] == "official"]

@@ -6,7 +6,11 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-from gradwindow.frontend import build_frontend_payloads, build_programme_index
+from gradwindow.frontend import (
+    build_deadline_index,
+    build_frontend_payloads,
+    build_programme_index,
+)
 from gradwindow.io import read_json
 from gradwindow.paths import (
     APPLICATIONS_PATH,
@@ -119,6 +123,26 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     assert frontend["meta"]["trustedOfficialCount"] == (
         frontend["meta"]["officialCount"] - 1
     )
+
+
+def test_deadline_index_preserves_scope_and_only_uses_recorded_intakes():
+    programs = {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"][:3]}
+    first, second, other = programs
+    deadlines = [
+        {"programmeId": first, "intake": "September 2027", "opensAt": None},
+        {"programmeId": first, "intake": "October 2027", "opensAt": None},
+        {"programmeId": second, "intake": "2027–2028", "opensAt": None},
+    ]
+    payload = build_deadline_index(deadlines, programs, {first: {}, other: {}})
+    assert payload["programmeIndex"]["guidance"] == {first: {}}
+    assert {r[0] for r in payload["programmeIndex"]["rows"]} == {first, second}
+    assert len(payload["programmeIndex"]["rows"]) == 2
+    records = payload["deadlines"]
+    assert records[0]["intakeDetails"]["term"] == "fall"
+    assert records[1]["intakeDetails"]["startMonth"] == 10
+    assert records[2]["intakeDetails"]["academicYearEnd"] == 2028
+    assert records[2]["intake"] == "2027–2028"
+    assert all(r["opensAt"] is None and "intakeDetails" not in r for r in deadlines)
 
 
 def test_programme_index_round_trips_public_records_only():

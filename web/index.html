@@ -346,6 +346,7 @@
                       <option value="open" selected data-i18n="statusOpen">Open now</option>
                       <option value="upcoming" data-i18n="statusUpcoming">Opening soon</option>
                       <option value="future" data-i18n="statusFuture">Future</option>
+                      <option value="deadlines" data-i18n="statusDeadlines">Deadline only</option>
                       <option value="saved" data-i18n="statusSaved">Saved</option>
                       <option value="exception" data-i18n="statusNeedsCheck">Needs check</option>
                       <option value="closed" data-i18n="statusClosed">Closed</option>
@@ -363,6 +364,9 @@
                       </button>
                       <button class="status-tab" data-status="future" role="tab">
                         <span data-i18n="statusFuture">Future</span> <span id="count-future">{{GRADWINDOW_FUTURE_UNIVERSITIES}}</span>
+                      </button>
+                      <button class="status-tab" data-status="deadlines" role="tab">
+                        <span data-i18n="statusDeadlines">Deadline only</span> <span id="count-deadlines"></span>
                       </button>
                       <button class="status-tab" id="saved-status-tab" data-saved-tab role="tab">
                         <span data-i18n="statusSaved">Saved</span> <span id="favorite-tab-count">0</span>
