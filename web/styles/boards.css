@@ -1,3 +1,11 @@
+.masters-page .application-table tr.catalogue-programme-row .source-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.masters-page .application-table tr.catalogue-programme-row td:nth-child(8) .date-secondary {
+  display: block;
+  white-space: normal;
+}
 /* A programme directory row also includes monitoring and review actions. */
 .masters-page .university-card-row td:nth-child(2) .date-primary {
   color: var(--ink);

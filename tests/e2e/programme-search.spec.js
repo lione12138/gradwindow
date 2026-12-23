@@ -1,0 +1,181 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-23T12:00:00Z"));
+  await page.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.abort(),
+  );
+});
+
+test("Oxford's reviewed deadline is searchable directly, without inventing a full window", async ({
+  page,
+}) => {
+  await page.goto("/?q=Social%20Data%20Science");
+  const row = page.locator(
+    '[data-deadline-only="oxford-social-data-science-msc-full-time-2027-final-deadline"]',
+  );
+  await expect(row).toBeVisible();
+  await expect(row).toContainText("7 Jan 2027");
+  await expect(row.locator("td").nth(7).locator("a")).toHaveAttribute(
+    "href",
+    /ox\.ac\.uk\/admissions\/graduate\/courses\/msc-social-data-science/,
+  );
+  await expect(row.locator(".calendar-menu")).toHaveCount(0);
+  await expect(page.locator("#empty-state")).toBeHidden();
+  await page.locator('.status-tab[data-status="all"]').click();
+  await expect(row).toBeVisible();
+  await page.locator("#hero-search-input").fill("Oxford Social Data Science");
+  await expect(row).toBeVisible();
+});
+
+test("a school link can search its catalogue, preserve scope and switch languages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?university=stanford-university");
+  const search = page.locator("#hero-search-input");
+  await expect(
+    page.locator('[data-group-key="catalogue:stanford-university"]'),
+  ).toBeVisible();
+  await search.fill("MS Aeronautics and Astronautics");
+  const row = page.locator(
+    '[data-programme-id="stanford-aeronautics-and-astronautics-ms"]',
+  );
+  await expect(row).toBeVisible();
+  await expect(row.locator(".program-link")).toHaveAttribute(
+    "href",
+    /stanford\.edu/,
+  );
+  await expect(row.locator(".calendar-menu")).toHaveCount(0);
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    "1",
+  );
+  await expect(page).toHaveURL(/university=stanford-university&q=MS/);
+  await page.reload();
+  await expect(row).toBeVisible();
+  await search.fill("设计理学硕士");
+  const design = page.locator('[data-programme-id="stanford-design-ms"]');
+  await expect(design).toBeVisible();
+  await page.locator("#language-toggle").click();
+  await expect(design).toContainText("设计理学硕士");
+  await expect(row).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+test("a catalogue-only Toronto course shows its source in either board mode", async ({
+  page,
+}) => {
+  for (const query of [
+    "?q=Accounting+and+Finance+%28MAccFin%29",
+    "?status=all&group=deadline&q=Accounting+and+Finance+%28MAccFin%29",
+  ]) {
+    await page.goto("/" + query);
+    const row = page.locator(
+      '[data-programme-id="toronto-accounting-and-finance-maccfin"]',
+    );
+    await expect(row).toBeVisible();
+    await expect(row.locator(".program-link")).toHaveAttribute(
+      "href",
+      /utoronto\.ca/,
+    );
+    await expect(row.locator("td").nth(5)).toHaveText("—");
+    await expect(row.locator(".calendar-menu")).toHaveCount(0);
+  }
+});
+
+test("a named CMU programme finds its explicit school group without duplicating dates", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?university=carnegie-mellon-university&q=MS+in+Computer+Science",
+  );
+  const course = page.locator('[data-programme-id="cmu-computer-science-ms"]');
+  await expect(course).toBeVisible();
+  await expect(course).toHaveAttribute(
+    "data-shared-scope",
+    "cmu-scs-graduate-programmes",
+  );
+  await expect(course).toContainText("Shared window");
+  await expect(course.locator(".calendar-menu")).toHaveCount(0);
+  await expect(
+    page.locator("[data-provenance] .window-card-row").first(),
+  ).toContainText("Computer Science");
+});
+
+test("Chinese search surfaces scoped rolling policies and time-limited open notices", async ({
+  page,
+}) => {
+  // The builder removes expired guidance. Replay these reviewed policies
+  // against the fixed clock even after the production review period ends.
+  const { policies } = JSON.parse(
+    await readFile("data/programme-guidance.json", "utf8"),
+  );
+  await page.route("**/data/programme-index.json", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    for (const policy of policies) {
+      for (const id of policy.programmeIds) {
+        if (policy.verifiedAt === "2026-12-23") payload.guidance[id] ??= policy;
+      }
+    }
+    await route.fulfill({ response, json: payload });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto("/?q=" + encodeURIComponent("社会数据科学"));
+  const oxford = page.locator(
+    '[data-programme-id="oxford-social-data-science-msc-full-time"]',
+  );
+  await expect(oxford).toContainText("社会数据科学");
+  await expect(oxford).toHaveAttribute("data-guidance", "open-confirmed");
+  await expect(oxford.locator("td").nth(4)).toContainText("已开放");
+  await expect(oxford.locator("td").nth(4)).toContainText("2026-12-23");
+  await expect(oxford.locator(".calendar-menu")).toHaveCount(0);
+  await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
+  await page.reload();
+  await expect(oxford).toContainText("精确开放日期尚未核实");
+  await expect(oxford).not.toContainText("已开放");
+  await page.locator("#hero-search-input").fill("在职计算机科学");
+  const jhu = page.locator(
+    '[data-programme-id="jhu-engineering-professionals-computer-science-ms"]',
+  );
+  await expect(jhu).toHaveAttribute("data-guidance", "rolling-year-round");
+  await expect(jhu).toContainText("全年滚动");
+  await expect(jhu.locator("td").nth(7).locator("a").first()).toHaveAttribute(
+    "href",
+    /^https:\/\/ep\.jhu\.edu\/admissions-aid\//,
+  );
+  await expect(jhu.locator("td").nth(7).locator("a").first()).toBeVisible();
+  await expect(
+    jhu.locator("td").nth(7).locator(".date-secondary"),
+  ).toBeVisible();
+  await expect(jhu.locator(".calendar-menu")).toHaveCount(0);
+});
+
+test("multiple reviewed rounds stay attached to one programme", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?university=the-university-of-manchester&q=MSc+Advanced+Computer+Science",
+  );
+  const rows = page.locator(
+    '[data-programme-id="manchester-msc-advanced-computer-science"]',
+  );
+  await expect(rows).toHaveCount(3);
+  for (const [i, date] of [
+    "1 Jan 2027",
+    "26 Feb 2027",
+    "21 May 2027",
+  ].entries()) {
+    await expect(rows.nth(i)).toContainText("Stage " + (i + 2));
+    await expect(rows.nth(i)).toContainText(date);
+  }
+  await expect(page.locator("#results-window-count")).toHaveText("1 programme");
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+});

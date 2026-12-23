@@ -74,6 +74,8 @@ test("Chinese translations load alongside the index", async ({ page }) => {
   expect(files).not.toContain("frontend-supplement.json");
   expect(files).not.toContain("frontend-closed.json");
   expect(files).not.toContain("programs.json");
+  expect(files).not.toContain("programme-index.json");
+  expect(files).not.toContain("reviewed-deadlines.json");
 });
 
 test("search and saved views share a pending history load", async ({
@@ -97,25 +99,38 @@ test("search and saved views share a pending history load", async ({
   );
   expect(files.filter((f) => f === "frontend-closed.json")).toHaveLength(1);
   expect(files).not.toContain("programs.json");
-  expect(files).not.toContain("reviewed-deadlines.json");
+  expect(files.filter((f) => f === "programme-index.json")).toHaveLength(1);
+  expect(files.filter((f) => f === "reviewed-deadlines.json")).toHaveLength(1);
   expect(files).not.toContain("programme-translations.json");
 });
 
-test("the full directory alone needs programme data", async ({ page }) => {
+test("only searches, school links and the full directory need the programme index", async ({
+  page,
+}) => {
   const files = trackData(page);
-  for (const path of ["/?q=MIT", "/?saved=1", "/?status=closed"]) {
+  for (const path of ["/?saved=1", "/?status=closed"]) {
     files.length = 0;
     await page.goto(path);
     await expectReady(page);
     expect(files).toContain("frontend-closed.json");
     expect(files).not.toContain("programs.json");
+    expect(files).not.toContain("programme-index.json");
     expect(files).not.toContain("reviewed-deadlines.json");
   }
   const all = page.locator('.status-tab[data-status="all"]');
   await all.click();
   await expect(all).toHaveAttribute("aria-selected", "true");
-  expect(files).toContain("programs.json");
+  expect(files).not.toContain("programs.json");
+  expect(files).toContain("programme-index.json");
   expect(files).toContain("reviewed-deadlines.json");
+  for (const path of ["/?q=MIT", "/?university=university-of-oxford"]) {
+    files.length = 0;
+    await page.goto(path);
+    await expectReady(page);
+    expect(files).not.toContain("programs.json");
+    expect(files).toContain("programme-index.json");
+    expect(files).toContain("reviewed-deadlines.json");
+  }
 });
 
 test("a saved calendar waits for all requested dates before exporting", async ({
@@ -176,13 +191,13 @@ test("failed history can be retried and a slow directory cannot reopen", async (
   await saved.click();
   await expect(saved).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#tracker-load-error")).toBeHidden();
-  const release = await holdRequest(page, "programs.json");
-  const catalogue = page.waitForRequest("**/data/programs.json");
+  const release = await holdRequest(page, "programme-index.json");
+  const catalogue = page.waitForRequest("**/data/programme-index.json");
   await page.locator('.status-tab[data-status="all"]').click();
   await catalogue;
   const open = page.locator('.status-tab[data-status="open"]');
   await open.click();
-  const loaded = page.waitForResponse("**/data/programs.json");
+  const loaded = page.waitForResponse("**/data/programme-index.json");
   release();
   await (await loaded).finished();
   await expect(open).toHaveAttribute("aria-selected", "true");
