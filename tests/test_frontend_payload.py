@@ -6,9 +6,14 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-from gradwindow.frontend import build_frontend_payloads
+from gradwindow.frontend import build_frontend_payloads, build_programme_index
 from gradwindow.io import read_json
-from gradwindow.paths import APPLICATIONS_PATH, UNIVERSITIES_PATH
+from gradwindow.paths import (
+    APPLICATIONS_PATH,
+    PREDICTIONS_PATH,
+    PROGRAMS_PATH,
+    UNIVERSITIES_PATH,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,9 +43,28 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     assert [school["id"] for school in frontend["universities"]] == graduate_ids
     assert frontend["meta"]["recordCount"] == len(graduate_ids)
     assert board["meta"] == frontend["meta"]
-    assert [r[0] for r in board["records"]["rows"] + supplement["records"]["rows"]] == [
-        r[0] for r in initial_rows
-    ]
+    # The same ID must survive every transport, including the split used by
+    # official-only views, or favourites and calendar event UIDs will drift.
+    script = """
+        import {decodeRecordBundle} from './web/frontend-data.js';
+        import {readFileSync} from 'node:fs';
+        const bundles = JSON.parse(readFileSync(0, 'utf8'));
+        const ids = bundles.map(b => decodeRecordBundle(b, []).map(r => r.id));
+        console.log(JSON.stringify(ids));
+    """
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        cwd=ROOT,
+        input=json.dumps([p["records"] for p in (frontend, board, supplement, closed)]),
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    active_ids, board_ids, supplement_ids, closed_ids = json.loads(result.stdout)
+    assert active_ids == board_ids + supplement_ids
+    ids = active_ids + closed_ids
+    assert len(ids) == len(set(ids))
+    assert {x["id"] for x in read_json(PREDICTIONS_PATH)["predictions"]} <= set(ids)
     assert (tmp_path / "frontend-board.json").stat().st_size < len(
         json.dumps(frontend, ensure_ascii=False).encode()
     ) * 0.75
@@ -95,6 +119,31 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     assert frontend["meta"]["trustedOfficialCount"] == (
         frontend["meta"]["officialCount"] - 1
     )
+
+
+def test_programme_index_round_trips_public_records_only():
+    programmes = read_json(PROGRAMS_PATH)["programs"]
+    payload = build_programme_index(programmes)
+    assert (
+        len(json.dumps(payload).encode()) < len(json.dumps(programmes).encode()) * 0.7
+    )
+    script = """
+        import {decodeProgrammeIndex} from './web/frontend-data.js';
+        import {readFileSync} from 'node:fs';
+        console.log(JSON.stringify(decodeProgrammeIndex(JSON.parse(readFileSync(0,'utf8')))));
+    """
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        cwd=ROOT,
+        input=json.dumps(payload),
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    restored = json.loads(result.stdout)
+    assert len(restored) == len(programmes)
+    for item, original in zip(restored, programmes, strict=True):
+        assert all(item[key] == value for key, value in original.items())
 
 
 def test_frontend_decoder_restores_record_fields() -> None:

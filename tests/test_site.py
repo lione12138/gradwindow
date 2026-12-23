@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from datetime import date
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -15,6 +17,20 @@ from gradwindow.paths import ROOT, SITE_DIR, WEB_DIR
 from gradwindow.site import build_site
 
 ANALYTICS_BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+
+
+def test_primary_cycle_follows_live_official_dates_before_forecasts():
+    today = date(2031, 12, 20)
+    current = {
+        "opensAt": "2031-12-01",
+        "closesAt": "2032-01-01",
+        "intakeDetails": {"cycleYear": 2032},
+    }
+    forecasts = [{**current, "intakeDetails": {"cycleYear": 2033}}] * 10
+    assert site.primary_cycle_year(forecasts, today, [current]) == 2032
+    expired = {**current, "closesAt": "2031-12-20", "deadlineSemantics": "before"}
+    assert site.primary_cycle_year(forecasts, today, [expired]) == 2033
+    assert site.primary_cycle_year([], today, []) == 2032
 
 
 def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) -> None:
@@ -316,6 +332,57 @@ def test_cloudflare_worker_build_has_a_static_assets_entrypoint() -> None:
     assert config["assets"]["directory"] == "./site"
 
 
+def assert_monthly_applicant_rows(output: Path) -> None:
+    # A specific school may leave a month when its source fails a later
+    # check. Compare both applicant groups against the published trust state.
+    labels = {
+        "domestic-students": "Domestic students",
+        "international-students": "International students",
+    }
+    eligible = set()
+    for index in ("frontend-index", "frontend-closed"):
+        bundle = read_json(output / "data" / f"{index}.json")["records"]
+        dictionaries = bundle["dictionaries"]
+        eligible.update(
+            row[0]
+            for row in bundle["rows"]
+            if dictionaries["statuses"][row[12]] == "official"
+            and dictionaries["trustStatuses"][row[18]] == "current"
+        )
+    names = {p["id"]: p["name"] for p in read_json(site.PROGRAMS_PATH)["programs"]}
+    schools = {
+        u["id"]: u["school"] for u in read_json(site.UNIVERSITIES_PATH)["universities"]
+    }
+    expected = Counter()
+    seen = set()
+    for record in read_json(site.APPLICATIONS_PATH)["applications"]:
+        categories = record["applicantCategories"]
+        if record["scopeType"] != "programme" or len(categories) != 1:
+            continue
+        category = categories[0]
+        if category not in labels:
+            continue
+        month = record["closesAt"][:7]
+        name = escape(names[record["scopeId"]])
+        school = record["universityId"]
+        row = (
+            f"<li><strong>{site.deadline_text(record)}</strong> "
+            f'<a href="../../university/{school}/">{escape(schools[school])}</a>'
+            f" · {name} · Applicants: {labels[category]}</li>"
+        )
+        expected[month, row] += int(record["id"] in eligible)
+        if record["id"] in eligible:
+            seen.add(category)
+    assert seen == set(labels)
+    actual = Counter(
+        (path.parent.name, row)
+        for path in (output / "deadline").glob("*/index.html")
+        for row in re.findall(r"<li><strong>.*?</li>", path.read_text(encoding="utf-8"))
+    )
+    for (month, row), count in expected.items():
+        assert actual[month, row] == count, (month, row)
+
+
 def test_built_site_has_complete_directory(tmp_path) -> None:
     build_site(tmp_path)
     payload = json.loads(
@@ -423,16 +490,18 @@ def test_built_site_has_complete_directory(tmp_path) -> None:
     assert "application/ld+json" in index_html
     assert '"@type": "Dataset"' in index_html
     assert '"@type": "DataDownload"' in index_html
-    assert '"dateModified": "2026-' in index_html
+    snapshot = site.home_snapshot()
+    assert f'"dateModified": "{snapshot["dataset_date_modified"]}"' in index_html
     assert '"temporalCoverage": "' in index_html
-    assert "master's application deadlines 2027" in index_html
+    assert (
+        f"master's application deadlines {snapshot['target_cycle_year']}" in index_html
+    )
     assert 'rel="alternate"' in index_html
     assert "./data/applications.json" in index_html
     assert "Source code" in index_html
     assert "AGPL-3.0" in index_html
     assert "Data: CC BY-NC 4.0" in index_html
     assert index_html.count(ANALYTICS_BEACON) == 1
-    snapshot = site.home_snapshot()
     assert "{{GRADWINDOW_" not in index_html
     assert "Loading data…" not in index_html
     assert "Post anonymously as good people" not in index_html
@@ -534,12 +603,7 @@ def test_built_site_has_complete_directory(tmp_path) -> None:
     assert (tmp_path / "deadline" / "2026-02" / "index.html").read_text(
         encoding="utf-8"
     ).count(ANALYTICS_BEACON) == 1
-    hkust_deadlines = (tmp_path / "deadline" / "2026-05" / "index.html").read_text(
-        encoding="utf-8"
-    )
-    assert "Master of Arts in Arts and Machine Creativity" in hkust_deadlines
-    assert "Applicants: Domestic students" in hkust_deadlines
-    assert "Applicants: International students" in hkust_deadlines
+    assert_monthly_applicant_rows(tmp_path)
     uba_html = (
         tmp_path / "university" / "universidad-de-buenos-aires" / "index.html"
     ).read_text(encoding="utf-8")
@@ -608,8 +672,9 @@ def test_search_landing_pages_and_thin_university_indexing(tmp_path) -> None:
         encoding="utf-8"
     )
 
+    year = site.home_snapshot()["target_cycle_year"]
     assert (
-        "National University of Singapore (NUS) Master's Application Deadlines 2027"
+        f"National University of Singapore (NUS) Master's Application Deadlines {year}"
         in nus_html
     )
     assert "Application-window summary" in nus_html

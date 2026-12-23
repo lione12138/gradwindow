@@ -5,11 +5,11 @@ import re
 import unicodedata
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
-from datetime import datetime
 from urllib.parse import urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
+from .applicant_deadlines import parse_day_month_year
 from .base import (
     BaseProgrammeAdapter,
     DiscoveredCatalog,
@@ -416,7 +416,7 @@ def _shared_windows(
             date_match = FULL_DATE_RE.search(combined)
             if date_match is None:
                 continue
-            closes_at = _iso_date(date_match.group("date"))
+            closes_at = parse_day_month_year(date_match.group("date"))
             cycle_year = _cycle_year(year_of_entry, start_date, title, closes_at)
             if int(closes_at[:4]) < cycle_year:
                 continue
@@ -584,11 +584,6 @@ def _degree_type(name: str) -> str:
         "mclin res": "MClin Res",
     }
     return known.get(value.lower(), "Master")
-
-
-def _iso_date(value: str) -> str:
-    clean = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", value, flags=re.I)
-    return datetime.strptime(clean, "%d %B %Y").date().isoformat()
 
 
 def _batches(values: list[str], size: int) -> Iterable[list[str]]:

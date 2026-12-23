@@ -433,7 +433,10 @@ test("UCL blocked current-cycle sources remain reviewable without becoming histo
       '.university-table [data-university-id="ucl-university-college-london"]',
     ),
   ).toHaveCount(0);
-  await page.goto("/?q=Law%20and%20Finance");
+  // Other universities offer the same course in the complete catalogue.
+  await page.goto(
+    "/?university=ucl-university-college-london&q=Law%20and%20Finance",
+  );
   await expect(pending).toBeVisible();
   await expect(page.locator("#count-all")).toHaveText("1");
   await pending.getByRole("button").click();

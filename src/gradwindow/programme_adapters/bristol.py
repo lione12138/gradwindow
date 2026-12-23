@@ -5,11 +5,11 @@ import re
 import unicodedata
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import datetime
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
+from .applicant_deadlines import DeadlineRule, applicant_deadlines, parse_day_month_year
 from .base import (
     BaseProgrammeAdapter,
     DiscoveredCatalog,
@@ -46,7 +46,13 @@ HOME_DEADLINE_RE = re.compile(
     rf"\bHome(?:\s+applicants?)?\s*:\s*(?P<date>{FULL_DATE_TEXT})",
     re.I,
 )
-DATE_RE = re.compile(FULL_DATE_TEXT)
+APPLICANT_DEADLINES = (
+    DeadlineRule(OVERSEAS_DEADLINE_RE, "Overseas applicants", "international"),
+    DeadlineRule(HOME_DEADLINE_RE, "Home applicants", "home"),
+)
+FINAL_DEADLINE = DeadlineRule(
+    re.compile(rf"(?P<date>{FULL_DATE_TEXT})"), "Final application deadline"
+)
 INTAKE_RE = re.compile(r"\b(?P<month>[A-Z][a-z]+)\s+(?P<year>20\d{2})\b")
 PROGRAMME_ID_ALIASES = {
     "MSc Computer Science (Conversion)": "bristol-computer-science-conversion-msc",
@@ -178,7 +184,7 @@ def _parse_windows(
         return [
             DiscoveredWindow(
                 round="Final application deadline",
-                closes_at=_iso_date(match.group("date")),
+                closes_at=parse_day_month_year(match.group("date")),
                 applicant_categories=["all"],
                 intake=_normalise(match.group("intake")),
                 source_url=source_url,
@@ -186,45 +192,13 @@ def _parse_windows(
             for match in intake_matches
         ]
 
-    intake = _single_intake(start_text) or DEFAULT_INTAKE
-    windows = []
-    overseas = OVERSEAS_DEADLINE_RE.search(deadline_text)
-    home = HOME_DEADLINE_RE.search(deadline_text)
-    if overseas:
-        windows.append(
-            DiscoveredWindow(
-                round="Overseas applicants",
-                closes_at=_iso_date(overseas.group("date")),
-                applicant_categories=["international"],
-                intake=intake,
-                source_url=source_url,
-            )
-        )
-    if home:
-        windows.append(
-            DiscoveredWindow(
-                round="Home applicants",
-                closes_at=_iso_date(home.group("date")),
-                applicant_categories=["home"],
-                intake=intake,
-                source_url=source_url,
-            )
-        )
-    if windows:
-        return windows
-
-    first_date = DATE_RE.search(deadline_text)
-    if first_date:
-        return [
-            DiscoveredWindow(
-                round="Final application deadline",
-                closes_at=_iso_date(first_date.group(0)),
-                applicant_categories=["all"],
-                intake=intake,
-                source_url=source_url,
-            )
-        ]
-    return []
+    return applicant_deadlines(
+        deadline_text,
+        _single_intake(start_text) or DEFAULT_INTAKE,
+        source_url,
+        rules=APPLICANT_DEADLINES,
+        fallback=FINAL_DEADLINE,
+    )
 
 
 def _definition_value(node, label: str) -> str:
@@ -267,11 +241,6 @@ def _single_intake(value: str) -> str | None:
     if len(matches) != 1:
         return None
     return _normalise(matches[0].group(0))
-
-
-def _iso_date(value: str) -> str:
-    clean = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", value, flags=re.I)
-    return datetime.strptime(clean, "%d %B %Y").date().isoformat()
 
 
 def _normalise(value: str) -> str:

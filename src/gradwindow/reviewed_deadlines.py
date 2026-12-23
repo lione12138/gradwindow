@@ -108,11 +108,14 @@ def load_reviewed_deadlines(path: Path | None = None):
 
 def approve_deadline_file(draft_path: Path, reviewer: str):
     """Explicit reviewer action only; discovery adapters never call this."""
-    draft = read_json(draft_path)
-    draft["reviewedBy"] = reviewer
-    record = ReviewedDeadline.model_validate(draft).model_dump(
-        mode="json", by_alias=True
-    )
+    return approve_deadline(read_json(draft_path), reviewer)
+
+
+def approve_deadline(draft: dict, reviewer: str):
+    """Validate the entire updated collection before publishing a reviewed fact."""
+    record = ReviewedDeadline.model_validate(
+        {**draft, "reviewedBy": reviewer}
+    ).model_dump(mode="json", by_alias=True)
     payload = load_reviewed_deadlines()
     if any(item["id"] == record["id"] for item in payload["deadlines"]):
         raise ValueError(

@@ -1,0 +1,282 @@
+"""Read-only maintenance snapshot of the master's data in a checkout."""
+
+from __future__ import annotations
+
+import argparse
+import re
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from .deadline_review import review_queue
+from .frontend import _application_status
+from .io import read_json, write_json
+from .paths import (
+    APPLICATION_SOURCE_STATE_PATH,
+    APPLICATIONS_PATH,
+    PROGRAMME_ADAPTER_HEALTH_PATH,
+    PROGRAMME_CATALOG_STATE_PATH,
+    REFRESH_STATUS_PATH,
+    REVIEW_QUEUE_PATH,
+    UNIVERSITIES_PATH,
+)
+from .programme_guidance import GUIDANCE_PATH
+from .published_data_audit import audit_published_data
+from .reviewed_deadlines import load_reviewed_deadlines
+
+STALE_AFTER = timedelta(hours=48)
+
+
+def full_refresh_status(refresh: dict, now: datetime) -> dict:
+    # Page checks can be published even when the full data refresh failed.
+    value = refresh.get("lastSuccessfulMonitoringRun")
+    if not value:
+        return {"status": "missing", "lastRun": None}
+    try:
+        last = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if last.tzinfo is None or last > now:
+            raise ValueError("invalid full refresh timestamp")
+    except ValueError:
+        return {"status": "invalid", "lastRun": None}
+    return {
+        "status": "stale" if now - last > STALE_AFTER else "current",
+        "lastRun": last.astimezone(timezone.utc).isoformat(),
+    }
+
+
+def _last_day(record: dict) -> date:
+    day = date.fromisoformat(record["closesAt"])
+    return (
+        day - timedelta(days=1) if record.get("deadlineSemantics") == "before" else day
+    )
+
+
+def coverage(
+    schools: set[str],
+    health: dict,
+    applications: list[dict],
+    trust: dict,
+    deadlines: list[dict],
+    today: date,
+) -> dict:
+    """Count at school and window level. A group window is never a programme count."""
+    healthy = {
+        uid for uid in schools if health.get(uid, {}).get("healthStatus") == "ok"
+    }
+    excluded: Counter[str] = Counter()
+    usable: Counter[str] = Counter()
+    opened: Counter[str] = Counter()
+    for item in applications:
+        uid = item["universityId"]
+        status = _application_status(item, today)
+        if uid not in schools or status == "closed":
+            continue
+        state = trust.get(item["id"], "current")
+        if state != "current":
+            excluded[state] += 1
+            continue
+        usable[uid] += 1
+        if status == "open":
+            opened[uid] += 1
+    reviewed = Counter(
+        item["universityId"]
+        for item in deadlines
+        if item["universityId"] in schools and _last_day(item) >= today
+    )
+    covered = usable.keys() | reviewed.keys()
+    return {
+        "schools": len(schools),
+        "healthyAdapters": len(healthy),
+        "healthyWithoutCurrentWindows": sorted(healthy - usable.keys()),
+        "schoolsWithUsableWindows": len(usable),
+        "usableWindows": usable.total(),
+        "schoolsWithOpenWindows": len(opened),
+        "openWindows": opened.total(),
+        "excludedWindows": dict(sorted(excluded.items())),
+        "reviewedDeadlines": reviewed.total(),
+        "schoolsWithReviewedDeadlines": len(reviewed),
+        "schoolsWithAnyDate": len(covered),
+        "schoolsWithoutDates": sorted(schools - covered),
+    }
+
+
+def _group_key(item: dict) -> tuple[str, str, str]:
+    url = item.get("url") or ""
+    if url and item["type"] in {"window-source-change", "content-change"}:
+        # review.py stores the observed content hash prefix at the end of the ID.
+        version = item["id"].rsplit(":", 1)[-1]
+        if re.fullmatch(r"[0-9a-f]{12}", version):
+            return url, "change", version
+    if url and item["type"] in {"window-source-error", "monitor-error"}:
+        return url, "error", item.get("reason") or "unknown"
+    # Never assume two unversioned changes describe the same page content.
+    return url, "individual", item["id"]
+
+
+def group_reviews(
+    items: list[dict], applications: list[dict], today: date
+) -> list[dict]:
+    by_id = {item["id"]: _last_day(item) for item in applications}
+    buckets = defaultdict(list)
+    for item in items:
+        if item["status"] in {"pending", "investigating"}:
+            buckets[_group_key(item)].append(item)
+
+    groups = []
+    for (url, kind, version), members in buckets.items():
+        ids = sorted({row["recordId"] for row in members if row.get("recordId")})
+        dates = [by_id[key] for key in ids if key in by_id]
+        active = [day for day in dates if day >= today]
+        last = min(active, default=None)
+        if last:
+            priority = "urgent" if last <= today + timedelta(days=7) else "upcoming"
+        elif (
+            ids
+            and len(dates) == len(ids)
+            and all(row.get("recordId") for row in members)
+        ):
+            priority = "expired"
+        else:
+            priority = "unresolved"
+        groups.append(
+            {
+                "priority": priority,
+                "lastSubmissionDay": last.isoformat() if last else None,
+                "kind": kind,
+                "url": url,
+                "contentHashPrefix": version if kind == "change" else None,
+                "error": version if kind == "error" else None,
+                "universityIds": sorted({row["universityId"] for row in members}),
+                "recordIds": ids,
+                "unexpiredRecords": len(active),
+                "reviewIds": sorted(row["id"] for row in members),
+                "investigating": sum(
+                    row["status"] == "investigating" for row in members
+                ),
+                "firstDetectedAt": min(row["detectedAt"] for row in members),
+            }
+        )
+    order = {"urgent": 0, "upcoming": 1, "unresolved": 2, "expired": 3}
+    return sorted(
+        groups,
+        key=lambda g: (
+            order[g["priority"]],
+            g["lastSubmissionDay"] or "",
+            -g["unexpiredRecords"],
+            -len(g["recordIds"]),
+            g["firstDetectedAt"],
+            g["reviewIds"][0],
+        ),
+    )
+
+
+def snapshot(now: datetime) -> dict:
+    today = now.date()
+    schools = {
+        school["id"]
+        for school in read_json(UNIVERSITIES_PATH)["universities"]
+        if not school.get("undergraduateOnly")
+    }
+    health = read_json(PROGRAMME_ADAPTER_HEALTH_PATH)["universities"]
+    applications = read_json(APPLICATIONS_PATH)["applications"]
+    audit = audit_published_data(
+        applications,
+        catalog_state=read_json(PROGRAMME_CATALOG_STATE_PATH)["universities"],
+        adapter_health=health,
+        source_state=read_json(APPLICATION_SOURCE_STATE_PATH)["applications"],
+        today=today,
+    )
+    items = read_json(REVIEW_QUEUE_PATH)["items"]
+    groups = group_reviews(items, applications, today)
+    due = [
+        entry
+        for entry in read_json(GUIDANCE_PATH)["policies"]
+        if date.fromisoformat(entry["reviewThrough"]) <= today + timedelta(days=7)
+    ]
+    candidates = review_queue(today=today)
+    return {
+        "asOf": today.isoformat(),
+        "guidanceDue": due,
+        "deadlineReview": candidates,
+        "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
+        "coverage": coverage(
+            schools,
+            health,
+            applications,
+            audit["recordTrustStatuses"],
+            load_reviewed_deadlines()["deadlines"],
+            today,
+        ),
+        "reviewItems": sum(len(group["reviewIds"]) for group in groups),
+        "reviewGroups": groups,
+    }
+
+
+def render_summary(report: dict) -> str:
+    refresh = report["fullRefresh"]
+    stats = report["coverage"]
+    groups = report["reviewGroups"]
+    urgent = [group for group in groups if group["priority"] == "urgent"]
+    lines = [
+        f"### Master's maintenance · {report['asOf']} UTC",
+        "",
+        f"Checked-in full refresh **{refresh['status']}** · {refresh['lastRun'] or 'unknown'}",
+        "",
+        "| Metric | Schools | Records |",
+        "| --- | ---: | ---: |",
+        f"| Master's directory | {stats['schools']} | — |",
+        f"| Healthy adapters | {stats['healthyAdapters']} | — |",
+        f"| Healthy, no unexpired trusted full window | {len(stats['healthyWithoutCurrentWindows'])} | — |",
+        f"| Unexpired trusted official windows | {stats['schoolsWithUsableWindows']} | {stats['usableWindows']} |",
+        f"| Open official windows | {stats['schoolsWithOpenWindows']} | {stats['openWindows']} |",
+        f"| Unexpired reviewed deadlines only | {stats['schoolsWithReviewedDeadlines']} | {stats['reviewedDeadlines']} |",
+        f"| Schools with either kind of date | {stats['schoolsWithAnyDate']} | — |",
+        f"| Excluded by trust checks, still unexpired | — | {sum(stats['excludedWindows'].values())} |",
+        "",
+        "Estimates and recurring dates are excluded. A deadline alone does not imply open status.",
+        "",
+        f"**{report['reviewItems']} review items** grouped into **{len(groups)} tasks**, "
+        f"including **{len(urgent)}** due within seven days. See maintenance.json for the full queue.",
+    ]
+    # Keep untrusted scraped URLs and error text out of the Markdown summary.
+    if "deadlineReview" in report:
+        drafts = report["deadlineReview"]
+        programmes = {item["draft"]["programmeId"] for item in drafts}
+        lines += [
+            "",
+            f"Deadline-only review queue · {len(drafts)} observations for "
+            f"{len(programmes)} programmes pending verification.",
+            f"Guidance expiring within a week or expired · {len(report['guidanceDue'])} policies.",
+            "See deadlineReview and guidanceDue in maintenance.json. "
+            "Neither collection authorizes automatic publication.",
+        ]
+    if urgent:
+        lines += ["", "#### Most urgent groups", ""]
+        for task in urgent[:10]:
+            school = re.sub(r"[^a-zA-Z0-9-]", "", task["universityIds"][0])[:90]
+            version = task["contentHashPrefix"] or task["kind"]
+            lines.append(
+                f"- {task['lastSubmissionDay']} · {school} · {version} · "
+                f"{task['unexpiredRecords']} unexpired windows"
+            )
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    output = parser.parse_args().output
+    report = snapshot(datetime.now(timezone.utc))
+    output.mkdir(parents=True, exist_ok=True)
+    write_json(output / "maintenance.json", report)
+    (output / "summary.md").write_text(render_summary(report), encoding="utf-8")
+    if report["fullRefresh"]["status"] != "current":
+        print(
+            "::warning title=Master's full refresh overdue::"
+            "Last successful full refresh is missing, invalid or older than 48 hours. "
+            "Check the last scheduled run and its publication tests."
+        )
+
+
+if __name__ == "__main__":
+    main()

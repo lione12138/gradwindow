@@ -27,7 +27,7 @@ test("grouping by deadline separates one school's dates and keeps same-day progr
   page,
 }) => {
   await page.goto(`/?university=${school}&sort=opens`);
-  const parent = page.locator(".university-group-parent");
+  const parent = page.locator("[data-provenance] .university-group-parent");
   await expect(parent).toHaveCount(1);
   const deadline = page.locator('[data-board-mode="deadline"]');
   await deadline.focus();

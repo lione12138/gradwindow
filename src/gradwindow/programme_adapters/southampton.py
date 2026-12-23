@@ -10,11 +10,11 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from .applicant_deadlines import DeadlineRule, applicant_deadlines
 from .base import (
     BaseProgrammeAdapter,
     DiscoveredCatalog,
     DiscoveredProgramme,
-    DiscoveredWindow,
 )
 
 UNIVERSITY_ID = "university-of-southampton"
@@ -26,6 +26,28 @@ DATE_TEXT = (
     r"\d{1,2}(?:st|nd|rd|th)?\s+"
     r"(?:January|February|March|April|May|June|July|August|September|"
     r"October|November|December)\s+20\d{2}"
+)
+APPLICANT_DEADLINES = tuple(
+    DeadlineRule(
+        re.compile(
+            rf"\b{label} (?:students|applicants)\b.{{0,260}}?(?P<date>{DATE_TEXT})",
+            re.I,
+        ),
+        f"{label} students",
+        category,
+    )
+    for label, category in (
+        ("UK", "domestic-students"),
+        ("International", "international-students"),
+    )
+)
+MAIN_DEADLINE = DeadlineRule(
+    re.compile(
+        rf"(?:deadline to apply|applications? (?:close|are expected to close|submitted by))"
+        rf".{{0,180}}?(?P<date>{DATE_TEXT})",
+        re.I,
+    ),
+    "Main deadline",
 )
 INTAKE_RE = re.compile(
     r"\bNext course starts\s+"
@@ -132,7 +154,13 @@ def _parse_detail(
     if intake_match:
         intake = f"{intake_match.group('intake').title()} {intake_match.group('year')}"
         available_intakes = [intake]
-        parsed_windows = _deadline_windows(deadline_text, intake, programme.source_url)
+        parsed_windows = applicant_deadlines(
+            deadline_text,
+            intake,
+            programme.source_url,
+            rules=APPLICANT_DEADLINES,
+            fallback=MAIN_DEADLINE,
+        )
         intake_month = datetime.strptime(intake, "%B %Y").strftime("%Y-%m")
         explicit_deadline_intake = re.search(
             rf"\b(?:{intake}\s+(?:entry|intake)|(?:entry|intake)\s+in\s+{intake})\b",
@@ -187,61 +215,6 @@ def _deadline_section_text(soup: BeautifulSoup) -> str:
         parent = heading.parent
         return _normalise(parent.get_text(" ", strip=True))
     return ""
-
-
-def _deadline_windows(
-    text: str,
-    intake: str,
-    source_url: str,
-) -> list[DiscoveredWindow]:
-    windows = []
-    for label_pattern, round_name, categories in (
-        (r"UK (?:students|applicants)", "UK students", ["domestic-students"]),
-        (
-            r"International (?:students|applicants)",
-            "International students",
-            ["international-students"],
-        ),
-    ):
-        match = re.search(
-            rf"\b(?:{label_pattern})\b.{{0,260}}?(?P<date>{DATE_TEXT})",
-            text,
-            re.I,
-        )
-        if match is None:
-            continue
-        windows.append(
-            DiscoveredWindow(
-                round=round_name,
-                closes_at=_date(match.group("date")),
-                applicant_categories=categories,
-                intake=intake,
-                source_url=source_url,
-            )
-        )
-    if windows:
-        return windows
-    match = re.search(
-        rf"(?:deadline to apply|applications? (?:close|are expected to close|submitted by))"
-        rf".{{0,180}}?(?P<date>{DATE_TEXT})",
-        text,
-        re.I,
-    )
-    if match is None:
-        return []
-    return [
-        DiscoveredWindow(
-            round="Main deadline",
-            closes_at=_date(match.group("date")),
-            intake=intake,
-            source_url=source_url,
-        )
-    ]
-
-
-def _date(value: str) -> str:
-    clean = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", value, flags=re.I)
-    return datetime.strptime(clean, "%d %B %Y").date().isoformat()
 
 
 def _slug(value: str) -> str:

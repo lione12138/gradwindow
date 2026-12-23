@@ -1,0 +1,216 @@
+import json
+import sys
+from copy import deepcopy
+from datetime import date
+
+import pytest
+
+from gradwindow import deadline_review, reviewed_deadlines
+from gradwindow.io import read_json, write_json
+
+TODAY = date(2026, 12, 23)
+
+
+@pytest.fixture()
+def sources(tmp_path, monkeypatch):
+    programme = {
+        "id": "example-science",
+        "name": "Science MS",
+        "universityId": "example",
+        "sourceUrl": "https://example.edu/science",
+        "programmeGroupId": "science-group",
+    }
+    window = {
+        "intake": "Fall 2027",
+        "round": "Main deadline",
+        "applicantCategories": ["all"],
+        "opensAt": None,
+        "opensAtBasis": "missing",
+        "closesAt": "2027-01-02",
+        "sourceUrl": "https://example.edu/deadlines",
+    }
+    candidate = {
+        "id": "known-programme-guidance:example-science",
+        "detectedAt": "2026-12-22T12:00:00+00:00",
+        "status": "pending",
+        "type": "known-programme-window-guidance",
+        "universityId": "example",
+        "programme": programme,
+        "windows": [window],
+        "discoveryEvidence": {"evidenceQuality": "official-full-text"},
+    }
+    data = {
+        "PROGRAMME_CANDIDATES_PATH": {"items": [candidate]},
+        "PROGRAMS_PATH": {"programs": [programme]},
+        "APPLICATIONS_PATH": {"applications": []},
+        "APPLICANT_CATEGORIES_PATH": {
+            "categories": [{"id": "all"}, {"id": "international-students"}]
+        },
+        "UNIVERSITIES_PATH": {
+            "universities": [{"id": "example", "officialDomains": ["example.edu"]}]
+        },
+        "REVIEWED_DEADLINES_PATH": {"deadlines": []},
+    }
+    for name, payload in data.items():
+        path = tmp_path / f"{name}.json"
+        write_json(path, payload)
+        for module in (deadline_review, reviewed_deadlines):
+            if hasattr(module, name):
+                monkeypatch.setattr(module, name, path)
+    return candidate
+
+
+def queue():
+    return deadline_review.review_queue(today=TODAY)
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"opensAtBasis": "inferred"},
+        {"opensAt": "2026-10-01"},
+        {"closesAt": "January 2027"},
+        {"closesAt": "2026-12-22"},
+        {"closesAt": "2026-12-23", "deadlineSemantics": "before"},
+        {"sourceUrl": "https://nonexample.edu/deadlines"},
+        {"applicantCategories": ["unknown"]},
+        {"applicantCategories": ["home"]},
+        {"applicantCategories": ["international"]},
+        {"intake": "Varies by programme"},
+    ],
+)
+def test_queue_rejects_invalid_or_unsuitable_window(sources, patch):
+    sources["windows"][0].update(patch)
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    assert not queue()
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"status": "approved"},
+        {"type": "new-programme"},
+        {"discoveryEvidence": {"evidenceQuality": "search-snippet"}},
+        {"universityId": "different"},
+        {"programme": {"id": "not-in-catalogue"}},
+    ],
+)
+def test_queue_requires_pending_known_official_programme(sources, patch):
+    sources.update(patch)
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    assert not queue()
+
+
+def test_queue_stable_order_and_conflicts(sources):
+    main = sources["windows"][0]
+    other = {**main, "round": "Early deadline", "closesAt": "2026-12-25"}
+    sources["windows"] = [main, other, deepcopy(other)]
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    rows = queue()
+    assert [r["draft"]["closesAt"] for r in rows] == ["2026-12-25", "2027-01-02"]
+    sources["windows"].append({**main, "closesAt": "2027-01-03"})
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    assert queue() == rows[:1]
+
+
+def test_explicit_legacy_international_route(sources):
+    sources["windows"][0].update(
+        applicantCategories=["international"], round="Overseas applicants"
+    )
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    assert queue()[0]["draft"]["applicantCategories"] == ["international-students"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "key"),
+    [
+        ("programme", "example-science"),
+        ("programme-group", "science-group"),
+        ("institution", "example"),
+    ],
+)
+def test_existing_official_window_excludes_corresponding_guidance(sources, kind, key):
+    application = {
+        **sources["windows"][0],
+        "scopeType": kind,
+        "scopeId": key,
+        "universityId": "example",
+        "opensAt": "2026-09-01",
+        "opensAtBasis": "official",
+    }
+    write_json(deadline_review.APPLICATIONS_PATH, {"applications": [application]})
+    assert not queue()
+
+
+def reviewed_draft():
+    draft = queue()[0]["draft"]
+    draft["verifiedAt"] = TODAY.isoformat()
+    draft["evidence"] = [
+        {
+            "sourceUrl": draft["sourceUrl"],
+            "excerpt": "Science MS. Fall 2027 deadline January 2, 2027.",
+        }
+    ]
+    return draft
+
+
+def test_approval_is_one_way_and_never_creates_an_open_window(sources):
+    path = reviewed_deadlines.REVIEWED_DEADLINES_PATH
+    assert read_json(path)["deadlines"] == []
+    draft = reviewed_draft()
+    assert read_json(path)["deadlines"] == []
+    assert draft["opensAt"] is None
+    record = deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    assert record["dataStatus"] == "deadline-only"
+    assert record["reviewedBy"] == "reviewer"
+    assert read_json(path)["deadlines"] == [record]
+    assert read_json(deadline_review.APPLICATIONS_PATH)["applications"] == []
+    assert read_json(deadline_review.PROGRAMME_CANDIDATES_PATH)["items"] == [sources]
+    assert not queue()
+    with pytest.raises(ValueError):
+        deadline_review.approve_review(draft, "reviewer", today=TODAY)
+
+
+def test_changed_candidates_or_unsupported_evidence_cannot_be_approved(sources):
+    draft = reviewed_draft()
+    with pytest.raises(ValueError, match="predates"):
+        deadline_review.approve_review(
+            {**draft, "verifiedAt": "2026-12-01"}, "reviewer", today=TODAY
+        )
+    altered = deepcopy(draft)
+    altered["evidence"][0]["excerpt"] = "Science MS deadline: January 3, 2027"
+    with pytest.raises(ValueError):
+        deadline_review.approve_review(altered, "reviewer", today=TODAY)
+    with pytest.raises(ValueError):
+        deadline_review.approve_review(
+            {**draft, "round": "New"}, "reviewer", today=TODAY
+        )
+    sources["windows"][0]["closesAt"] = "2027-01-03"
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    with pytest.raises(ValueError):
+        deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    assert not read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]
+
+
+def test_review_command_only_writes_on_explicit_approval(
+    sources, monkeypatch, tmp_path, capsys
+):
+    class Today(date):
+        @classmethod
+        def today(cls):
+            return TODAY
+
+    monkeypatch.setattr(deadline_review, "date", Today)
+    monkeypatch.setattr(sys, "argv", ["review", "list", "--limit", "1"])
+    deadline_review.main()
+    row = json.loads(capsys.readouterr().out)[0]
+    assert "evidence" not in row["draft"]
+    assert not read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]
+    path = tmp_path / "review.json"
+    write_json(path, reviewed_draft())
+    monkeypatch.setattr(
+        sys, "argv", ["review", "approve", str(path), "--reviewer", "reviewer"]
+    )
+    deadline_review.main()
+    assert "deadline only" in capsys.readouterr().out
+    assert read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]

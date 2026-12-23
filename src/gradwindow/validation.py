@@ -39,6 +39,7 @@ from .predictions import (
     shift_date_one_year,
     shift_intake_one_year,
 )
+from .programme_guidance import load_programme_guidance
 from .reviewed_deadlines import load_reviewed_deadlines
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
@@ -439,6 +440,7 @@ def validate_data(
     if programs_path == PROGRAMS_PATH and universities_path == UNIVERSITIES_PATH:
         try:
             load_reviewed_deadlines()
+            load_programme_guidance()
         except ValueError as exc:
             errors.append(str(exc))
         try:
