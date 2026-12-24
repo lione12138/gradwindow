@@ -2,23 +2,23 @@
   "universities": {
     "university-of-california-berkeley-ucb": {
       "sourceUrl": "https://grad.berkeley.edu/admissions/our-programs/",
-      "checkedAt": "2026-12-24T09:12:37.746865+00:00",
+      "checkedAt": "2026-12-24T11:38:17.058087+00:00",
       "itemCount": 137,
       "applicationOpensAt": null,
-      "catalogHash": "0b8dc81e69bbbda98f01b3e8364e34de11dec0b7b6894707aeee45ce94634f23",
+      "catalogHash": "cb693ace93fddf7a39346c2e575c07b05578a9f741bbe10f66cdbb584c19faf1",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
       "observedWindowCount": 143,
-      "exactWindowCount": 25,
+      "exactWindowCount": 24,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
         "2027:fall:09": {
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 49,
-          "exactWindowCount": 20,
+          "observedWindowCount": 48,
+          "exactWindowCount": 19,
           "recurringPolicyWindowCount": 0
         },
         "2027:summer:06": {
@@ -41,7 +41,7 @@
           "intakes": [
             "Fall admission"
           ],
-          "observedWindowCount": 73,
+          "observedWindowCount": 74,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
         },
@@ -54,13 +54,13 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 118,
+      "missingOpeningDateCount": 119,
       "programmesWithoutDeadlines": 18,
-      "programmesNeedingReview": 114,
-      "limitationReason": "118 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-24T09:12:37.746865+00:00",
-      "windowFingerprint": "143343fab920d16758c70eb04e6e591daf4be73c2fcd8fc68c080976ac22bd59",
-      "watchedWindowSourceHash": "d3a3d41abb20006648e61c5551b4fa403c79a1d007f248eb8eb0cc67e82cb636",
+      "programmesNeedingReview": 115,
+      "limitationReason": "119 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-24T11:38:17.058087+00:00",
+      "windowFingerprint": "6199d78561eec9f6c52188c4b2843341bc6a20c07b36efe3f149e4063f3240f0",
+      "watchedWindowSourceHash": "9c9b2a7d0e80ed133ef4815b9f86361951e7df62db26bafae40640ec1674cd9c",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "berkeley-40579-anthropology-5th-year-ma-for-ucb-students-only": {
@@ -688,8 +688,8 @@
           "degreeType": "MIMS/PhD",
           "faculty": "Information",
           "department": "Information",
-          "parseStatus": "parsed",
-          "deadlineHash": "13bd3e1dc33e5c577c7fb048aeb276ffbfd3d2623277744cc14b157ce65c6ab2",
+          "parseStatus": "incomplete",
+          "deadlineHash": "6092fde70a006360e181a04460a8f9c3abed0348493b87c3e5340f388e2d5e26",
           "windowCount": 1,
           "latestClosesAt": "2027-01-06"
         },
@@ -2013,13 +2013,13 @@
           "sourceUrl": "https://grad.berkeley.edu/program/industrial-engineering-and-operations-research-ms/",
           "opensAtBasis": null
         },
-        "berkeley-20400-information-management-and-systems-mims::Fall 2027::Application deadline::all": {
+        "berkeley-20400-information-management-and-systems-mims::Fall admission::Application deadline::all": {
           "programmeId": "berkeley-20400-information-management-and-systems-mims",
-          "intake": "Fall 2027",
-          "opensAt": "2026-09-24",
+          "intake": "Fall admission",
+          "opensAt": null,
           "closesAt": "2027-01-06",
-          "sourceUrl": "https://www.ischool.berkeley.edu/programs/mims/admissions",
-          "opensAtBasis": "official"
+          "sourceUrl": "https://grad.berkeley.edu/program/information-management-and-systems-mims/",
+          "opensAtBasis": null
         },
         "berkeley-40793-journalism-asian-studies-mj-ma::Fall admission::Application deadline::all": {
           "programmeId": "berkeley-40793-journalism-asian-studies-mj-ma",
@@ -3159,13 +3159,13 @@
           "sourceUrl": "https://grad.berkeley.edu/program/industrial-engineering-and-operations-research-ms/",
           "opensAtBasis": null
         },
-        "berkeley-20400-information-management-and-systems-mims::Fall 2027::Application deadline::all": {
+        "berkeley-20400-information-management-and-systems-mims::Fall admission::Application deadline::all": {
           "programmeId": "berkeley-20400-information-management-and-systems-mims",
-          "intake": "Fall 2027",
-          "opensAt": "2026-09-24",
+          "intake": "Fall admission",
+          "opensAt": null,
           "closesAt": "2027-01-06",
-          "sourceUrl": "https://www.ischool.berkeley.edu/programs/mims/admissions",
-          "opensAtBasis": "official"
+          "sourceUrl": "https://grad.berkeley.edu/program/information-management-and-systems-mims/",
+          "opensAtBasis": null
         },
         "berkeley-40793-journalism-asian-studies-mj-ma::Fall admission::Application deadline::all": {
           "programmeId": "berkeley-40793-journalism-asian-studies-mj-ma",
@@ -3732,15 +3732,17 @@
       "adapterDiagnostics": {
         "transport": {
           "requests": 40,
-          "directSuccesses": 40,
-          "directFailures": 0,
-          "fallbackEnabled": false,
+          "directSuccesses": 39,
+          "directFailures": 1,
+          "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 0,
-          "fallbackSuccesses": 0,
+          "fallbackAttempts": 1,
+          "fallbackSuccesses": 1,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "failureKinds": {
+            "blocked": 1
+          }
         }
       }
     }

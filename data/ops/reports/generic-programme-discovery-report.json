@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-24T08:47:43.886433+00:00",
+    "updatedAt": "2026-12-24T12:59:22.879324+00:00",
     "dryRun": false,
     "replaceExisting": false,
     "description": "Batch generic programme discovery report. Candidates stay in data/ops/programme-candidates.json until reviewed."
@@ -14,8 +14,8 @@
     "schoolsAssisted": 1,
     "readyToApprove": 0,
     "needsOpeningReview": 0,
-    "needsOpeningDate": 518,
-    "needsAdapter": 419,
+    "needsOpeningDate": 519,
+    "needsAdapter": 418,
     "comingSoonMonitor": 0,
     "deadlineUnavailableMonitor": 3
   },
@@ -88,17 +88,17 @@
       "status": "ok",
       "universityId": "university-of-oxford",
       "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
-      "checkedAt": "2026-12-24T08:50:46.141335+00:00",
+      "checkedAt": "2026-12-24T13:00:15.528081+00:00",
       "catalogProgrammes": 3,
-      "previousCatalogProgrammes": 2,
+      "previousCatalogProgrammes": 3,
       "knownProgrammes": 3,
-      "newCandidates": 3,
+      "newCandidates": 1,
       "newGuidanceCandidates": 0,
       "publishedRecurringPolicyRecords": 0,
       "newWindowCandidates": 0,
       "changedWindowCandidates": 0,
       "pendingWindowCandidates": 0,
-      "pendingCandidates": 5,
+      "pendingCandidates": 6,
       "pendingGuidanceCandidates": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
@@ -137,24 +137,55 @@
       },
       "recordDiff": {
         "previous": {
-          "programmes": 2,
-          "windows": 0
+          "programmes": 3,
+          "windows": 1
         },
         "current": {
           "programmes": 3,
           "windows": 1
         },
-        "disappearedProgrammeIds": [],
-        "addedProgrammeIds": [],
-        "changedProgrammeIds": [],
-        "disappearedWindowIds": [],
-        "addedWindowIds": [],
+        "disappearedProgrammeIds": [
+          "oxford-mathematical-and-theoretical-physics"
+        ],
+        "addedProgrammeIds": [
+          "oxford-oxford-master-course-in-mathematical-and-theoretical-physics"
+        ],
+        "changedProgrammeIds": [
+          "oxford-msc-in-law-governance-and-ai",
+          "oxford-msc-in-politics-of-global-challenges"
+        ],
+        "disappearedWindowIds": [
+          "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all"
+        ],
+        "addedWindowIds": [
+          "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all"
+        ],
         "changedWindowIds": []
       },
-      "windowRemovalAssessmentAvailable": false,
-      "disappearedWindowDetails": {},
-      "disappearedProgrammeDetails": {},
-      "windowFingerprint": "2898df6613ebe4163ae80e6185a430b99fd1272d08b24959d3d72986d7446689",
+      "windowRemovalAssessmentAvailable": true,
+      "disappearedWindowDetails": {
+        "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all": {
+          "programmeId": "oxford-mathematical-and-theoretical-physics",
+          "intake": "2027-28",
+          "opensAt": null,
+          "closesAt": "2027-01-27",
+          "sourceUrl": "https://mmathphys.physics.ox.ac.uk/apply",
+          "opensAtBasis": null
+        }
+      },
+      "disappearedProgrammeDetails": {
+        "oxford-mathematical-and-theoretical-physics": {
+          "name": "Mathematical and Theoretical Physics",
+          "degreeType": "MSc",
+          "faculty": "",
+          "department": "",
+          "parseStatus": "incomplete",
+          "deadlineHash": "049ca128299ca7da5ba38d4d9e57113d4c37cc660b923a12cf971fa147927395",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-27"
+        }
+      },
+      "windowFingerprint": "7d9bb13f12242bf84daf6d4d2bc283dc2596e0ed21998096331ac742a3b82c57",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "dryRun": false,
@@ -246,11 +277,25 @@
           "contentHash": "7c2b9b61dc311b3eece1b80dfff349d634339095e5bfe87841f837da69fe521c"
         },
         {
-          "id": "doc-9b3ac27a0eb7",
-          "url": "https://philosophy.site.ox.ac.uk/graduate-admissions",
-          "retrievalMethod": "direct-http",
+          "id": "doc-d44fd4bb5893",
+          "url": "https://www.sbs.ox.ac.uk/programmes/degrees/msc-major-programme-management",
+          "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "d7ea93a9123a2f06acce53e6588096402b459659eb075fa22485da3d1bd25689"
+          "contentHash": "1f975e61ff8bb6491134e8da78dbeb6e14374079439d7265eb5cdc08822c1577"
+        },
+        {
+          "id": "doc-c2ce17c19ed6",
+          "url": "https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "3e3341b414f754b8b183ad51b96224ee5288e8de4ebe28501bdabfdb5a8ff5de"
+        },
+        {
+          "id": "doc-174238ebf7bd",
+          "url": "https://www.ox.ac.uk/admissions/graduate/application-guide/starting-your-application/when-to-apply",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "51af5bfa5960c78e7f2d02670a1e623dffec8487a35a45e0f8abdc4e7bafde54"
         },
         {
           "id": "doc-53b6bbc9e4fd",
@@ -274,25 +319,18 @@
           "contentHash": "01b833c1fd83388ea809b049ee2b69d35aa85b5db5fff54b970e7762d8e5935f"
         },
         {
+          "id": "doc-be953fa15716",
+          "url": "https://www.rsa.ox.ac.uk/index.php/study/mst/mst-programme",
+          "retrievalMethod": "direct-http",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "bcdb63784f9ed28a2ce70f896d114476bad2b8b6dfea61834ff0c1d79971a1d5"
+        },
+        {
           "id": "doc-10bc6b7b8996",
           "url": "https://www.ox.ac.uk/admissions/graduate/courses/mst-creative-writing",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
           "contentHash": "a45c4b882d34c5e11b136bede12a68a90484ec9d9dc3c57c02e21ed1b9a55ef2"
-        },
-        {
-          "id": "doc-cd9c1dfe012b",
-          "url": "https://www.ox.ac.uk/admissions/graduate/application-guide",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "c38407355f605e64f936f6960f200d2ddb6417385d95e30a597aae52e87fa693"
-        },
-        {
-          "id": "doc-7dfd80ae5488",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/mst-english-1900-present",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "fdbf4dfc99477a4bb6b71b483c17599d53e7565784fef8ce42f396cb26410eeb"
         },
         {
           "id": "doc-7ab77d3295a7",
@@ -307,21 +345,14 @@
           "retrievalMethod": "direct-http",
           "evidenceQuality": "official-fulltext",
           "contentHash": "ae0cb2262c85423d78aef18b4abe65b280d586eaa918af96f28f8d38f79b24ce"
-        },
-        {
-          "id": "doc-2267ae254520",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-mathematical-sciences",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "37ccd0144748957e16c5268b0c57a9cdfede2a4e0e3adc6e9b02f850f6bd50e8"
         }
       ],
       "documentsConsidered": 20,
       "documentsSelected": 20,
       "validation": {
-        "modelProgrammes": 6,
+        "modelProgrammes": 3,
         "acceptedProgrammes": 3,
-        "rejectedProgrammes": 3,
+        "rejectedProgrammes": 0,
         "acceptedWindows": 1,
         "rejectedWindows": 0
       },
@@ -3550,6 +3581,15 @@
         "universityId": "university-of-oxford",
         "programmeName": "Oxford 1+1 MBA",
         "sourceUrl": "https://www.sbs.ox.ac.uk/programmes/mbas/oxford-11-mba",
+        "windowCount": 1,
+        "parseStatus": "incomplete",
+        "reviewReason": "At least one opening date is not published as an exact date; confirm it on the programme page."
+      },
+      {
+        "id": "new-programme:oxford-oxford-master-course-in-mathematical-and-theoretical-physics",
+        "universityId": "university-of-oxford",
+        "programmeName": "Oxford Master Course in Mathematical and Theoretical Physics",
+        "sourceUrl": "https://mmathphys.physics.ox.ac.uk/apply",
         "windowCount": 1,
         "parseStatus": "incomplete",
         "reviewReason": "At least one opening date is not published as an exact date; confirm it on the programme page."
@@ -8412,15 +8452,6 @@
         "universityId": "the-university-of-melbourne",
         "programmeName": "Master of Youth Mental Health",
         "sourceUrl": "https://handbook.unimelb.edu.au/2026/courses/mc-youthmh",
-        "windowCount": 0,
-        "parseStatus": "no-deadline",
-        "reviewReason": "No application deadline was parsed."
-      },
-      {
-        "id": "new-programme:melbourne-master-of-business-administration-executive-mc-baex",
-        "universityId": "the-university-of-melbourne",
-        "programmeName": "Master of Business Administration (Executive)",
-        "sourceUrl": "https://handbook.unimelb.edu.au/2026/courses/mc-baex",
         "windowCount": 0,
         "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."

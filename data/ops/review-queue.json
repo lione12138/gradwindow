@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-24T08:56:15.500247+00:00",
+    "generatedAt": "2026-12-24T13:03:57.549702+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -641,6 +641,18 @@
       "status": "pending"
     },
     {
+      "id": "content-change:pohang-university-of-science-and-technology-postech:c98454c97944",
+      "type": "content-change",
+      "universityId": "pohang-university-of-science-and-technology-postech",
+      "school": "Pohang University of Science And Technology (POSTECH)",
+      "qsRank": 106,
+      "url": "https://adm-g.postech.ac.kr/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-24T11:31:25.163080+00:00",
+      "status": "pending"
+    },
+    {
       "id": "content-change:sungkyunkwan-university:4f1f1d25196c",
       "type": "content-change",
       "universityId": "sungkyunkwan-university",
@@ -662,6 +674,18 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2026-08-29T11:07:42.741588+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:sungkyunkwan-university:0079b7286154",
+      "type": "content-change",
+      "universityId": "sungkyunkwan-university",
+      "school": "Sungkyunkwan University (SKKU)",
+      "qsRank": 108,
+      "url": "https://admission-global.skku.edu/eng/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-24T11:31:25.275568+00:00",
       "status": "pending"
     },
     {
@@ -1562,6 +1586,54 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2026-12-24T06:43:31.811838+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:kenyon-college:a6160df5a6bb",
+      "type": "content-change",
+      "universityId": "kenyon-college",
+      "school": "Kenyon College",
+      "qsRank": null,
+      "url": "https://www.kenyon.edu/admissions-aid/apply-to-kenyon/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-24T11:32:07.023708+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:skidmore-college:2ed589f7e835",
+      "type": "content-change",
+      "universityId": "skidmore-college",
+      "school": "Skidmore College",
+      "qsRank": null,
+      "url": "https://www.skidmore.edu/admissions/apply/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-24T11:32:07.936465+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:university-of-salford:0696ee5214ce",
+      "type": "content-change",
+      "universityId": "university-of-salford",
+      "school": "University of Salford",
+      "qsRank": null,
+      "url": "https://www.salford.ac.uk/undergraduate/prospective-students-faqs",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-24T11:32:11.332737+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:weizmann-institute-of-science:c35b43f2ffbe",
+      "type": "content-change",
+      "universityId": "weizmann-institute-of-science",
+      "school": "Weizmann Institute of Science",
+      "qsRank": null,
+      "url": "https://www.weizmann.ac.il/wsos/admissions/about-msc-tracks",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "generic",
+      "detectedAt": "2026-12-24T11:31:42.803554+00:00",
       "status": "pending"
     },
     {
@@ -35034,6 +35106,45 @@
       "reason": "A published application-window source changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-24T06:46:00.194973+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cambridge-environmental-policy-mphil-2027-main-deadline:ba1757ce8938",
+      "type": "window-source-change",
+      "universityId": "university-of-cambridge",
+      "recordId": "cambridge-environmental-policy-mphil-2027-main-deadline",
+      "school": "University of Cambridge",
+      "qsRank": 6,
+      "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempepl",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T06:45:38.909995+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cambridge-planning-growth-and-regeneration-mphil-2027-main-deadline:9db98b6bd6e1",
+      "type": "window-source-change",
+      "universityId": "university-of-cambridge",
+      "recordId": "cambridge-planning-growth-and-regeneration-mphil-2027-main-deadline",
+      "school": "University of Cambridge",
+      "qsRank": 6,
+      "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelemppgr",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T06:45:39.250809+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cambridge-real-estate-finance-mphil-2027-main-deadline:2476ff8110a4",
+      "type": "window-source-change",
+      "universityId": "university-of-cambridge",
+      "recordId": "cambridge-real-estate-finance-mphil-2027-main-deadline",
+      "school": "University of Cambridge",
+      "qsRank": 6,
+      "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempref",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T06:45:39.265782+00:00",
       "status": "pending"
     },
     {
@@ -71613,17 +71724,6 @@
       "status": "pending"
     },
     {
-      "id": "monitor-error:technical-university-of-munich",
-      "type": "monitor-error",
-      "universityId": "technical-university-of-munich",
-      "school": "Technical University of Munich",
-      "qsRank": 25,
-      "url": "https://www.tum.de/en/studies/application/application-info-portal",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:41:59.449422+00:00",
-      "status": "pending"
-    },
-    {
       "id": "window-source-change:tum-biomedical-engineering-and-medical-physics-master-of-science-msc-2026-application-period:663e12cd71cc",
       "type": "window-source-change",
       "universityId": "technical-university-of-munich",
@@ -82305,7 +82405,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/149-medieval-history",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:41.397529+00:00",
+      "detectedAt": "2026-12-24T11:36:34.752306+00:00",
       "status": "pending"
     },
     {
@@ -82343,7 +82443,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/622-africa-and-international-development",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:45.285338+00:00",
+      "detectedAt": "2026-12-24T11:36:39.617799+00:00",
       "status": "pending"
     },
     {
@@ -82368,7 +82468,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/776-contemporary-history",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:46.477150+00:00",
+      "detectedAt": "2026-12-24T11:36:41.475885+00:00",
       "status": "pending"
     },
     {
@@ -82380,7 +82480,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1061-education-futures",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:47.397626+00:00",
+      "detectedAt": "2026-12-24T11:36:42.781423+00:00",
       "status": "pending"
     },
     {
@@ -82405,7 +82505,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1063-future-governance",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:48.133270+00:00",
+      "detectedAt": "2026-12-24T11:36:43.940321+00:00",
       "status": "pending"
     },
     {
@@ -82417,7 +82517,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/923-global-challenges-online-learning",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:48.283625+00:00",
+      "detectedAt": "2026-12-24T11:36:44.501387+00:00",
       "status": "pending"
     },
     {
@@ -82429,7 +82529,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/374-intellectual-history",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:49.073658+00:00",
+      "detectedAt": "2026-12-24T11:36:45.742639+00:00",
       "status": "pending"
     },
     {
@@ -82441,7 +82541,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1133-outdoor-and-environmental-education",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:51.007189+00:00",
+      "detectedAt": "2026-12-24T11:36:48.271976+00:00",
       "status": "pending"
     },
     {
@@ -82453,7 +82553,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1086-planetary-health",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:51.232698+00:00",
+      "detectedAt": "2026-12-24T11:36:48.396789+00:00",
       "status": "pending"
     },
     {
@@ -82465,7 +82565,7 @@
       "qsRank": 35,
       "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1088-sustainable-lands-and-cities",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-20T11:50:52.155907+00:00",
+      "detectedAt": "2026-12-24T11:36:49.527174+00:00",
       "status": "pending"
     },
     {
@@ -84481,6 +84581,734 @@
       "status": "pending"
     },
     {
+      "id": "window-source-change:edinburgh-craft-ma-2026-main-application-deadline:1ba0cce23710",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-craft-ma-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1131-craft",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:33.595004+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-interior-architectural-and-spatial-design-ma-2026-main-application-deadline:66489c6e1ee8",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-interior-architectural-and-spatial-design-ma-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/737-interior-architectural-and-spatial-design",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:33.856378+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-applied-psychology-healthcare-for-children-and-young-people-msc-2026-main-application-deadline:7953fef7b630",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-applied-psychology-healthcare-for-children-and-young-people-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/129-applied-psychology-healthcare-for-children-and-young-people",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:34.461845+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-applied-psychology-healthcare-for-children-and-young-people-msc-2027-main-application-deadline:7953fef7b630",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-applied-psychology-healthcare-for-children-and-young-people-msc-2027-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/129-applied-psychology-healthcare-for-children-and-young-people",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:34.461845+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-accounting-and-financial-management-msc-2026-main-application-deadline:20f237f5488e",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-accounting-and-financial-management-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:35.373937+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-ai-for-business-msc-2026-main-application-deadline:a81911701ae4",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-ai-for-business-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:35.394968+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-banking-innovation-and-risk-analytics-msc-2026-main-application-deadline:d0adcf1468b7",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-banking-innovation-and-risk-analytics-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/756-banking-innovation-and-risk-analytics",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:35.975205+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-business-analytics-msc-2026-main-application-deadline:deea8397074d",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-business-analytics-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/929-business-analytics",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:36.058062+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-climate-change-finance-and-investment-msc-2026-main-application-deadline:3e9947265015",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-climate-change-finance-and-investment-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/671-climate-change-finance-and-investment",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:36.411865+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-entrepreneurship-and-innovation-msc-2026-main-application-deadline:dc21c96d1a1c",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-entrepreneurship-and-innovation-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/897-entrepreneurship-and-innovation",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:36.484494+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-finance-and-investment-msc-2026-main-application-deadline:c0190f69d15c",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-finance-and-investment-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:36.576160+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-finance-technology-and-policy-msc-2026-main-application-deadline:b80b55523b69",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-finance-technology-and-policy-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/966-finance-technology-and-policy",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:36.946264+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-global-strategy-and-sustainability-msc-2026-main-application-deadline:8302227fe17f",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-global-strategy-and-sustainability-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:37.755498+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-human-resource-management-msc-2026-main-application-deadline:71d332f4e025",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-human-resource-management-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/755-human-resource-management",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:37.815059+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-international-human-resource-management-msc-2026-main-application-deadline:9c1e885ad59b",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-international-human-resource-management-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/880-international-human-resource-management",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:37.820413+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-management-msc-2026-main-application-deadline:a33364d929e8",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-management-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/277-management",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:38.317429+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-marketing-msc-2026-main-application-deadline:d9783379cf3e",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-marketing-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/638-marketing",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:38.707194+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-clinical-anatomy-msc-2026-main-application-deadline:253afd3023d7",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-clinical-anatomy-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1000-clinical-anatomy",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:38.744343+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-human-anatomy-msc-2026-main-application-deadline:0b7c60a7defa",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-human-anatomy-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/648-human-anatomy",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:39.449748+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-ancient-history-msc-2026-main-application-deadline:8100e37af8ce",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-ancient-history-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/917-ancient-history",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:39.674259+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-archaeology-msc-2026-main-application-deadline:6965190031c5",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-archaeology-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/34-archaeology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:40.212385+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-business-administration-master-2026-main-application-deadline:02903592a8ae",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-business-administration-master-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/267-business-administration-master-of",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:40.233809+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-classical-art-and-archaeology-msc-2026-main-application-deadline:b29633af3006",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-classical-art-and-archaeology-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/141-classical-art-and-archaeology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:40.240367+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-comparative-education-and-international-development-ceid-msc-2026-main-application-deadline:1c7ecbaab338",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-comparative-education-and-international-development-ceid-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:40.896992+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-cultural-heritage-futures-msc-2026-main-application-deadline:8c0beb81c6da",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-cultural-heritage-futures-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1106-cultural-heritage-futures",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:42.116802+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-dance-science-and-education-msc-2026-main-application-deadline:0b2877eb63a6",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-dance-science-and-education-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/421-dance-science-and-education",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:42.371265+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-data-inequality-and-society-msc-2026-main-application-deadline:aeed47542b83",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-data-inequality-and-society-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1059-data-inequality-and-society",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:42.489631+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-digital-sociology-msc-2026-main-application-deadline:abd4bfaee139",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-digital-sociology-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/936-digital-sociology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:42.501045+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-education-msc-2026-main-application-deadline:70585c6d508b",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-education-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/98-education",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:42.793215+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc-2026-main-application-deadline:5a36cd34c401",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/177-english-literature-literature-and-modernity-1900-to-the-present",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:43.410975+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-film-exhibition-and-curation-msc-2026-main-application-deadline:8917935d7d6b",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-film-exhibition-and-curation-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/658-film-exhibition-and-curation",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:43.461279+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-future-infrastructure-climate-change-and-sustainability-msc-2026-main-application-deadline:eb34fb2e2f03",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-future-infrastructure-climate-change-and-sustainability-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1110-future-infrastructure-climate-change-and-sustainability",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:44.259780+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-global-environment-politics-and-society-msc-2026-main-application-deadline:0df855e253d4",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-global-environment-politics-and-society-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/811-global-environment-politics-and-society",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:44.705775+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-global-health-policy-msc-2026-main-application-deadline:674fe343ebbc",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-global-health-policy-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/384-global-health-policy",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:44.974037+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-global-mental-health-and-society-msc-2026-main-application-deadline:d786de4bd54a",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-global-mental-health-and-society-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/991-global-mental-health-and-society",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:45.133183+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-history-msc-2026-main-application-deadline:cf2c04be3dae",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-history-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/616-history",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:45.313535+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-intermediality-literature-film-and-the-arts-in-dialogue-msc-2026-main-application-deadline:a23754dac458",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-intermediality-literature-film-and-the-arts-in-dialogue-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/987-intermediality-literature-film-and-the-arts-in-dialogue",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:45.767439+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-international-and-cross-cultural-counselling-studies-msc-2026-main-application-deadline:e17b8c7e0c1a",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-international-and-cross-cultural-counselling-studies-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1113-international-and-cross-cultural-counselling-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:45.859496+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-international-and-european-politics-msc-2026-main-application-deadline:bf7ea4f8b159",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-international-and-european-politics-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/303-international-and-european-politics",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:45.871148+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-islamic-and-middle-eastern-studies-msc-2026-main-application-deadline:096fc74cf335",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-islamic-and-middle-eastern-studies-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/181-islamic-and-middle-eastern-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:46.297262+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-language-and-intercultural-communication-msc-2026-main-application-deadline:df081cb9a823",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-language-and-intercultural-communication-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1006-language-and-intercultural-communication",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:46.347306+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-language-education-msc-2026-main-application-deadline:0f081cf504f2",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-language-education-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/285-language-education",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:46.451509+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-management-of-bioeconomy-innovation-and-governance-msc-2026-main-application-deadline:993c577a6ac7",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-management-of-bioeconomy-innovation-and-governance-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/769-management-of-bioeconomy-innovation-and-governance",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:46.884270+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-medical-anthropology-msc-2026-main-application-deadline:d4eb104375ae",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-medical-anthropology-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/299-medical-anthropology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:47.406077+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-physical-activity-for-health-msc-2026-main-application-deadline:031e8b623089",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-physical-activity-for-health-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/824-physical-activity-for-health",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:48.307381+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-science-and-technology-in-society-msc-2026-main-application-deadline:c83e03d52792",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-science-and-technology-in-society-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/796-science-and-technology-in-society",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:48.591325+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-social-anthropology-msc-2026-main-application-deadline:d8819f03f7b8",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-social-anthropology-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/310-social-anthropology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:48.865406+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-social-research-msc-2026-main-application-deadline:510c1177d01c",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-social-research-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/313-social-research",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:48.918562+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-sociology-and-global-change-msc-2026-main-application-deadline:b3fe5ecc1b82",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-sociology-and-global-change-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/643-sociology-and-global-change",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:48.940087+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-sport-and-performance-psychology-msc-2026-main-application-deadline:17c05cfd8aed",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-sport-and-performance-psychology-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/117-sport-and-performance-psychology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:48.960721+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-sport-policy-management-and-international-development-msc-2026-main-application-deadline:f48c351597e0",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-sport-policy-management-and-international-development-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/828-sport-policy-management-and-international-development",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:49.167332+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-strength-and-conditioning-msc-2026-main-application-deadline:8391753124b9",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-strength-and-conditioning-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/127-strength-and-conditioning",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:49.479126+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc-2026-main-application-deadline:2334da4f390c",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/128-teaching-english-to-speakers-of-other-languages-tesol",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:49.871023+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-translation-studies-msc-2026-main-application-deadline:6146fa009fa6",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-translation-studies-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/251-translation-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:50.043989+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-public-health-master-2026-main-application-deadline:5a8acfb83ede",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-public-health-master-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/203-public-health-master-of",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:52.618746+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-analytical-chemistry-msc-2026-main-application-deadline:3c0b8f7bd31c",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-analytical-chemistry-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/1004-analytical-chemistry",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:55.166069+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:shanghai-jiao-tong-university",
       "type": "monitor-error",
       "universityId": "shanghai-jiao-tong-university",
@@ -84488,7 +85316,7 @@
       "qsRank": 36,
       "url": "https://isc.sjtu.edu.cn/EN/content.aspx?flag=2&info_lb=38",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:00.091906+00:00",
+      "detectedAt": "2026-12-24T11:31:18.880128+00:00",
       "status": "pending"
     },
     {
@@ -89890,17 +90718,6 @@
       "reason": "A published application-window source changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-11T21:00:07.390024+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:yonsei-university",
-      "type": "monitor-error",
-      "universityId": "yonsei-university",
-      "school": "Yonsei University",
-      "qsRank": 42,
-      "url": "https://graduate.yonsei.ac.kr/graduate/admission/forein_schedule.do",
-      "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:00.638398+00:00",
       "status": "pending"
     },
     {
@@ -103967,6 +104784,19 @@
       "reason": "A published application-window source changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-24T06:45:11.820106+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-fine-arts-in-creative-writing-distance-education-mfa-2027-application-deadline:088af3318d8c",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-fine-arts-in-creative-writing-distance-education-mfa-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-fine-arts-creative-writing-distance-education",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:24.830159+00:00",
       "status": "pending"
     },
     {
@@ -124000,6 +124830,162 @@
       "reason": "A published application-window source changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-23T13:20:53.077090+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-biopharmaceutical-development-and-commercialization-internship-in-greater-bay-area-via-polyu-zhongshan-technology-and-innovation-research-institute-msc-2027-main-round-domestic-students:c49a4fb48cdf",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-biopharmaceutical-development-and-commercialization-internship-in-greater-bay-area-via-polyu-zhongshan-technology-and-innovation-research-institute-msc-2027-main-round-domestic-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/17005",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.440942+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-biopharmaceutical-development-and-commercialization-internship-in-greater-bay-area-via-polyu-zhongshan-technology-and-innovation-research-institute-msc-2027-main-round-international-students:c49a4fb48cdf",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-biopharmaceutical-development-and-commercialization-internship-in-greater-bay-area-via-polyu-zhongshan-technology-and-innovation-research-institute-msc-2027-main-round-international-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/17005",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.440942+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-biopharmaceutical-development-and-commercialization-msc-2027-main-round-domestic-students:841f6459d403",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-biopharmaceutical-development-and-commercialization-msc-2027-main-round-domestic-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/17004-mft-mpt",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.431804+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-biopharmaceutical-development-and-commercialization-msc-2027-main-round-international-students:841f6459d403",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-biopharmaceutical-development-and-commercialization-msc-2027-main-round-international-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/17004-mft-mpt",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.431804+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-business-management-msc-2027-main-round-domestic-students:e47de53e434b",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-business-management-msc-2027-main-round-domestic-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/02022-mmf-mmp",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:31.581625+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-business-management-msc-2027-main-round-international-students:e47de53e434b",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-business-management-msc-2027-main-round-international-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/02022-mmf-mmp",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:31.581625+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-international-management-and-leadership-msc-2027-main-round-domestic-students:ba9900e56240",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-international-management-and-leadership-msc-2027-main-round-domestic-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/23090-mlf-mlp",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.888367+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-international-management-and-leadership-msc-2027-main-round-international-students:ba9900e56240",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-international-management-and-leadership-msc-2027-main-round-international-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/23090-mlf-mlp",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.888367+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-microelectronics-technology-and-materials-msc-2027-main-round-domestic-students:a6faae54b0e9",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-microelectronics-technology-and-materials-msc-2027-main-round-domestic-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/11044-mft",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.094194+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-microelectronics-technology-and-materials-msc-2027-main-round-international-students:a6faae54b0e9",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-microelectronics-technology-and-materials-msc-2027-main-round-international-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/11044-mft",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.094194+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-sustainable-technology-for-carbon-neutrality-msc-2027-main-round-domestic-students:f3195e561bd0",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-sustainable-technology-for-carbon-neutrality-msc-2027-main-round-domestic-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/16005-mft-mpt",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.253008+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:polyu-sustainable-technology-for-carbon-neutrality-msc-2027-main-round-international-students:f3195e561bd0",
+      "type": "window-source-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "recordId": "polyu-sustainable-technology-for-carbon-neutrality-msc-2027-main-round-international-students",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/tpg/2027/16005-mft-mpt",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-24T11:36:32.253008+00:00",
       "status": "pending"
     },
     {
@@ -150711,7 +151697,7 @@
       "qsRank": 60,
       "url": "https://www.uva.nl/en/education/admissions/masters/applications-and-admission/applications-and-admission.html",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:01.677426+00:00",
+      "detectedAt": "2026-12-24T11:31:20.999074+00:00",
       "status": "pending"
     },
     {
@@ -151615,6 +152601,17 @@
       "status": "pending"
     },
     {
+      "id": "monitor-error:kaist",
+      "type": "monitor-error",
+      "universityId": "kaist",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-24T11:31:21.508482+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:brown-computer-science-scm-fall-2026:e918aa89e5b7",
       "type": "window-source-change",
       "universityId": "brown-university",
@@ -151648,7 +152645,7 @@
       "qsRank": 70,
       "url": "https://gradschool.duke.edu/admissions/",
       "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:02.556873+00:00",
+      "detectedAt": "2026-12-24T11:31:21.894371+00:00",
       "status": "pending"
     },
     {
@@ -151659,7 +152656,7 @@
       "qsRank": 79,
       "url": "https://adelaide.edu.au/study/how-to-apply/postgraduate-coursework",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:03.389149+00:00",
+      "detectedAt": "2026-12-24T11:31:22.444695+00:00",
       "status": "pending"
     },
     {
@@ -151670,7 +152667,7 @@
       "qsRank": 80,
       "url": "https://www.gla.ac.uk/postgraduate/howtoapplyforataughtdegree/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:03.492254+00:00",
+      "detectedAt": "2026-12-24T11:31:22.490765+00:00",
       "status": "pending"
     },
     {
@@ -256240,7 +257237,7 @@
       "qsRank": 82,
       "url": "https://www.kth.se/en/studies/master/application",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:03.735428+00:00",
+      "detectedAt": "2026-12-24T11:31:22.689198+00:00",
       "status": "pending"
     },
     {
@@ -257933,28 +258930,6 @@
       "status": "pending"
     },
     {
-      "id": "monitor-error:uppsala-university",
-      "type": "monitor-error",
-      "universityId": "uppsala-university",
-      "school": "Uppsala University",
-      "qsRank": 87,
-      "url": "https://www.uu.se/en/study/masters-studies/application.html",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:42:04.179210+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:university-of-copenhagen",
-      "type": "monitor-error",
-      "universityId": "university-of-copenhagen",
-      "school": "University of Copenhagen",
-      "qsRank": 90,
-      "url": "https://www.ku.dk/studies/masters/application-and-admission",
-      "reason": "HTTP 503",
-      "detectedAt": "2026-12-24T06:42:04.359414+00:00",
-      "status": "pending"
-    },
-    {
       "id": "monitor-error:university-of-zurich-uzh",
       "type": "monitor-error",
       "universityId": "university-of-zurich-uzh",
@@ -257962,7 +258937,7 @@
       "qsRank": 98,
       "url": "https://www.uzh.ch/en/studies/application/master.html",
       "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:05.361370+00:00",
+      "detectedAt": "2026-12-24T11:31:24.532150+00:00",
       "status": "pending"
     },
     {
@@ -259911,7 +260886,7 @@
       "qsRank": 110,
       "url": "https://www.sle.kit.edu/english/vorstudium/master.php",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:07.023717+00:00",
+      "detectedAt": "2026-12-24T11:31:25.567437+00:00",
       "status": "pending"
     },
     {
@@ -259922,7 +260897,7 @@
       "qsRank": 111,
       "url": "https://corsidilaurea.uniroma1.it/en/corso/2026/29932/home",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:07.099501+00:00",
+      "detectedAt": "2026-12-24T11:31:25.625010+00:00",
       "status": "pending"
     },
     {
@@ -259933,7 +260908,7 @@
       "qsRank": 113,
       "url": "https://uwaterloo.ca/future-graduate-students/applying-graduate-school",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:07.549246+00:00",
+      "detectedAt": "2026-12-24T11:31:25.772630+00:00",
       "status": "pending"
     },
     {
@@ -259944,7 +260919,7 @@
       "qsRank": 115,
       "url": "https://www.st-andrews.ac.uk/study/apply/postgraduate/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:07.967563+00:00",
+      "detectedAt": "2026-12-24T11:31:26.131425+00:00",
       "status": "pending"
     },
     {
@@ -259955,7 +260930,7 @@
       "qsRank": 123,
       "url": "https://www.helsinki.fi/en/admissions-and-education/apply-masters-programmes",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:08.731707+00:00",
+      "detectedAt": "2026-12-24T11:31:26.788214+00:00",
       "status": "pending"
     },
     {
@@ -260960,6 +261935,19 @@
       "status": "pending"
     },
     {
+      "id": "window-source-change:helsinki-master-s-programme-in-law-and-contemporary-governance-master-2027-international-master-s-application-period:8a2698b99c45",
+      "type": "window-source-change",
+      "universityId": "university-of-helsinki",
+      "recordId": "helsinki-master-s-programme-in-law-and-contemporary-governance-master-2027-international-master-s-application-period",
+      "school": "University of Helsinki",
+      "qsRank": 123,
+      "url": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-international-masters-programmes",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-23T13:28:04.361727+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:aalto-computer-science-autumn-2026:263b18516a2a",
       "type": "window-source-change",
       "universityId": "aalto-university",
@@ -260986,17 +261974,6 @@
       "status": "pending"
     },
     {
-      "id": "monitor-error:universiti-sains-malaysia-usm",
-      "type": "monitor-error",
-      "universityId": "universiti-sains-malaysia-usm",
-      "school": "Universiti Sains Malaysia (USM)",
-      "qsRank": 128,
-      "url": "https://admission.usm.my/index.php/postgraduate/programmes",
-      "reason": "HTTP 500",
-      "detectedAt": "2026-12-13T19:08:16.449342+00:00",
-      "status": "pending"
-    },
-    {
       "id": "monitor-error:universiti-kebangsaan-malaysia-ukm",
       "type": "monitor-error",
       "universityId": "universiti-kebangsaan-malaysia-ukm",
@@ -261004,7 +261981,7 @@
       "qsRank": 130,
       "url": "https://www.ukm.my/portalukm/postgraduate/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:09.563052+00:00",
+      "detectedAt": "2026-12-24T11:31:27.062764+00:00",
       "status": "pending"
     },
     {
@@ -261015,7 +261992,7 @@
       "qsRank": 140,
       "url": "https://studieren.univie.ac.at/en/admission/master-programmes/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:10.858606+00:00",
+      "detectedAt": "2026-12-24T11:31:28.380584+00:00",
       "status": "pending"
     },
     {
@@ -261026,7 +262003,7 @@
       "qsRank": 142,
       "url": "https://admission.nthu.edu.tw/",
       "reason": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'admission.nthu.edu.tw'. (_ssl.c:1011)",
-      "detectedAt": "2026-12-24T06:42:11.499111+00:00",
+      "detectedAt": "2026-12-24T11:31:28.607743+00:00",
       "status": "pending"
     },
     {
@@ -261061,7 +262038,7 @@
       "qsRank": 152,
       "url": "https://www.tue.nl/en/education/become-a-tue-student/admission-and-application",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:12.768700+00:00",
+      "detectedAt": "2026-12-24T11:31:29.859011+00:00",
       "status": "pending"
     },
     {
@@ -261072,7 +262049,7 @@
       "qsRank": 154,
       "url": "https://www.wur.nl/en/education/master/application-admission-masters/apply-masters-programme.htm",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:13.514147+00:00",
+      "detectedAt": "2026-12-24T11:31:30.063960+00:00",
       "status": "pending"
     },
     {
@@ -261083,7 +262060,7 @@
       "qsRank": 155,
       "url": "https://www.grad.hanyang.ac.kr/eng/entrance/calendar.php",
       "reason": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.grad.hanyang.ac.kr'. (_ssl.c:1011)",
-      "detectedAt": "2026-12-24T06:42:13.517589+00:00",
+      "detectedAt": "2026-12-24T11:31:30.193036+00:00",
       "status": "pending"
     },
     {
@@ -261106,7 +262083,7 @@
       "qsRank": 156,
       "url": "https://admissions.g30.nagoya-u.ac.jp/graduate/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:13.687253+00:00",
+      "detectedAt": "2026-12-24T11:31:30.217280+00:00",
       "status": "pending"
     },
     {
@@ -261117,7 +262094,7 @@
       "qsRank": 158,
       "url": "https://admission.utm.my/international-postgraduate-study/",
       "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:13.877359+00:00",
+      "detectedAt": "2026-12-24T11:31:30.408513+00:00",
       "status": "pending"
     },
     {
@@ -261128,7 +262105,7 @@
       "qsRank": 162,
       "url": "https://graduateschool.wustl.edu/admissions/",
       "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:14.384211+00:00",
+      "detectedAt": "2026-12-24T11:31:30.678230+00:00",
       "status": "pending"
     },
     {
@@ -261178,7 +262155,7 @@
       "qsRank": 165,
       "url": "https://admission.whu.edu.cn/en/?c=content&a=list&catid=81",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:15.477255+00:00",
+      "detectedAt": "2026-12-24T11:31:30.922166+00:00",
       "status": "pending"
     },
     {
@@ -261195,17 +262172,6 @@
       "status": "pending"
     },
     {
-      "id": "monitor-error:stockholm-university",
-      "type": "monitor-error",
-      "universityId": "stockholm-university",
-      "school": "Stockholm University",
-      "qsRank": 167,
-      "url": "https://www.su.se/english/search-courses-and-programmes",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:42:15.482956+00:00",
-      "status": "pending"
-    },
-    {
       "id": "monitor-error:texas-a-and-m-university",
       "type": "monitor-error",
       "universityId": "texas-a-and-m-university",
@@ -261213,7 +262179,7 @@
       "qsRank": 169,
       "url": "https://grad.tamu.edu/admissions",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:15.968183+00:00",
+      "detectedAt": "2026-12-24T11:31:31.331391+00:00",
       "status": "pending"
     },
     {
@@ -261243,6 +262209,30 @@
       "status": "pending"
     },
     {
+      "id": "monitor-error:national-yang-ming-chiao-tung-university",
+      "type": "monitor-error",
+      "universityId": "national-yang-ming-chiao-tung-university",
+      "school": "National Yang Ming Chiao Tung University (NYCU Taiwan)",
+      "qsRank": 177,
+      "url": "https://oia.nycu.edu.tw/oia/en/app/folder/782",
+      "reason": "[Errno -3] Temporary failure in name resolution",
+      "detectedAt": "2026-12-24T11:31:32.809655+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:nycu-international-degree-programmes-2027-international-degree-admissions-international-students-d14b1258:b7690c0b0afc",
+      "type": "window-source-change",
+      "universityId": "national-yang-ming-chiao-tung-university",
+      "recordId": "nycu-international-degree-programmes-2027-international-degree-admissions-international-students-d14b1258",
+      "school": "National Yang Ming Chiao Tung University (NYCU Taiwan)",
+      "qsRank": 177,
+      "url": "https://oia.nycu.edu.tw/oia/en/app/artwebsite/view?id=786&module=artwebsite&serno=aa792259-32d5-422d-b382-3171b79f64f3",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-22T13:00:59.657332+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:university-of-cape-town",
       "type": "monitor-error",
       "universityId": "university-of-cape-town",
@@ -261250,7 +262240,7 @@
       "qsRank": 184,
       "url": "https://uct.ac.za/students/applications-admissions/postgraduate-applications",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:18.523704+00:00",
+      "detectedAt": "2026-12-24T11:31:34.015969+00:00",
       "status": "pending"
     },
     {
@@ -261293,6 +262283,17 @@
       "status": "pending"
     },
     {
+      "id": "monitor-error:national-cheng-kung-university-ncku",
+      "type": "monitor-error",
+      "universityId": "national-cheng-kung-university-ncku",
+      "school": "National Cheng Kung University (NCKU)",
+      "qsRank": 191,
+      "url": "https://oia.ncku.edu.tw/p/404-1032-229816.php?Lang=en",
+      "reason": "[Errno -3] Temporary failure in name resolution",
+      "detectedAt": "2026-12-24T11:31:34.687817+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:universit-catholique-de-louvain-ucl",
       "type": "monitor-error",
       "universityId": "universit-catholique-de-louvain-ucl",
@@ -261300,7 +262301,7 @@
       "qsRank": 196,
       "url": "https://uclouvain.be/en/study/admission.html",
       "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:42:21.445387+00:00",
+      "detectedAt": "2026-12-24T11:31:36.424853+00:00",
       "status": "pending"
     },
     {
@@ -261311,7 +262312,7 @@
       "qsRank": null,
       "url": "https://www.eduhk.hk/acadprog/postgrad/",
       "reason": "[SSL: UNSAFE_LEGACY_RENEGOTIATION_DISABLED] unsafe legacy renegotiation disabled (_ssl.c:1011)",
-      "detectedAt": "2026-12-24T06:43:03.292532+00:00",
+      "detectedAt": "2026-12-24T11:31:56.246089+00:00",
       "status": "pending"
     },
     {
@@ -261322,7 +262323,7 @@
       "qsRank": null,
       "url": "https://en.uestc.edu.cn/UESTC_Admission_Brochure-EN.pdf",
       "reason": "Stream has ended unexpectedly",
-      "detectedAt": "2026-12-24T06:43:00.521749+00:00",
+      "detectedAt": "2026-12-24T11:32:03.546678+00:00",
       "status": "pending"
     },
     {
@@ -261346,7 +262347,7 @@
       "qsRank": null,
       "url": "https://www.studium.uni-mainz.de/en/your-application/masters-degrees/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:57.238972+00:00",
+      "detectedAt": "2026-12-24T11:31:54.158672+00:00",
       "status": "pending"
     },
     {
@@ -261383,7 +262384,7 @@
       "qsRank": null,
       "url": "https://sie.xjtu.edu.cn/en/masterphd2026E.pdf",
       "reason": "Invalid object in /Pages",
-      "detectedAt": "2026-12-24T06:42:43.222072+00:00",
+      "detectedAt": "2026-12-24T11:31:50.446430+00:00",
       "status": "pending"
     },
     {
@@ -261496,7 +262497,7 @@
       "qsRank": null,
       "url": "https://ensie.nankai.edu.cn/info/1085/1328.htm",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:48.467179+00:00",
+      "detectedAt": "2026-12-24T11:31:51.624625+00:00",
       "status": "pending"
     },
     {
@@ -261572,7 +262573,7 @@
       "qsRank": null,
       "url": "https://graduate.as.virginia.edu/apply",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:43:05.357413+00:00",
+      "detectedAt": "2026-12-24T11:31:57.466061+00:00",
       "status": "pending"
     },
     {
@@ -261609,7 +262610,7 @@
       "qsRank": null,
       "url": "https://www.istudy.sdu.edu.cn/info/1291/3972.htm",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:48.520016+00:00",
+      "detectedAt": "2026-12-24T11:31:51.874728+00:00",
       "status": "pending"
     },
     {
@@ -261659,7 +262660,7 @@
       "qsRank": null,
       "url": "https://www.uni-koeln.de/en/international/study-in-cologne/international-applications/master-students-prospective",
       "reason": "HTTP 500",
-      "detectedAt": "2026-12-24T06:42:27.923736+00:00",
+      "detectedAt": "2026-12-24T11:31:40.918761+00:00",
       "status": "pending"
     },
     {
@@ -261715,105 +262716,6 @@
       "status": "pending"
     },
     {
-      "id": "monitor-error:beijing-institute-of-technology",
-      "type": "monitor-error",
-      "universityId": "beijing-institute-of-technology",
-      "school": "Beijing Institute of Technology",
-      "qsRank": null,
-      "url": "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:42:43.221631+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:berry-college",
-      "type": "monitor-error",
-      "universityId": "berry-college",
-      "school": "Berry College",
-      "qsRank": null,
-      "url": "https://www.berry.edu/admission/how-to-apply/international",
-      "reason": "timed out",
-      "detectedAt": "2026-12-24T06:43:38.086459+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:blekinge-institute-of-technology",
-      "type": "monitor-error",
-      "universityId": "blekinge-institute-of-technology",
-      "school": "Blekinge Institute of Technology",
-      "qsRank": null,
-      "url": "https://www.bth.se/english/education/application-and-admission/apply-to-bth/application-to-bachelors-studies",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:43:19.111531+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:diaconia-university-of-applied-sciences",
-      "type": "monitor-error",
-      "universityId": "diaconia-university-of-applied-sciences",
-      "school": "Diaconia University of Applied Sciences",
-      "qsRank": null,
-      "url": "https://www.diak.fi/en/education-and-learning/how-to-apply/",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:43:32.048668+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:graz-university-of-technology",
-      "type": "monitor-error",
-      "universityId": "graz-university-of-technology",
-      "school": "Graz University of Technology",
-      "qsRank": null,
-      "url": "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification",
-      "reason": "Server disconnected without sending a response.",
-      "detectedAt": "2026-12-24T06:43:42.368238+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:hebrew-university-of-jerusalem",
-      "type": "monitor-error",
-      "universityId": "hebrew-university-of-jerusalem",
-      "school": "Hebrew University of Jerusalem",
-      "qsRank": null,
-      "url": "https://registration.huji.ac.il/en/",
-      "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:34.905471+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:jamk-university-of-applied-sciences",
-      "type": "monitor-error",
-      "universityId": "jamk-university-of-applied-sciences",
-      "school": "JAMK University of Applied Sciences",
-      "qsRank": null,
-      "url": "https://www.jamk.fi/en/apply-to-jamk/how-to-apply/joint-application-for-bachelors-degrees",
-      "reason": "HTTP 503",
-      "detectedAt": "2026-12-24T06:43:22.567744+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:lulea-university-of-technology",
-      "type": "monitor-error",
-      "universityId": "lulea-university-of-technology",
-      "school": "Luleå University of Technology",
-      "qsRank": null,
-      "url": "https://www.ltu.se/en/education/games-vfx-and-computer-graphics",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:43:29.153093+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:southern-university-of-science-and-technology",
-      "type": "monitor-error",
-      "universityId": "southern-university-of-science-and-technology",
-      "school": "Southern University of Science and Technology",
-      "qsRank": null,
-      "url": "https://med.sustech.edu.cn/en/NewsDetailNE?AID=7174&classIDNow=3451",
-      "reason": "[Errno 101] Network is unreachable",
-      "detectedAt": "2026-12-24T06:42:36.412372+00:00",
-      "status": "pending"
-    },
-    {
       "id": "monitor-error:technion-israel-institute-of-technology",
       "type": "monitor-error",
       "universityId": "technion-israel-institute-of-technology",
@@ -261821,29 +262723,7 @@
       "qsRank": null,
       "url": "https://graduate.technion.ac.il/en/registration-dates-instructions/",
       "reason": "HTTP 404",
-      "detectedAt": "2026-12-24T06:42:49.597239+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:universitat-autonoma-de-barcelona",
-      "type": "monitor-error",
-      "universityId": "universitat-autonoma-de-barcelona",
-      "school": "Universitat Autònoma de Barcelona",
-      "qsRank": null,
-      "url": "https://www.uab.cat/sites/ContentServer/studies/graduate/university-master-s-degrees/application-for-admission-to-a-master-s-degree-1345666814858.html",
-      "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:48.917061+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:university-west",
-      "type": "monitor-error",
-      "universityId": "university-west",
-      "school": "University West",
-      "qsRank": null,
-      "url": "https://www.hv.se/en/education/application-process/application-process-and-entry-requirements",
-      "reason": "timed out",
-      "detectedAt": "2026-12-24T06:43:41.755176+00:00",
+      "detectedAt": "2026-12-24T11:31:52.019608+00:00",
       "status": "pending"
     },
     {
@@ -261854,7 +262734,7 @@
       "qsRank": null,
       "url": "https://www.essex.ac.uk/undergraduate/applying-to-essex/ucas-timeline",
       "reason": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)",
-      "detectedAt": "2026-12-24T06:43:45.086384+00:00",
+      "detectedAt": "2026-12-24T11:32:28.197128+00:00",
       "status": "pending"
     },
     {
@@ -261865,7 +262745,7 @@
       "qsRank": null,
       "url": "https://www.gu.se/en/study-in-gothenburg/apply/apply-for-masters-program",
       "reason": "[Errno 111] Connection refused",
-      "detectedAt": "2026-12-24T06:42:29.264126+00:00",
+      "detectedAt": "2026-12-24T11:31:41.188070+00:00",
       "status": "pending"
     },
     {
@@ -261876,18 +262756,7 @@
       "qsRank": null,
       "url": "https://candidature.unil.ch/",
       "reason": "HTTP 503",
-      "detectedAt": "2026-12-24T06:42:41.364703+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:university-of-north-carolina-at-asheville",
-      "type": "monitor-error",
-      "universityId": "university-of-north-carolina-at-asheville",
-      "school": "University of North Carolina at Asheville",
-      "qsRank": null,
-      "url": "https://www.unca.edu/admission/international-students/",
-      "reason": "HTTP 503",
-      "detectedAt": "2026-12-24T06:43:43.503150+00:00",
+      "detectedAt": "2026-12-24T11:31:47.241420+00:00",
       "status": "pending"
     },
     {
@@ -261898,18 +262767,7 @@
       "qsRank": null,
       "url": "https://admission.richmond.edu/process/materials/index.html",
       "reason": "timed out",
-      "detectedAt": "2026-12-24T06:43:08.552896+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:universite-paris-cite",
-      "type": "monitor-error",
-      "universityId": "universite-paris-cite",
-      "school": "Université Paris Cité",
-      "qsRank": null,
-      "url": "https://u-paris.fr/language/en/admission-as-an-independent-international-student/",
-      "reason": "timed out",
-      "detectedAt": "2026-12-24T06:42:23.319427+00:00",
+      "detectedAt": "2026-12-24T11:32:02.039656+00:00",
       "status": "pending"
     },
     {
@@ -261923,6 +262781,28 @@
       "reason": "A published application-window source changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-23T13:28:05.121411+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:queensland-university-of-technology",
+      "type": "monitor-error",
+      "universityId": "queensland-university-of-technology",
+      "school": "Queensland University of Technology",
+      "qsRank": null,
+      "url": "https://online.qut.edu.au/how-to-apply/",
+      "reason": "HTTP 404",
+      "detectedAt": "2026-12-24T11:31:58.054221+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-east-anglia",
+      "type": "monitor-error",
+      "universityId": "university-of-east-anglia",
+      "school": "University of East Anglia",
+      "qsRank": null,
+      "url": "https://www.uea.ac.uk/study/undergraduate/apply",
+      "reason": "HTTP 405",
+      "detectedAt": "2026-12-24T11:32:19.166887+00:00",
       "status": "pending"
     }
   ]
