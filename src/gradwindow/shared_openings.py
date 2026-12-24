@@ -21,6 +21,7 @@ from .discovery import same_official_domain
 from .intakes import parse_intake_details
 from .io import read_json
 from .paths import OPS_DIR, UNIVERSITIES_PATH
+from .reviewed_deadlines import deadline_scope, load_reviewed_deadlines
 
 RULES_PATH = OPS_DIR / "shared-openings.json"
 
@@ -149,7 +150,23 @@ def _read_notice(rule, html):
     opening = date.fromisoformat(rule["opensAt"])
     if not _mentions_deadline(rule["dateLine"], opening):
         raise ValueError("The opening must appear verbatim on the official notice")
-    if rule["basis"] == "publication":
+    if rule["basis"] == "entry-year":
+        # Adjacent sentences can give different dates for successive cohorts.
+        # The year must qualify this exact opening, even if the other day
+        # also occurs verbatim in the reviewed paragraph.
+        year = parse_intake_details(rule["intake"])["cycleYear"]
+        if (
+            not re.fullmatch(
+                rf"Applications for {year} entry (?:will )?open (?:on )?"
+                r"\d{1,2} [A-Za-z]+ 20\d\d\.",
+                statement,
+            )
+            or not _mentions_deadline(statement, opening)
+            or re.split(r"(?<=\.) +", rule["dateLine"]).count(statement) != 1
+            or rule["scopeText"] not in rule["dateLine"]
+        ):
+            raise ValueError("Entry year and opening day must match one sentence")
+    elif rule["basis"] == "publication":
         titles = soup.select(rule["titleSelector"])
         paragraphs = [
             _normalise(p.get_text("", strip=True))
@@ -173,6 +190,52 @@ def _read_notice(rule, html):
     ):
         raise ValueError("Missing explicit opening statement")
     return opening
+
+
+def _rule_scopes(rule):
+    # Separate course pages may share a submission route. Keep a distinct
+    # fingerprint for each page so one course edit cannot affect its peers.
+    yield from rule.get("groups", [])
+    for batch in rule.get("courseGroups", []):
+        scope = {k: v for k, v in batch.items() if k != "sources"}
+        for url, key in batch["sources"].items():
+            yield {**scope, "sourceUrl": url, "membershipHash": key, "count": 1}
+
+
+def _read_route(rule, html):
+    soup = BeautifulSoup(html, "html.parser")
+    sections = [
+        _normalise(section.get_text(" ", strip=True))
+        for section in soup.select(rule["routeSelector"])
+    ]
+    # Include the list of exceptions alongside the dated entry section.
+    intake = [s for s in sections if rule["intakeStatement"] in s]
+    if (
+        len(intake) != 1
+        or rule["intake"] not in rule["intakeStatement"]
+        or _digest(sections) != rule["routeHash"]
+    ):
+        raise ValueError("Intake, deadlines or application exceptions changed")
+    return intake[0]
+
+
+def _reviewed_closing(scope, programme, intake_text, deadlines):
+    record = deadlines.get((scope["universityId"], programme.id, deadline_scope(scope)))
+    day = date.fromisoformat(scope["closesAt"])
+    if (
+        scope["count"] != 1
+        or not record
+        or _scope(record, scope["applicationUrl"])
+        != _scope(scope, scope["applicationUrl"])
+        or not _mentions_deadline(intake_text, day)
+    ):
+        raise ValueError("Individual deadline and confirmed entry route must agree")
+    for item in record["evidence"]:
+        if item["sourceUrl"] == scope["sourceUrl"] and _mentions_deadline(
+            item["excerpt"], day
+        ):
+            return f"{scope['intake']}. {item['excerpt']} ({scope['sourceUrl']})"
+    raise ValueError("Missing reviewed course deadline evidence")
 
 
 def _validate_scope(rule, scope, domains, today):
@@ -284,8 +347,15 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
         for scope, members in _observations(candidates)
     }
     claims = defaultdict(list)
+    deadlines = {}
+    if any(rule["basis"] == "entry-year" for rule in rules):
+        deadlines = {
+            (d["universityId"], d["programmeId"], deadline_scope(d)): d
+            for d in load_reviewed_deadlines()["deadlines"]
+            if d["universityId"] == university_id
+        }
     for rule in rules:
-        for scope in rule["groups"]:
+        for scope in _rule_scopes(rule):
             if scope["closesAt"] >= today.isoformat():
                 claims[scope["membershipHash"]].append((rule, scope))
     pages = {}
@@ -299,6 +369,19 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
         return pages[url]
 
     notices = {}
+
+    def checked(reader, rule, url):
+        key = (reader, id(rule), url)
+        if key not in notices:
+            try:
+                notices[key] = reader(rule, page(url)), None
+            except ValueError as exc:
+                notices[key] = None, str(exc)
+        value, error = notices[key]
+        if error is not None:
+            raise ValueError(error)
+        return value
+
     applied = 0
     failures = []
     for key, entries in claims.items():
@@ -308,9 +391,16 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
             if len(entries) != 1 or key not in groups or groups[key][0] != scope:
                 raise ValueError("Programme set, source evidence or route changed")
             _validate_scope(rule, scope, domains, today)
-            if id(rule) not in notices:
-                notices[id(rule)] = _read_notice(rule, page(url))
-            opening = notices[id(rule)]
+            opening = checked(_read_notice, rule, url)
+            closing = None
+            if rule["basis"] == "entry-year":
+                route = scope["applicationUrl"]
+                closing = _reviewed_closing(
+                    scope,
+                    groups[key][1][0][2],
+                    checked(_read_route, rule, route),
+                    deadlines,
+                )
             if proof := rule.get("programmeEvidence"):
                 _check_programme(
                     proof,
@@ -347,6 +437,8 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
             window.opens_at = opening.isoformat()
             window.applicant_categories = list(scope["applicantCategories"])
             window.opens_at_basis = "official"
+            if closing:
+                window.closing_evidence = closing
             window.opening_evidence = (
                 f"{rule['dateLine']} {rule['openingStatement']} ({url})"
                 if rule["basis"] == "publication"

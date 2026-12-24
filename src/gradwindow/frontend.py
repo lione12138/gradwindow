@@ -128,7 +128,7 @@ def _trim_rankings(payload: dict) -> dict:
 
 
 def _compact_records(records: list[dict], university_indexes: dict[str, int]) -> dict:
-    prediction_ids = _Dictionary()
+    id_parts = _Dictionary()
     scopes = _Dictionary()
     intakes = _Dictionary()
     rounds = _Dictionary()
@@ -143,13 +143,13 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
     rows: list[list[Any]] = []
 
     for record in records:
-        # Forecast IDs repeat both the scope slug and the cycle/round. Keep the
-        # literal ID for irregular formats; only share losslessly split pairs.
+        # Reuse the version 4 prefix/suffix encoding across all statuses.
+        # Some IDs do not include the scope and must remain literal.
         identity = record["id"]
-        if record["dataStatus"] == "predicted" and record.get("scopeId"):
+        if record.get("scopeId"):
             prefix, scope, suffix = identity.partition(record["scopeId"])
             if scope:
-                identity = prediction_ids.add([prefix, suffix])
+                identity = id_parts.add([prefix, suffix])
         rows.append(
             [
                 identity,
@@ -183,7 +183,8 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
     return {
         "version": 4,
         "dictionaries": {
-            "predictionIds": prediction_ids.values,
+            # Existing clients use this key for every numeric ID.
+            "predictionIds": id_parts.values,
             "scopes": scopes.values,
             "intakes": intakes.values,
             "rounds": rounds.values,

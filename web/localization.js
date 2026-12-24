@@ -112,6 +112,7 @@ const ROUND_ZH = {
   "Main deadline": "主要截止日",
   "International students": "国际学生",
   "UK students": "英国学生",
+  "UK clinical practitioners only": "仅限符合条件的英国本地在职医护人员",
   "Overseas applicants": "海外申请人",
   "August entrance examination": "8 月入学考试",
   "Coursework and mixed mode": "授课型及混合模式",

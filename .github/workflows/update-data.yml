@@ -24,6 +24,7 @@ on:
       - "data/universities.json"
       - "data/ops/programme-candidates.json"
       - "data/ops/shared-openings.json"
+      - "data/ops/opening-watches.json"
       - "data/ops/programme-candidates/**"
       - "data/ops/window-candidates.json"
       - "data/ops/window-candidates/**"
@@ -71,7 +72,8 @@ jobs:
         if: ${{ !inputs.translation_only }}
         continue-on-error: true
         run: |
-          python -m gradwindow.masters_maintenance --output "$RUNNER_TEMP/masters-maintenance"
+          python -m gradwindow.masters_maintenance --output "$RUNNER_TEMP/masters-maintenance" \
+            ${{ github.event_name != 'push' && '--check-notices' || '' }}
           cat "$RUNNER_TEMP/masters-maintenance/summary.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Retain grouped master's review tasks

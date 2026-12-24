@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { decodeRecordBundle } from "../../web/frontend-data.js";
 import { uclWindowRows } from "./ucl-windows.fixture.js";
 
 test.beforeEach(async ({ page }) => {
@@ -141,10 +142,10 @@ test("a saved calendar waits for all requested dates before exporting", async ({
     const { records } = await (
       await page.request.get(`/data/${file}.json`)
     ).json();
-    const row = records.rows.find(
-      (r) => records.dictionaries.trustStatuses[r[18]] === "current",
+    const row = decodeRecordBundle(records, []).find(
+      (r) => r.trustStatus === "current",
     );
-    ids.push(row[0]);
+    ids.push(row.id);
   }
   await page.addInitScript(
     (saved) =>

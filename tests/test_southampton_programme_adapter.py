@@ -101,6 +101,73 @@ def _fetcher(url: str) -> str:
     raise AssertionError(url)
 
 
+UK_ONLY = "This course is not available to EU and international students."
+UK_REGISTRATION = "current registration with a relevant UK professional body"
+NMC = "current professional registration with the Nursing &amp; Midwifery Council"
+CRITICAL_CARE = (
+    "a current job contract in an advanced critical care practitioner trainee role"
+)
+NEONATAL = "a current job contract in a clinical or clinically related area"
+NURSING = "a current job contract in an advanced clinical practice trainee role"
+
+
+@pytest.mark.parametrize(
+    ("registration", "contract", "restriction", "restricted"),
+    [
+        (UK_REGISTRATION, CRITICAL_CARE, UK_ONLY, True),
+        (NMC, NEONATAL, UK_ONLY, True),
+        (NMC, NURSING, UK_ONLY, True),
+        (NMC, NURSING, "UK students pay fees.", False),
+        ("", NURSING, UK_ONLY, False),
+        (UK_REGISTRATION, "", UK_ONLY, False),
+    ],
+    ids=["critical-care", "neonatal", "nursing", "fee-only", "no-register", "no-job"],
+)
+def test_clinical_deadline_needs_course_restriction_and_registered_role(
+    registration, contract, restriction, restricted
+):
+    html = f"""
+    <h1>Advanced Clinical Practice (MSc)</h1>
+    <div>Next course starts September 2027</div>
+    <h2>Entry requirements</h2>
+    <ul><li>{registration}</li><li>{contract}</li></ul>
+    <h3>Tuition fees</h3><ul><li>{restriction}</li></ul>
+    <div><h3>Application deadlines</h3>
+      <p>The deadline to apply for this course is Wednesday 28 July 2027, midday UK time.</p>
+    </div>"""
+    catalog = SouthamptonAdapter(
+        minimum_expected_programmes=3
+    ).parse_catalog_from_fetcher(
+        lambda url: (
+            html if url.endswith("/nursing-adult-masters-msc") else _fetcher(url)
+        )
+    )
+    (window,) = catalog.programmes[2].windows
+    assert window.round == (
+        "UK clinical practitioners only" if restricted else "Main deadline"
+    )
+    assert window.applicant_categories == (
+        ["domestic-students"] if restricted else ["all"]
+    )
+    assert window.closes_at == "2027-07-28"
+    assert window.opens_at is None
+
+
+def test_clinical_fallback_does_not_replace_explicit_applicant_deadlines():
+    html = DATA_SCIENCE_HTML.replace(
+        "</body>", f"<p>{UK_ONLY} {UK_REGISTRATION} {CRITICAL_CARE}</p></body>"
+    )
+    catalog = SouthamptonAdapter(
+        minimum_expected_programmes=3
+    ).parse_catalog_from_fetcher(
+        lambda url: html if url.endswith("/data-science-masters-msc") else _fetcher(url)
+    )
+    assert [w.round for w in catalog.programmes[1].windows] == [
+        "UK students",
+        "International students",
+    ]
+
+
 @pytest.mark.parametrize("other", [True, False])
 def test_atas_deadlines_are_never_all_international(other):
     alternate = (

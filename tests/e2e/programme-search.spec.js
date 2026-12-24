@@ -354,9 +354,9 @@ test("Birmingham separates visa routes and keeps unverified openings out of cale
     localStorage.setItem("gradwindow:language", "zh"),
   );
   const url =
-    "/?status=deadlines&group=deadline&university=university-of-birmingham&q=International+Business&applicant=";
+    "/?status=deadlines&group=deadline&university=university-of-birmingham&q=Clinical+Exercise+Physiology&applicant=";
   const result = page.locator(
-    '[data-programme-id="birmingham-msc-international-business"]',
+    '[data-programme-id="birmingham-msc-clinical-exercise-physiology"]',
   );
   for (const [category, date, label] of [
     ["requires-uk-study-visa", "2027-07-02", "需要英国学生签证"],
@@ -367,7 +367,42 @@ test("Birmingham separates visa routes and keeps unverified openings out of cale
     await expect(result).toHaveAttribute("data-closes-at", date);
     await expect(result).toContainText(label);
     await expect(result.locator(".calendar-menu")).toHaveCount(0);
+    await page.goto(
+      "/?status=open&dates=official&group=deadline&university=university-of-birmingham&q=International+Business&applicant=" +
+        category,
+    );
+    const current = page
+      .locator(
+        '[data-status="open"][data-provenance="official"] .window-card-row',
+      )
+      .first();
+    await expect(current).toContainText(label);
+    await expect(current).toContainText("2026年10月1日");
+    await expect(current).toContainText(
+      date === "2027-07-02" ? "2027年7月2日" : "2027年8月27日",
+    );
+    await expect(current.locator(".calendar-menu-trigger")).toBeVisible();
   }
+});
+
+test("Southampton limits clinical deadlines to UK practitioners", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto(
+    "/?university=university-of-southampton&status=deadlines&group=deadline&q=Advanced+Clinical+Practice",
+  );
+  const rows = page.locator(
+    'tr[data-deadline-only][data-programme-id^="southampton-advanced-clinical-practice-"]',
+  );
+  await expect(rows).toHaveCount(3);
+  for (const row of await rows.all()) {
+    await expect(row).toHaveAttribute("data-closes-at", "2027-07-28");
+    await expect(row).toContainText("仅限符合条件的英国本地在职医护人员");
+  }
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
 });
 
 test("reviewed dates can be browsed by school and deadline without fetching the full catalogue", async ({

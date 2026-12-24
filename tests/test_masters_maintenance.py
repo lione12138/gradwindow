@@ -200,5 +200,6 @@ def test_workflow_measures_checked_in_state_before_pipeline_and_publication():
         "- name: Run daily pipeline"
     )
     assert "steps.masters_review.outcome == 'success'" in workflow
+    assert "github.event_name != 'push' && '--check-notices'" in workflow
     assert "path: ${{ runner.temp }}/masters-maintenance/" in workflow
     assert "Test refreshed data before publication" in workflow

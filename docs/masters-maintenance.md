@@ -54,6 +54,52 @@ term and year, the exact degree page still verifies the deadline and season,
 and the reviewed programme and application links still match. Never extend
 that decision to other courses sharing a closing date.
 
+### Notices covering an entry year
+
+For Birmingham the [admissions portal](https://admissions.bham.ac.uk/knowledgebase/article/KA-01352/en-us/?level=postgraduate)
+announces two entry years together. The `entry-year` check binds the 2027
+entry sentence to 1 October 2026. The [application guide](https://www.birmingham.ac.uk/study/postgraduate/taught/apply)
+independently identifies September 2027, the submission deadlines and
+exceptions. Compare each course with its own reviewed deadline and visa
+wording. On 24 December 2026 the review covered 158 taught courses with
+144 visa and 157 non-visa routes. It excluded mixed research listings,
+ambiguous application channels and other intakes.
+
+`courseGroups` shares only the common fields of a route. Its `sources` map
+binds one programme page to one group fingerprint. A changed course needs
+individual review. A changed opening paragraph or list of exemptions puts
+all dependent routes back in review. When checking `routeHash`, compare
+the ordered, whitespace-normalized sections matched by `routeSelector`.
+Only the full notice and the course's own reviewed deadline excerpt are
+copied into the candidate. Discovery still requires separate approval.
+
+### Watching guidance without an exact day
+
+Scheduled and manual data refreshes also run the following check. Push
+validation and the default local report stay offline and list all searches.
+
+```
+python -m gradwindow.masters_maintenance --check-notices --output tmp/masters-maintenance
+```
+
+[Opening watches](../data/ops/opening-watches.json) record the official
+sections checked, the reason an opening remains unknown and a recheck date.
+Each page is fetched once per check. Read `openingWatches` for results and
+`waitingForOpening` for group IDs temporarily omitted from `noticeSearches`.
+The underlying `openingGroups` remain visible. A change in the reviewed
+course set, a changed or unavailable paragraph, an ambiguous selector, or
+a review due date restores the search and raises a workflow warning.
+Unreviewed observations and the final seven days stay actionable. Existing
+follow-ups and changed deadlines retain their separate queues.
+
+To review a watch, check the individual courses and all relevant official
+guidance. Compare the normalized text of each unique selector with
+`watch_text` and the sorted fingerprints from `watch_scope` before recording
+their respective `_digest` values. Set a new review date within 30 days.
+A system switch date at Edinburgh, an open status at Bristol and general
+application advice at Southampton provide no exact shared opening day.
+Watches cannot create candidates, change a public date or trigger approval.
+
 ## Recovering a failed schedule
 
 After a successful push validation on the latest main commit, the update job
