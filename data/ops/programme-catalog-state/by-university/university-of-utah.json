@@ -2,14 +2,14 @@
   "universities": {
     "university-of-utah": {
       "sourceUrl": "https://gradschool.utah.edu/degree-programs-and-contacts/",
-      "checkedAt": "2026-12-24T08:15:15.764738+00:00",
+      "checkedAt": "2026-12-24T12:46:42.742477+00:00",
       "itemCount": 123,
       "applicationOpensAt": null,
-      "catalogHash": "b861131bbfa434c506793a872bdac18351716c256b76618a52d9102c9815d96e",
+      "catalogHash": "997fd28b7f5bbb9340da957d9c61854298db8ad48a26737e30925e0d59739bf1",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
-      "observedWindowCount": 20,
+      "observedWindowCount": 12,
       "exactWindowCount": 8,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
@@ -25,7 +25,7 @@
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 10,
+          "observedWindowCount": 2,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
         },
@@ -62,13 +62,13 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 12,
-      "programmesWithoutDeadlines": 116,
+      "missingOpeningDateCount": 4,
+      "programmesWithoutDeadlines": 120,
       "programmesNeedingReview": 122,
-      "limitationReason": "Utah's Graduate School directory identifies master's degrees and their official departmental pages. Each graduate programme sets its own requirements and deadlines, so no central exact window is inferred. 12 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-24T08:15:15.764738+00:00",
-      "windowFingerprint": "bcbdd51653ea9f8c15eb843e481d6a90c23a9dd23cfc86202bce056f96c569e2",
-      "watchedWindowSourceHash": "794cca7eb024f3bf58ecfc91a1cee4af5232aae1b6e5063f41ac9f8bda4f7ec0",
+      "limitationReason": "Utah's Graduate School directory identifies master's degrees and their official departmental pages. Each graduate programme sets its own requirements and deadlines, so no central exact window is inferred. 4 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-24T12:46:42.742477+00:00",
+      "windowFingerprint": "3d4d24023bc435263c77c596f72495125487f5ea0fc0b3a19509ad26471b1267",
+      "watchedWindowSourceHash": "f76c8e25743a1b12ab442bfbab0cc6b34dbfd3fb2eb794ca8a7972cdf0a80b2c",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "utah-accounting-mac-master-of-accounting": {
@@ -276,10 +276,10 @@
           "degreeType": "Master of Science",
           "faculty": "University of Utah",
           "department": "University of Utah",
-          "parseStatus": "incomplete",
-          "deadlineHash": "60cd623e6563c093115a6ed2992775d4d7d41447f9c30b7f603faa6bb1e64c82",
-          "windowCount": 2,
-          "latestClosesAt": "2027-04-01"
+          "parseStatus": "needs-review",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "utah-business-creation-mbc-master-of-business-creation": {
           "name": "Business Creation MBC",
@@ -426,10 +426,10 @@
           "degreeType": "Master of Science",
           "faculty": "University of Utah",
           "department": "University of Utah",
-          "parseStatus": "incomplete",
-          "deadlineHash": "76c6726d6efb7f6766c2edc6e7bf771b0c6948aa48d6c43bd51a9407a78a1dc9",
-          "windowCount": 2,
-          "latestClosesAt": "2027-04-01"
+          "parseStatus": "needs-review",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "utah-dance-and-choreography-mfa-master-of-fine-arts": {
           "name": "Dance and Choreography MFA",
@@ -626,10 +626,10 @@
           "degreeType": "Master of Science",
           "faculty": "University of Utah",
           "department": "University of Utah",
-          "parseStatus": "incomplete",
-          "deadlineHash": "b4fc8f1e005588024759ddde870bfe2b1ac7105c1d0efc62f36da9f4953f3133",
-          "windowCount": 2,
-          "latestClosesAt": "2027-04-01"
+          "parseStatus": "needs-review",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "utah-fine-arts-mat-master-of-arts-in-teaching": {
           "name": "Fine Arts MAT",
@@ -776,10 +776,10 @@
           "degreeType": "Master of Science",
           "faculty": "University of Utah",
           "department": "University of Utah",
-          "parseStatus": "incomplete",
-          "deadlineHash": "897457824661074215e0a875e66353f3a6bc84fea1fc881f09f5f364fe1f649b",
-          "windowCount": 2,
-          "latestClosesAt": "2027-04-01"
+          "parseStatus": "needs-review",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "utah-international-affairs-and-global-enterprise-ms-master-of-science": {
           "name": "International Affairs and Global Enterprise MS",
@@ -1303,22 +1303,6 @@
         }
       },
       "windows": {
-        "utah-business-analytics-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-business-analytics-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-business-analytics-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-business-analytics-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
-          "opensAtBasis": "missing"
-        },
         "utah-computer-science-ms-master-of-science::Fall 2027::Fall admissions deadline::all": {
           "programmeId": "utah-computer-science-ms-master-of-science",
           "intake": "Fall 2027",
@@ -1349,54 +1333,6 @@
           "opensAt": null,
           "closesAt": "2027-12-15",
           "sourceUrl": "https://www.cs.utah.edu/graduate/prospective-students/admissions/graduate-deadline-details/",
-          "opensAtBasis": "missing"
-        },
-        "utah-cybersecurity-management-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-cybersecurity-management-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-cybersecurity-management-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-cybersecurity-management-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-finance-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-finance-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-finance-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-finance-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-information-systems-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-information-systems-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-information-systems-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-information-systems-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
           "opensAtBasis": "missing"
         },
         "utah-social-work-msw-master-of-social-work::Fall 2027 (August)::2-Year Full-Time MSW::all": {
@@ -1465,22 +1401,6 @@
         }
       },
       "windowBaseline": {
-        "utah-business-analytics-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-business-analytics-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-business-analytics-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-business-analytics-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
-          "opensAtBasis": "missing"
-        },
         "utah-computer-science-ms-master-of-science::Fall 2027::Fall admissions deadline::all": {
           "programmeId": "utah-computer-science-ms-master-of-science",
           "intake": "Fall 2027",
@@ -1511,54 +1431,6 @@
           "opensAt": null,
           "closesAt": "2027-12-15",
           "sourceUrl": "https://www.cs.utah.edu/graduate/prospective-students/admissions/graduate-deadline-details/",
-          "opensAtBasis": "missing"
-        },
-        "utah-cybersecurity-management-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-cybersecurity-management-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-cybersecurity-management-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-cybersecurity-management-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-finance-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-finance-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-finance-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-finance-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-information-systems-ms-master-of-science::Fall 2027::International Deadline::international-students": {
-          "programmeId": "utah-information-systems-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
-          "opensAtBasis": "missing"
-        },
-        "utah-information-systems-ms-master-of-science::Fall 2027::Priority Deadline::all": {
-          "programmeId": "utah-information-systems-ms-master-of-science",
-          "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-01",
-          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
           "opensAtBasis": "missing"
         },
         "utah-social-work-msw-master-of-social-work::Fall 2027 (August)::2-Year Full-Time MSW::all": {
@@ -1624,21 +1496,114 @@
           "closesAt": "2026-09-01",
           "sourceUrl": "https://www.socwk.utah.edu/msw/program-deadlines.php",
           "opensAtBasis": "official"
+        },
+        "utah-business-analytics-ms-master-of-science::Fall 2027::International Deadline::international-students": {
+          "programmeId": "utah-business-analytics-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-business-analytics-ms-master-of-science::Fall 2027::Priority Deadline::all": {
+          "programmeId": "utah-business-analytics-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-cybersecurity-management-ms-master-of-science::Fall 2027::International Deadline::international-students": {
+          "programmeId": "utah-cybersecurity-management-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-cybersecurity-management-ms-master-of-science::Fall 2027::Priority Deadline::all": {
+          "programmeId": "utah-cybersecurity-management-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-finance-ms-master-of-science::Fall 2027::International Deadline::international-students": {
+          "programmeId": "utah-finance-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-finance-ms-master-of-science::Fall 2027::Priority Deadline::all": {
+          "programmeId": "utah-finance-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-information-systems-ms-master-of-science::Fall 2027::International Deadline::international-students": {
+          "programmeId": "utah-information-systems-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
+          "opensAtBasis": "missing"
+        },
+        "utah-information-systems-ms-master-of-science::Fall 2027::Priority Deadline::all": {
+          "programmeId": "utah-information-systems-ms-master-of-science",
+          "intake": "Fall 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
+          "opensAtBasis": "missing"
         }
       },
-      "adapterWarnings": [],
+      "adapterWarnings": [
+        {
+          "reason": "DEPARTMENT_DEADLINE_UNAVAILABLE",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-business-analytics/admissions/",
+          "message": "Unexpected Utah business programme"
+        },
+        {
+          "reason": "DEPARTMENT_DEADLINE_UNAVAILABLE",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-cybersecurity-management/admissions/",
+          "message": "Unexpected Utah business programme"
+        },
+        {
+          "reason": "DEPARTMENT_DEADLINE_UNAVAILABLE",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-finance/admissions/",
+          "message": "Unexpected Utah business programme"
+        },
+        {
+          "reason": "DEPARTMENT_DEADLINE_UNAVAILABLE",
+          "sourceUrl": "https://eccles.utah.edu/programs/master-of-science-in-information-systems/admissions/",
+          "message": "HTTP 403"
+        }
+      ],
       "adapterDiagnostics": {
+        "detailFailedProgrammeIds": [
+          "utah-business-analytics-ms-master-of-science",
+          "utah-cybersecurity-management-ms-master-of-science",
+          "utah-finance-ms-master-of-science",
+          "utah-information-systems-ms-master-of-science"
+        ],
         "transport": {
           "requests": 8,
-          "directSuccesses": 8,
-          "directFailures": 0,
+          "directSuccesses": 4,
+          "directFailures": 4,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 0,
-          "fallbackSuccesses": 0,
+          "fallbackAttempts": 3,
+          "fallbackSuccesses": 3,
           "fallbackFailures": 0,
-          "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "fallbackBudgetExhausted": 1,
+          "failureKinds": {
+            "blocked": 4
+          }
         }
       }
     }

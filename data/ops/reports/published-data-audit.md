@@ -2,12 +2,12 @@
 
 Generated for 2026-12-24.
 
-- Active issues: 511
-- Universities needing review: 9
-- Records quarantined from SEO aggregates: 496
+- Active issues: 508
+- Universities needing review: 10
+- Records quarantined from SEO aggregates: 493
 - Suspicious intake/deadline mappings: 219
-- Published records missing from a healthy current snapshot: 62
-- Published records changed from a healthy current snapshot: 224
+- Published records missing from a healthy current snapshot: 63
+- Published records changed from a healthy current snapshot: 220
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
@@ -85,10 +85,6 @@ Generated for 2026-12-24.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-03-10) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `kth-computer-science-autumn-2027` — **published-record-missing-from-snapshot** (kth-royal-institute-of-technology, Autumn 2027, closes 2027-01-15) — retire-or-correct-review
-- `mcgill-classics-ma-2027-fall-domestic-deadline-domestic-students` — **published-record-changed-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-08) — correct-published-record-review
-- `mcgill-classics-ma-2027-fall-international-deadline-international-students` — **published-record-changed-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-08) — correct-published-record-review
-- `mcgill-history-ma-2027-fall-domestic-deadline-domestic-students` — **published-record-changed-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-08) — correct-published-record-review
-- `mcgill-history-ma-2027-fall-international-deadline-international-students` — **published-record-changed-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-08) — correct-published-record-review
 - `mcgill-otolaryngology-msc-2027-fall-domestic-deadline-domestic-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-06-21) — retire-or-correct-review
 - `mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-15) — retire-or-correct-review
 - `cuhk-accountancy-master-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — correct-intake-or-document-flexible-entry
@@ -502,6 +498,7 @@ Generated for 2026-12-24.
 - `polyu-urban-informatics-and-smart-cities-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-domestic-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
 - `polyu-vision-science-and-innovation-msc-2027-main-round-international-students` — **published-record-changed-from-snapshot** (the-hong-kong-polytechnic-university, September 2027, closes 2027-02-25) — correct-published-record-review
+- `berkeley-20400-information-management-and-systems-mims-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-california-berkeley-ucb, Fall 2027, closes 2027-01-06) — retire-or-correct-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry

@@ -2,10 +2,10 @@
   "universities": {
     "university-of-oxford": {
       "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
-      "checkedAt": "2026-12-24T08:50:46.141335+00:00",
+      "checkedAt": "2026-12-24T13:00:15.528081+00:00",
       "itemCount": 3,
       "applicationOpensAt": null,
-      "catalogHash": "8660dbefc622f46e320bf5c6f7dc9dcf572c635283622677cc48e541f8a24f61",
+      "catalogHash": "9137c0e33a8d922fc171ea316e76ab5cbeb4467b136367fbe85c82d6b1fcaa68",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "needs-opening-date",
@@ -26,26 +26,16 @@
       "programmesWithoutDeadlines": 2,
       "programmesNeedingReview": 3,
       "limitationReason": "1 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-24T08:50:46.141335+00:00",
-      "windowFingerprint": "2898df6613ebe4163ae80e6185a430b99fd1272d08b24959d3d72986d7446689",
+      "lastSuccessfulAt": "2026-12-24T13:00:15.528081+00:00",
+      "windowFingerprint": "7d9bb13f12242bf84daf6d4d2bc283dc2596e0ed21998096331ac742a3b82c57",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
-        "oxford-mathematical-and-theoretical-physics": {
-          "name": "Mathematical and Theoretical Physics",
-          "degreeType": "MSc",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "incomplete",
-          "deadlineHash": "049ca128299ca7da5ba38d4d9e57113d4c37cc660b923a12cf971fa147927395",
-          "windowCount": 1,
-          "latestClosesAt": "2027-01-27"
-        },
         "oxford-msc-in-law-governance-and-ai": {
           "name": "MSc in Law, Governance and AI",
           "degreeType": "MSc",
           "faculty": "",
-          "department": "Department of Politics and International Relations",
+          "department": "Department of Politics and International Relations (DPIR), developed with Oxford's Faculty of Law",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -55,16 +45,26 @@
           "name": "MSc in Politics of Global Challenges",
           "degreeType": "MSc",
           "faculty": "",
-          "department": "Department of Politics and International Relations",
+          "department": "Department of Politics and International Relations (DPIR)",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
+        },
+        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics": {
+          "name": "Oxford Master Course in Mathematical and Theoretical Physics",
+          "degreeType": "MMathPhys (MSc)",
+          "faculty": "",
+          "department": "",
+          "parseStatus": "incomplete",
+          "deadlineHash": "b1519e46b0c5b8ecee5385d7c8e0cb5e558a395c298ce8b3d40e66f0e9002188",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-27"
         }
       },
       "windows": {
-        "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all": {
-          "programmeId": "oxford-mathematical-and-theoretical-physics",
+        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all": {
+          "programmeId": "oxford-oxford-master-course-in-mathematical-and-theoretical-physics",
           "intake": "2027-28",
           "opensAt": null,
           "closesAt": "2027-01-27",
@@ -73,8 +73,8 @@
         }
       },
       "windowBaseline": {
-        "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all": {
-          "programmeId": "oxford-mathematical-and-theoretical-physics",
+        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all": {
+          "programmeId": "oxford-oxford-master-course-in-mathematical-and-theoretical-physics",
           "intake": "2027-28",
           "opensAt": null,
           "closesAt": "2027-01-27",
