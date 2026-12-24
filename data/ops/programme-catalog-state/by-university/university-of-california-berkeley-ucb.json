@@ -2,22 +2,30 @@
   "universities": {
     "university-of-california-berkeley-ucb": {
       "sourceUrl": "https://grad.berkeley.edu/admissions/our-programs/",
-      "checkedAt": "2026-12-13T19:15:38.707483+00:00",
+      "checkedAt": "2026-12-24T06:47:15.868561+00:00",
       "itemCount": 137,
       "applicationOpensAt": null,
-      "catalogHash": "abe8a6b6152573c432c9de403c4072359ef0336de41893ea21fc42f53550d189",
+      "catalogHash": "e28853d4a7356bbe55fad7fd0861a707adb2fa3abe9000e7142280f810e8b666",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "needs-opening-date",
+      "windowStatus": "partial",
       "observedWindowCount": 119,
-      "exactWindowCount": 0,
+      "exactWindowCount": 1,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "Fall 2027"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 1,
+          "recurringPolicyWindowCount": 0
+        },
         "label:fall-admission": {
           "intakes": [
             "Fall admission"
           ],
-          "observedWindowCount": 106,
+          "observedWindowCount": 105,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
         },
@@ -38,14 +46,14 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 119,
+      "missingOpeningDateCount": 118,
       "programmesWithoutDeadlines": 18,
-      "programmesNeedingReview": 137,
-      "limitationReason": "119 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-13T19:15:38.707483+00:00",
-      "windowFingerprint": "264b23b027e17757fdee42a1832f75a8119f2925e8947f378f294afa9a6044a8",
-      "watchedWindowSourceHash": null,
-      "watchedWindowSourceFingerprintVersion": null,
+      "programmesNeedingReview": 136,
+      "limitationReason": "118 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-24T06:47:15.868561+00:00",
+      "windowFingerprint": "4b74b2f9b80ff3af08ad79b0bd803ce8e6a2fb0bfc0befdfe67f3d20309f09e5",
+      "watchedWindowSourceHash": "4e9c4c5836c4e6741b7597ff3cfe5abb159cb6f3c83d7634f4f5a8ce92e56051",
+      "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "berkeley-40579-anthropology-5th-year-ma-for-ucb-students-only": {
           "name": "Anthropology 5th-Year MA (For UCB students only)",
@@ -322,8 +330,8 @@
           "degreeType": "MDes",
           "faculty": "Design Innovation",
           "department": "Design Innovation",
-          "parseStatus": "incomplete",
-          "deadlineHash": "8fba9784a7240eb9d774ebe10b2ec6670e08c84cb3a68f9b0dce2104abdc96b9",
+          "parseStatus": "parsed",
+          "deadlineHash": "1c5b9a4b7fd7891b0f87905949e13fc1802c9a14dbf805b8b711335b854c2e49",
           "windowCount": 1,
           "latestClosesAt": "2027-01-06"
         },
@@ -1619,13 +1627,13 @@
           "sourceUrl": "https://grad.berkeley.edu/program/demography-ma/",
           "opensAtBasis": null
         },
-        "berkeley-29143-design-mdes::Fall admission::Application deadline::all": {
+        "berkeley-29143-design-mdes::Fall 2027::Application deadline::all": {
           "programmeId": "berkeley-29143-design-mdes",
-          "intake": "Fall admission",
-          "opensAt": null,
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-24",
           "closesAt": "2027-01-06",
-          "sourceUrl": "https://grad.berkeley.edu/program/design-mdes/",
-          "opensAtBasis": null
+          "sourceUrl": "https://design.berkeley.edu/admissions/apply",
+          "opensAtBasis": "official"
         },
         "berkeley-31618-development-engineering-mdeveng::Fall admission::Application deadline::all": {
           "programmeId": "berkeley-31618-development-engineering-mdeveng",
@@ -2573,13 +2581,13 @@
           "sourceUrl": "https://grad.berkeley.edu/program/demography-ma/",
           "opensAtBasis": null
         },
-        "berkeley-29143-design-mdes::Fall admission::Application deadline::all": {
+        "berkeley-29143-design-mdes::Fall 2027::Application deadline::all": {
           "programmeId": "berkeley-29143-design-mdes",
-          "intake": "Fall admission",
-          "opensAt": null,
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-24",
           "closesAt": "2027-01-06",
-          "sourceUrl": "https://grad.berkeley.edu/program/design-mdes/",
-          "opensAtBasis": null
+          "sourceUrl": "https://design.berkeley.edu/admissions/apply",
+          "opensAtBasis": "official"
         },
         "berkeley-31618-development-engineering-mdeveng::Fall admission::Application deadline::all": {
           "programmeId": "berkeley-31618-development-engineering-mdeveng",
@@ -3329,8 +3337,8 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 1,
-          "directSuccesses": 1,
+          "requests": 2,
+          "directSuccesses": 2,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

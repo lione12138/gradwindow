@@ -2,10 +2,10 @@
   "universities": {
     "university-of-zurich-uzh": {
       "sourceUrl": "https://www.uzh.ch/de/studies/programs/master.html",
-      "checkedAt": "2026-12-13T20:24:26.338323+00:00",
-      "itemCount": 141,
+      "checkedAt": "2026-12-24T08:33:42.379396+00:00",
+      "itemCount": 140,
       "applicationOpensAt": null,
-      "catalogHash": "648597010d9f33755891f0fb7f5477b41ac52c22d2729e5e4215443f2e56b5cf",
+      "catalogHash": "b4584bd8670e186320946f37e3fc53625ee45607d765ed6d00011c8636a6a56c",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,11 +14,11 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 141,
-      "programmesNeedingReview": 141,
+      "programmesWithoutDeadlines": 140,
+      "programmesNeedingReview": 140,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-13T20:24:26.338323+00:00",
-      "windowFingerprint": "a5d833411c5e308a553bc2c337e13340925485c1cb2319ae41c94eaff9f33130",
+      "lastSuccessfulAt": "2026-12-24T08:33:42.379396+00:00",
+      "windowFingerprint": "87be516f896327b64d1b198552fec30b08385476675e11e2626946cc52f1298e",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -1222,16 +1222,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "uzh-school-for-transdisciplinary-studies-master": {
-          "name": "School for Transdisciplinary Studies",
-          "degreeType": "Master",
-          "faculty": "University of Zurich",
-          "department": "University of Zurich",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "uzh-sinologie-master": {
           "name": "Sinologie",
           "degreeType": "Master",
@@ -1439,15 +1429,17 @@
       "adapterDiagnostics": {
         "transport": {
           "requests": 1,
-          "directSuccesses": 1,
-          "directFailures": 0,
+          "directSuccesses": 0,
+          "directFailures": 1,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 0,
-          "fallbackSuccesses": 0,
+          "fallbackAttempts": 1,
+          "fallbackSuccesses": 1,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "failureKinds": {
+            "network": 1
+          }
         }
       }
     }

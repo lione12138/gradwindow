@@ -2,10 +2,10 @@
   "universities": {
     "australian-national-university": {
       "sourceUrl": "https://programsandcourses.anu.edu.au/search",
-      "checkedAt": "2026-11-01T11:28:42.672389+00:00",
-      "itemCount": 137,
+      "checkedAt": "2026-12-24T06:46:22.361078+00:00",
+      "itemCount": 140,
       "applicationOpensAt": null,
-      "catalogHash": "a10f4d8f48190c97d2e42b90a5487329b67eb33222f75dfc50da369663612fbf",
+      "catalogHash": "555b545f2877f8d6e0f0ecf15dbd2001aa82953b74ca946a77325b6ddb67f1d8",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,11 +14,11 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 137,
-      "programmesNeedingReview": 137,
+      "programmesWithoutDeadlines": 140,
+      "programmesNeedingReview": 140,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-11-01T11:28:42.672389+00:00",
-      "windowFingerprint": "701f25826133e41abaab1f98da70a0131e8acc487d5f7b220c350a54ae591f48",
+      "lastSuccessfulAt": "2026-12-24T06:46:22.361078+00:00",
+      "windowFingerprint": "485f9191d171ae124407b82ab4f2cf9ba3e2751d10b7b178233fcc9f0c35e1f8",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -277,6 +277,16 @@
           "degreeType": "Master",
           "faculty": "Australian National University",
           "department": "In Person delivery",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "anu-mcham": {
+          "name": "Master of Culture, Health and Medicine",
+          "degreeType": "Master",
+          "faculty": "Australian National University",
+          "department": "Multi-Modal delivery",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -952,6 +962,26 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "anu-nemeng": {
+          "name": "Master of Engineering in Mechatronics",
+          "degreeType": "Master",
+          "faculty": "Australian National University",
+          "department": "In Person delivery",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "anu-nmeng": {
+          "name": "Master of Engineering in Energy",
+          "degreeType": "Master",
+          "faculty": "Australian National University",
+          "department": "In Person delivery",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "anu-nscaa": {
           "name": "Master of Science in Astronomy and Astrophysics",
           "degreeType": "Master",
@@ -1394,6 +1424,7 @@
         }
       },
       "windows": {},
+      "windowBaseline": {},
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {

@@ -2,10 +2,10 @@
   "universities": {
     "purdue-university": {
       "sourceUrl": "https://www.purdue.edu/academics/ogsps/program-search/",
-      "checkedAt": "2026-11-22T13:17:17.562333+00:00",
-      "itemCount": 118,
+      "checkedAt": "2026-12-24T07:33:42.777173+00:00",
+      "itemCount": 119,
       "applicationOpensAt": null,
-      "catalogHash": "cb57fdc764bc76cba3435eda7c9eef4f15da427661c99042d52c38df71c983e1",
+      "catalogHash": "7c647abe811c290713f29b1b10ce6743d051a8e561e8637d3cfffeb6a5d0054c",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,12 +14,12 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 118,
-      "programmesNeedingReview": 118,
+      "programmesWithoutDeadlines": 119,
+      "programmesNeedingReview": 119,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-11-22T13:17:17.562333+00:00",
-      "windowFingerprint": "15a41bf9798baba9004ee18d8a6d85ced34d6a37a266d76efd8a17d56394f22c",
-      "watchedWindowSourceHash": "9b15e4a3a651ce47360c293ced183c6630d2fef132ceade34edb9f0de2aa97a9",
+      "lastSuccessfulAt": "2026-12-24T07:33:42.777173+00:00",
+      "windowFingerprint": "168e5f5761810a1b67d77b2a3b93097375e81b8d51a2e0df057e7cff65bad562",
+      "watchedWindowSourceHash": "581d1610a49d757e7baeac2311579108691d49317bc1c27ecb223e81c4f2b5ca",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "purdue-aeronautics-and-astronautics-master": {
@@ -492,6 +492,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "purdue-design-manufacturing-supply-chain-engineering-master": {
+          "name": "Design, Manufacturing, Supply Chain Engineering",
+          "degreeType": "Master",
+          "faculty": "Purdue University",
+          "department": "Purdue University",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "purdue-developmental-testing-and-innovation-master": {
           "name": "Developmental Testing and Innovation",
           "degreeType": "Master",
@@ -690,7 +700,8 @@
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
-          "latestClosesAt": null
+          "latestClosesAt": null,
+          "admissionRoute": "restricted-master"
         },
         "purdue-history-master": {
           "name": "History",
@@ -1208,8 +1219,8 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 2,
-          "directSuccesses": 2,
+          "requests": 4,
+          "directSuccesses": 4,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

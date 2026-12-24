@@ -1,26 +1,35 @@
 {
   "universities": {
     "shanghai-jiao-tong-university": {
-      "sourceUrl": "https://isc.sjtu.edu.cn/cn/content.aspx?flag=64&info_lb=101",
-      "checkedAt": "2026-10-05T12:23:40.714755+00:00",
-      "itemCount": 112,
+      "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+      "checkedAt": "2026-12-24T07:36:17.732273+00:00",
+      "itemCount": 117,
       "applicationOpensAt": null,
-      "catalogHash": "81f88f7cc73a5f68254475a7cc9dd13cbe5f8829ca9844422a42a446abf369da",
+      "catalogHash": "6ad488fe951fc871c56c8c2d2e2abe3da6a61792d822960ff6cba04ba8d05baa",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
-      "exactWindowCount": 0,
+      "windowStatus": "partial",
+      "observedWindowCount": 4,
+      "exactWindowCount": 4,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
+      "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "Fall 2027"
+          ],
+          "observedWindowCount": 4,
+          "exactWindowCount": 4,
+          "recurringPolicyWindowCount": 0
+        }
+      },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 112,
-      "programmesNeedingReview": 112,
-      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-10-05T12:23:40.714755+00:00",
-      "windowFingerprint": "366c15aaf17973c948bd010062dc3f34d623a6bceec575b321f8c69a4dad9099",
-      "watchedWindowSourceHash": null,
-      "watchedWindowSourceFingerprintVersion": null,
+      "programmesWithoutDeadlines": 116,
+      "programmesNeedingReview": 116,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 116 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-24T07:36:17.732273+00:00",
+      "windowFingerprint": "bba53f8fa4fccdc36fd71fb1c7b808d28297890691868f1b325c3e85a5bed8a6",
+      "watchedWindowSourceHash": "9fffe75071205400936a60b34f3919a7862de6e3139b332e29559b1ce8d4e55a",
+      "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "sjtu-applied-economics-120-020200-chinese-master": {
           "name": "Master in Applied Economics (Chinese-taught)",
@@ -57,6 +66,26 @@
           "degreeType": "Master",
           "faculty": "School of Design",
           "department": "Architecture",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-astronomy-072-070400-chinese-master": {
+          "name": "Master in Astronomy (Chinese-taught)",
+          "degreeType": "Master",
+          "faculty": "School of Physics and Astronomy",
+          "department": "Astronomy",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-astronomy-072-070400-english-master": {
+          "name": "Master in Astronomy (English-taught)",
+          "degreeType": "Master",
+          "faculty": "School of Physics and Astronomy",
+          "department": "Astronomy",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -212,16 +241,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "sjtu-chinese-philosophy-090-010100-english-master": {
-          "name": "Master in Chinese Philosophy (English-taught)",
-          "degreeType": "Master",
-          "faculty": "School of Humanities",
-          "department": "Chinese Philosophy",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "sjtu-civil-engineering-010-081400-chinese-master": {
           "name": "Master in Civil Engineering (Chinese-taught)",
           "degreeType": "Master",
@@ -267,10 +286,10 @@
           "degreeType": "Master",
           "faculty": "School of Computer Science",
           "department": "Computer Science and Technology",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "33ef66c4074195893849e7e5b7491b7f2c7e68aadab6ab65207de4ed05683bbf",
+          "windowCount": 4,
+          "latestClosesAt": "2027-05-31"
         },
         "sjtu-control-science-and-engineering-032-081100-chinese-master": {
           "name": "Master in Control Science and Engineering (Chinese-taught)",
@@ -315,7 +334,7 @@
         "sjtu-design-270-135700-english-master": {
           "name": "Master in Design (English-taught)",
           "degreeType": "Master",
-          "faculty": "USC-SJTU Institute of Cultural and Creative Industry",
+          "faculty": "Institute of Cultural and Creative Industry",
           "department": "Design",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -345,7 +364,7 @@
         "sjtu-digital-cultural-creation-and-management-270-1358s1-english-master": {
           "name": "Master in Digital Cultural Creation and Management (English-taught)",
           "degreeType": "Master",
-          "faculty": "USC-SJTU Institute of Cultural and Creative Industry",
+          "faculty": "Institute of Cultural and Creative Industry",
           "department": "Digital Cultural Creation and Management",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -392,10 +411,40 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "sjtu-electronic-information-260-085400-english-master": {
+        "sjtu-electronic-information-034-085400-chinese-master": {
+          "name": "Master in Electronic Information (Chinese-taught)",
+          "degreeType": "Master",
+          "faculty": "School of Integrated Circuits (School of Information and Electronic Engineering)",
+          "department": "Electronic Information",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-electronic-information-034-085400-english-master": {
           "name": "Master in Electronic Information (English-taught)",
           "degreeType": "Master",
+          "faculty": "School of Integrated Circuits (School of Information and Electronic Engineering)",
+          "department": "Electronic Information",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-electronic-information-260-085400-english-master": {
+          "name": "Master in Electronic Information (French-taught)",
+          "degreeType": "Master",
           "faculty": "SJTU Paris Elite Institute of Technology (Programs in French)",
+          "department": "Electronic Information",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-electronic-information-370-085400-english-master": {
+          "name": "Master in Electronic Information (English-taught)",
+          "degreeType": "Master",
+          "faculty": "Global College",
           "department": "Electronic Information",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -415,7 +464,7 @@
         "sjtu-electronic-science-and-technology-034-080900-chinese-master": {
           "name": "Master in Electronic Science and Technology (Chinese-taught)",
           "degreeType": "Master",
-          "faculty": "School of Information Science and Electronic Engineering | School of Integrated Circuits",
+          "faculty": "School of Integrated Circuits (School of Information and Electronic Engineering)",
           "department": "Electronic Science and Technology",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -425,7 +474,7 @@
         "sjtu-electronic-science-and-technology-034-080900-english-master": {
           "name": "Master in Electronic Science and Technology (English-taught)",
           "degreeType": "Master",
-          "faculty": "School of Integrated Circuits (School of Information Science and Electronic Engineering)",
+          "faculty": "School of Integrated Circuits (School of Information and Electronic Engineering)",
           "department": "Electronic Science and Technology",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -443,19 +492,9 @@
           "latestClosesAt": null
         },
         "sjtu-energy-and-power-engineering-260-085800-english-master": {
-          "name": "Master in Energy and Power Engineering (English-taught)",
+          "name": "Master in Energy and Power Engineering (French-taught)",
           "degreeType": "Master",
           "faculty": "SJTU Paris Elite Institute of Technology (Programs in French)",
-          "department": "Energy and Power Engineering",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "sjtu-energy-and-power-engineering-280-085800-english-master": {
-          "name": "Master in Energy and Power Engineering (English-taught)",
-          "degreeType": "Master",
-          "faculty": "China-UK Low Carbon College",
           "department": "Energy and Power Engineering",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -477,16 +516,6 @@
           "degreeType": "Master",
           "faculty": "Global Institute of Future Technology",
           "department": "Energy and Power Engineering",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "sjtu-environmental-science-and-engineering-160-083000-chinese-master": {
-          "name": "Master in Environmental Science and Engineering (Chinese-taught)",
-          "degreeType": "Master",
-          "faculty": "School of Environmental Science and Engineering",
-          "department": "Environmental Science and Engineering",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -525,7 +554,7 @@
         "sjtu-information-and-communication-engineering-034-081000-chinese-master": {
           "name": "Master in Information and Communication Engineering (Chinese-taught)",
           "degreeType": "Master",
-          "faculty": "School of Information Science and Electronic Engineering | School of Integrated Circuits",
+          "faculty": "School of Integrated Circuits (School of Information and Electronic Engineering)",
           "department": "Information and Communication Engineering",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -535,7 +564,7 @@
         "sjtu-information-and-communication-engineering-034-081000-english-master": {
           "name": "Master in Information and Communication Engineering (English-taught)",
           "degreeType": "Master",
-          "faculty": "School of Integrated Circuits (School of Information Science and Electronic Engineering)",
+          "faculty": "School of Integrated Circuits (School of Information and Electronic Engineering)",
           "department": "Information and Communication Engineering",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -653,7 +682,7 @@
           "latestClosesAt": null
         },
         "sjtu-master-of-business-administration-120-125100-chinese-clgo-full-time-master": {
-          "name": "Master of Business Administration (Chinese-taught, CLGO Full-time)",
+          "name": "Master of Business Administration (Chinese and English, CLGO Full-time)",
           "degreeType": "Master",
           "faculty": "Antai College of Economics and Management",
           "department": "Master of Business Administration",
@@ -687,6 +716,16 @@
           "degreeType": "Master",
           "faculty": "Shanghai Advanced Institute of Finance",
           "department": "Master of Business Administration",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-master-of-business-administration-emba-380-125100-chinese-part-time-master": {
+          "name": "Master of Business Administration (EMBA) (Chinese-taught, Part-time)",
+          "degreeType": "Master",
+          "faculty": "Shanghai Advanced Institute of Finance",
+          "department": "Master of Business Administration (EMBA)",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -727,6 +766,16 @@
           "degreeType": "Master",
           "faculty": "Antai College of Economics and Management",
           "department": "Master of Professional Accounting",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-master-of-technology-transfer-120-1258s1-chinese-full-time-master": {
+          "name": "Master of Technology Transfer (Chinese-taught, Full-time)",
+          "degreeType": "Master",
+          "faculty": "Antai College of Economics and Management",
+          "department": "Master of Technology Transfer",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -782,16 +831,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "sjtu-mathematics-071-070100-chinese-master": {
-          "name": "Master in Mathematics (Chinese-taught)",
-          "degreeType": "Master",
-          "faculty": "School of Mathematical Sciences",
-          "department": "Mathematics",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "sjtu-mechanical-engineering-020-080200-chinese-master": {
           "name": "Master in Mechanical Engineering (Chinese-taught)",
           "degreeType": "Master",
@@ -813,7 +852,7 @@
           "latestClosesAt": null
         },
         "sjtu-mechanical-engineering-260-085500-english-master": {
-          "name": "Master in Mechanical Engineering (English-taught)",
+          "name": "Master in Mechanical Engineering (French-taught)",
           "degreeType": "Master",
           "faculty": "SJTU Paris Elite Institute of Technology (Programs in French)",
           "department": "Mechanical Engineering",
@@ -942,21 +981,21 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "sjtu-philosophy-of-science-and-technology-230-010108-chinese-master": {
-          "name": "Master in Philosophy of Science and Technology (Chinese-taught)",
+        "sjtu-philosophy-090-010100-english-master": {
+          "name": "Master in Philosophy (English-taught)",
           "degreeType": "Master",
-          "faculty": "School of Marxism",
-          "department": "Philosophy of Science and Technology",
+          "faculty": "School of Humanities",
+          "department": "Philosophy",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "sjtu-physical-education-251-040300-chinese-master": {
-          "name": "Master in Physical Education (Chinese-taught)",
+        "sjtu-philosophy-of-science-and-technology-230-010108-chinese-master": {
+          "name": "Master in Philosophy of Science and Technology (Chinese-taught)",
           "degreeType": "Master",
-          "faculty": "Department of Physical Education",
-          "department": "Physical Education",
+          "faculty": "School of Marxism",
+          "department": "Philosophy of Science and Technology",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1052,6 +1091,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "sjtu-psychology-541-040200-chinese-master": {
+          "name": "Master in Psychology (Chinese-taught)",
+          "degreeType": "Master",
+          "faculty": "School of Psychology",
+          "department": "Psychology",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "sjtu-public-administration-130-120400-chinese-master": {
           "name": "Master in Public Administration (Chinese-taught)",
           "degreeType": "Master",
@@ -1072,30 +1121,10 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "sjtu-resources-and-environment-160-085700-chinese-master": {
-          "name": "Master in Resources and Environment (Chinese-taught)",
-          "degreeType": "Master",
-          "faculty": "School of Environmental Science and Engineering",
-          "department": "Resources and Environment",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "sjtu-resources-and-environment-160-085700-english-master": {
           "name": "Master in Resources and Environment (English-taught)",
           "degreeType": "Master",
           "faculty": "School of Environmental Science and Engineering",
-          "department": "Resources and Environment",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "sjtu-resources-and-environment-280-085700-english-master": {
-          "name": "Master in Resources and Environment (English-taught)",
-          "degreeType": "Master",
-          "faculty": "China-UK Low Carbon College",
           "department": "Resources and Environment",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -1122,6 +1151,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "sjtu-sport-and-exercise-science-251-049901-chinese-master": {
+          "name": "Master in Sport and Exercise Science (Chinese-taught)",
+          "degreeType": "Master",
+          "faculty": "Department of Physical Education",
+          "department": "Sport and Exercise Science",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "sjtu-transportation-engineering-010-082300-chinese-master": {
           "name": "Master in Transportation Engineering (Chinese-taught)",
           "degreeType": "Master",
@@ -1141,14 +1180,101 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
+        },
+        "sjtu-transportation-engineering-010-086100-chinese-master": {
+          "name": "Master in Transportation Engineering (Chinese-taught)",
+          "degreeType": "Master",
+          "faculty": "School of Ocean and Civil Engineering",
+          "department": "Transportation Engineering",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "sjtu-transportation-engineering-010-086100-english-master": {
+          "name": "Master in Transportation Engineering (English-taught)",
+          "degreeType": "Master",
+          "faculty": "School of Ocean and Civil Engineering",
+          "department": "Transportation Engineering",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         }
       },
-      "windows": {},
+      "windows": {
+        "sjtu-computer-science-technology-master::Fall 2027::Chinese Government Scholarship (Type B) final round::chinese-government-scholarship": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2027-02-15",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        },
+        "sjtu-computer-science-technology-master::Fall 2027::Chinese Government Scholarship (Type B) first round::chinese-government-scholarship": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2026-12-15",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        },
+        "sjtu-computer-science-technology-master::Fall 2027::Self-funded::international-students": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        },
+        "sjtu-computer-science-technology-master::Fall 2027::Shanghai Government/SJTU Scholarship::international-students": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2027-03-31",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        }
+      },
+      "windowBaseline": {
+        "sjtu-computer-science-technology-master::Fall 2027::Chinese Government Scholarship (Type B) final round::chinese-government-scholarship": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2027-02-15",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        },
+        "sjtu-computer-science-technology-master::Fall 2027::Chinese Government Scholarship (Type B) first round::chinese-government-scholarship": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2026-12-15",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        },
+        "sjtu-computer-science-technology-master::Fall 2027::Self-funded::international-students": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        },
+        "sjtu-computer-science-technology-master::Fall 2027::Shanghai Government/SJTU Scholarship::international-students": {
+          "programmeId": "sjtu-computer-science-technology-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-05",
+          "closesAt": "2027-03-31",
+          "sourceUrl": "https://global.sjtu.edu.cn/en/study-sjtu/prospective/degree-programs/267",
+          "opensAtBasis": "official"
+        }
+      },
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 3,
-          "directSuccesses": 3,
+          "requests": 1,
+          "directSuccesses": 1,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

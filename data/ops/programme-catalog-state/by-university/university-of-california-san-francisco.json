@@ -1,86 +1,101 @@
 {
   "universities": {
     "university-of-california-san-francisco": {
-      "sourceUrl": "https://gradapp.ucsf.edu/portal/app-selection-portal?tab=masters",
-      "checkedAt": "2026-08-25T05:59:19.009415+00:00",
+      "sourceUrl": "https://catalog.ucsf.edu/programs/",
+      "checkedAt": "2026-12-24T08:11:41.731351+00:00",
       "itemCount": 13,
       "applicationOpensAt": null,
-      "catalogHash": "7826210d9313553b500a5d9a18491ca9895ed6b2fcd9f7564c43607378cd05f9",
+      "catalogHash": "b1da115b52ce8127b192be6779ca67655e590cffd73f53357befdd5135eb3e6f",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
-      "exactWindowCount": 0,
+      "windowStatus": "partial",
+      "observedWindowCount": 9,
+      "exactWindowCount": 9,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
-      "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 13,
-      "programmesNeedingReview": 13,
-      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-08-25T05:59:19.009415+00:00",
-      "windowFingerprint": "690c922baad6a0e29806ec2710d13a6c0782ec67ea9fb40c4cf99481840234f8",
-      "watchedWindowSourceHash": "a59369df94b20398c499d4aed12b6c1129cb66c823451b9c58b95860c1f88a49",
-      "watchedWindowSourceFingerprintVersion": 2,
-      "programmes": {
-        "ucsf-advanced-training-in-clinical-research-mas": {
-          "name": "Advanced Training in Clinical Research, MAS",
-          "degreeType": "MAS",
-          "faculty": "UCSF Graduate Division",
-          "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+      "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "Fall 2027"
+          ],
+          "observedWindowCount": 4,
+          "exactWindowCount": 4,
+          "recurringPolicyWindowCount": 0
         },
+        "2027:spring:01": {
+          "intakes": [
+            "Spring 2027"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 1,
+          "recurringPolicyWindowCount": 0
+        },
+        "2027:summer:06": {
+          "intakes": [
+            "Summer 2027"
+          ],
+          "observedWindowCount": 4,
+          "exactWindowCount": 4,
+          "recurringPolicyWindowCount": 0
+        }
+      },
+      "missingOpeningDateCount": 0,
+      "programmesWithoutDeadlines": 5,
+      "programmesNeedingReview": 5,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 5 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-24T08:11:41.731351+00:00",
+      "windowFingerprint": "115418ad44f0a2d9480daae0e24e41282c37620970438ecde5ba4a37e0968c08",
+      "watchedWindowSourceHash": "de37b224004d90ad7d502a1c61e274d43ff667b1ac67f13bb6b9f5e855eb8001",
+      "watchedWindowSourceFingerprintVersion": 3,
+      "programmes": {
         "ucsf-ai-and-computational-drug-discovery-and-development-ms": {
           "name": "AI and Computational Drug Discovery and Development, MS",
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "7fd6dc1248dfe40b6d3afac8fe37502bde8ead23d1ed29e758f27e587c03425f",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-01"
         },
         "ucsf-biomedical-imaging-ms": {
           "name": "Biomedical Imaging, MS",
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a6edbcc9630732e45fd53e9b12919850d18a4ad099668b77e4fc1a3fcd0cc1bc",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "ucsf-clinical-and-epidemiological-research-ms": {
           "name": "Clinical and Epidemiological Research, MS",
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "5975cb8d660a7b3b206950226a258f3b7e0f06899043833d34b1551cdf3ab496",
+          "windowCount": 2,
+          "latestClosesAt": "2027-03-30"
         },
         "ucsf-genetic-counseling-ms": {
           "name": "Genetic Counseling, MS",
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "97ce77f008a17e595f4424a454dc2c9caa1739339fbc04a8dae87388b2937920",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-03"
         },
         "ucsf-global-health-sciences-ms": {
           "name": "Global Health Sciences, MS",
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9ba3eb2cd60f8aa0490850819eaf2aca02c8437e9ce99b9896ebc2cebe852b23",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-01"
         },
         "ucsf-global-health-sciences-ms-part-time": {
           "name": "Global Health Sciences, MS (Part-time)",
@@ -97,6 +112,16 @@
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
+          "parseStatus": "parsed",
+          "deadlineHash": "2456d4ad7983307b566905211784c17a66cbca7fb7c933f5ede47f871b714cb4",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-01"
+        },
+        "ucsf-health-policy-and-law-ms": {
+          "name": "Health Policy and Law, MS",
+          "degreeType": "MS",
+          "faculty": "UCSF Graduate Division",
+          "department": "UCSF Graduate Division",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -107,10 +132,10 @@
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "1aaaf6a680752f3f44f2e4e4d309511282723df8d91c5727e635ef6c74ffc091",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-19"
         },
         "ucsf-history-of-health-sciences-ma": {
           "name": "History of Health Sciences, MA",
@@ -122,29 +147,30 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "ucsf-nursing-mepn": {
-          "name": "Nursing, MEPN",
-          "degreeType": "MEPN",
-          "faculty": "UCSF Graduate Division",
-          "department": "UCSF Graduate Division",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "ucsf-nursing-ms": {
-          "name": "Nursing, MS",
+        "ucsf-oral-and-craniofacial-sciences-ms": {
+          "name": "Oral and Craniofacial Sciences, MS",
           "degreeType": "MS",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
-          "latestClosesAt": null
+          "latestClosesAt": null,
+          "admissionRoute": "restricted-master"
         },
         "ucsf-regulatory-science-and-digital-innovation-ms": {
           "name": "Regulatory Science and Digital Innovation, MS",
           "degreeType": "MS",
+          "faculty": "UCSF Graduate Division",
+          "department": "UCSF Graduate Division",
+          "parseStatus": "parsed",
+          "deadlineHash": "e348e63c4fe15cdb7e31bd7fee09ce471e56cb70dd3d5492da3bf5d248584a00",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-31"
+        },
+        "ucsf-translational-medicine-mtm": {
+          "name": "Translational Medicine, MTM",
+          "degreeType": "MTM",
           "faculty": "UCSF Graduate Division",
           "department": "UCSF Graduate Division",
           "parseStatus": "no-deadline",
@@ -153,9 +179,170 @@
           "latestClosesAt": null
         }
       },
-      "windows": {},
+      "windows": {
+        "ucsf-ai-and-computational-drug-discovery-and-development-ms::Summer 2027::Application deadline::all": {
+          "programmeId": "ucsf-ai-and-computational-drug-discovery-and-development-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2026-12-01",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-biomedical-imaging-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-biomedical-imaging-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-clinical-and-epidemiological-research-ms::Summer 2027::Final deadline::all": {
+          "programmeId": "ucsf-clinical-and-epidemiological-research-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-03-30",
+          "sourceUrl": "https://epibiostatlearning.ucsf.edu/clin-epi-application-overview",
+          "opensAtBasis": "official"
+        },
+        "ucsf-clinical-and-epidemiological-research-ms::Summer 2027::Priority deadline::all": {
+          "programmeId": "ucsf-clinical-and-epidemiological-research-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://epibiostatlearning.ucsf.edu/clin-epi-application-overview",
+          "opensAtBasis": "official"
+        },
+        "ucsf-genetic-counseling-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-genetic-counseling-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-03",
+          "closesAt": "2026-12-03",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-global-health-sciences-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-global-health-sciences-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://globalhealthsciences.ucsf.edu/education/masters/admissions/",
+          "opensAtBasis": "official"
+        },
+        "ucsf-health-data-science-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-health-data-science-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-healthcare-administration-and-interprofessional-leadership-ms::Spring 2027::Application deadline::all": {
+          "programmeId": "ucsf-healthcare-administration-and-interprofessional-leadership-ms",
+          "intake": "Spring 2027",
+          "opensAt": "2026-09-15",
+          "closesAt": "2027-01-19",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-regulatory-science-and-digital-innovation-ms::Summer 2027::Application deadline::all": {
+          "programmeId": "ucsf-regulatory-science-and-digital-innovation-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        }
+      },
+      "windowBaseline": {
+        "ucsf-ai-and-computational-drug-discovery-and-development-ms::Summer 2027::Application deadline::all": {
+          "programmeId": "ucsf-ai-and-computational-drug-discovery-and-development-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2026-12-01",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-biomedical-imaging-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-biomedical-imaging-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-11-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-clinical-and-epidemiological-research-ms::Summer 2027::Final deadline::all": {
+          "programmeId": "ucsf-clinical-and-epidemiological-research-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-03-30",
+          "sourceUrl": "https://epibiostatlearning.ucsf.edu/clin-epi-application-overview",
+          "opensAtBasis": "official"
+        },
+        "ucsf-clinical-and-epidemiological-research-ms::Summer 2027::Priority deadline::all": {
+          "programmeId": "ucsf-clinical-and-epidemiological-research-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://epibiostatlearning.ucsf.edu/clin-epi-application-overview",
+          "opensAtBasis": "official"
+        },
+        "ucsf-genetic-counseling-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-genetic-counseling-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-03",
+          "closesAt": "2026-12-03",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-global-health-sciences-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-global-health-sciences-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://globalhealthsciences.ucsf.edu/education/masters/admissions/",
+          "opensAtBasis": "official"
+        },
+        "ucsf-health-data-science-ms::Fall 2027::Application deadline::all": {
+          "programmeId": "ucsf-health-data-science-ms",
+          "intake": "Fall 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2027-04-01",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-healthcare-administration-and-interprofessional-leadership-ms::Spring 2027::Application deadline::all": {
+          "programmeId": "ucsf-healthcare-administration-and-interprofessional-leadership-ms",
+          "intake": "Spring 2027",
+          "opensAt": "2026-09-15",
+          "closesAt": "2027-01-19",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        },
+        "ucsf-regulatory-science-and-digital-innovation-ms::Summer 2027::Application deadline::all": {
+          "programmeId": "ucsf-regulatory-science-and-digital-innovation-ms",
+          "intake": "Summer 2027",
+          "opensAt": "2026-09-01",
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://graduate.ucsf.edu/admission/program-application-timelines",
+          "opensAtBasis": "official"
+        }
+      },
       "adapterWarnings": [],
-      "adapterDiagnostics": {}
+      "adapterDiagnostics": {
+        "detailFailedProgrammeIds": [],
+        "transport": {
+          "requests": 9,
+          "directSuccesses": 9,
+          "directFailures": 0,
+          "fallbackEnabled": true,
+          "fallbackLimit": 3,
+          "fallbackAttempts": 0,
+          "fallbackSuccesses": 0,
+          "fallbackFailures": 0,
+          "fallbackBudgetExhausted": 0,
+          "failureKinds": {}
+        }
+      }
     }
   }
 }

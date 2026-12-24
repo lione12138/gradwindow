@@ -2,23 +2,32 @@
   "universities": {
     "university-of-cambridge": {
       "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory",
-      "checkedAt": "2026-12-13T19:17:14.082518+00:00",
+      "checkedAt": "2026-12-24T06:53:59.213041+00:00",
       "itemCount": 160,
       "applicationOpensAt": null,
-      "catalogHash": "ac46e112a06a4a95765ad7835d944021bf2939309c081f3af1f751f1a9b35413",
+      "catalogHash": "5788b6e3b7c72e384ca911b23cb27a9314a71a9ddb8e82b056c0ea2c3bc4d495",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
-      "exactWindowCount": 0,
+      "windowStatus": "partial",
+      "observedWindowCount": 131,
+      "exactWindowCount": 131,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
+      "windowCountsByCycle": {
+        "2027:michaelmas:10": {
+          "intakes": [
+            "Michaelmas 2027"
+          ],
+          "observedWindowCount": 131,
+          "exactWindowCount": 131,
+          "recurringPolicyWindowCount": 0
+        }
+      },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 160,
-      "programmesNeedingReview": 160,
-      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-13T19:17:14.082518+00:00",
-      "windowFingerprint": "1466f447fc4e0173bbf4707b0f0343907c5d52753d529d9c63ca68e0d952004e",
+      "programmesWithoutDeadlines": 29,
+      "programmesNeedingReview": 29,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 29 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-24T06:53:59.213041+00:00",
+      "windowFingerprint": "a35eb5c858efef331044f9698192fcc1e466fa38265c590a8e3b906e86acdbb6",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -27,40 +36,40 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "f2087b940003afa11a7790def87bfd4040d0e4de39c7f08b7456d669e804baec",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-advanced-computer-science-mphil": {
           "name": "MPhil in Advanced Computer Science",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "b5dc368c6c28360d5ec7a841ec57d43700ad5a589a7b5f6900fcc8290646ff65",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-advanced-materials-for-the-energy-transition-mphil": {
           "name": "MPhil in Advanced Materials for the Energy Transition",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "99d14706fd087fbeb370643d49fc24a54a51cd0599ff0879d3c261f2640d0501",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-african-studies-mphil": {
           "name": "MPhil in African Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a69073165d8b4234d7f6fe7fab31b9c8f81834536a77adf77a125e6f5991f907",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-ai-ethics-and-society-mst": {
           "name": "MSt in AI Ethics and Society",
@@ -77,30 +86,30 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a86cf7238713884e9e06454a4d6f886961290db2f3653dc9957bf1c4bf0c6bac",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-anglo-saxon-norse-and-celtic-mphil": {
           "name": "MPhil in Anglo-Saxon, Norse and Celtic",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "bf22966e06f498558876932e903f047d297eb1d449618709972200d0d5b612e2",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-anthropocene-studies-mphil": {
           "name": "MPhil in Anthropocene Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "d43d5f897338243c2c17085689d517714b126508a30d9714fe395b32f1a3c6bd",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-applied-criminology-and-police-management-mst": {
           "name": "MSt in Applied Criminology and Police Management",
@@ -127,240 +136,240 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "788804f894230a8efda693aa6faae8f2027c882bf02ac8f691cbba87780916a0",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-archaeological-science-mphil": {
           "name": "MPhil in Archaeological Science",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "932e156fd2825128ad17359a9f5064d7f670520aff189382f1c4e4183695b01d",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-archaeology-mphil": {
           "name": "MPhil in Archaeology",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "62ac04adef08cf0c57ed7b6258516e6a1ee7aabfec24c47ee91f202b40c6ce03",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-architecture-and-urban-studies-mphil": {
           "name": "MPhil in Architecture and Urban Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "26a38bea2150b2e9b11f42adecadcb6cda0311d16cc8e09580ecb7ee147aad3c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-04"
         },
         "cambridge-asian-and-middle-eastern-studies-chinese-studies-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Chinese Studies)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "68c7a4f45718a4928035a2247753e8f513671392742f1b343ffe241a8b514b95",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-classical-islamic-history-and-culture-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Classical Islamic History and Culture)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "fd63e21d717cfd4ce83a801301e66f75a358a794a5acc3b1f3f5e987dbced6bb",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-east-asian-popular-culture-across-time-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (East Asian Popular Culture Across Time)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "baa49e5855831de37381c92ac23176d5a353820bb9f843664d2b4d2a8a79b0c1",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-hebrew-and-pre-modern-jewish-history-and-culture-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Hebrew and Pre-Modern Jewish History and Culture)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "f44118d829f3a8cc6f1cb31e08b7dfb16bf4f6c077d77866e4fbe6a54fc250ea",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-hebrew-and-semitic-studies-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Hebrew and Semitic Studies)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "43fb94febd842720ed160f0c8665d12272531ad05af905e3fb9c69940f04b597",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-japanese-studies-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Japanese Studies)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "74b83c6145e8a932027a49373bbc8f397a892700487027938118f71727eeeb58",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-korean-studies-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Korean Studies)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "895d239451b1224aa2ee951524f80f2f1a540d2d7e0676dfefe7ec5a10bb2cbf",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-modern-middle-eastern-studies-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Modern Middle Eastern Studies)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "935001e7281e1b12ada796e230e410ef801e77bab38728912d5e3d1ffb17fa42",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-asian-and-middle-eastern-studies-muslim-jewish-relations-mphil": {
           "name": "MPhil in Asian and Middle Eastern Studies (Muslim-Jewish Relations)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "419cccbbedc20bb43fd1e17d6c80d4e7f94efe5d431cf114db83a80730917349",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-assyriology-mphil": {
           "name": "MPhil in Assyriology",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9302f582ecab8d4f332cc24c1623a27c486d255f43acc44c37ccbf99a2e1dc5d",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-biological-sciences-basic-translational-neuroscience-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Basic & Translational Neuroscience) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "40c5977a58373508f1e1ef9184f23854641c0e0ae369f249117f54a799a6a823",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-biological-sciences-biomolecular-science-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Biomolecular Science) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "276efd4d740af263a6abe2a9f646c6470f6999aba29b1003a039b19226c517a7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-biological-sciences-cell-science-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Cell Science) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "d76e8a782b9c45b1483fe914a444fb6d5a0983e6a22c7c1e27aa15d21c737c76",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-biological-sciences-crop-science-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Crop Science) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "5b25a6d5396a872a1d0c11d29c5758ea4f634dd3ed74c118b878b008f6fdc7a6",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-biological-sciences-developmental-biology-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Developmental Biology) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9569dea7e61846bcbb91610cb192290abd5e6ba76d5b587f4d2fb183cb0645ae",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-biological-sciences-infection-biology-and-molecular-immunology-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Infection Biology and Molecular Immunology) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c827b9c2159c915defeab8bed7beac28ea505393929e9641aaf64d81c228c749",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-biological-sciences-reproduction-and-embryogenesis-by-advanced-study-mphil": {
           "name": "MPhil in Biological Sciences (Reproduction and Embryogenesis) by advanced study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "aad12fc5b04b091d5bfe31c6256462fd1e00754483af28cdcf551560e53f5eb7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-bioscience-enterprise-mphil": {
           "name": "MPhil in Bioscience Enterprise",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "48159f7465fe783e36e3deed81120e12e98fdf4df64e28b0a985f95c69595834",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-biotechnology-mphil": {
           "name": "MPhil in Biotechnology",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "3b5c536a2ddf0c468d1ba81694d17551b91dd66851ee1bb245d6347923ef5461",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-brain-health-disease-clinical-neurosciences-mphil": {
           "name": "MPhil in Brain Health & Disease: Clinical Neurosciences",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "5138b8aed303a717b949fd230cc1f320ee8dc6b29aa196d31ae0c583aff2f15d",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-building-history-mst": {
           "name": "MSt in Building History",
@@ -387,20 +396,20 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "42caa6e7447e907b3bd71666c4761b523ef546b47a0949951fe724ccf5a9e73c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-04"
         },
         "cambridge-classics-mphil": {
           "name": "MPhil in Classics",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "289c5f952159245437658da1d37d7b9437b230e7498bab30b1b72745701298f8",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-climate-environmental-and-urban-policy-mst": {
           "name": "MSt in Climate, Environmental and Urban Policy",
@@ -427,30 +436,30 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "687894a2f1e3c2d733426e4980487bef2e24a80a8e8a5e47171b59ba321d2384",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-computational-biology-mphil": {
           "name": "MPhil in Computational Biology",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "54e5072805f00f599a807af2efdf058075354393b4fea2cdd35d54259dadd7fe",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "cambridge-conservation-leadership-mphil": {
           "name": "MPhil in Conservation Leadership",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "f482dcace3d2e5981e1332fba7ec7f8a76681b34b2d8ad375c674056ad1ac4a3",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-construction-engineering-mst": {
           "name": "MSt in Construction Engineering",
@@ -467,10 +476,10 @@
           "degreeType": "MCL",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "dded612eb49da56911b0f0c99d334d97ecd0f81bd13166e71afd27c8b91440c6",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-06"
         },
         "cambridge-creative-writing-mst": {
           "name": "MSt in Creative Writing",
@@ -487,340 +496,340 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "12de3c1e0512c8a9ea0ae2d7d0c1f4bc288283071699ad1c0ce2a4f9c2e01e5f",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-data-intensive-science-mphil": {
           "name": "MPhil in Data Intensive Science",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "ff1e3b10c1b2853bd51fa30dc48833762bf2269526e9030bddb9e4ee1f3eae0b",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-development-studies-mphil": {
           "name": "MPhil in Development Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e6f8b0da59ef95ef6c6a3da8f745660b7e163e3c6c1302df00e57137263eb910",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-26"
         },
         "cambridge-digital-humanities-mphil": {
           "name": "MPhil in Digital Humanities",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "38601012af01cf60a707750e2048adb669703785ff0340151b2054407c6fbd9f",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-06"
         },
         "cambridge-digital-policy-mphil": {
           "name": "MPhil in Digital Policy",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "44a64c195efb3ebfb5596b3b769a6c505632e8bb3214d101f216a12850480ab8",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-early-modern-history-mphil": {
           "name": "MPhil in Early Modern History",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "784aec951119811c15807c35710dfce8472164ea0139fa06852ed0410fe6176c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-economic-and-social-history-mphil": {
           "name": "MPhil in Economic and Social History",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "5a5b6a50cbeb601fd4e7ad05b38de4692adfb42192236ad5c39e2ce0d0ad321c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-economic-research-mphil": {
           "name": "MPhil in Economic Research",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a348f195b2afdba624855879f6540fc0bce3c10dbcf28e34893dd35580d7bb6d",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "cambridge-economics-and-data-science-mphil": {
           "name": "MPhil in Economics and Data Science",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9ae79b731c17ff0dd4950da02388ee6dfe5d2be8a00ef5307e0f071742bae086",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "cambridge-economics-mphil": {
           "name": "MPhil in Economics",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c8268ef0ff4365e19f06defec07f717f8cf81082731f5409fc07b9377632e2f9",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "cambridge-education-arts-creativity-education-mphil": {
           "name": "MPhil in Education (Arts, Creativity & Education)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9148807d5382b3bab48ca9ead10abf9d8a3d1bdfc6effc4ea31f0d0800f18b1a",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-critical-approaches-to-children-s-literature-mphil": {
           "name": "MPhil in Education (Critical Approaches to Children's Literature)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "722a8578cb89a0768962b7c08cab61c33098c1a1d975f97e68a465c8c1716d1f",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-critical-approaches-to-children-s-literature-pgce-entry-only-med": {
           "name": "MEd in Education (Critical Approaches to Children's Literature) PGCE entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e8533408d5b82df761de90e11735fa42f3357e168c966f22adc7144b890c02ab",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-education-education-globalisation-and-international-development-mphil": {
           "name": "MPhil in Education (Education, Globalisation and International Development)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "76e9a864bb3386a56195316e7c295cbf693d049db137bcb1b071e86fec3d207e",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-educational-policy-leadership-and-improvement-full-time-mphil": {
           "name": "MPhil in Education (Educational Policy, Leadership and Improvement) full-time",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "aaa373778758bdac66271781120b1b7cad7da4e6ba086a57a89f58392e97bdf1",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-educational-policy-leadership-and-improvement-part-time-mphil": {
           "name": "MPhil in Education (Educational Policy, Leadership and Improvement) part-time",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c22a6e4a74a38c91e345ac1d4a0dbb96bf59f73059ed0e3d36ef4916c38bea98",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-education-knowledge-power-and-politics-mphil": {
           "name": "MPhil in Education (Knowledge, Power and Politics)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "8c3b3ce69e05d43e15875a350d2661092779844b0194c7d42838728fb107c401",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-mathematics-education-mphil": {
           "name": "MPhil in Education (Mathematics Education)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "dc11db2427d781153032d816f3020e3888e40fbcefeec931d481be0149f141cb",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-education-mathematics-education-pgce-entry-only-med": {
           "name": "MEd in Education (Mathematics Education) PGCE entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "28314a7bd8340020f5a945d2be484e199e006786faa4414e765867051a0f3daf",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-education-primary-education-mphil": {
           "name": "MPhil in Education (Primary Education)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "1f895d51e7064ba9c3c0578edc70febcca8cb1fbd3ff046502eeef5399dde659",
+          "windowCount": 1,
+          "latestClosesAt": "2026-10-13"
         },
         "cambridge-education-primary-education-pgce-entry-only-med": {
           "name": "MEd in Education (Primary Education) PGCE entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0f54da46789f8843108fa84f9dba0e9627e9962da2007b67b05105a6613340d0",
+          "windowCount": 1,
+          "latestClosesAt": "2026-10-13"
         },
         "cambridge-education-psychology-and-education-full-time-mphil": {
           "name": "MPhil in Education (Psychology and Education) full time",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "d8dfcdaf099caff661b8e85d6ba1f49c3f3e445924279fa9a242361f9c7bf4ff",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-research-in-second-language-education-mphil": {
           "name": "MPhil in Education (Research in Second Language Education)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "3bab1e6b4b1717ae98db4b2beb61376e519f99f1819b1313a4a4cf92c3be6d04",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-education-research-in-second-language-education-pgce-entry-only-med": {
           "name": "MEd in Education (Research in Second Language Education) PGCE entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "660aeebc8869f82b236e8c4c1b2cd5052bac2211a91f5402a31be34f7567ea91",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-education-transforming-practice-paces-entry-only-med": {
           "name": "MEd in Education (Transforming Practice) PACES entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "fb688f42d62312db1db92a1f7bc1cdf4572e88baa582e27deb31ef5d554b7682",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-education-transforming-practice-pgce-entry-only-med": {
           "name": "MEd in Education (Transforming Practice) PGCE entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "49a397ad627300db8b37dd49f334cfebcf67c8efa0fb67d68cc4c87a80e4c4ff",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-electrical-and-electronic-engineering-mphil": {
           "name": "MPhil in Electrical and Electronic Engineering",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "3c49e8acaab40f14d7948ee7b5772b1d1371ede3f7b114bd4a237476969b8063",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-energy-technologies-mphil": {
           "name": "MPhil in Energy Technologies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "2f7ec88fc4b54a606acd85b3950c3f71883ec1e2a71aca537e08bd8ac5dbeaf7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-engineering-for-sustainable-development-mphil": {
           "name": "MPhil in Engineering for Sustainable Development",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9c823ed55bbc78dbd3871c2e5b08c5f5847cada7b80c392b667b8d789c5eeb05",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-english-studies-mphil": {
           "name": "MPhil in English Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "b0024a5502f1ef5166f267f1688a0bad08d5561303484fd5303d76893fe27b3e",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-06"
         },
         "cambridge-environmental-policy-mphil": {
           "name": "MPhil in Environmental Policy",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "093010f42cd57fa4bab74f355298e8892caff0ea5b69fe587c09f0244213c5d7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-ethics-of-ai-data-and-algorithms-mphil": {
           "name": "MPhil in Ethics of AI, Data and Algorithms",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "ea9487a65c2181f2d5eadaf57ad03d174c3752e357b7b25ebd5126f878e70319",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-28"
         },
         "cambridge-film-and-screen-studies-by-advanced-study-mphil": {
           "name": "MPhil in Film and Screen Studies by Advanced Study",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9f4f098d601262482edb2b18d68b230c99189666cce352f317b465eef0576c9e",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-finance-and-economics-mphil": {
           "name": "MPhil in Finance and Economics",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "1f19286a9ddcbbb8b3c5a34726b1a06703b44fec653af5de8af506d6c3958d9a",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "cambridge-finance-mfin": {
           "name": "MFin in Finance",
@@ -837,10 +846,10 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "ffee78758d297a81d3989403a313660c2410fcadbdbcfc8929202c986e2cdc48",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-26"
         },
         "cambridge-flexible-genomic-medicine-mst": {
           "name": "MSt in (flexible) Genomic Medicine",
@@ -867,30 +876,30 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "cb58f978d28dd8fb76aa85f99474e0edb9eb62036947df27de1b6157212a9626",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-genomic-medicine-mphil": {
           "name": "MPhil in Genomic Medicine",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a87beff10c7826ea8c2929118784f0f0a43ba733ea2d74d1b90594c4b1971046",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-genomic-medicine-mres": {
           "name": "MRes in Genomic Medicine",
           "degreeType": "MRes",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "85b85c9776b45d0e7707fa786122bfbda80d7538b9165b6cf8107619576931bd",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-genomic-medicine-mst": {
           "name": "MSt in Genomic Medicine",
@@ -907,30 +916,30 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e9fa2742f65bf54eb1be92477bc03d036390951d9e8982c1404222ddf219cc14",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-global-risk-and-resilience-mphil": {
           "name": "MPhil in Global Risk and Resilience",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "2f953a0572ac85845ee3c0943e6c2a42f8945f05ddc3f49f243fbb32a3904b87",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-health-medicine-and-society-mphil": {
           "name": "MPhil in Health, Medicine and Society",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "83d27e591840d95dceb0caf6cc62cdeff4e33c2dc193bba2aa1952808e7bf668",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-healthcare-data-science-edx-mst": {
           "name": "MSt in Healthcare Data Science (edX)",
@@ -957,20 +966,20 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "88b0a1e921a18e2d40c24573fdfd2070a240679328f9dfdc02e0878392621ad5",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-history-and-philosophy-of-science-and-medicine-mphil": {
           "name": "MPhil in History and Philosophy of Science and Medicine",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a99b00af494051178d3df4e82fe2ac2e1667cbcc91ef83f8d5e454e7b07465c7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-history-mst": {
           "name": "MSt in History",
@@ -997,40 +1006,40 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9301e922cfb68978f33b288a96b359a98777500a68ea3401a5a57212a444234a",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-human-inspired-artificial-intelligence-mphil": {
           "name": "MPhil in Human-Inspired Artificial Intelligence",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "3e4d6abcdc770e270d3a1c0a5bb1779b562bacc31169bcad8ebb6e74c49f4c86",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-industrial-systems-manufacture-and-management-mphil": {
           "name": "MPhil in Industrial Systems, Manufacture, and Management",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "22d71af3ea9967267e657de1dcf724da0f7724708d1e20badc28da559f7e018f",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-innovation-strategy-and-organisation-mphil": {
           "name": "MPhil in Innovation, Strategy and Organisation",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "a91c509282b5dd03bc56d8d36d69b573a2708240e33d0ee0f6098e73117944fb",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-international-relations-mst": {
           "name": "MSt in International Relations",
@@ -1047,90 +1056,90 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "d4cf814471fb9728f7f88b8af27b0891816d1db54113389ce4ae85f6127dabb8",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-latin-american-studies-mphil": {
           "name": "MPhil in Latin American Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "52d3f764ecd429eec490b54f661a2ac52f2e6b034b1b4e28a2be57b2446739e5",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-law-llm": {
           "name": "LLM in Law",
           "degreeType": "LLM",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9676904f0e2e6115051ec9b850e80cea6d435820c393f8e45ca79a69845b2c4d",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-linguistics-and-language-sciences-taught-mphil": {
           "name": "MPhil in Linguistics and Language Sciences (Taught)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "7380c3cdfb87694fea69f7f691606fbf908c6c30ef62135e196fbfc49eedde58",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-literature-culture-and-thought-taught-mphil": {
           "name": "MPhil in Literature, Culture and Thought (Taught)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "dbd82abe4e3ae5acae09d71979b0b7ce2788a24b839619f506703e770cf9d3dd",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-machine-learning-and-machine-intelligence-mphil": {
           "name": "MPhil in Machine Learning and Machine Intelligence",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "54d98e1b5d1bdafa94d9430c39a238a46056368c4a75bd495cae3649f41ce911",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-management-mphil": {
           "name": "MPhil in Management",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "7a2b73a3a4660e9c2ce35294dc7d2307e1782ec213c6dac14e1e6f6bfdc7ec61",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-master-of-education-mathematics-education-paces-entry-only-med": {
           "name": "MEd in Master of Education (Mathematics Education) PACES entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c71b41cb0a425a1a3b733fda399203d11daf9fd0cf05c6cdb1fb68f82089dfdf",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-master-of-education-primary-education-paces-entry-only-med": {
           "name": "MEd in Master of Education (Primary Education) PACES entry only",
           "degreeType": "MEd",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c860ba7c9cdfbb96b0c1732ba4fbe4892184f52282fe335de1d997c13b8575a5",
+          "windowCount": 1,
+          "latestClosesAt": "2026-10-13"
         },
         "cambridge-medical-education-mst": {
           "name": "MSt in Medical Education",
@@ -1147,60 +1156,60 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "cc6675ac6ad3446fb1f91f26d14c979baa31bdbbcb619c040a5cee7b2efc6cf7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-micro-and-nanotechnology-enterprise-mphil": {
           "name": "MPhil in Micro and Nanotechnology Enterprise",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c8f586b5fc14428343bfdfc2ac1709f6bd2f402f63543717ea697b6b4c7fb9ea",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-modern-british-history-mphil": {
           "name": "MPhil in Modern British History",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "b1d789082fec940a58615390718cd80d33f494d45d3885cccf331b4f7fad105a",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-modern-european-history-mphil": {
           "name": "MPhil in Modern European History",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "8827cbdcfd7df2956c2430f7ca32c872fe378428502c55f68e52831a3163f57c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-modern-south-asian-studies-mphil": {
           "name": "MPhil in Modern South Asian Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "7bf8ae35eecccb41ddf06fc9b7c7c3e0c7a197bf41a1b5e812dc0abeff7999ee",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-molecular-mechanisms-of-human-disease-mphil": {
           "name": "MPhil in Molecular Mechanisms of Human Disease",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "933c32a713b39f259d60fcaf0764ee5bf44b4e8417d9c3d03d2cd7ed24979d81",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-mst-architecture-mst": {
           "name": "MSt in MSt Architecture",
@@ -1227,10 +1236,10 @@
           "degreeType": "MSt",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0a63ff0ab5f64596f6541e8936d102e60b7d2481c280f36929d36417ad13f041",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-27"
         },
         "cambridge-mst-in-entrepreneurship-mst": {
           "name": "MSt in MSt in Entrepreneurship",
@@ -1247,170 +1256,170 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "12d58df0c76ea775b9f2e0cf6ffefbee3e7072cda87abd2d1e574aff0641ad3b",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-06"
         },
         "cambridge-music-mphil": {
           "name": "MPhil in Music",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "5274d8d8216c72cfdc0747967ad659750ffbce25d57fb3283459ae0a6dc07586",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-neuroai-and-intelligent-systems-mphil": {
           "name": "MPhil in NeuroAI and Intelligent Systems",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "89eb76a693a252c33ecc35000835475a23308aa338465173c791e34123de3c0f",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-nuclear-energy-mphil": {
           "name": "MPhil in Nuclear Energy",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c27a1fe22270ce06ae85cbad90d84b14aefd0ae45b193f30b882afe408dc5b5d",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-obesity-endocrinology-and-metabolism-mphil": {
           "name": "MPhil in Obesity, Endocrinology and Metabolism",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "39194348e699b127b50c703d0281be253d4096a7e2c291a7ba7dfbbfd1414f5c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-past-and-future-climates-mphil": {
           "name": "MPhil in Past and Future Climates",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "79d3ba1458bbfac3ff5afdac748415734d9b153dd9f5830c4168a393892d1474",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-philosophy-mphil": {
           "name": "MPhil in Philosophy",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "cfd1c140f2a3a189194b433b71f692aca2c23afddb21c1ac73ab7bd2c87d7e25",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-planetary-science-and-life-in-the-universe-mphil": {
           "name": "MPhil in Planetary Science and Life in the Universe",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c7ddf35025818fe50b0afbbabeb476b11fcc3463ebada083c9073fa49e2b2fc7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-planning-growth-and-regeneration-mphil": {
           "name": "MPhil in Planning, Growth and Regeneration",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9f433128933ad0e4bfb94e6c64191295946f6529e47f3be99e15a7f70a2992dd",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-polar-studies-scott-polar-research-institute-mphil": {
           "name": "MPhil in Polar Studies (Scott Polar Research Institute)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "edb5c5ac90b9d0d20ae5f7107954f662b9fcaf51f6c408f678733661d73780b7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-political-thought-and-intellectual-history-mphil": {
           "name": "MPhil in Political Thought and Intellectual History",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "b7eb615783839e74461c81ab64ae3f147f1cfb37e880ef2127a9755153be73b7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-politics-and-international-studies-mphil": {
           "name": "MPhil in Politics and International Studies",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "efe509c62ea35bebbce29f9ede6fef7dba5227a122f77003811826d594542bf7",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-08"
         },
         "cambridge-population-health-sciences-mphil": {
           "name": "MPhil in Population Health Sciences",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "f10290f97f9d88baf1f75354f190cdeff2198347f923d6efb8a87e0789d39d96",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-precision-medical-imaging-and-ai-mphil": {
           "name": "MPhil in Precision Medical Imaging and AI",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e6c00ddc648a4f26529516449f5993e37a1ef5c989add22653cedc653061544f",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-public-policy-mphil": {
           "name": "MPhil in Public Policy",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "596df458b5e5484b5f7a96ae06989d088e49723c89ddae3f71a9c085e75dd542",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "cambridge-quantitative-climate-and-environmental-science-mphil": {
           "name": "MPhil in Quantitative Climate and Environmental Science",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "c63282a13db040300b500f1375cb37376026706824d02616cda0aee0656f4662",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-real-estate-finance-mphil": {
           "name": "MPhil in Real Estate Finance",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e5117c3160f05e72808a2af26f227900c1fa7d240bc5cd6ef9df706c668a8b37",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-real-estate-mst": {
           "name": "MSt in Real Estate",
@@ -1427,30 +1436,30 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "144e0c104f2f8fad1728b8e049030849508202449a011809cdfe19a808737f4e",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-social-anthropological-research-mphil": {
           "name": "MPhil in Social Anthropological Research",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "858f9b3f3ba0c9c2ad9eb875f012cdfaecf8ad8a7d80b1084b9a930935787b46",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-social-anthropology-mphil": {
           "name": "MPhil in Social Anthropology",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "91cbfa819327477978578739bcdc07a7be71f8514ab169f72bd036e14e095f16",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-social-innovation-mst": {
           "name": "MSt in Social Innovation",
@@ -1467,50 +1476,50 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "1b9935c8a75b9f305dde42f3a905a049f82da227475e299c4be69c1958894d60",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-sociology-the-sociology-of-marginality-and-exclusion-mphil": {
           "name": "MPhil in Sociology (The Sociology of Marginality and Exclusion)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "56ed7cd943c45af4d2e9cf0ab21fe90dafa225c58f76ac3e7f4a139e01df1158",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-sociology-the-sociology-of-media-and-culture-mphil": {
           "name": "MPhil in Sociology (The Sociology of Media and Culture)",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "31062ec7a6826bc0c2f44a33afd5abb333852ba6478ab075cea9d6e1fb14a5b5",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-stem-cell-medicine-mphil": {
           "name": "MPhil in Stem Cell Medicine",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "1e8f7e816bc6e1ad6acee784f9cacc04994592a0cef90e8ff8287eb3387c73ae",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-25"
         },
         "cambridge-strategy-marketing-operations-and-organisational-behaviour-mphil": {
           "name": "MPhil in Strategy, Marketing, Operations and Organisational Behaviour",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "8d58704ae5e0d14d06979cb8c2346dde6af1c505455ae6f885b5a72e2af595bf",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-sustainability-leadership-flexible-mst": {
           "name": "MSt in Sustainability Leadership Flexible",
@@ -1547,60 +1556,60 @@
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "63b7ed665621b6c503e1f488328c38d9c529e57323e64f512a6c1dc2e27b2307",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-theology-religion-and-philosophy-of-religion-mphil": {
           "name": "MPhil in Theology, Religion and Philosophy of Religion",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "601b467ccb80c6d4d2f80739ed8050d0950290fb9f23586fc8d3b359c70ed36f",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-therapeutic-sciences-mphil": {
           "name": "MPhil in Therapeutic Sciences",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "425e554cd4705fcc86ca19b6b88d200b57eca0ea17ae014867a59d0322ecd6b3",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-25"
         },
         "cambridge-translating-medical-device-advanced-therapy-research-mphil": {
           "name": "MPhil in Translating Medical Device & Advanced Therapy Research",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "1c94f69e2cbce2017ae0e3689df1d81ac632676dc4e71f62434250ab732e3b0d",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-14"
         },
         "cambridge-translational-medical-research-mphil": {
           "name": "MPhil in Translational Medical Research",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "46ce85e3347fb4223da50172bf358835ba90aadedcf0308139f471702a7d39b3",
+          "windowCount": 1,
+          "latestClosesAt": "2027-04-28"
         },
         "cambridge-world-history-mphil": {
           "name": "MPhil in World History",
           "degreeType": "MPhil",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e561e80ec6f89e4040b71271c60812e68021652f5ae3fe1b320ebe3db7c0994",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-13"
         },
         "cambridge-writing-for-performance-edx-mst": {
           "name": "MSt in Writing for Performance (EdX)",
@@ -1623,13 +1632,2111 @@
           "latestClosesAt": null
         }
       },
-      "windows": {},
-      "windowBaseline": {},
+      "windows": {
+        "cambridge-advanced-chemical-engineering-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-advanced-chemical-engineering-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egcempace",
+          "opensAtBasis": null
+        },
+        "cambridge-advanced-computer-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-advanced-computer-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cscsmpacs",
+          "opensAtBasis": null
+        },
+        "cambridge-advanced-materials-for-the-energy-transition-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-advanced-materials-for-the-energy-transition-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcmmmpame",
+          "opensAtBasis": null
+        },
+        "cambridge-african-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-african-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/poafmpafs",
+          "opensAtBasis": null
+        },
+        "cambridge-american-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-american-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpamh",
+          "opensAtBasis": null
+        },
+        "cambridge-anglo-saxon-norse-and-celtic-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-anglo-saxon-norse-and-celtic-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/elasmpanc",
+          "opensAtBasis": null
+        },
+        "cambridge-anthropocene-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-anthropocene-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/eaggmpans",
+          "opensAtBasis": null
+        },
+        "cambridge-archaeological-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-archaeological-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmparr",
+          "opensAtBasis": null
+        },
+        "cambridge-archaeological-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-archaeological-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpars",
+          "opensAtBasis": null
+        },
+        "cambridge-archaeology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-archaeology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpmar",
+          "opensAtBasis": null
+        },
+        "cambridge-architecture-and-urban-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-architecture-and-urban-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-04",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aharmpaus",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-chinese-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-chinese-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpchs",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-classical-islamic-history-and-culture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-classical-islamic-history-and-culture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpcih",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-east-asian-popular-culture-across-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-east-asian-popular-culture-across-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpapc",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-hebrew-and-pre-modern-jewish-history-and-culture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-hebrew-and-pre-modern-jewish-history-and-culture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammphhc",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-hebrew-and-semitic-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-hebrew-and-semitic-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpahs",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-japanese-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-japanese-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpjps",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-korean-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-korean-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpkrs",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-modern-middle-eastern-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-modern-middle-eastern-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpmms",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-muslim-jewish-relations-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-muslim-jewish-relations-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpmjr",
+          "opensAtBasis": null
+        },
+        "cambridge-assyriology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-assyriology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpass",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-basic-translational-neuroscience-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-basic-translational-neuroscience-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blpdmpbtn",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-biomolecular-science-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-biomolecular-science-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpbms",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-cell-science-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-cell-science-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpces",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-crop-science-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-crop-science-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpcsc",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-developmental-biology-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-developmental-biology-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpdby",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-infection-biology-and-molecular-immunology-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-infection-biology-and-molecular-immunology-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpimi",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-reproduction-and-embryogenesis-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-reproduction-and-embryogenesis-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmprae",
+          "opensAtBasis": null
+        },
+        "cambridge-bioscience-enterprise-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-bioscience-enterprise-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egcempbse",
+          "opensAtBasis": null
+        },
+        "cambridge-biotechnology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biotechnology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egcempbit",
+          "opensAtBasis": null
+        },
+        "cambridge-brain-health-disease-clinical-neurosciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-brain-health-disease-clinical-neurosciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcnmpbhd",
+          "opensAtBasis": null
+        },
+        "cambridge-cancer-biology-and-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-cancer-biology-and-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-04",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvocmpcbm",
+          "opensAtBasis": null
+        },
+        "cambridge-classics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-classics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/clclmpmcl",
+          "opensAtBasis": null
+        },
+        "cambridge-cognitive-neurosciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-cognitive-neurosciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcmmpcns",
+          "opensAtBasis": null
+        },
+        "cambridge-computational-biology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-computational-biology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/maammpcbi",
+          "opensAtBasis": null
+        },
+        "cambridge-conservation-leadership-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-conservation-leadership-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/eaggmpmcl",
+          "opensAtBasis": null
+        },
+        "cambridge-corporate-law-mcl::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-corporate-law-mcl",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lwlwclcl",
+          "opensAtBasis": null
+        },
+        "cambridge-criminology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-criminology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lwcrmpmcr",
+          "opensAtBasis": null
+        },
+        "cambridge-data-intensive-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-data-intensive-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcphmpdis",
+          "opensAtBasis": null
+        },
+        "cambridge-development-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-development-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-26",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/podvmpmdv",
+          "opensAtBasis": null
+        },
+        "cambridge-digital-humanities-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-digital-humanities-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/elelmpdgh",
+          "opensAtBasis": null
+        },
+        "cambridge-digital-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-digital-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/leppmpmdp",
+          "opensAtBasis": null
+        },
+        "cambridge-early-modern-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-early-modern-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpemh",
+          "opensAtBasis": null
+        },
+        "cambridge-economic-and-social-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economic-and-social-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpesh",
+          "opensAtBasis": null
+        },
+        "cambridge-economic-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economic-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpmer",
+          "opensAtBasis": null
+        },
+        "cambridge-economics-and-data-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economics-and-data-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpeds",
+          "opensAtBasis": null
+        },
+        "cambridge-economics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpmec",
+          "opensAtBasis": null
+        },
+        "cambridge-education-arts-creativity-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-arts-creativity-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpeac",
+          "opensAtBasis": null
+        },
+        "cambridge-education-critical-approaches-to-children-s-literature-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-critical-approaches-to-children-s-literature-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpecl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-critical-approaches-to-children-s-literature-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-critical-approaches-to-children-s-literature-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepcl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-education-globalisation-and-international-development-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-education-globalisation-and-international-development-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpegd",
+          "opensAtBasis": null
+        },
+        "cambridge-education-educational-policy-leadership-and-improvement-full-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-educational-policy-leadership-and-improvement-full-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpels",
+          "opensAtBasis": null
+        },
+        "cambridge-education-educational-policy-leadership-and-improvement-part-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-educational-policy-leadership-and-improvement-part-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmplsi",
+          "opensAtBasis": null
+        },
+        "cambridge-education-knowledge-power-and-politics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-knowledge-power-and-politics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpkpp",
+          "opensAtBasis": null
+        },
+        "cambridge-education-mathematics-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-mathematics-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpemm",
+          "opensAtBasis": null
+        },
+        "cambridge-education-mathematics-education-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-mathematics-education-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepmm",
+          "opensAtBasis": null
+        },
+        "cambridge-education-primary-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-primary-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-10-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpepe",
+          "opensAtBasis": null
+        },
+        "cambridge-education-primary-education-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-primary-education-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-10-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmeppe",
+          "opensAtBasis": null
+        },
+        "cambridge-education-psychology-and-education-full-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-psychology-and-education-full-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpepy",
+          "opensAtBasis": null
+        },
+        "cambridge-education-research-in-second-language-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-research-in-second-language-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpesl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-research-in-second-language-education-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-research-in-second-language-education-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepsl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-transforming-practice-paces-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-transforming-practice-paces-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmetpa",
+          "opensAtBasis": null
+        },
+        "cambridge-education-transforming-practice-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-transforming-practice-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmetpp",
+          "opensAtBasis": null
+        },
+        "cambridge-electrical-and-electronic-engineering-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-electrical-and-electronic-engineering-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpeee",
+          "opensAtBasis": null
+        },
+        "cambridge-energy-technologies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-energy-technologies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpmet",
+          "opensAtBasis": null
+        },
+        "cambridge-engineering-for-sustainable-development-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-engineering-for-sustainable-development-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpesd",
+          "opensAtBasis": null
+        },
+        "cambridge-english-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-english-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/elelmpes",
+          "opensAtBasis": null
+        },
+        "cambridge-environmental-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-environmental-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempepl",
+          "opensAtBasis": null
+        },
+        "cambridge-ethics-of-ai-data-and-algorithms-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-ethics-of-ai-data-and-algorithms-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/phphmpead",
+          "opensAtBasis": null
+        },
+        "cambridge-film-and-screen-studies-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-film-and-screen-studies-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mmmmmpsmc",
+          "opensAtBasis": null
+        },
+        "cambridge-finance-and-economics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-finance-and-economics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpmfe",
+          "opensAtBasis": null
+        },
+        "cambridge-finance-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-finance-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-26",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpfin",
+          "opensAtBasis": null
+        },
+        "cambridge-foundations-of-clinical-psychology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-foundations-of-clinical-psychology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvpcmpcps",
+          "opensAtBasis": null
+        },
+        "cambridge-genomic-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-genomic-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvmgmpgnm",
+          "opensAtBasis": null
+        },
+        "cambridge-genomic-medicine-mres::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-genomic-medicine-mres",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvmgmrgmd",
+          "opensAtBasis": null
+        },
+        "cambridge-global-history-of-art-and-architecture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-global-history-of-art-and-architecture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ahahmphaa",
+          "opensAtBasis": null
+        },
+        "cambridge-global-risk-and-resilience-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-global-risk-and-resilience-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/iethmpgrr",
+          "opensAtBasis": null
+        },
+        "cambridge-health-medicine-and-society-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-health-medicine-and-society-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hphpmphms",
+          "opensAtBasis": null
+        },
+        "cambridge-heritage-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-heritage-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmphst",
+          "opensAtBasis": null
+        },
+        "cambridge-history-and-philosophy-of-science-and-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-history-and-philosophy-of-science-and-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hphpmpstm",
+          "opensAtBasis": null
+        },
+        "cambridge-human-evolutionary-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-human-evolutionary-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmphes",
+          "opensAtBasis": null
+        },
+        "cambridge-human-inspired-artificial-intelligence-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-human-inspired-artificial-intelligence-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/iethmphia",
+          "opensAtBasis": null
+        },
+        "cambridge-industrial-systems-manufacture-and-management-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-industrial-systems-manufacture-and-management-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpimm",
+          "opensAtBasis": null
+        },
+        "cambridge-innovation-strategy-and-organisation-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-innovation-strategy-and-organisation-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpiso",
+          "opensAtBasis": null
+        },
+        "cambridge-land-economy-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-land-economy-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempler",
+          "opensAtBasis": null
+        },
+        "cambridge-latin-american-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-latin-american-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/polamplas",
+          "opensAtBasis": null
+        },
+        "cambridge-law-llm::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-law-llm",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lwlwllll",
+          "opensAtBasis": null
+        },
+        "cambridge-linguistics-and-language-sciences-taught-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-linguistics-and-language-sciences-taught-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mmalmptal",
+          "opensAtBasis": null
+        },
+        "cambridge-literature-culture-and-thought-taught-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-literature-culture-and-thought-taught-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mmmmmpelc",
+          "opensAtBasis": null
+        },
+        "cambridge-machine-learning-and-machine-intelligence-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-machine-learning-and-machine-intelligence-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpmsl",
+          "opensAtBasis": null
+        },
+        "cambridge-management-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-management-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpmgt",
+          "opensAtBasis": null
+        },
+        "cambridge-master-of-education-mathematics-education-paces-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-master-of-education-mathematics-education-paces-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepme",
+          "opensAtBasis": null
+        },
+        "cambridge-master-of-education-primary-education-paces-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-master-of-education-primary-education-paces-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-10-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepmp",
+          "opensAtBasis": null
+        },
+        "cambridge-medieval-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-medieval-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpmmh",
+          "opensAtBasis": null
+        },
+        "cambridge-micro-and-nanotechnology-enterprise-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-micro-and-nanotechnology-enterprise-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcmmmpmne",
+          "opensAtBasis": null
+        },
+        "cambridge-modern-british-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-modern-british-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpmbh",
+          "opensAtBasis": null
+        },
+        "cambridge-modern-european-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-modern-european-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpmeh",
+          "opensAtBasis": null
+        },
+        "cambridge-modern-south-asian-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-modern-south-asian-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/poasmpmsa",
+          "opensAtBasis": null
+        },
+        "cambridge-molecular-mechanisms-of-human-disease-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-molecular-mechanisms-of-human-disease-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvimmpmhd",
+          "opensAtBasis": null
+        },
+        "cambridge-mst-in-dental-education-mst::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-mst-in-dental-education-mst",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-27",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/icicstmde",
+          "opensAtBasis": null
+        },
+        "cambridge-multi-disciplinary-gender-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-multi-disciplinary-gender-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+          "opensAtBasis": null
+        },
+        "cambridge-music-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-music-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mumumpmst",
+          "opensAtBasis": null
+        },
+        "cambridge-neuroai-and-intelligent-systems-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-neuroai-and-intelligent-systems-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvbsmpnis",
+          "opensAtBasis": null
+        },
+        "cambridge-nuclear-energy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-nuclear-energy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpmne",
+          "opensAtBasis": null
+        },
+        "cambridge-obesity-endocrinology-and-metabolism-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-obesity-endocrinology-and-metabolism-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcmmpocm",
+          "opensAtBasis": null
+        },
+        "cambridge-past-and-future-climates-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-past-and-future-climates-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/eaggmphcm",
+          "opensAtBasis": null
+        },
+        "cambridge-philosophy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-philosophy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/phphmpphi",
+          "opensAtBasis": null
+        },
+        "cambridge-planetary-science-and-life-in-the-universe-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-planetary-science-and-life-in-the-universe-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcasmppsl",
+          "opensAtBasis": null
+        },
+        "cambridge-planning-growth-and-regeneration-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-planning-growth-and-regeneration-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelemppgr",
+          "opensAtBasis": null
+        },
+        "cambridge-polar-studies-scott-polar-research-institute-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-polar-studies-scott-polar-research-institute-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/easpmpmps",
+          "opensAtBasis": null
+        },
+        "cambridge-political-thought-and-intellectual-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-political-thought-and-intellectual-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimppth",
+          "opensAtBasis": null
+        },
+        "cambridge-politics-and-international-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-politics-and-international-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/popimpirp",
+          "opensAtBasis": null
+        },
+        "cambridge-population-health-sciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-population-health-sciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvphmpphs",
+          "opensAtBasis": null
+        },
+        "cambridge-precision-medical-imaging-and-ai-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-precision-medical-imaging-and-ai-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvrdmppmi",
+          "opensAtBasis": null
+        },
+        "cambridge-public-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-public-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/popimppup",
+          "opensAtBasis": null
+        },
+        "cambridge-quantitative-climate-and-environmental-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-quantitative-climate-and-environmental-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/maammpqce",
+          "opensAtBasis": null
+        },
+        "cambridge-real-estate-finance-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-real-estate-finance-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempref",
+          "opensAtBasis": null
+        },
+        "cambridge-scientific-computing-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-scientific-computing-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcphmpscm",
+          "opensAtBasis": null
+        },
+        "cambridge-social-anthropological-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-social-anthropological-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasampsar",
+          "opensAtBasis": null
+        },
+        "cambridge-social-anthropology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-social-anthropology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasampsap",
+          "opensAtBasis": null
+        },
+        "cambridge-sociology-political-and-economic-sociology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-sociology-political-and-economic-sociology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasomppes",
+          "opensAtBasis": null
+        },
+        "cambridge-sociology-the-sociology-of-marginality-and-exclusion-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-sociology-the-sociology-of-marginality-and-exclusion-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasompsgt",
+          "opensAtBasis": null
+        },
+        "cambridge-sociology-the-sociology-of-media-and-culture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-sociology-the-sociology-of-media-and-culture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasompsmc",
+          "opensAtBasis": null
+        },
+        "cambridge-stem-cell-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-stem-cell-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blscmpscm",
+          "opensAtBasis": null
+        },
+        "cambridge-strategy-marketing-operations-and-organisational-behaviour-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-strategy-marketing-operations-and-organisational-behaviour-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpsmo",
+          "opensAtBasis": null
+        },
+        "cambridge-technology-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-technology-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmptpl",
+          "opensAtBasis": null
+        },
+        "cambridge-theology-religion-and-philosophy-of-religion-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-theology-religion-and-philosophy-of-religion-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/dvdvmpmtr",
+          "opensAtBasis": null
+        },
+        "cambridge-therapeutic-sciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-therapeutic-sciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmptss",
+          "opensAtBasis": null
+        },
+        "cambridge-translating-medical-device-advanced-therapy-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-translating-medical-device-advanced-therapy-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcnmpatr",
+          "opensAtBasis": null
+        },
+        "cambridge-translational-medical-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-translational-medical-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcmmptmr",
+          "opensAtBasis": null
+        },
+        "cambridge-world-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-world-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpwhs",
+          "opensAtBasis": null
+        }
+      },
+      "windowBaseline": {
+        "cambridge-advanced-chemical-engineering-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-advanced-chemical-engineering-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egcempace",
+          "opensAtBasis": null
+        },
+        "cambridge-advanced-computer-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-advanced-computer-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cscsmpacs",
+          "opensAtBasis": null
+        },
+        "cambridge-advanced-materials-for-the-energy-transition-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-advanced-materials-for-the-energy-transition-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcmmmpame",
+          "opensAtBasis": null
+        },
+        "cambridge-african-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-african-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/poafmpafs",
+          "opensAtBasis": null
+        },
+        "cambridge-american-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-american-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpamh",
+          "opensAtBasis": null
+        },
+        "cambridge-anglo-saxon-norse-and-celtic-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-anglo-saxon-norse-and-celtic-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/elasmpanc",
+          "opensAtBasis": null
+        },
+        "cambridge-anthropocene-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-anthropocene-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/eaggmpans",
+          "opensAtBasis": null
+        },
+        "cambridge-archaeological-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-archaeological-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmparr",
+          "opensAtBasis": null
+        },
+        "cambridge-archaeological-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-archaeological-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpars",
+          "opensAtBasis": null
+        },
+        "cambridge-archaeology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-archaeology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpmar",
+          "opensAtBasis": null
+        },
+        "cambridge-architecture-and-urban-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-architecture-and-urban-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-04",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aharmpaus",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-chinese-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-chinese-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpchs",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-classical-islamic-history-and-culture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-classical-islamic-history-and-culture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpcih",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-east-asian-popular-culture-across-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-east-asian-popular-culture-across-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpapc",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-hebrew-and-pre-modern-jewish-history-and-culture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-hebrew-and-pre-modern-jewish-history-and-culture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammphhc",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-hebrew-and-semitic-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-hebrew-and-semitic-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpahs",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-japanese-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-japanese-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpjps",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-korean-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-korean-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpkrs",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-modern-middle-eastern-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-modern-middle-eastern-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpmms",
+          "opensAtBasis": null
+        },
+        "cambridge-asian-and-middle-eastern-studies-muslim-jewish-relations-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-asian-and-middle-eastern-studies-muslim-jewish-relations-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/amammpmjr",
+          "opensAtBasis": null
+        },
+        "cambridge-assyriology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-assyriology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpass",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-basic-translational-neuroscience-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-basic-translational-neuroscience-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blpdmpbtn",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-biomolecular-science-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-biomolecular-science-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpbms",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-cell-science-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-cell-science-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpces",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-crop-science-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-crop-science-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpcsc",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-developmental-biology-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-developmental-biology-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpdby",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-infection-biology-and-molecular-immunology-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-infection-biology-and-molecular-immunology-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmpimi",
+          "opensAtBasis": null
+        },
+        "cambridge-biological-sciences-reproduction-and-embryogenesis-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biological-sciences-reproduction-and-embryogenesis-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmprae",
+          "opensAtBasis": null
+        },
+        "cambridge-bioscience-enterprise-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-bioscience-enterprise-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egcempbse",
+          "opensAtBasis": null
+        },
+        "cambridge-biotechnology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-biotechnology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egcempbit",
+          "opensAtBasis": null
+        },
+        "cambridge-brain-health-disease-clinical-neurosciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-brain-health-disease-clinical-neurosciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcnmpbhd",
+          "opensAtBasis": null
+        },
+        "cambridge-cancer-biology-and-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-cancer-biology-and-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-04",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvocmpcbm",
+          "opensAtBasis": null
+        },
+        "cambridge-classics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-classics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/clclmpmcl",
+          "opensAtBasis": null
+        },
+        "cambridge-cognitive-neurosciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-cognitive-neurosciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcmmpcns",
+          "opensAtBasis": null
+        },
+        "cambridge-computational-biology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-computational-biology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/maammpcbi",
+          "opensAtBasis": null
+        },
+        "cambridge-conservation-leadership-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-conservation-leadership-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/eaggmpmcl",
+          "opensAtBasis": null
+        },
+        "cambridge-corporate-law-mcl::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-corporate-law-mcl",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lwlwclcl",
+          "opensAtBasis": null
+        },
+        "cambridge-criminology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-criminology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lwcrmpmcr",
+          "opensAtBasis": null
+        },
+        "cambridge-data-intensive-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-data-intensive-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcphmpdis",
+          "opensAtBasis": null
+        },
+        "cambridge-development-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-development-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-26",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/podvmpmdv",
+          "opensAtBasis": null
+        },
+        "cambridge-digital-humanities-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-digital-humanities-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/elelmpdgh",
+          "opensAtBasis": null
+        },
+        "cambridge-digital-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-digital-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/leppmpmdp",
+          "opensAtBasis": null
+        },
+        "cambridge-early-modern-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-early-modern-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpemh",
+          "opensAtBasis": null
+        },
+        "cambridge-economic-and-social-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economic-and-social-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpesh",
+          "opensAtBasis": null
+        },
+        "cambridge-economic-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economic-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpmer",
+          "opensAtBasis": null
+        },
+        "cambridge-economics-and-data-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economics-and-data-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpeds",
+          "opensAtBasis": null
+        },
+        "cambridge-economics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-economics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpmec",
+          "opensAtBasis": null
+        },
+        "cambridge-education-arts-creativity-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-arts-creativity-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpeac",
+          "opensAtBasis": null
+        },
+        "cambridge-education-critical-approaches-to-children-s-literature-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-critical-approaches-to-children-s-literature-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpecl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-critical-approaches-to-children-s-literature-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-critical-approaches-to-children-s-literature-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepcl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-education-globalisation-and-international-development-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-education-globalisation-and-international-development-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpegd",
+          "opensAtBasis": null
+        },
+        "cambridge-education-educational-policy-leadership-and-improvement-full-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-educational-policy-leadership-and-improvement-full-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpels",
+          "opensAtBasis": null
+        },
+        "cambridge-education-educational-policy-leadership-and-improvement-part-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-educational-policy-leadership-and-improvement-part-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmplsi",
+          "opensAtBasis": null
+        },
+        "cambridge-education-knowledge-power-and-politics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-knowledge-power-and-politics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpkpp",
+          "opensAtBasis": null
+        },
+        "cambridge-education-mathematics-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-mathematics-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpemm",
+          "opensAtBasis": null
+        },
+        "cambridge-education-mathematics-education-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-mathematics-education-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepmm",
+          "opensAtBasis": null
+        },
+        "cambridge-education-primary-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-primary-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-10-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpepe",
+          "opensAtBasis": null
+        },
+        "cambridge-education-primary-education-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-primary-education-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-10-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmeppe",
+          "opensAtBasis": null
+        },
+        "cambridge-education-psychology-and-education-full-time-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-psychology-and-education-full-time-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpepy",
+          "opensAtBasis": null
+        },
+        "cambridge-education-research-in-second-language-education-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-research-in-second-language-education-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpesl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-research-in-second-language-education-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-research-in-second-language-education-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepsl",
+          "opensAtBasis": null
+        },
+        "cambridge-education-transforming-practice-paces-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-transforming-practice-paces-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmetpa",
+          "opensAtBasis": null
+        },
+        "cambridge-education-transforming-practice-pgce-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-education-transforming-practice-pgce-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmetpp",
+          "opensAtBasis": null
+        },
+        "cambridge-electrical-and-electronic-engineering-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-electrical-and-electronic-engineering-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpeee",
+          "opensAtBasis": null
+        },
+        "cambridge-energy-technologies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-energy-technologies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpmet",
+          "opensAtBasis": null
+        },
+        "cambridge-engineering-for-sustainable-development-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-engineering-for-sustainable-development-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpesd",
+          "opensAtBasis": null
+        },
+        "cambridge-english-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-english-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/elelmpes",
+          "opensAtBasis": null
+        },
+        "cambridge-environmental-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-environmental-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempepl",
+          "opensAtBasis": null
+        },
+        "cambridge-ethics-of-ai-data-and-algorithms-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-ethics-of-ai-data-and-algorithms-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/phphmpead",
+          "opensAtBasis": null
+        },
+        "cambridge-film-and-screen-studies-by-advanced-study-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-film-and-screen-studies-by-advanced-study-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mmmmmpsmc",
+          "opensAtBasis": null
+        },
+        "cambridge-finance-and-economics-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-finance-and-economics-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ececmpmfe",
+          "opensAtBasis": null
+        },
+        "cambridge-finance-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-finance-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-26",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpfin",
+          "opensAtBasis": null
+        },
+        "cambridge-foundations-of-clinical-psychology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-foundations-of-clinical-psychology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvpcmpcps",
+          "opensAtBasis": null
+        },
+        "cambridge-genomic-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-genomic-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvmgmpgnm",
+          "opensAtBasis": null
+        },
+        "cambridge-genomic-medicine-mres::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-genomic-medicine-mres",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvmgmrgmd",
+          "opensAtBasis": null
+        },
+        "cambridge-global-history-of-art-and-architecture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-global-history-of-art-and-architecture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ahahmphaa",
+          "opensAtBasis": null
+        },
+        "cambridge-global-risk-and-resilience-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-global-risk-and-resilience-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/iethmpgrr",
+          "opensAtBasis": null
+        },
+        "cambridge-health-medicine-and-society-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-health-medicine-and-society-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hphpmphms",
+          "opensAtBasis": null
+        },
+        "cambridge-heritage-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-heritage-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmphst",
+          "opensAtBasis": null
+        },
+        "cambridge-history-and-philosophy-of-science-and-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-history-and-philosophy-of-science-and-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hphpmpstm",
+          "opensAtBasis": null
+        },
+        "cambridge-human-evolutionary-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-human-evolutionary-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmphes",
+          "opensAtBasis": null
+        },
+        "cambridge-human-inspired-artificial-intelligence-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-human-inspired-artificial-intelligence-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/iethmphia",
+          "opensAtBasis": null
+        },
+        "cambridge-industrial-systems-manufacture-and-management-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-industrial-systems-manufacture-and-management-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpimm",
+          "opensAtBasis": null
+        },
+        "cambridge-innovation-strategy-and-organisation-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-innovation-strategy-and-organisation-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpiso",
+          "opensAtBasis": null
+        },
+        "cambridge-land-economy-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-land-economy-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempler",
+          "opensAtBasis": null
+        },
+        "cambridge-latin-american-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-latin-american-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/polamplas",
+          "opensAtBasis": null
+        },
+        "cambridge-law-llm::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-law-llm",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lwlwllll",
+          "opensAtBasis": null
+        },
+        "cambridge-linguistics-and-language-sciences-taught-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-linguistics-and-language-sciences-taught-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mmalmptal",
+          "opensAtBasis": null
+        },
+        "cambridge-literature-culture-and-thought-taught-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-literature-culture-and-thought-taught-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mmmmmpelc",
+          "opensAtBasis": null
+        },
+        "cambridge-machine-learning-and-machine-intelligence-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-machine-learning-and-machine-intelligence-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpmsl",
+          "opensAtBasis": null
+        },
+        "cambridge-management-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-management-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpmgt",
+          "opensAtBasis": null
+        },
+        "cambridge-master-of-education-mathematics-education-paces-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-master-of-education-mathematics-education-paces-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepme",
+          "opensAtBasis": null
+        },
+        "cambridge-master-of-education-primary-education-paces-entry-only-med::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-master-of-education-primary-education-paces-entry-only-med",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-10-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmepmp",
+          "opensAtBasis": null
+        },
+        "cambridge-medieval-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-medieval-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpmmh",
+          "opensAtBasis": null
+        },
+        "cambridge-micro-and-nanotechnology-enterprise-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-micro-and-nanotechnology-enterprise-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcmmmpmne",
+          "opensAtBasis": null
+        },
+        "cambridge-modern-british-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-modern-british-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpmbh",
+          "opensAtBasis": null
+        },
+        "cambridge-modern-european-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-modern-european-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpmeh",
+          "opensAtBasis": null
+        },
+        "cambridge-modern-south-asian-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-modern-south-asian-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/poasmpmsa",
+          "opensAtBasis": null
+        },
+        "cambridge-molecular-mechanisms-of-human-disease-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-molecular-mechanisms-of-human-disease-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvimmpmhd",
+          "opensAtBasis": null
+        },
+        "cambridge-mst-in-dental-education-mst::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-mst-in-dental-education-mst",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-27",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/icicstmde",
+          "opensAtBasis": null
+        },
+        "cambridge-multi-disciplinary-gender-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-multi-disciplinary-gender-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-01-06",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+          "opensAtBasis": null
+        },
+        "cambridge-music-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-music-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/mumumpmst",
+          "opensAtBasis": null
+        },
+        "cambridge-neuroai-and-intelligent-systems-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-neuroai-and-intelligent-systems-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvbsmpnis",
+          "opensAtBasis": null
+        },
+        "cambridge-nuclear-energy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-nuclear-energy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egegmpmne",
+          "opensAtBasis": null
+        },
+        "cambridge-obesity-endocrinology-and-metabolism-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-obesity-endocrinology-and-metabolism-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcmmpocm",
+          "opensAtBasis": null
+        },
+        "cambridge-past-and-future-climates-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-past-and-future-climates-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/eaggmphcm",
+          "opensAtBasis": null
+        },
+        "cambridge-philosophy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-philosophy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/phphmpphi",
+          "opensAtBasis": null
+        },
+        "cambridge-planetary-science-and-life-in-the-universe-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-planetary-science-and-life-in-the-universe-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcasmppsl",
+          "opensAtBasis": null
+        },
+        "cambridge-planning-growth-and-regeneration-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-planning-growth-and-regeneration-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelemppgr",
+          "opensAtBasis": null
+        },
+        "cambridge-polar-studies-scott-polar-research-institute-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-polar-studies-scott-polar-research-institute-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/easpmpmps",
+          "opensAtBasis": null
+        },
+        "cambridge-political-thought-and-intellectual-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-political-thought-and-intellectual-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimppth",
+          "opensAtBasis": null
+        },
+        "cambridge-politics-and-international-studies-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-politics-and-international-studies-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2026-12-08",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/popimpirp",
+          "opensAtBasis": null
+        },
+        "cambridge-population-health-sciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-population-health-sciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvphmpphs",
+          "opensAtBasis": null
+        },
+        "cambridge-precision-medical-imaging-and-ai-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-precision-medical-imaging-and-ai-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvrdmppmi",
+          "opensAtBasis": null
+        },
+        "cambridge-public-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-public-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/popimppup",
+          "opensAtBasis": null
+        },
+        "cambridge-quantitative-climate-and-environmental-science-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-quantitative-climate-and-environmental-science-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/maammpqce",
+          "opensAtBasis": null
+        },
+        "cambridge-real-estate-finance-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-real-estate-finance-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/lelempref",
+          "opensAtBasis": null
+        },
+        "cambridge-scientific-computing-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-scientific-computing-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pcphmpscm",
+          "opensAtBasis": null
+        },
+        "cambridge-social-anthropological-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-social-anthropological-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasampsar",
+          "opensAtBasis": null
+        },
+        "cambridge-social-anthropology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-social-anthropology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasampsap",
+          "opensAtBasis": null
+        },
+        "cambridge-sociology-political-and-economic-sociology-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-sociology-political-and-economic-sociology-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasomppes",
+          "opensAtBasis": null
+        },
+        "cambridge-sociology-the-sociology-of-marginality-and-exclusion-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-sociology-the-sociology-of-marginality-and-exclusion-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasompsgt",
+          "opensAtBasis": null
+        },
+        "cambridge-sociology-the-sociology-of-media-and-culture-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-sociology-the-sociology-of-media-and-culture-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasompsmc",
+          "opensAtBasis": null
+        },
+        "cambridge-stem-cell-medicine-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-stem-cell-medicine-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-03-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blscmpscm",
+          "opensAtBasis": null
+        },
+        "cambridge-strategy-marketing-operations-and-organisational-behaviour-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-strategy-marketing-operations-and-organisational-behaviour-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmpsmo",
+          "opensAtBasis": null
+        },
+        "cambridge-technology-policy-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-technology-policy-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/bmjbmptpl",
+          "opensAtBasis": null
+        },
+        "cambridge-theology-religion-and-philosophy-of-religion-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-theology-religion-and-philosophy-of-religion-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/dvdvmpmtr",
+          "opensAtBasis": null
+        },
+        "cambridge-therapeutic-sciences-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-therapeutic-sciences-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-02-25",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/blblmptss",
+          "opensAtBasis": null
+        },
+        "cambridge-translating-medical-device-advanced-therapy-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-translating-medical-device-advanced-therapy-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-14",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcnmpatr",
+          "opensAtBasis": null
+        },
+        "cambridge-translational-medical-research-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-translational-medical-research-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-04-28",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvcmmptmr",
+          "opensAtBasis": null
+        },
+        "cambridge-world-history-mphil::Michaelmas 2027::Main deadline::all": {
+          "programmeId": "cambridge-world-history-mphil",
+          "intake": "Michaelmas 2027",
+          "opensAt": "2026-09-09",
+          "closesAt": "2027-05-13",
+          "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihimpwhs",
+          "opensAtBasis": null
+        }
+      },
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 345,
-          "directSuccesses": 345,
+          "requests": 214,
+          "directSuccesses": 214,
           "directFailures": 0,
           "fallbackEnabled": false,
           "fallbackLimit": 3,

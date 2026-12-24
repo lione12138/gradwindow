@@ -1,25 +1,34 @@
 {
   "universities": {
     "universite-grenoble-alpes": {
-      "sourceUrl": "https://formations.univ-grenoble-alpes.fr/fr/catalogue-2021/master-XB.html",
-      "checkedAt": "2026-09-05T08:55:15.154831+00:00",
-      "itemCount": 75,
+      "sourceUrl": "https://formations.univ-grenoble-alpes.fr/fr/offre-de-formation/master-XB.html",
+      "checkedAt": "2026-12-24T07:04:25.497224+00:00",
+      "itemCount": 83,
       "applicationOpensAt": null,
-      "catalogHash": "a48a0bbd984e629ee657db774f3698e545e49e0a5235cbe08f27b20eab3e1f7e",
+      "catalogHash": "c079ed6ca4334208dca99f6376143f74ba695e3afc69b5fd8300d98434f29906",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
-      "exactWindowCount": 0,
+      "windowStatus": "partial",
+      "observedWindowCount": 2,
+      "exactWindowCount": 2,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
+      "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "Autumn 2027"
+          ],
+          "observedWindowCount": 2,
+          "exactWindowCount": 2,
+          "recurringPolicyWindowCount": 0
+        }
+      },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 75,
-      "programmesNeedingReview": 75,
-      "limitationReason": "UGA's official catalogue enumerates master's mentions. Its official application guide routes candidates by year, residence and status to Mon Master, PEF or eCandidat, so no shared exact dates are inferred. The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-09-05T08:55:15.154831+00:00",
-      "windowFingerprint": "16a592ae1c0150b7842e3d3283a27b53bea5b622b4c080a0b7311bfda5f11256",
-      "watchedWindowSourceHash": "66e86b5e9f82f65ed719f0760f6591f9d277b58eba5ebc4ebd966177ddb9aabf",
+      "programmesWithoutDeadlines": 82,
+      "programmesNeedingReview": 82,
+      "limitationReason": "UGA lists master's mentions. The Mon Master calendar applies only to eligible M1 applicants. M2, Études en France and eCandidat routes require separate programme or country calendars. Observed dates are incomplete or not safe for automatic publication. 82 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-24T07:04:25.497224+00:00",
+      "windowFingerprint": "6d1391ff90f5303a682bac924dd408067c2f1e1fd551173c26977772d5e7b5e0",
+      "watchedWindowSourceHash": "67d187ace98807844a38216b71cfa51c6b3c56b910ce781480d1e17dc00a2b9d",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "grenoble-alpes-arts-lettres-et-civilisations-master": {
@@ -52,8 +61,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-biologie-master": {
-          "name": "Biologie",
+        "grenoble-alpes-biologie-sante-master": {
+          "name": "Biologie - Santé",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -112,6 +121,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "grenoble-alpes-cybersecurite-master": {
+          "name": "Cybersécurité",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "grenoble-alpes-design-master": {
           "name": "Design",
           "degreeType": "Master",
@@ -154,16 +173,6 @@
         },
         "grenoble-alpes-droit-des-affaires-master": {
           "name": "Droit des affaires",
-          "degreeType": "Master",
-          "faculty": "Université Grenoble Alpes",
-          "department": "Université Grenoble Alpes",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "grenoble-alpes-droit-des-collectivites-territoriales-master": {
-          "name": "Droit des collectivités territoriales",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -222,6 +231,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "grenoble-alpes-droit-public-master": {
+          "name": "Droit public",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "grenoble-alpes-droit-public-des-affaires-master": {
           "name": "Droit public des affaires",
           "degreeType": "Master",
@@ -234,6 +253,16 @@
         },
         "grenoble-alpes-droit-penal-et-sciences-criminelles-master": {
           "name": "Droit pénal et sciences criminelles",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "grenoble-alpes-droit-social-master": {
+          "name": "Droit social",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -372,6 +401,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "grenoble-alpes-geomatique-master": {
+          "name": "Géomatique",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "grenoble-alpes-histoire-master": {
           "name": "Histoire",
           "degreeType": "Master",
@@ -393,7 +432,7 @@
           "latestClosesAt": null
         },
         "grenoble-alpes-in-electrical-engineering-for-smart-grids-and-buildings-master": {
-          "name": "in Electrical Engineering for smart grids and buildings",
+          "name": "in Electrical Engineering for smart grids and buildings (SGB)",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -432,8 +471,28 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "grenoble-alpes-ingenierie-informatique-responsable-master": {
+          "name": "Ingénierie informatique responsable",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "grenoble-alpes-ingenierie-nucleaire-master": {
           "name": "Ingénierie nucléaire",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "grenoble-alpes-ingenierie-nucleaire-parcours-energetique-nucleaire-en-master": {
+          "name": "Ingénierie nucléaire, parcours Energétique Nucléaire (EN)",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -463,7 +522,7 @@
           "latestClosesAt": null
         },
         "grenoble-alpes-langues-etrangeres-appliquees-master": {
-          "name": "Langues étrangères appliquées",
+          "name": "Langues étrangères appliquées (LEA)",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -482,8 +541,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-management-de-l-innovation-master": {
-          "name": "Management de l'innovation",
+        "grenoble-alpes-management-de-l-innovation-pour-les-transitions-master": {
+          "name": "Management de l'innovation pour les transitions",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -512,8 +571,18 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-marketing-vente-master": {
-          "name": "Marketing, vente",
+        "grenoble-alpes-management-public-master": {
+          "name": "Management public",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "grenoble-alpes-marketing-master": {
+          "name": "Marketing",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -542,16 +611,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-meef-encadrement-educatif-master": {
-          "name": "MEEF Encadrement éducatif",
-          "degreeType": "Master",
-          "faculty": "Université Grenoble Alpes",
-          "department": "Université Grenoble Alpes",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "grenoble-alpes-meef-pratique-et-ingenierie-de-la-formation-master": {
           "name": "MEEF Pratique et ingénierie de la formation",
           "degreeType": "Master",
@@ -562,8 +621,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-meef-premier-degre-professorat-des-ecoles-master": {
-          "name": "MEEF Premier degré - Professorat des écoles",
+        "grenoble-alpes-mondes-anciens-master": {
+          "name": "Mondes anciens",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -572,8 +631,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-meef-second-degre-master": {
-          "name": "MEEF Second degré",
+        "grenoble-alpes-musicologie-master": {
+          "name": "Musicologie",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -614,16 +673,6 @@
         },
         "grenoble-alpes-nanosciences-et-nanotechnologies-master": {
           "name": "Nanosciences et nanotechnologies",
-          "degreeType": "Master",
-          "faculty": "Université Grenoble Alpes",
-          "department": "Université Grenoble Alpes",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "grenoble-alpes-of-science-in-industrial-and-applied-mathematics-msiam-master": {
-          "name": "of Science in industrial and applied mathematics (MSIAM)",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -712,8 +761,28 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "grenoble-alpes-sciences-et-techniques-des-activites-physiques-et-sportives-master": {
-          "name": "Sciences et techniques des activités physiques et sportives",
+        "grenoble-alpes-sciences-et-techniques-des-activites-physiques-et-sportives-staps-activites-physique-adaptee-et-sante-master": {
+          "name": "Sciences et techniques des activités physiques et sportives (STAPS) - Activités physique adaptée et santé",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "grenoble-alpes-sciences-et-techniques-des-activites-physiques-et-sportives-staps-entrainement-et-optimisation-de-la-performance-sportive-master": {
+          "name": "Sciences et techniques des activités physiques et sportives (STAPS) - Entraînement et optimisation de la performance sportive",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "grenoble-alpes-sciences-et-techniques-des-activites-physiques-et-sportives-staps-management-du-sport-master": {
+          "name": "Sciences et techniques des activités physiques et sportives (STAPS) - Management du sport",
           "degreeType": "Master",
           "faculty": "Université Grenoble Alpes",
           "department": "Université Grenoble Alpes",
@@ -752,6 +821,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "grenoble-alpes-economie-appliquee-master": {
+          "name": "Économie appliquée",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Université Grenoble Alpes",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "grenoble-alpes-economie-des-organisations-master": {
           "name": "Économie des organisations",
           "degreeType": "Master",
@@ -771,14 +850,59 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
+        },
+        "grenoble-alpes-mon-master-admissions": {
+          "name": "First-year national master's applications (Mon Master)",
+          "degreeType": "Master",
+          "faculty": "Université Grenoble Alpes",
+          "department": "Mon Master admissions route",
+          "parseStatus": "parsed",
+          "deadlineHash": "d7d06b1a6ab930477e877f95dbafbb93a579a37162fa61063406f4b01bc7a5e9",
+          "windowCount": 2,
+          "latestClosesAt": "2027-06-23"
         }
       },
-      "windows": {},
+      "windows": {
+        "grenoble-alpes-mon-master-admissions::Autumn 2027::Complementary Mon Master applications for participating programmes::mon-master-eligible": {
+          "programmeId": "grenoble-alpes-mon-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2027-06-17",
+          "closesAt": "2027-06-23",
+          "sourceUrl": "https://www.univ-grenoble-alpes.fr/actualites/a-la-une/formation/prets-pour-la-suite-de-vos-etudes-en-2027-candidatez-en-master-a-l-uga--1180260.kjsp?RH=1769597289674",
+          "opensAtBasis": "official"
+        },
+        "grenoble-alpes-mon-master-admissions::Autumn 2027::Main Mon Master application phase::mon-master-eligible": {
+          "programmeId": "grenoble-alpes-mon-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.univ-grenoble-alpes.fr/actualites/a-la-une/formation/prets-pour-la-suite-de-vos-etudes-en-2027-candidatez-en-master-a-l-uga--1180260.kjsp?RH=1769597289674",
+          "opensAtBasis": "official"
+        }
+      },
+      "windowBaseline": {
+        "grenoble-alpes-mon-master-admissions::Autumn 2027::Complementary Mon Master applications for participating programmes::mon-master-eligible": {
+          "programmeId": "grenoble-alpes-mon-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2027-06-17",
+          "closesAt": "2027-06-23",
+          "sourceUrl": "https://www.univ-grenoble-alpes.fr/actualites/a-la-une/formation/prets-pour-la-suite-de-vos-etudes-en-2027-candidatez-en-master-a-l-uga--1180260.kjsp?RH=1769597289674",
+          "opensAtBasis": "official"
+        },
+        "grenoble-alpes-mon-master-admissions::Autumn 2027::Main Mon Master application phase::mon-master-eligible": {
+          "programmeId": "grenoble-alpes-mon-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.univ-grenoble-alpes.fr/actualites/a-la-une/formation/prets-pour-la-suite-de-vos-etudes-en-2027-candidatez-en-master-a-l-uga--1180260.kjsp?RH=1769597289674",
+          "opensAtBasis": "official"
+        }
+      },
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 2,
-          "directSuccesses": 2,
+          "requests": 3,
+          "directSuccesses": 3,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

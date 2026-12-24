@@ -2,10 +2,10 @@
   "universities": {
     "the-university-of-melbourne": {
       "sourceUrl": "https://handbook.unimelb.edu.au/courses",
-      "checkedAt": "2026-12-13T19:37:30.325561+00:00",
-      "itemCount": 226,
+      "checkedAt": "2026-12-24T07:15:20.572810+00:00",
+      "itemCount": 227,
       "applicationOpensAt": null,
-      "catalogHash": "fa635168c9bb8cd8dc86f07aa6cd35102eb1ec85d6c9161709706e94205596c6",
+      "catalogHash": "834b0042f43eaeaecb85cf6d9023911a710ce6a63e4a1840b3d01104bb717941",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "needs-opening-date",
@@ -15,27 +15,20 @@
       "windowCountsByCycle": {
         "2027:other:00": {
           "intakes": [
+            "Semester 1 2027",
             "Semester 2 2027"
           ],
-          "observedWindowCount": 1,
-          "exactWindowCount": 0,
-          "recurringPolicyWindowCount": 0
-        },
-        "2028:other:00": {
-          "intakes": [
-            "Semester 1 2028"
-          ],
-          "observedWindowCount": 1,
+          "observedWindowCount": 2,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
         }
       },
       "missingOpeningDateCount": 2,
-      "programmesWithoutDeadlines": 225,
-      "programmesNeedingReview": 226,
+      "programmesWithoutDeadlines": 226,
+      "programmesNeedingReview": 227,
       "limitationReason": "2 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-13T19:37:30.325561+00:00",
-      "windowFingerprint": "df48a365ea86eb257f0a55d7002bed6759177a0cf8d0effd852502809340c4ba",
+      "lastSuccessfulAt": "2026-12-24T07:15:20.572810+00:00",
+      "windowFingerprint": "065d2cbfb3d26d21063d716d82e9128e98f7681db5e4bebb0514ed795008c813",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -441,6 +434,16 @@
         },
         "melbourne-master-of-biotechnology-mc-scibit": {
           "name": "Master of Biotechnology",
+          "degreeType": "Master",
+          "faculty": "",
+          "department": "",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "melbourne-master-of-business-administration-executive-mc-baex": {
+          "name": "Master of Business Administration (Executive)",
           "degreeType": "Master",
           "faculty": "",
           "department": "",
@@ -2301,9 +2304,9 @@
         }
       },
       "windows": {
-        "melbourne-master-of-information-technology-mc-it::Semester 1 2028::Start year deadline::domestic": {
+        "melbourne-master-of-information-technology-mc-it::Semester 1 2027::Start year deadline::domestic": {
           "programmeId": "melbourne-master-of-information-technology-mc-it",
-          "intake": "Semester 1 2028",
+          "intake": "Semester 1 2027",
           "opensAt": null,
           "closesAt": "2027-02-12",
           "sourceUrl": "https://study.unimelb.edu.au/find/courses/graduate/master-of-information-technology/how-to-apply/",
@@ -2319,9 +2322,9 @@
         }
       },
       "windowBaseline": {
-        "melbourne-master-of-information-technology-mc-it::Semester 1 2028::Start year deadline::domestic": {
+        "melbourne-master-of-information-technology-mc-it::Semester 1 2027::Start year deadline::domestic": {
           "programmeId": "melbourne-master-of-information-technology-mc-it",
-          "intake": "Semester 1 2028",
+          "intake": "Semester 1 2027",
           "opensAt": null,
           "closesAt": "2027-02-12",
           "sourceUrl": "https://study.unimelb.edu.au/find/courses/graduate/master-of-information-technology/how-to-apply/",
@@ -2339,17 +2342,17 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 254,
+          "requests": 255,
           "directSuccesses": 28,
-          "directFailures": 226,
+          "directFailures": 227,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
           "fallbackAttempts": 3,
           "fallbackSuccesses": 3,
           "fallbackFailures": 0,
-          "fallbackBudgetExhausted": 223,
+          "fallbackBudgetExhausted": 224,
           "failureKinds": {
-            "blocked": 226
+            "blocked": 227
           }
         }
       }
