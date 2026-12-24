@@ -112,6 +112,10 @@ def known_programme_window_candidates(
         }
         if window.deadline_semantics != "on":
             record_payload["deadlineSemantics"] = window.deadline_semantics
+        excerpt = programme.deadline_text
+        if window.opening_evidence:
+            excerpt = f"{window.opening_evidence} {excerpt}"
+            record_payload["evidence"] = excerpt
         record = with_intake_details(record_payload)
         existing = applications_by_cycle.get(official_cycle_key(record))
         if existing is not None:
@@ -142,7 +146,7 @@ def known_programme_window_candidates(
                 "openingBasis": opening_basis,
                 "record": record,
                 "changes": changed_fields,
-                "evidenceExcerpt": programme.deadline_text,
+                "evidenceExcerpt": excerpt,
                 "confirmation": {
                     "requiredObservations": (
                         2 if candidate_type == "adapter-window-change" else 1

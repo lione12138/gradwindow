@@ -1,0 +1,291 @@
+from copy import deepcopy
+from datetime import date
+
+import pytest
+
+from gradwindow import shared_openings as shared
+from gradwindow.io import write_json
+from gradwindow.programme_adapters.base import (
+    BaseProgrammeAdapter,
+    DiscoveredCatalog,
+    DiscoveredProgramme,
+    DiscoveredWindow,
+)
+from gradwindow.programme_discovery import _candidate_record
+from gradwindow.programme_windows import known_programme_window_candidates
+
+TODAY = date(2026, 12, 24)
+URL = "https://college.example.edu/notice"
+PAGE = """<h1>Admissions 2027</h1><time>Published: 2026-11-10</time>
+<p>Applications open from the date of publication.</p>
+<p>Students enter in Fall 2027.</p>"""
+
+
+class Adapter(BaseProgrammeAdapter):
+    university_id = "college"
+    intake = "Fall 2027"
+    application_opens_at_basis = "missing"
+
+
+def records(catalog):
+    return [
+        (p, _candidate_record(Adapter(), p, None, "today")) for p in catalog.programmes
+    ]
+
+
+@pytest.fixture
+def bundle(tmp_path, monkeypatch):
+    monkeypatch.setattr(shared, "RULES_PATH", tmp_path / "rules.json")
+    monkeypatch.setattr(shared, "UNIVERSITIES_PATH", tmp_path / "schools.json")
+    write_json(
+        shared.UNIVERSITIES_PATH,
+        {"universities": [{"id": "college", "officialDomains": ["example.edu"]}]},
+    )
+    programmes = [
+        DiscoveredProgramme(
+            id=pid,
+            name=pid,
+            degree_type="MS",
+            faculty="science",
+            department="math",
+            source_url="https://example.edu/programmes",
+            application_url="https://apply.example.edu/",
+            windows=[
+                DiscoveredWindow(
+                    "Main", "2027-02-28", intake="Fall 2027", opens_at_basis="missing"
+                )
+            ],
+            deadline_text="Closing February 28, 2027",
+            parse_status="incomplete",
+            evidence_quality="official-full-text",
+            evidence_document_hash="hash",
+        )
+        for pid in ("one", "two")
+    ]
+    catalog = DiscoveredCatalog(None, programmes)
+    rows = []
+    for p, c in records(catalog):
+        w = c["windows"][0]
+        rows.append(
+            {
+                "draft": {**w, "programmeId": p.id, "universityId": "college"},
+                "sourceFingerprint": shared.source_fingerprint(c, w),
+                "applicationUrl": p.application_url,
+            }
+        )
+    (group,) = shared.opening_groups(rows)
+    rule = {
+        "sourceUrl": URL,
+        "reviewedBy": "reviewer",
+        "reviewedAt": TODAY.isoformat(),
+        "basis": "publication",
+        "intake": "Fall 2027",
+        "scopeText": "Admissions 2027",
+        "openingSelector": "p",
+        "titleSelector": "h1",
+        "dateSelector": "time",
+        "dateLine": "Published: 2026-11-10",
+        "openingStatement": "Applications open from the date of publication.",
+        "intakeStatement": "Students enter in Fall 2027.",
+        "opensAt": "2026-11-10",
+        "groups": [group["scope"]],
+    }
+    return catalog, rule
+
+
+def apply(bundle, html=PAGE):
+    catalog, rule = bundle
+    write_json(shared.RULES_PATH, {"college": [rule]})
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if not html:
+            raise TimeoutError()
+        return html
+
+    shared.apply_shared_openings(
+        "college", catalog, records(catalog), fetch, today=TODAY
+    )
+    assert len(calls) == len(set(calls))
+    return catalog.diagnostics["sharedOpenings"]
+
+
+def test_live_notice_matches_the_reviewed_set_in_any_order(bundle):
+    catalog, rule = bundle
+    catalog.programmes.reverse()
+    assert apply(bundle) == {"applied": 2, "reviewRequired": []}
+    for p in catalog.programmes:
+        assert p.windows[0].opens_at == rule["opensAt"]
+        assert p.windows[0].opens_at_basis == "official"
+        (candidate,) = known_programme_window_candidates(
+            Adapter(), p, {}, None, {}, set(), TODAY.isoformat()
+        )
+        assert candidate["status"] == "pending"
+        assert candidate["openingBasis"] == "official"
+        assert URL in candidate["evidenceExcerpt"]
+        assert candidate["record"]["sourceUrl"] == p.source_url
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "source",
+        "guide",
+        "applicant",
+        "term",
+        "new",
+        "missing",
+        "hash",
+        "evidence",
+        "duplicate",
+        "date",
+        "before",
+        "portal",
+        "inferred",
+        "paused",
+        "year",
+        "authority",
+        "reviewer",
+        "unreviewed",
+    ],
+)
+def test_no_fallback_to_a_configured_opening_when_any_fact_changes(bundle, change):
+    catalog, r = bundle
+    p = catalog.programmes[0]
+    w = p.windows[0]
+    if change == "source":
+        w.source_url = "https://example.edu/another"
+    if change == "guide":
+        r["sourceUrl"] = "https://notexample.edu/"
+    if change == "applicant":
+        w.applicant_categories = ["domestic"]
+    if change == "term":
+        w.intake = "Spring 2027"
+    if change == "new":
+        other = deepcopy(p)
+        other.id = "three"
+        catalog.programmes.append(other)
+    if change == "missing":
+        catalog.programmes.pop()
+    if change == "hash":
+        p.evidence_document_hash = "edited"
+    if change == "evidence":
+        p.deadline_text += " (doctoral only)"
+    if change == "duplicate":
+        r["groups"] *= 2
+    if change == "date":
+        w.closes_at = "2027-01-30"
+    if change == "before":
+        w.deadline_semantics = "before"
+    if change == "portal":
+        p.application_url = "https://example.edu/apply"
+    if change == "inferred":
+        w.opens_at_basis = "inferred"
+    if change == "paused":
+        p.admission_status = "paused"
+    if change == "year":
+        r["intake"] = "Summer 2027"
+    if change == "authority":
+        p.evidence_quality = "search-snippet"
+    if change == "reviewer":
+        r["reviewedBy"] = " "
+    if change == "unreviewed":
+        r["opensAt"] = "2026-11-11"
+    check = apply(bundle)
+    assert not check["applied"] and check["reviewRequired"]
+    assert not any(p.windows[0].opens_at for p in catalog.programmes)
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "",
+        PAGE.replace("11-10", "11-11"),
+        PAGE.replace("Fall", "Spring"),
+        PAGE + PAGE,
+        PAGE.replace("Applications", "PhD only. Applications"),
+        PAGE.replace("Admissions", "Doctoral Admissions"),
+    ],
+)
+def test_unavailable_or_contradictory_guide_holds_the_group(bundle, page):
+    assert apply(bundle, page)["reviewRequired"]
+
+
+def test_separate_review_scopes_can_share_a_search_but_not_an_approval(bundle):
+    catalog, rule = bundle
+    catalog.programmes[0].source_url = "https://example.edu/p1"
+    scopes = [s for s, _ in shared._observations(records(catalog))]
+    assert len(scopes) == 2
+    batches = [
+        {"scope": s, "programmeIds": [p.id], "changed": 0, "followUps": 0}
+        for p, s in zip(catalog.programmes, scopes, strict=True)
+    ]
+    assert shared.notice_searches(batches)[0]["programmes"] == 2
+    batches[1]["followUps"] = 1
+    assert shared.notice_searches(batches)[0]["programmes"] == 1
+    rule["groups"] = scopes[:1]
+    assert apply(bundle)["applied"] == 1
+    assert catalog.programmes[1].windows[0].opens_at is None
+
+
+def test_specific_course_needs_its_own_corroboration_and_exact_semester(bundle):
+    catalog, r = bundle
+    p = catalog.programmes[0]
+    p.windows[0].intake = "Fall admission"
+    scope = next(
+        s
+        for s, _ in shared._observations(records(catalog))
+        if s["intake"] == "Fall admission"
+    )
+    line = "For Fall 2027 admissions, applications open November 10, 2026."
+    r.update(
+        basis="explicit",
+        dateSelector="p",
+        scopeText="For Fall 2027 admissions",
+        openingStatement=line,
+        dateLine=line,
+        groups=[scope],
+    )
+    text = "MS closing February 28, 2027. Admit terms Fall."
+    r["programmeEvidence"] = {
+        "intake": "Fall 2027",
+        "programmeId": "one",
+        "programmeText": text,
+        "applicationUrl": "https://apply.example.edu/",
+        "routeEvidence": "Verified MS route",
+    }
+    page = f'<p>{line}</p><a href="https://apply.example.edu/">Apply</a><p>{text}</p>'
+    assert apply(bundle, page.replace("MS closing", "PhD closing"))["reviewRequired"]
+    assert apply(bundle, page.replace("For Fall", "Except MS. For Fall"))[
+        "reviewRequired"
+    ]
+    assert apply(bundle, page)["applied"] == 1
+    assert p.windows[0].intake == "Fall 2027"
+
+
+def test_legacy_categories_match_review_and_publish_the_canonical_id(bundle):
+    catalog, rule = bundle
+    for p in catalog.programmes:
+        w = p.windows[0]
+        w.applicant_categories = ["international"]
+        w.round = "Overseas applicants"
+    ((scope, _),) = shared._observations(records(catalog))
+    assert scope["applicantCategories"] == ["international-students"]
+    rule["groups"] = [scope]
+    assert apply(bundle)["applied"] == 2
+    assert all(
+        p.windows[0].applicant_categories == ["international-students"]
+        for p in catalog.programmes
+    )
+
+
+def test_source_change_provides_new_checklist_without_granting_approval(bundle):
+    catalog, rule = bundle
+    catalog.programmes[0].evidence_document_hash = "changed"
+    result = apply(bundle)
+    assert result["applied"] == 0
+    (replacement,) = result["observedGroups"]
+    assert replacement["programmeIds"] == ["one", "two"]
+    assert replacement["scope"]["membershipHash"] != rule["groups"][0]["membershipHash"]
+    assert result["reviewRequired"][0]["affectedScope"]["opensAt"] == "2026-11-10"

@@ -302,6 +302,26 @@ def test_review_blocks_unspecified_intake_year_even_with_full_closing_date(sourc
     assert not read_json(reviewed_deadlines.REVIEWED_DEADLINES_PATH)["deadlines"]
 
 
+def test_maintenance_exposes_changed_deadlines_without_republishing(sources):
+    draft = reviewed_draft()
+    deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    path = reviewed_deadlines.REVIEWED_DEADLINES_PATH
+    original = read_json(path)
+    assert not queue()
+    reviewed = deadline_review.review_queue(today=TODAY, include_reviewed=True)
+    assert reviewed[0]["reviewedId"] == draft["id"]
+    assert "previousValues" not in reviewed[0]
+    sources["windows"][0].update(closesAt="2026-12-21", deadlineSemantics="before")
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    (change,) = deadline_review.review_queue(today=TODAY, include_reviewed=True)
+    assert change["previousValues"] == {
+        "closesAt": "2027-01-02",
+        "deadlineSemantics": "on",
+    }
+    assert not queue()
+    assert original == read_json(path)
+
+
 def test_review_blocks_stale_intake_even_when_deadline_is_still_ahead(sources):
     sources["windows"][0]["intake"] = "September 2026"
     write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})

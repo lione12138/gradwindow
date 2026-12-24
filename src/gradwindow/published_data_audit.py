@@ -75,6 +75,34 @@ def audit_published_data(
         university_id = item.get("universityId")
         health = adapter_health.get(university_id, {})
         state = catalog_state.get(university_id, {})
+        # A failed notice check can itself trigger a school-level count drop.
+        # Keep affected records out of the trusted set even during maintenance.
+        checks = (state.get("adapterDiagnostics") or {}).get("sharedOpenings", {})
+        if (
+            item.get("scopeType") == "programme"
+            and item["closesAt"] >= today.isoformat()
+            and any(
+                failure.get("affectedScope")
+                and failure["sourceUrl"] in item.get("evidence", "")
+                and all(item.get(k) == v for k, v in failure["affectedScope"].items())
+                for failure in checks.get("reviewRequired", [])
+            )
+        ):
+            issues.append(
+                {
+                    "type": "shared-opening-needs-review",
+                    "severity": "high",
+                    "universityId": university_id,
+                    "recordId": item["id"],
+                    "intake": item["intake"],
+                    "closesAt": item["closesAt"],
+                    "sourceUrl": item["sourceUrl"],
+                    "seoDisposition": "quarantine",
+                    "recommendedAction": "review-opening-notice",
+                }
+            )
+            _set_trust_status(trust_statuses, item["id"], "needs-review")
+            continue
         if (
             item.get("scopeType") != "programme"
             or health.get("healthStatus") != "ok"

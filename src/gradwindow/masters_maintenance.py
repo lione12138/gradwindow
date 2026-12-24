@@ -23,6 +23,7 @@ from .paths import (
 from .programme_guidance import GUIDANCE_PATH
 from .published_data_audit import audit_published_data
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
+from .shared_openings import notice_searches, opening_groups
 
 STALE_AFTER = timedelta(hours=48)
 
@@ -179,9 +180,10 @@ def snapshot(now: datetime) -> dict:
     }
     health = read_json(PROGRAMME_ADAPTER_HEALTH_PATH)["universities"]
     applications = read_json(APPLICATIONS_PATH)["applications"]
+    catalog_state = read_json(PROGRAMME_CATALOG_STATE_PATH)["universities"]
     audit = audit_published_data(
         applications,
-        catalog_state=read_json(PROGRAMME_CATALOG_STATE_PATH)["universities"],
+        catalog_state=catalog_state,
         adapter_health=health,
         source_state=read_json(APPLICATION_SOURCE_STATE_PATH)["applications"],
         today=today,
@@ -193,10 +195,21 @@ def snapshot(now: datetime) -> dict:
         for entry in read_json(GUIDANCE_PATH)["policies"]
         if date.fromisoformat(entry["reviewThrough"]) <= today + timedelta(days=7)
     ]
-    candidates = review_queue(today=today)
+    observed = review_queue(today=today, include_reviewed=True)
+    candidates = [row for row in observed if "reviewedId" not in row]
+    batches = opening_groups(observed)
+    checks = {
+        uid: data["adapterDiagnostics"]["sharedOpenings"]
+        for uid, data in catalog_state.items()
+        if "sharedOpenings" in data.get("adapterDiagnostics", {})
+    }
     return {
         "asOf": today.isoformat(),
         "guidanceDue": due,
+        "openingGroups": batches,
+        "noticeSearches": notice_searches(batches),
+        "openingChecks": checks,
+        "deadlineChanges": [r for r in observed if "previousValues" in r],
         "deadlineReview": [r for r in candidates if not r.get("reviewBlocker")],
         "blockedIntakes": [r for r in candidates if r.get("reviewBlocker")],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
@@ -240,6 +253,32 @@ def render_summary(report: dict) -> str:
         f"including **{len(urgent)}** due within seven days. See maintenance.json for the full queue.",
     ]
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
+    if "openingGroups" in report:
+        batches = report["openingGroups"]
+        checks = list(report["openingChecks"].values())
+        lines += [
+            "",
+            "#### Opening dates to verify",
+            "",
+            f"{sum(g['scope']['count'] for g in batches)} observations across "
+            f"{len(batches)} source and route groups, including previously reviewed deadlines.",
+            f"{len(report['deadlineChanges'])} observed changes to reviewed deadlines. "
+            f"{sum(c['applied'] for c in checks)} windows matched reviewed opening notices. "
+            f"{sum(len(c['reviewRequired']) for c in checks)} groups require rechecking.",
+            f"{len(report['noticeSearches'])} notice searches by school, intake and applicant category. "
+            "Verify each underlying programme group separately. Changed records and follow-ups are separate.",
+            "See noticeSearches, openingGroups, openingChecks and deadlineChanges in maintenance.json.",
+        ]
+        for item in report["noticeSearches"][:8]:
+            school = re.sub(r"[^a-zA-Z0-9-]", "", item["universityId"])[:90]
+            intake = re.sub(r"[^a-zA-Z0-9 /-]", "", item["intake"])[:48]
+            categories = re.sub(
+                r"[^a-zA-Z0-9, -]", "", ", ".join(item["applicantCategories"])
+            )[:110]
+            lines.append(
+                f"- {school} · {intake} · {categories} · {item['programmes']} programmes · "
+                f"first deadline {item['firstDeadline']}"
+            )
     if "deadlineReview" in report:
         drafts = report["deadlineReview"]
         follow_ups = [

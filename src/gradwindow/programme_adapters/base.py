@@ -41,6 +41,7 @@ class DiscoveredWindow:
     source_url: str | None = None
     opens_at_basis: str | None = None
     deadline_semantics: Literal["on", "before"] = "on"
+    opening_evidence: str | None = None
 
 
 @dataclass(slots=True)

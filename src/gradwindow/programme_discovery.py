@@ -35,6 +35,7 @@ from .programme_windows import (
     has_official_exact_window,
     known_programme_window_candidates,
 )
+from .shared_openings import apply_shared_openings
 
 WATCHED_SOURCE_FINGERPRINT_VERSION = 3
 
@@ -201,6 +202,19 @@ def discover_programmes(
         if item.get("universityId") == adapter.university_id
     }
     known_ids = set(known_programmes)
+    apply_shared_openings(
+        adapter.university_id,
+        catalog,
+        (
+            (programme, _candidate_record(adapter, programme, None, checked_at))
+            for programme in catalog.programmes
+            if programme.id in known_ids
+            and programme.id not in deferred_detail_ids
+            and known_programmes[programme.id].get("admissionStatus") != "paused"
+        ),
+        tracking_fetcher,
+        today=date.fromisoformat(checked_at[:10]),
+    )
     candidates_payload = read_json(
         candidates_path,
         {
