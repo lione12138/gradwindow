@@ -9,6 +9,16 @@ The job summary includes coverage and up to ten urgent groups. The
 JSON report for 14 days. The report never writes back to the review queue or
 approves any record.
 
+## Recovering a failed schedule
+
+After a successful push validation on the latest main commit, the update job
+can request one normal full refresh if the last published full check is over
+48 hours old and the latest scheduled update failed. A pending dispatch or
+any dispatch since that scheduled run suppresses the retry. The shared
+concurrency group serializes these checks and refreshes. A dispatched run
+cannot request another retry. Normal publication tests and evidence rules
+still apply. Confirm the resulting monitoring timestamp on the live site.
+
 ## What to check first
 
 1. Check the last successful full refresh. Sources can be checked independently
