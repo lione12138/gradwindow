@@ -68,3 +68,25 @@ Only explicitly listed IDs inherit a policy. An observation of open status is
 limited to one programme for at most seven days after the check. The browser
 also filters cached guidance dates. Neither guidance nor a reviewed deadline
 produces a complete application window.
+
+## Reviewing a programme with several official sources
+
+Check intake, eligibility and submission dates together. The following cases
+were reviewed on 24 December 2026.
+
+- Berkeley's Graduate Division directory often names a season without an
+  entry year. Confirm the actual cycle and portal before using the university
+  opening date. Haas programmes have separate schedules. MBA/MEng applicants
+  can use only the first two full-time MBA rounds. The summer MPA has an
+  earlier cutoff for applicants needing F-1 or J-1 visas. The three public
+  health supplemental deadlines depend on available places.
+- Georgia Tech's portal may give a later administrative cutoff. Follow the
+  admissions table linked to the correct degree and campus. A Fall MBA round
+  does not establish a Spring deadline. Confirm who can use each date and
+  whether the programme sponsors visas.
+- When the portal and school disagree, keep the observation in review.
+  A short-lived `conflicting-sources` entry in `data/programme-guidance.json`
+  can show both official links in the catalogue. Supply excerpts from both
+  pages, the exact programme portal and a review period of at most seven
+  days. This guidance has no date fields for calendar export, reminders or
+  open-window counts.

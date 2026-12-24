@@ -27,6 +27,12 @@ def test_translation_catalog_includes_reviewed_programmes_once():
         entry = catalog[item["programmeId"]]
         assert entry["scopeType"] == "programme"
         assert entry["english"] and entry["english"] != item["programmeId"]
+    for policy in module.read_json(module.DATA_DIR / "programme-guidance.json")[
+        "policies"
+    ]:
+        for pid in policy["programmeIds"]:
+            assert catalog[pid]["scopeType"] == "programme"
+            assert catalog[pid]["english"] not in {"", pid}
 
 
 def completion_response(

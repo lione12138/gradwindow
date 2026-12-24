@@ -185,6 +185,87 @@ test("confirmed staged windows replace their former deadline-only rows", async (
   await expect(page.locator("[data-deadline-only]")).toHaveCount(0);
 });
 
+test("conflicting architecture dates show both sources without a bookable deadline", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-24T12:00:00Z"));
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const { policies } = JSON.parse(
+    await readFile("data/programme-guidance.json", "utf8"),
+  );
+  await page.route("**/data/programme-index.json", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    for (const p of policies.filter((x) => x.kind === "conflicting-sources"))
+      payload.guidance[p.programmeIds[0]] ??= p;
+    await route.fulfill({ response, json: payload });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    "/?university=georgia-institute-of-technology&q=Architecture",
+  );
+  const row = page.locator(
+    '[data-programme-id="gatech-architecture-march-atlanta-master"]',
+  );
+  await expect(row).toHaveAttribute("data-guidance", "conflicting-sources");
+  await expect(row).toContainText("截止日有冲突");
+  await expect(
+    row.locator('td:nth-child(8) a[href^="https://arch.gatech.edu/"]'),
+  ).toBeVisible();
+  await expect(
+    row.locator('td:nth-child(8) a[href^="https://gradapp.gatech.edu/"]'),
+  ).toBeVisible();
+  await expect(row.locator(".calendar-menu")).toHaveCount(0);
+  await expect(row).not.toHaveAttribute("data-closes-at", /.+/);
+});
+
+test("Berkeley MPA final round keeps the visa restriction in its result", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const base =
+    "/?university=university-of-california-berkeley-ucb&q=Public+Affairs&dates=official&group=deadline&applicant=";
+  const rows = page.locator(
+    '[data-provenance="official"][data-status="open"] .window-card-row',
+  );
+  await page.goto(base + "no-f1-j1-visa-required");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("无需 F-1 或 J-1 签证");
+  await expect(rows.first()).toContainText("2027年3月1日");
+  await expect(rows.first().locator(".calendar-menu")).toHaveCount(1);
+  await page.goto(base + "all");
+  await expect(rows.first()).toContainText("2027年2月1日");
+});
+
+test("Scheller submission rounds exclude portal placeholder dates", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?university=georgia-institute-of-technology&q=Evening+MBA&status=deadlines&group=deadline&applicant=no-f1-j1-sponsorship-required",
+  );
+  const rows = page.locator(
+    '[data-programme-id="gatech-business-administration-evening-mba-mba-evening-master"]',
+  );
+  await expect(rows).toHaveCount(4);
+  for (const [i, date] of [
+    "2027-01-30",
+    "2027-03-05",
+    "2027-04-30",
+    "2027-06-15",
+  ].entries()) {
+    await expect(rows.nth(i)).toHaveAttribute("data-closes-at", date);
+    await expect(rows.nth(i)).toContainText("Round " + (i + 1));
+    await expect(rows.nth(i)).toContainText(
+      "not requiring F-1 or J-1 sponsorship",
+    );
+  }
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+});
+
 test("Georgia Tech uses the on-campus rounds for management", async ({
   page,
 }) => {

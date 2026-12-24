@@ -100,6 +100,17 @@ def build_scope_catalog() -> dict[str, dict[str, str]]:
         }
         for item in reviewed
     ]
+    # Programme-specific advice is also visible in catalogue searches when
+    # there is no publishable window or deadline yet.
+    for policy in read_json(DATA_DIR / "programme-guidance.json")["policies"]:
+        reviewed_scopes.extend(
+            {
+                "scopeId": pid,
+                "scopeType": "programme",
+                "universityId": policy["universityId"],
+            }
+            for pid in policy["programmeIds"]
+        )
     catalog: dict[str, dict[str, str]] = {}
     for record in [*reviewed_scopes, *applications, *predictions, *recurring_windows]:
         scope_id = record["scopeId"]

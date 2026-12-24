@@ -2104,6 +2104,8 @@ function guidanceText(guidance) {
 
 function catalogueNote(programme, shared) {
   if (programme.admissionStatus === "paused") return t("cataloguePaused");
+  if (programme.guidance?.kind === "conflicting-sources")
+    return guidanceText(programme.guidance);
   if (shared)
     return t("catalogueShared").replace(
       "{scope}",
@@ -2244,11 +2246,15 @@ function appendCatalogueRows(tbody, university, programmes = []) {
       row.children[6].replaceChildren(makeElement("span", { text: "—" }));
       row.children[7].replaceChildren(
         makeLink(
-          t("officialWebsite"),
+          guidance?.portalUrl ? t("schoolInstructions") : t("officialWebsite"),
           guidance?.sourceUrl || p.sourceUrl || p.applicationUrl,
           "source-link",
         ),
       );
+      if (guidance?.portalUrl)
+        row.children[7].append(
+          makeLink(t("applicationEntry"), guidance.portalUrl, "source-link"),
+        );
       if (guidance)
         row.children[7].append(
           makeElement("span", {

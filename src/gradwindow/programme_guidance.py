@@ -19,12 +19,22 @@ GUIDANCE_PATH = ROOT / "data" / "programme-guidance.json"
 class ProgrammeGuidance(DataModel):
     university_id: str = Field(alias="universityId")
     programme_ids: list[str] = Field(alias="programmeIds", min_length=1)
-    kind: Literal["rolling-year-round", "month-only", "open-confirmed", "approximate"]
+    kind: Literal[
+        "rolling-year-round",
+        "month-only",
+        "open-confirmed",
+        "approximate",
+        "conflicting-sources",
+    ]
     intake: str = Field(min_length=1)
     text: str = Field(min_length=1)
     text_zh: str = Field(alias="textZh", min_length=1)
     source_url: AnyHttpUrl = Field(alias="sourceUrl")
     excerpt: str = Field(min_length=10)
+    portal_url: AnyHttpUrl | None = Field(default=None, alias="portalUrl")
+    portal_excerpt: str | None = Field(
+        default=None, alias="portalExcerpt", min_length=10
+    )
     verified_at: date = Field(alias="verifiedAt")
     review_through: date = Field(alias="reviewThrough")
     reviewed_by: str = Field(alias="reviewedBy", min_length=1)
@@ -62,10 +72,28 @@ def load_programme_guidance(
             raise ValueError(
                 f"{uid}: open status requires a recent single-programme check"
             )
+        if policy.kind == "conflicting-sources":
+            if (
+                len(policy.programme_ids) != 1
+                or not policy.portal_excerpt
+                or not policy.portal_url
+                or policy.portal_url == policy.source_url
+                or not same_official_domain(
+                    str(policy.portal_url), schools[uid]["officialDomains"]
+                )
+                or policy.review_through > policy.verified_at + timedelta(days=7)
+            ):
+                raise ValueError(
+                    f"{uid}: conflicting dates require two distinct official sources and a recent review"
+                )
+        elif policy.portal_url or policy.portal_excerpt:
+            raise ValueError(f"{uid}: unexpected conflicting source")
         for pid in policy.programme_ids:
             programme = programmes.get(pid)
             if not programme or programme["universityId"] != uid:
                 raise ValueError(f"{pid}: wrong programme for guidance")
+            if policy.portal_url and str(policy.portal_url) != programme["sourceUrl"]:
+                raise ValueError(f"{pid}: wrong application portal for guidance")
             if not policy.verified_at <= today <= policy.review_through:
                 continue
             if programme.get("admissionStatus") == "paused":
@@ -75,6 +103,13 @@ def load_programme_guidance(
             result[pid] = policy.model_dump(
                 mode="json",
                 by_alias=True,
-                exclude={"programme_ids", "university_id", "excerpt", "reviewed_by"},
+                exclude_none=True,
+                exclude={
+                    "programme_ids",
+                    "university_id",
+                    "excerpt",
+                    "portal_excerpt",
+                    "reviewed_by",
+                },
             )
     return result
