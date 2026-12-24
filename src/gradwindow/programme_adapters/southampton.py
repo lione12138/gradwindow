@@ -49,6 +49,11 @@ MAIN_DEADLINE = DeadlineRule(
     ),
     "Main deadline",
 )
+UK_CLINICAL_DEADLINE = DeadlineRule(
+    MAIN_DEADLINE.pattern,
+    "UK clinical practitioners only",
+    "domestic-students",
+)
 ATAS_DEADLINES = (
     DeadlineRule(
         re.compile(
@@ -174,7 +179,9 @@ def _parse_detail(
     if intake_match:
         intake = f"{intake_match.group('intake').title()} {intake_match.group('year')}"
         available_intakes = [intake]
-        parsed_windows = _scoped_deadlines(deadline_text, intake, programme.source_url)
+        parsed_windows = _scoped_deadlines(
+            deadline_text, intake, programme.source_url, page_text
+        )
         intake_month = datetime.strptime(intake, "%B %Y").strftime("%Y-%m")
         explicit_deadline_intake = re.search(
             rf"\b(?:{intake}\s+(?:entry|intake)|(?:entry|intake)\s+in\s+{intake})\b",
@@ -228,10 +235,36 @@ def _parse_detail(
     )
 
 
-def _scoped_deadlines(text: str, intake: str, source_url: str):
+def _requires_uk_clinical_role(page_text: str) -> bool:
+    # Course availability is stated under fees. A UK fee alone says nothing
+    # about eligibility, so require both the exclusion and clinical entry rules.
+    text = page_text.casefold()
+    return (
+        "this course is not available to eu and international students" in text
+        and (
+            "current registration with a relevant uk professional body" in text
+            or "current professional registration with the nursing & midwifery council"
+            in text
+        )
+        and bool(
+            re.search(
+                r"\bcurrent job contract in an? (?:advanced (?:critical care|clinical practice)"
+                r"|clinical or clinically related area)\b",
+                text,
+            )
+        )
+    )
+
+
+def _scoped_deadlines(text: str, intake: str, source_url: str, page_text: str):
     if not re.search(r"\bATAS\b|Academic Technology Approval Scheme", text, re.I):
+        fallback = (
+            UK_CLINICAL_DEADLINE
+            if _requires_uk_clinical_role(page_text)
+            else MAIN_DEADLINE
+        )
         return applicant_deadlines(
-            text, intake, source_url, rules=APPLICANT_DEADLINES, fallback=MAIN_DEADLINE
+            text, intake, source_url, rules=APPLICANT_DEADLINES, fallback=fallback
         )
 
     # A partial split never establishes a deadline for all international students.
