@@ -37,6 +37,11 @@ EECS_MENG_APPLICATION_URL = (
 _FLYOUT_ID_RE = re.compile(r"^flyout_(?P<id>\d+)$")
 CED_URL = "https://ced.berkeley.edu/admissions/graduate-admissions"
 MFE_URL = "https://mfe.haas.berkeley.edu/admissions"
+MFE_FAQ = MFE_URL + "/faq"
+MFE_FLEX_RESTRICTION = (
+    "Since the two-year Berkeley MFE Flex is a part-time online program, "
+    "we are unable to assist with or issue an F-1 student visa."
+)
 MBA_URL = "https://mba.haas.berkeley.edu/admissions"
 MBA_CYCLE_URL = MBA_URL + "/uc-advantage"
 MBA_JOINT_URL = MBA_URL + "/concurrent-degree-applicants"
@@ -55,14 +60,14 @@ _FALL_SCHEDULES = {
         "https://statistics.berkeley.edu/academics/masters",
         r"Applications for Fall (20\d{2}) Are Open",
         r"Application Deadline: (\d{2}/\d{2}/20\d{2})",
-        r"F\d{2} Applications Open: (DATE)",
+        r"F{yy} Applications Open: (DATE)",
         "Application deadline",
     ),
     "master-of-artificial-intelligence-and-machine-learning-maiml": (
         "https://cdss.berkeley.edu/academics/graduate-education/master-artificial-intelligence-and-machine-learning",
         r"Fall (20\d{2}) Applications Open",
         r"Application Deadline: (DATE)",
-        r"Fall 20\d{2} Applications Open (DATE)",
+        r"Fall {year} Applications Open (DATE)",
         "Application deadline",
     ),
     "master-of-climate-solutions-mcs": (
@@ -131,8 +136,8 @@ _FALL_SCHEDULES = {
     "development-practice-mdp": (
         "https://gspp.berkeley.edu/programs/master-of-development-practice-mdp/applying-for-the-mdp",
         r"final application deadline for the Fall (20\d{2}) admissions cycle",
-        r"final application deadline for the Fall 20\d{2} admissions cycle is (DATE)",
-        None,
+        r"final application deadline for the Fall {year} admissions cycle is (DATE)",
+        r"The Fall {year} application will open on (DATE)",
         "Final deadline",
     ),
 }
@@ -143,10 +148,8 @@ _CED_DEGREES = {
     "landscape-architecture-mla": "Master of Landscape Architecture (MLA)",
     "landscape-architecture-architecture-mla-march": "Master of Architecture/Master of Landscape Architecture (MArch/MLA)",
 }
-_MFE_SLUGS = {
-    "master-of-financial-engineering-mfe",
-    "master-of-financial-engineering-mfe-2-year-part-time",
-}
+_MFE_FLEX = "master-of-financial-engineering-mfe-2-year-part-time"
+_MFE_SLUGS = {"master-of-financial-engineering-mfe", _MFE_FLEX}
 
 
 class BerkeleyAdapter(BaseProgrammeAdapter):
@@ -167,6 +170,7 @@ class BerkeleyAdapter(BaseProgrammeAdapter):
         GRAD_REQUIREMENTS,
         CED_URL,
         MFE_URL,
+        MFE_FAQ,
         MBA_URL,
         MBA_CYCLE_URL,
         MBA_JOINT_URL,
@@ -262,18 +266,23 @@ def _enrich_programmes(catalog: DiscoveredCatalog, fetcher: Fetcher) -> None:
         elif window.intake == "Summer admission" and slug == "public-affairs-mpa":
             _apply_mpa_schedule(programme, read(MPA_URL)[0])
         elif window.intake == "Spring admission" and slug in _MFE_SLUGS:
-            _apply_mfe_schedule(programme, read(MFE_URL)[0])
+            _apply_mfe_schedule(programme, read, flex=slug == _MFE_FLEX)
 
 
 def _apply_fall_schedule(programme, rule, read):
     url, cycle_pattern, deadline_pattern, opening_pattern, label = rule
     text, links = read(url)
     cycle = _one_match(cycle_pattern, text)
-    end = _one_match(deadline_pattern, text)
-    if not cycle or not end:
+    if not cycle:
+        return
+    end = _one_match(deadline_pattern.replace("{year}", cycle[1]), text)
+    if not end:
         return
     if opening_pattern:
-        start = _one_match(opening_pattern, text)
+        start = _one_match(
+            opening_pattern.replace("{year}", cycle[1]).replace("{yy}", cycle[1][-2:]),
+            text,
+        )
         if not start:
             return
         opening, source = start[1], url
@@ -456,7 +465,8 @@ def _apply_haas_schedule(programme, slug, read):
     )
 
 
-def _apply_mfe_schedule(programme, text):
+def _apply_mfe_schedule(programme, read, *, flex):
+    text, _ = read(MFE_URL)
     cycle = _one_match(r"Spring (20\d{2}) Application Round 1 Deadline", text)
     if (
         not cycle
@@ -464,13 +474,38 @@ def _apply_mfe_schedule(programme, text):
         or "one-year full-time program and a two-year Flex option" not in text
     ):
         return
+    if flex:
+        faq, _ = read(MFE_FAQ)
+        if (
+            "The application deadlines are the same as for the full-time option."
+            not in faq
+            or MFE_FLEX_RESTRICTION not in faq
+        ):
+            return
     _apply_numbered_deadlines(
-        programme, text, f"Spring {cycle[1]}", MFE_URL, 4, 4, int(cycle[1]) - 1
+        programme,
+        text,
+        f"Spring {cycle[1]}",
+        MFE_URL,
+        4,
+        4,
+        int(cycle[1]) - 1,
+        category="no-f1-sponsorship-required" if flex else "all",
     )
+    if flex and len(programme.windows) == 4:
+        programme.deadline_text += f" {MFE_FLEX_RESTRICTION} ({MFE_FAQ})"
 
 
 def _apply_numbered_deadlines(
-    programme, text, intake, url, expected_count, last_round, deadline_year
+    programme,
+    text,
+    intake,
+    url,
+    expected_count,
+    last_round,
+    deadline_year,
+    *,
+    category="all",
 ):
     rounds = re.findall(r"Round (\d+) Deadline: ([A-Za-z]+ \d{1,2}, 20\d{2})", text)
     if [int(n) for n, _ in rounds] != list(range(1, expected_count + 1)):
@@ -480,13 +515,15 @@ def _apply_numbered_deadlines(
         not all(dates)
         or sorted(set(dates)) != dates
         or dates[last_round - 1].isoformat() != programme.windows[0].closes_at
-        or dates[-1].year != deadline_year
+        or dates[0].year != deadline_year - 1
+        or any(day.year != deadline_year for day in dates[1:])
     ):
         return
     programme.windows = [
         DiscoveredWindow(
             round=f"Round {n}",
             closes_at=day.isoformat(),
+            applicant_categories=[category],
             opens_at=None,
             intake=intake,
             source_url=url,

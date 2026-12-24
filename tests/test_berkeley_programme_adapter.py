@@ -267,6 +267,23 @@ def test_berkeley_separate_statistics_schedule_needs_both_dates():
         "statistics-and-data-science-ma", {url: schedule.replace("01/06", "01/07")}
     )
     assert result.windows[0].opens_at is None
+    stale = _one_course(
+        "statistics-and-data-science-ma", {url: schedule.replace("F27", "F26")}
+    )
+    assert stale.windows[0].opens_at is None
+
+
+def test_berkeley_development_practice_uses_its_own_cycle_opening():
+    url = "https://gspp.berkeley.edu/programs/master-of-development-practice-mdp/applying-for-the-mdp"
+    text = """The final application deadline for the Fall 2027 admissions cycle is February 23, 2027.
+    The Fall 2027 application will open on October 1, 2026.
+    <a href="https://gradapp.berkeley.edu/apply/">Apply</a>"""
+    slug = "development-practice-mdp"
+    result = _one_course(slug, {url: text}, deadline="February 23, 2027")
+    assert result.windows[0].opens_at == "2026-10-01"
+    stale = text.replace("The Fall 2027 application", "The Fall 2026 application")
+    result = _one_course(slug, {url: stale}, deadline="February 23, 2027")
+    assert result.windows[0].opens_at is None
 
 
 def test_berkeley_financial_engineering_uses_the_published_spring_cycle():
@@ -289,6 +306,25 @@ def test_berkeley_financial_engineering_uses_the_published_spring_cycle():
         ("Spring 2028", "Round 4", "2027-07-01"),
     ]
     assert all(w.opens_at is None for w in programme.windows)
+    assert all(w.applicant_categories == ["all"] for w in programme.windows)
+    flex = "master-of-financial-engineering-mfe-2-year-part-time"
+    faq = """The application deadlines are the same as for the full-time option.
+        Since the two-year Berkeley MFE Flex is a part-time online program,
+        we are unable to assist with or issue an F-1 student visa."""
+    for policy in ("", faq.replace("unable", "able"), faq.replace("same", "different")):
+        held = _one_course(
+            flex, {url: page, url + "/faq": policy}, "Spring", "July 1, 2027"
+        )
+        assert held.windows[0].intake == "Spring admission"
+    restricted = _one_course(
+        flex, {url: page, url + "/faq": faq}, "Spring", "July 1, 2027"
+    )
+    assert len(restricted.windows) == 4
+    assert all(
+        w.applicant_categories == ["no-f1-sponsorship-required"]
+        for w in restricted.windows
+    )
+    assert url + "/faq" in restricted.deadline_text
 
 
 def test_berkeley_matches_architecture_to_its_own_deadline_block():
@@ -320,6 +356,14 @@ def test_berkeley_mba_meng_only_uses_the_two_allowed_haas_rounds():
         ("Round 1", "2026-09-10", None),
         ("Round 2", "2027-01-07", None),
     ]
+    stale = {
+        **pages,
+        url: pages[url].replace("September 10, 2026", "September 10, 2025"),
+    }
+    assert (
+        _one_course(slug, stale, deadline="January 7, 2027").windows[0].intake
+        == "Fall admission"
+    )
     del pages[url + "/concurrent-degree-applicants"]
     assert (
         _one_course(slug, pages, deadline="January 7, 2027").windows[0].intake
