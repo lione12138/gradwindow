@@ -44,6 +44,7 @@ import {
 import {
   canonicalIntake,
   compareIntakes,
+  deadlineIntakeLabel,
   intakeLabel,
 } from "./intake-filter.js";
 import {
@@ -2040,7 +2041,7 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
       makeLinkedTextStack(
         programmeLabel(programme.id, programme.name, state.language),
         programme.applicationUrl || deadline.sourceUrl,
-        `${deadline.intake} · ${roundLabel(deadline.round, state.language)}`,
+        `${deadlineIntakeLabel(deadline, state.language)} · ${roundLabel(deadline.round, state.language)}`,
         "program-link date-primary",
       ),
     );

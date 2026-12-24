@@ -308,6 +308,7 @@ test("Southampton separates international ATAS deadlines and UK applicants", asy
     await expect(row).toHaveCount(1);
     await expect(row).toHaveAttribute("data-closes-at", date);
     await expect(row).toContainText(label);
+    await expect(row).toContainText("2027 年 9 月");
     await expect(row.locator(".calendar-menu")).toHaveCount(0);
   }
 });

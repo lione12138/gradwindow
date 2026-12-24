@@ -13,7 +13,7 @@ def test_frontend_groups_equivalent_fall_intakes() -> None:
         (Path(__file__).parents[1] / "web" / "intake-filter.js").resolve().as_uri()
     )
     script = f"""
-      import {{ canonicalIntake, intakeLabel }} from {json.dumps(module_uri)};
+      import {{ canonicalIntake, deadlineIntakeLabel, intakeLabel }} from {json.dumps(module_uri)};
       const examples = [
         {{ intakeDetails: {{ cycleYear: 2026, term: "fall", startMonth: 9 }} }},
         {{ intakeDetails: {{ cycleYear: 2026, term: "fall", startMonth: 8 }} }},
@@ -35,6 +35,8 @@ def test_frontend_groups_equivalent_fall_intakes() -> None:
         zh: intakeLabel(examples[0], "zh"),
         academicKey: academic.key,
         academicLabel: intakeLabel(academic, "en"),
+        deadlines: ["Spring 2028", "January 2028", "Special entry 2028"].map(intake =>
+          deadlineIntakeLabel({{ intake, intakeDetails: {{cycleYear:2028, term:"spring",startMonth:1}} }}, "zh")),
       }}));
     """
     result = subprocess.run(
@@ -49,4 +51,5 @@ def test_frontend_groups_equivalent_fall_intakes() -> None:
         "zh": "2026 秋季",
         "academicKey": "academic:2028",
         "academicLabel": "Academic Year 2028",
+        "deadlines": ["2028 春季", "2028 年 1 月", "Special entry 2028"],
     }
