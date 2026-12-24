@@ -185,6 +185,52 @@ test("confirmed staged windows replace their former deadline-only rows", async (
   await expect(page.locator("[data-deadline-only]")).toHaveCount(0);
 });
 
+test("Georgia Tech uses the on-campus rounds for management", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?university=georgia-institute-of-technology&q=Major+in+Management&dates=official&group=deadline",
+  );
+  const rows = page.locator(
+    '[data-provenance="official"][data-status="open"] .window-card-row',
+  );
+  await expect(rows).toHaveCount(3);
+  for (const [i, date] of [
+    "8 Jan 2027",
+    "10 Mar 2027",
+    "14 May 2027",
+  ].entries()) {
+    await expect(rows.nth(i)).toContainText("Round " + (i + 2));
+    await expect(rows.nth(i)).toContainText("17 Aug 2026");
+    await expect(rows.nth(i)).toContainText(date);
+    await expect(rows.nth(i).locator(".calendar-menu")).toHaveCount(1);
+  }
+});
+
+test("Southampton separates international ATAS deadlines and UK applicants", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const url =
+    "/?status=deadlines&group=deadline&university=university-of-southampton&q=Aerodynamics&applicant=";
+  const row = page.locator(
+    '[data-programme-id="southampton-aerodynamics-and-computation-msc"]',
+  );
+  for (const [category, date, label] of [
+    ["international-atas-required", "2027-07-28", "需 ATAS 审查"],
+    ["international-atas-exempt", "2027-08-18", "免 ATAS 审查"],
+    ["domestic-students", "2027-09-01", "本地/国内申请人"],
+  ]) {
+    await page.goto(url + category);
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveAttribute("data-closes-at", date);
+    await expect(row).toContainText(label);
+    await expect(row.locator(".calendar-menu")).toHaveCount(0);
+  }
+});
+
 test("Birmingham separates visa routes and keeps unverified openings out of calendars", async ({
   page,
 }) => {
