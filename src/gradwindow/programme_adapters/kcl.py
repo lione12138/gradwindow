@@ -29,7 +29,6 @@ UNIVERSITY_ID = "king-s-college-london-kcl"
 SITEMAP_URL = "https://www.kcl.ac.uk/sitemap.xml"
 CATALOG_URL = "https://www.kcl.ac.uk/study/postgraduate-taught/courses"
 APPLICATION_URL = "https://www.kcl.ac.uk/study/postgraduate-taught/how-to-apply"
-DEFAULT_INTAKE = "September 2026"
 COURSE_PATH_RE = re.compile(
     r"^/study/postgraduate-taught/courses/(?P<slug>[^/]+?)/?$",
     flags=re.IGNORECASE,
@@ -52,7 +51,8 @@ FIRST_DEADLINE_RE = re.compile(
 )
 ALL_FINAL_DEADLINE_RE = re.compile(
     rf"(?:final\s+application\s+deadline|applications?\s+(?:will\s+)?close)"
-    rf"[^.\n:]{{0,100}}(?:is|on|:)\s*(?P<date>{DATE_PATTERN})",
+    rf"(?:\s+for\s+all\s+applicants)?\s*(?:is\s+)?(?:on\s+|:\s*)?"
+    rf"(?P<date>{DATE_PATTERN})",
     flags=re.IGNORECASE,
 )
 NO_FURTHER_APPLICATIONS_RE = re.compile(
@@ -117,7 +117,6 @@ class KCLAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = DEFAULT_INTAKE
     application_opens_at_basis = "missing"
 
     def __init__(
@@ -432,6 +431,7 @@ class KCLAdapter(BaseProgrammeAdapter):
                 source_url,
                 _delivery_entry_document(item, title),
                 catalogue_title=title,
+                entry=item,
             )
             if programme is None:
                 continue
@@ -627,23 +627,18 @@ def _delivery_entry_document(item: dict, title: str) -> str:
         ),
         None,
     )
-    fields = [
-        field
-        for field in (
-            deadline_field,
-            "detailsDisclaimerOverride",
-            "onlineCourseDates",
-            "startDates",
+    if deadline_field:
+        fragments = _delivery_fragments(item[deadline_field])
+        sections.append(
+            f"<h2>Application closing date guidance</h2>{''.join(fragments)}"
         )
-        if field
-    ]
-    for field in fields:
-        value = item.get(field)
-        fragments = list(_delivery_fragments(value))
-        if not fragments:
-            continue
-        label = _delivery_field_label(str(field))
-        sections.append(f"<h2>{escape(label)}</h2>{''.join(fragments)}")
+        # Old disclaimers can repeat the previous cycle's deadlines. Only
+        # retain explicit intake labels, as on Endodontics' January entry.
+        disclaimer = " ".join(
+            _delivery_fragments(item.get("detailsDisclaimerOverride"))
+        )
+        for match in INTAKE_RE.finditer(disclaimer):
+            sections.append(f"<p>{escape(match.group(0))}</p>")
     return (
         "<html><head><title>"
         f"{escape(title)} | King's College London"
@@ -651,16 +646,6 @@ def _delivery_entry_document(item: dict, title: str) -> str:
         f"{''.join(sections)}"
         "</body></html>"
     )
-
-
-def _delivery_field_label(field: str) -> str:
-    if field in {
-        "applicationClosingDateInfoOverride",
-        "applicationDeadlineOnlineOverride",
-        "selectionProcess",
-    }:
-        return "Application closing date guidance"
-    return re.sub(r"(?<!^)(?=[A-Z])", " ", field).replace("_", " ")
 
 
 def _delivery_academic_units(item: dict) -> tuple[str, str]:
@@ -733,12 +718,54 @@ def _absolute_course_url(url: str) -> str:
     )
 
 
+def _course_starts(
+    soup: BeautifulSoup, course_url: str, entry: dict | None
+) -> set[str] | None:
+    """Read only the active route, never dates on related course cards."""
+    if entry is None:
+        for script in soup.find_all("script"):
+            source = script.string or ""
+            _, marker, payload = source.partition("window.REDUX_DATA = ")
+            if not marker:
+                continue
+            # The page serializes missing Redux fields as JS undefined.
+            payload = re.sub(r":undefined(?=[,}])", ":null", payload)
+            try:
+                state, _ = json.JSONDecoder().raw_decode(payload.lstrip())
+                entry = state["routing"]["entry"]
+            except (ValueError, KeyError, TypeError):
+                return set()
+            break
+        else:
+            return None
+    if not isinstance(entry, dict) or not isinstance(entry.get("sys"), dict):
+        return set()
+    uri = entry["sys"].get("uri")
+    if not isinstance(uri, str) or _absolute_course_url(uri) != course_url.rstrip("/"):
+        return set()
+    starts = entry.get("startDates")
+    if not starts:
+        return None
+    if not isinstance(starts, list):
+        return set()
+    result = set()
+    for item in starts:
+        label = item.get("entryTitle") if isinstance(item, dict) else None
+        if not isinstance(label, str) or not re.fullmatch(
+            r"(January|September) 20\d{2}", label
+        ):
+            return set()
+        result.add(label)
+    return result
+
+
 def _parse_programme(
     course_url: str,
     detail_url: str,
     html: str,
     *,
     catalogue_title: str = "",
+    entry: dict | None = None,
 ) -> DiscoveredProgramme | None:
     soup = BeautifulSoup(html, "html.parser")
     title = _programme_title(soup)
@@ -753,7 +780,8 @@ def _parse_programme(
             return _programme_from_slug(course_url, catalogue_title=catalogue_title)
         title = f"{base_title} {_canonical_degree(degree_match.group('degree'))}"
     degree_type = _canonical_degree(degree_match.group("degree"))
-    windows, excerpt = _parse_deadlines(soup, detail_url)
+    starts = _course_starts(soup, course_url, entry)
+    windows, excerpt = _parse_deadlines(soup, detail_url, starts)
     faculty, department = _taught_in(soup)
     return DiscoveredProgramme(
         id=_programme_id(course_url, title),
@@ -823,6 +851,7 @@ def _programme_id(course_url: str, title: str) -> str:
 def _parse_deadlines(
     soup: BeautifulSoup,
     source_url: str,
+    starts: set[str] | None = None,
 ) -> tuple[list[DiscoveredWindow], str]:
     text = _normalise_text(soup.get_text(" ", strip=True))
     lower = text.lower()
@@ -836,6 +865,12 @@ def _parse_deadlines(
     ]
     end = min(end_candidates) if end_candidates else min(len(text), start + 3000)
     section = text[start:end]
+    if re.match(
+        r"application closing date guidance\s+(?:PG\s*Dip|PG\s*Cert)\s*:",
+        section,
+        re.I,
+    ):
+        return [], section[:1800]
     candidates: list[tuple[int, str, str, list[str]]] = []
     for match in APPLICANT_DEADLINE_RE.finditer(section):
         label = match.group("label").lower()
@@ -870,8 +905,15 @@ def _parse_deadlines(
     windows = []
     seen = set()
     for position, round_label, date_text, categories in sorted(candidates):
-        closes_at = datetime.strptime(date_text, "%d %B %Y").date().isoformat()
-        intake = _intake_for_deadline(section, position) or DEFAULT_INTAKE
+        closing = datetime.strptime(date_text, "%d %B %Y")
+        intake = _intake_for_deadline(section, position)
+        if not intake and starts and len(starts) == 1 and not INTAKE_RE.search(section):
+            intake = next(iter(starts))
+        if not intake or (starts is not None and intake not in starts):
+            continue
+        if closing.replace(day=1) > datetime.strptime(intake, "%B %Y"):
+            continue
+        closes_at = closing.date().isoformat()
         identity = (round_label, tuple(categories), closes_at, intake)
         if identity in seen:
             continue

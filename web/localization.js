@@ -101,6 +101,12 @@ export function setProgrammeTranslations(payload = {}) {
 }
 
 const ROUND_ZH = {
+  "ATAS required": "需 ATAS 审查",
+  "ATAS exempt": "免 ATAS 审查",
+  "February intake application deadline": "2 月入学申请截止",
+  "Final application deadline": "最终申请截止日",
+  "First application deadline": "首次申请截止日",
+  "Priority deadline": "优先截止日",
   "Application deadline": "申请截止",
   "Main application deadline": "主要申请截止日",
   "Main deadline": "主要截止日",

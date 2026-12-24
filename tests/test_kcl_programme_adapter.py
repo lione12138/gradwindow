@@ -33,6 +33,7 @@ CLINICAL_PHARMACOLOGY = """
 <html><head><title>Clinical Pharmacology MSc - Entry Requirements | King's College London</title></head>
 <body>
   <h2>Application closing date guidance</h2>
+  <h3>September 2026 intake</h3>
   <p>The final application deadlines for this programme are:</p>
   <ul>
     <li>Overseas (international) fee status: 25 July 2026 (23:59 UK time)</li>
@@ -91,6 +92,88 @@ def _adapter(**kwargs) -> KCLAdapter:
         use_environment_browser=False,
         **kwargs,
     )
+
+
+PHYSICS = CATALOG_URL + "/physics-msc"
+PHYSICS_HTML = """
+<title>Physics MSc | King's College London</title>
+<h2>Application closing date guidance</h2>
+<p>Our first application deadline is on 9 March 2027 (23:59 UK time).</p>
+"""
+
+
+def _course_json(*starts: str) -> dict:
+    return {
+        "sys": {"uri": "/study/postgraduate-taught/courses/physics-msc"},
+        "startDates": [{"entryTitle": start} for start in starts],
+        "relatedCourses": [{"startDates": [{"entryTitle": "September 2026"}]}],
+    }
+
+
+def _course_with_state(entry: dict):
+    state = json.dumps({"routing": {"entry": entry}})
+    state = state.replace('"routing"', '"error":undefined,"routing"')
+    html = PHYSICS_HTML + f"<script>window.REDUX_DATA = {state};</script>"
+    return kcl_module._parse_programme(PHYSICS, PHYSICS + "/requirements", html)
+
+
+def test_kcl_only_matches_the_active_course_start_date() -> None:
+    entry = _course_json("September 2027")
+    programme = _course_with_state(entry)
+    assert [w.intake for w in programme.windows] == ["September 2027"]
+    entry["sys"]["uri"] += "-other"
+    assert _course_with_state(entry).windows == []
+
+
+@pytest.mark.parametrize(
+    "starts",
+    [(), ("September 2026",), ("January 2028", "September 2027")],
+)
+def test_kcl_holds_missing_expired_or_ambiguous_starts(starts) -> None:
+    assert _course_with_state(_course_json(*starts)).windows == []
+    assert kcl_module._parse_programme(PHYSICS, PHYSICS, PHYSICS_HTML).windows == []
+
+
+def test_kcl_holds_conflicting_course_and_explicit_deadline_intakes() -> None:
+    html = PHYSICS_HTML.replace("Our first", "January 2028 intake. Our first")
+    entry = _course_json("September 2027")
+    programme = kcl_module._parse_programme(PHYSICS, PHYSICS, html, entry=entry)
+    assert not programme.windows
+
+
+def test_kcl_delivery_uses_only_the_current_entry_start() -> None:
+    entry = _course_json("September 2027")
+    entry["applicationClosingDateInfoOverride"] = (
+        "<p>Our first application deadline is on 9 March 2027.</p>"
+    )
+    entry["detailsDisclaimerOverride"] = (
+        "<p>Our first application deadline is on 9 March 2026.</p>"
+    )
+    html = kcl_module._delivery_entry_document(entry, "Physics MSc")
+    programme = kcl_module._parse_programme(PHYSICS, PHYSICS, html, entry=entry)
+    assert [w.intake for w in programme.windows] == ["September 2027"]
+
+
+@pytest.mark.parametrize(
+    "restriction",
+    [
+        "<h4>PGDip:</h4>Our final application deadline is on 25 August 2027.",
+        "The final application deadline for applicants seeking funding is 1 July 2027.",
+        "The final application deadline (for applicants not seeking funding) is on 25 August 2027.",
+        "The final application deadline for applicants seeking RPL is 1 July 2027.",
+    ],
+)
+def test_kcl_does_not_relabel_restricted_deadlines_as_all_applicants(
+    restriction: str,
+) -> None:
+    html = PHYSICS_HTML.replace(
+        "Our first application deadline is on 9 March 2027 (23:59 UK time).",
+        restriction,
+    )
+    programme = kcl_module._parse_programme(
+        PHYSICS, PHYSICS, html, entry=_course_json("September 2027")
+    )
+    assert not programme.windows
 
 
 def test_kcl_defaults_to_three_detail_workers() -> None:

@@ -183,8 +183,17 @@ class VUAmsterdamAdapter(OfficialCatalogAdapter):
 
 def _february_windows(html: str) -> dict[str, list[DiscoveredWindow]]:
     text = normalise(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
-    intake_match = re.search(r"start in February\s+(20\d{2})", text, re.I)
-    non_eu_match = re.search(rf"(?P<date>{DATE_RE})\s+for non-EU citizens", text, re.I)
+    intake_match = re.search(
+        r"international students wishing to start in February\s+(20\d{2})", text, re.I
+    )
+    if not intake_match:
+        return {}
+    text = text[intake_match.end() :].split("Start date:", 1)[0]
+    non_eu_match = re.search(
+        rf"(?P<date>{DATE_RE})\s+for non-EU citizens/students who need a study visa",
+        text,
+        re.I,
+    )
     mathematics_match = re.search(
         rf"(?P<date>{DATE_RE})\s+for EU citizens for the Master programmes? "
         r"in Mathematics",
@@ -202,14 +211,21 @@ def _february_windows(html: str) -> dict[str, list[DiscoveredWindow]]:
     non_eu_deadline = _iso_date(non_eu_match.group("date"))
     definitions = {
         "mathematics": (
-            ("eu-efta", _iso_date(mathematics_match.group("date"))),
-            ("non-eu-efta", non_eu_deadline),
+            ("international-eu-citizens", _iso_date(mathematics_match.group("date"))),
+            ("international-non-eu-visa", non_eu_deadline),
         ),
         "law": (
-            ("eu-efta", _iso_date(law_match.group("date"))),
-            ("non-eu-efta", non_eu_deadline),
+            ("international-eu-citizens", _iso_date(law_match.group("date"))),
+            ("international-non-eu-visa", non_eu_deadline),
         ),
     }
+    year = int(intake_match[1])
+    if any(
+        not f"{year - 1}-01" <= day[:7] <= f"{year}-02"
+        for rows in definitions.values()
+        for _, day in rows
+    ):
+        return {}
     return {
         programme: [
             DiscoveredWindow(

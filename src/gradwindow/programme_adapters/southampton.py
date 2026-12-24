@@ -49,6 +49,26 @@ MAIN_DEADLINE = DeadlineRule(
     ),
     "Main deadline",
 )
+ATAS_DEADLINES = (
+    DeadlineRule(
+        re.compile(
+            rf"International students The deadline for nationals (?:of countries )?requiring "
+            rf"Academic Technology Approval Scheme \(ATAS\) to apply for this course is "
+            rf"(?:\w+day )?(?P<date>{DATE_TEXT})",
+            re.I,
+        ),
+        "ATAS required",
+        "international-atas-required",
+    ),
+    DeadlineRule(
+        re.compile(
+            rf"Other nationalities need to apply by (?:\w+day )?(?P<date>{DATE_TEXT})",
+            re.I,
+        ),
+        "ATAS exempt",
+        "international-atas-exempt",
+    ),
+)
 INTAKE_RE = re.compile(
     r"\bNext course starts\s+"
     r"(?P<intake>January|February|March|April|May|June|July|August|"
@@ -154,13 +174,7 @@ def _parse_detail(
     if intake_match:
         intake = f"{intake_match.group('intake').title()} {intake_match.group('year')}"
         available_intakes = [intake]
-        parsed_windows = applicant_deadlines(
-            deadline_text,
-            intake,
-            programme.source_url,
-            rules=APPLICANT_DEADLINES,
-            fallback=MAIN_DEADLINE,
-        )
+        parsed_windows = _scoped_deadlines(deadline_text, intake, programme.source_url)
         intake_month = datetime.strptime(intake, "%B %Y").strftime("%Y-%m")
         explicit_deadline_intake = re.search(
             rf"\b(?:{intake}\s+(?:entry|intake)|(?:entry|intake)\s+in\s+{intake})\b",
@@ -188,9 +202,17 @@ def _parse_detail(
     title = _normalise(heading.get_text(" ", strip=True)) if heading else ""
     if not re.search(rf"\b{re.escape(programme.degree_type)}\b", title, re.I):
         title = programme.name
+    programme_id = f"southampton-{_slug(title)}"
+    # The MBA title lost its leading abbreviation while the URL stayed fixed.
+    if (
+        programme_id == "southampton-master-of-business-administration-mba"
+        and programme.source_url
+        == "https://www.southampton.ac.uk/courses/master-of-business-administration-masters-mba"
+    ):
+        programme_id = "southampton-mba-master-of-business-administration-mba"
     return replace(
         programme,
-        id=f"southampton-{_slug(title)}",
+        id=programme_id,
         name=title,
         windows=windows,
         available_intakes=available_intakes,
@@ -204,6 +226,34 @@ def _parse_detail(
         ),
         parse_status="incomplete" if windows else "no-deadline",
     )
+
+
+def _scoped_deadlines(text: str, intake: str, source_url: str):
+    if not re.search(r"\bATAS\b|Academic Technology Approval Scheme", text, re.I):
+        return applicant_deadlines(
+            text, intake, source_url, rules=APPLICANT_DEADLINES, fallback=MAIN_DEADLINE
+        )
+
+    # A partial split never establishes a deadline for all international students.
+    uk = re.split(r"\bInternational (?:students|applicants)\b", text, flags=re.I)[0]
+    windows = []
+    if APPLICANT_DEADLINES[0].pattern.search(uk):
+        windows = applicant_deadlines(
+            uk,
+            intake,
+            source_url,
+            rules=APPLICANT_DEADLINES[:1],
+            fallback=MAIN_DEADLINE,
+        )
+    if all(
+        len(rule.pattern.findall(text)) == 1 for rule in ATAS_DEADLINES
+    ) and not re.search(r"\bpart.time\b", text, re.I):
+        windows.extend(
+            applicant_deadlines(
+                text, intake, source_url, rules=ATAS_DEADLINES, fallback=MAIN_DEADLINE
+            )
+        )
+    return windows
 
 
 def _deadline_section_text(soup: BeautifulSoup) -> str:

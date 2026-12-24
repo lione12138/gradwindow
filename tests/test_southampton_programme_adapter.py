@@ -101,6 +101,53 @@ def _fetcher(url: str) -> str:
     raise AssertionError(url)
 
 
+@pytest.mark.parametrize("other", [True, False])
+def test_atas_deadlines_are_never_all_international(other):
+    alternate = (
+        "Other nationalities need to apply by Wednesday 18 August 2027, midday UK time."
+    )
+    html = f"""
+    <h1>Nursing (Adult) (MSc)</h1>
+    <div>Next course starts September 2027</div>
+    <div><h3>Application deadlines</h3>
+    UK students The deadline to apply for this course is Wednesday 1 September 2027.
+    International students The deadline for nationals of countries requiring Academic
+    Technology Approval Scheme (ATAS) to apply for this course is Wednesday 28 July 2027, midday UK time.
+    {alternate if other else ""}
+    </div>"""
+    catalog = SouthamptonAdapter(
+        minimum_expected_programmes=3
+    ).parse_catalog_from_fetcher(
+        lambda url: (
+            html if url.endswith("/nursing-adult-masters-msc") else _fetcher(url)
+        )
+    )
+    windows = catalog.programmes[2].windows
+    expected = [(["domestic-students"], "2027-09-01")]
+    if other:
+        expected.extend(
+            [
+                (["international-atas-required"], "2027-07-28"),
+                (["international-atas-exempt"], "2027-08-18"),
+            ]
+        )
+    assert [(w.applicant_categories, w.closes_at) for w in windows] == expected
+
+
+def test_mba_retains_the_existing_id_when_heading_changes():
+    def fetcher(url):
+        if url == CATALOG_URL:
+            return '<li class="course-list-item" data-study-level="pg_course"><a href="/courses/master-of-business-administration-masters-mba"><div>MBA</div><h3 class="card-title">Master of Business Administration</h3></a></li>'
+        return "<h1>Master of Business Administration (MBA)</h1>"
+
+    (course,) = (
+        SouthamptonAdapter(minimum_expected_programmes=1)
+        .parse_catalog_from_fetcher(fetcher)
+        .programmes
+    )
+    assert course.id == "southampton-mba-master-of-business-administration-mba"
+
+
 def test_southampton_adapter_parses_catalogue_and_applicant_deadlines() -> None:
     catalog = SouthamptonAdapter(
         minimum_expected_programmes=3,
