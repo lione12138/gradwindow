@@ -6,9 +6,17 @@ import { calendarTitlePrefix, calendarWarning } from "./window-provenance.js";
 // Pure with respect to page state: everything derives from the record. The
 // URL builders and icsFileBody are exported for the frontend contract tests.
 
+export function numberedRound(record) {
+  return /^(Stage|Round) \d+$/.test(record.round) ? record.round : "";
+}
+
+export function deadlineEventTitle(record) {
+  const round = numberedRound(record);
+  return `${record.school} ${record.program}${round ? ` (${round})` : ""} application deadline`;
+}
+
 function calendarText(record, { title, notes = [] } = {}) {
-  const eventTitle =
-    title ?? `${record.school} ${record.program} application deadline`;
+  const eventTitle = title ?? deadlineEventTitle(record);
   return {
     title: `${calendarTitlePrefix(record)}${eventTitle}`,
     details: [

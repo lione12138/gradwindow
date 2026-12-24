@@ -32,6 +32,24 @@ def run_node(script: str) -> dict:
     return json.loads(result.stdout)
 
 
+def test_staged_deadlines_have_distinguishable_calendar_titles() -> None:
+    script = """
+      const { googleCalendarUrl, icsFileBody } = await import(__MODULE__);
+      const record = __RECORD__;
+      const url = new URL(googleCalendarUrl({...record, round:"Stage 2"}));
+      console.log(JSON.stringify([
+        url.searchParams.get("text"),
+        icsFileBody({...record,round:"Round 3"}).includes("(Round 3) application deadline"),
+      ]));
+    """.replace("__MODULE__", json.dumps(MODULE_URI)).replace(
+        "__RECORD__", json.dumps(RECORD)
+    )
+    assert run_node(script) == [
+        "Test University Data Science MSc (Stage 2) application deadline",
+        True,
+    ]
+
+
 def test_frontend_google_calendar_url_official_and_estimate() -> None:
     script = """
       const { googleCalendarUrl } = await import(__MODULE__);
