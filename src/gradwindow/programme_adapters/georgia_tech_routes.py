@@ -167,43 +167,39 @@ def _qualify(window: DiscoveredWindow, url: str, text: str) -> list[DiscoveredWi
     return []
 
 
-def _apply(programme: DiscoveredProgramme, url: str, text: str) -> bool:
-    # Keep earlier catalogue years and other routes intact.
+def _apply(programme: DiscoveredProgramme, url: str, text: str, today: date) -> bool:
+    # The portal can add the next cycle before the current one has closed.
+    # Recheck every live term and leave expired observations untouched.
     seasons = (
         ("Fall", "Spring") if url in {_STUTTGART, _BUILDING, _ESTATE} else ("Fall",)
     )
-    newest = set()
-    for season in seasons:
-        terms = [
-            w.intake
-            for w in programme.windows
-            if re.fullmatch(rf"{season} 20\d\d", w.intake or "")
-        ]
-        if not terms:
-            continue
-        term = max(terms)
-        if terms.count(term) != 1:
-            return False
-        newest.add(term)
-    if not newest:
-        return False
+    checked = set()
     windows = []
     for window in programme.windows:
-        if window.intake not in newest:
+        term = re.fullmatch(r"(Fall|Spring) 20\d\d", window.intake or "")
+        if not term or term[1] not in seasons or window.closes_at < today.isoformat():
             windows.append(window)
             continue
+        if window.intake in checked:
+            return False
+        checked.add(window.intake)
         resolved = _qualify(window, url, text)
         if not resolved:
             # Do not replace an earlier reviewed scope with an unqualified
             # second term merely because one of this programme's terms matched.
             return False
         windows.extend(resolved)
+    if not checked:
+        return False
     programme.windows = windows
     programme.deadline_text += f" Round and applicant instructions: {url}"
     return True
 
 
-def enrich_routes(catalog: DiscoveredCatalog, fetcher: Fetcher) -> None:
+def enrich_routes(
+    catalog: DiscoveredCatalog, fetcher: Fetcher, *, today: date | None = None
+) -> None:
+    today = today or date.today()
     pages: dict[str, str] = {}
     for programme in catalog.programmes:
         url = _ROUTES.get(programme.name)
@@ -224,7 +220,7 @@ def enrich_routes(catalog: DiscoveredCatalog, fetcher: Fetcher) -> None:
                 pages[url] = normalise(
                     BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
                 )
-        if not _apply(programme, url, pages[url]):
+        if not _apply(programme, url, pages[url], today):
             if pages[url]:
                 catalog.warnings.append(
                     {

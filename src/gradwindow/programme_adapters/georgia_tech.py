@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 from bs4 import BeautifulSoup
 
@@ -58,7 +58,10 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
     )
     minimum_expected_programmes = 105
 
-    def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
+    def parse_catalog_from_fetcher(
+        self, fetcher: Fetcher, *, today: date | None = None
+    ) -> DiscoveredCatalog:
+        today = today or date.today()
         payload = fetcher(CATALOG_URL)
         fetcher(APPLICATION_URL)
         catalog = self.parse_catalog(payload)
@@ -90,7 +93,7 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
                 reason = f"Scheller admissions page unavailable: {type(exc).__name__}"
             else:
                 if mba:
-                    if _mba_rounds(programme, detail, *mba):
+                    if _mba_rounds(programme, detail, *mba, today=today):
                         continue
                 else:
                     _management_rounds(programme, detail)
@@ -101,7 +104,7 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
             catalog.diagnostics.setdefault("detailFailedProgrammeIds", []).append(
                 programme.id
             )
-        enrich_routes(catalog, fetcher)
+        enrich_routes(catalog, fetcher, today=today)
         return catalog
 
     def parse_catalog(self, payload: str) -> DiscoveredCatalog:
@@ -183,7 +186,9 @@ def _iso_date(value: str) -> str:
     return datetime.strptime(value.strip(), "%m/%d/%Y").date().isoformat()
 
 
-def _mba_rounds(programme: DiscoveredProgramme, html: str, mode: str, url: str) -> bool:
+def _mba_rounds(
+    programme: DiscoveredProgramme, html: str, mode: str, url: str, *, today: date
+) -> bool:
     """The graduate portal defers to the matching MBA route for submission rounds."""
     soup = BeautifulSoup(html, "html.parser")
     title = soup.find("h1")
@@ -204,52 +209,62 @@ def _mba_rounds(programme: DiscoveredProgramme, html: str, mode: str, url: str) 
         "Enrollment Fee Due" if evening else "Deposit Deadline",
     ]
     matched = {}
+    seen = set()
     for table in soup.select("table"):
         header = table.find_previous("h3")
         if not header or not table.caption:
             continue
         term = re.fullmatch(
-            rf"(Fall 20\d{{2}}) {heading} MBA Application Deadlines",
+            rf"((?:Fall|Spring) 20\d{{2}}) {heading} MBA Application Deadlines",
             normalise(header.get_text(" ", strip=True)),
         )
         if not term:
             continue
         intake = term[1]
-        portal = [w for w in programme.windows if w.intake == intake]
-        if not portal:
+        spring = intake.startswith("Spring ")
+        if spring and not evening:
             continue
+        portal = [w for w in programme.windows if w.intake == intake]
+        if not portal or all(w.closes_at < today.isoformat() for w in portal):
+            continue
+        if len(portal) != 1 or intake in seen:
+            return False
+        seen.add(intake)
         caption = (
-            "Application Deadline Dates"
+            "Evening MBA Application Deadlines"
+            if spring
+            else "Application Deadline Dates"
             if evening
             else "MBA Application Deadline Dates"
         )
-        if (
-            len(portal) != 1
-            or intake in matched
-            or normalise(table.caption.get_text(" ", strip=True))
-            != f"{intake} {caption}"
-        ):
-            return False
         rows = [
             [normalise(c.get_text(" ", strip=True)) for c in tr.select("th,td")]
             for tr in table.select("tr")
         ]
-        if len(rows) != 5 or rows[0] != expected:
+        if (
+            normalise(table.caption.get_text(" ", strip=True)) != f"{intake} {caption}"
+            or len(rows) != (3 if spring else 5)
+            or rows[0] != expected
+        ):
+            if spring:
+                continue
             return False
         rounds = []
+        year = int(intake[-4:])
+        years = {year - 1} if spring else {year - 1, year}
         for number, cells in enumerate(rows[1:], 1):
             if len(cells) != len(expected) or cells[0] != str(number):
-                return False
+                break
             try:
                 day = datetime.strptime(cells[1], "%B %d, %Y").date()
             except ValueError:
-                return False
+                break
             if (
-                day.year not in {int(intake[-4:]) - 1, int(intake[-4:])}
+                day.year not in years
                 or day.isoformat() > portal[0].closes_at
                 or (rounds and rounds[-1].closes_at >= day.isoformat())
             ):
-                return False
+                break
             rounds.append(
                 DiscoveredWindow(
                     round=f"Round {number}",
@@ -262,19 +277,40 @@ def _mba_rounds(programme: DiscoveredProgramme, html: str, mode: str, url: str) 
                     source_url=url,
                 )
             )
+        if spring:
+            # Unlike Fall, a two-round Spring schedule is only corroborated
+            # when its final submission date agrees exactly with the portal.
+            if len(rounds) != 2 or rounds[-1].closes_at != portal[0].closes_at:
+                continue
+        elif len(rounds) != 4:
+            return False
         matched[intake] = rounds
-    if not matched:
-        return False
-    programme.windows = [w for w in programme.windows if w.intake not in matched]
-    programme.deadline_text = f"{mode} MBA Admissions. " + " ".join(
-        f"{w.intake} {w.round} application deadline {w.closes_at}."
-        for rounds in matched.values()
-        for w in rounds
-    )
+    if matched:
+        programme.windows = [w for w in programme.windows if w.intake not in matched]
+        programme.deadline_text = f"{mode} MBA Admissions. " + " ".join(
+            f"{w.intake} {w.round} application deadline {w.closes_at}."
+            for rounds in matched.values()
+            for w in rounds
+        )
+    else:
+        # A Spring portal observation may outlive last Fall's table. The
+        # verified FAQ still applies, even before Spring rounds are posted.
+        active = [w for w in programme.windows if w.closes_at >= today.isoformat()]
+        if (
+            not evening
+            or not active
+            or not all(re.fullmatch(r"Spring 20\d\d", w.intake or "") for w in active)
+        ):
+            return False
+    if evening:
+        # The FAQ covers the whole Evening MBA. Keep an unmatched live
+        # portal term pending, without assigning another cohort's rounds.
+        for window in programme.windows:
+            if window.closes_at >= today.isoformat():
+                window.applicant_categories = ["no-f1-j1-sponsorship-required"]
+        programme.deadline_text += f" {EVENING_RESTRICTION} ({EVENING_FAQ})"
     for rounds in matched.values():
         programme.windows.extend(rounds)
-    if evening:
-        programme.deadline_text += f" {EVENING_RESTRICTION} ({EVENING_FAQ})"
     programme.retrieval_method = "official-graduate-admissions-json-and-scheller-html"
     return True
 

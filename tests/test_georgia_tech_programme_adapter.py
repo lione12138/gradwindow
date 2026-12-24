@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 import pytest
 
@@ -190,8 +191,83 @@ def _mba_catalog(programme, html):
     adapter = GeorgiaTechAdapter()
     adapter.minimum_expected_programmes = 1
     return adapter.parse_catalog_from_fetcher(
-        lambda url: json.dumps({"row": [programme]}) if url == CATALOG_URL else html
+        lambda url: json.dumps({"row": [programme]}) if url == CATALOG_URL else html,
+        today=date(2026, 12, 24),
     )
+
+
+SPRING_TABLE = """
+<h3>Spring 2028 Evening MBA Application Deadlines</h3>
+<table><caption>Spring 2028 Evening MBA Application Deadlines</caption>
+<tr><th>Round</th><th>Application Deadline</th><th>Interviews</th>
+<th>Decision Notification</th><th>Enrollment Fee Due</th></tr>
+<tr><td>1</td><td>August 25, 2027</td><td>Invitation</td><td>Later</td><td>Later</td></tr>
+<tr><td>2</td><td>October 15, 2027</td><td>Invitation</td><td>Later</td><td>Later</td></tr>
+</table>"""
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        "",
+        SPRING_TABLE.replace("Spring 2028", "Spring 2027"),
+        SPRING_TABLE.replace("October 15", "October 14"),
+        SPRING_TABLE.replace("August 25, 2027", "August 25, 2026"),
+        SPRING_TABLE.replace("<caption>Spring 2028", "<caption>Spring 2027"),
+        SPRING_TABLE.replace("Application Deadline</th>", "Decision Notification</th>"),
+        SPRING_TABLE,
+    ],
+)
+def test_evening_spring_requires_its_own_schedule_and_retains_visa_scope(table):
+    record, html = _mba_page(True)
+    record["terms"] = record["terms"] + [
+        {"ayt_guid": "spring", "name": "Spring 2028"},
+        {"ayt_guid": "past", "name": "Spring 2027"},
+    ]
+    record["deadlines"] += [
+        {"ayt_guid": "spring", "date": "10/15/2027"},
+        {"ayt_guid": "past", "date": "10/16/2026"},
+    ]
+    catalog = _mba_catalog(record, html + table)
+    assert not catalog.warnings
+    (programme,) = catalog.programmes
+    assert len([w for w in programme.windows if w.intake == "Fall 2027"]) == 4
+    (past,) = [w for w in programme.windows if w.intake == "Spring 2027"]
+    assert past.applicant_categories == ["all"]
+    assert past.closes_at == "2026-10-16"
+    current = [w for w in programme.windows if w.intake == "Spring 2028"]
+    assert all(
+        not w.opens_at and w.applicant_categories == ["no-f1-j1-sponsorship-required"]
+        for w in current
+    )
+    if table == SPRING_TABLE:
+        assert [(w.round, w.closes_at) for w in current] == [
+            ("Round 1", "2027-08-25"),
+            ("Round 2", "2027-10-15"),
+        ]
+        assert all("scheller.gatech.edu" in w.source_url for w in current)
+    else:
+        (portal,) = current
+        assert portal.round == "Application deadline"
+        assert portal.closes_at == "2027-10-15"
+        assert portal.source_url == programme.source_url
+
+
+def test_unmatched_evening_spring_does_not_depend_on_a_live_fall_round():
+    record, html = _mba_page(True)
+    record["terms"] = [{"ayt_guid": "spring", "name": "Spring 2028"}]
+    record["deadlines"] = [{"ayt_guid": "spring", "date": "10/15/2027"}]
+    catalog = _mba_catalog(record, html)
+    assert not catalog.warnings
+    (programme,) = catalog.programmes
+    (portal,) = programme.windows
+    assert portal.applicant_categories == ["no-f1-j1-sponsorship-required"]
+    assert portal.round == "Application deadline"
+    assert portal.source_url == programme.source_url
+    assert portal.closes_at == "2027-10-15"
+    assert "do not issue F-1 or J-1" in programme.deadline_text
+    missing = _mba_catalog(record, html.replace("do not issue", "issue"))
+    assert missing.diagnostics["detailFailedProgrammeIds"] == [programme.id]
 
 
 @pytest.mark.parametrize("evening", [False, True])

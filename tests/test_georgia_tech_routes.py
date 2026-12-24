@@ -1,11 +1,17 @@
 import json
 from collections import Counter
 from dataclasses import replace
+from datetime import date
+from functools import partial
 
 import pytest
 
 from gradwindow.programme_adapters.georgia_tech import GeorgiaTechAdapter
-from gradwindow.programme_adapters.georgia_tech_routes import enrich_routes
+from gradwindow.programme_adapters.georgia_tech_routes import (
+    enrich_routes as run_routes,
+)
+
+enrich_routes = partial(run_routes, today=date(2026, 12, 24))
 
 
 def catalogue(*names, date="03/01/2027", intake="Fall 2027", campus="Atlanta"):
@@ -167,6 +173,37 @@ def test_mixed_terms_never_replace_one_reviewed_scope_with_a_generic_deadline():
     enrich_routes(result, lambda _: CONSTRUCTION)
     assert all(w.applicant_categories == ["all"] for w in programme.windows)
     assert result.diagnostics["detailFailedProgrammeIds"] == [programme.id]
+
+
+def test_construction_applies_domestic_scope_until_each_same_season_cutoff():
+    result = catalogue(
+        "Real Estate Development", intake="Spring 2028", date="10/01/2027"
+    )
+    (programme,) = result.programmes
+    (current,) = programme.windows
+    old = replace(current, intake="Spring 2027", closes_at="2026-10-01")
+    future = replace(current, intake="Spring 2029", closes_at="2028-10-01")
+    programme.windows = [old, current, future]
+    run_routes(result, lambda _: CONSTRUCTION, today=date(2027, 10, 1))
+    assert programme.windows[0] == old
+    assert [
+        (w.intake, w.round, w.applicant_categories) for w in programme.windows[1:]
+    ] == [
+        ("Spring 2028", "Late deadline", ["domestic-students"]),
+        ("Spring 2029", "Late deadline", ["domestic-students"]),
+    ]
+    assert not result.warnings
+
+
+def test_live_earlier_season_with_unmatched_dates_defers_the_whole_programme():
+    result = catalogue("Real Estate Development", date="05/02/2027")
+    (programme,) = result.programmes
+    programme.windows.append(
+        replace(programme.windows[0], intake="Fall 2028", closes_at="2028-05-01")
+    )
+    enrich_routes(result, lambda _: CONSTRUCTION)
+    assert result.diagnostics["detailFailedProgrammeIds"] == [programme.id]
+    assert all(w.round == "Application deadline" for w in programme.windows)
 
 
 def test_previous_years_remain_untouched_and_duplicate_latest_terms_defer():
