@@ -242,12 +242,19 @@ def render_summary(report: dict) -> str:
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
     if "deadlineReview" in report:
         drafts = report["deadlineReview"]
+        follow_ups = [
+            item["followUp"]
+            for item in drafts + report.get("blockedIntakes", [])
+            if "followUp" in item
+        ]
         programmes = {item["draft"]["programmeId"] for item in drafts}
         lines += [
             "",
             f"Deadline-only review queue · {len(drafts)} observations for "
             f"{len(programmes)} programmes pending verification.",
             f"Intake year or month requires correction · {len(report.get('blockedIntakes', []))} observations.",
+            f"Recorded follow-ups across both lists · {len(follow_ups)}, "
+            f"{sum(note['due'] for note in follow_ups)} due for another check.",
             f"Guidance expiring within a week or expired · {len(report['guidanceDue'])} policies.",
             "See deadlineReview, blockedIntakes and guidanceDue in maintenance.json. "
             "These lists do not authorize automatic publication.",

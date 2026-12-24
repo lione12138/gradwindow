@@ -104,6 +104,20 @@ count uses its last possible submission day and excludes paused programmes.
 Check official course pages for early closures and prerequisites, particularly
 for staged Manchester rounds and Bristol overseas routes.
 
+## Unresolved official sources
+
+Use `python -m gradwindow.deadline_review note-batch notes.json --reviewer NAME`
+with a JSON array of objects containing the current draft `id`, a specific
+`reason` and an official `sourceUrl`. A stale or repeated ID rejects the whole
+batch. This only writes internal context to `data/ops/deadline-review-notes.json`.
+Both review lists in the maintenance report keep all unresolved observations.
+
+An unchanged observation retains its `followUp` across refreshes. Changes to
+scope, dates, programme URL, evidence excerpt or document hash invalidate that
+match. Recheck within seven days or by the day before the last submission
+day, whichever comes first. A note never approves a date or clears an intake
+blocker. Use the latest observation ID and reverify the source before approval.
+
 ## When an exact opening is confirmed
 
 Keep the original review and source excerpts in the checked-in collection.
