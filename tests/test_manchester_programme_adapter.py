@@ -4,7 +4,9 @@ import pytest
 
 from gradwindow.programme_adapters.manchester import (
     AMBS_APPLICATION_URL,
+    APPLICATION_URL,
     CATALOG_URL,
+    POSTGRADUATE_URL,
     ManchesterAdapter,
 )
 
@@ -96,6 +98,80 @@ AMBS_2027_DEADLINES = """
   </table>
 </body></html>
 """
+
+
+CENTRAL = (
+    "Applications for our 2027/28 master’s programmes will open on 10 October 2026."
+)
+DIRECT = f"""
+<h1>MSc Advanced Computer Science</h1><p>Year of entry: 2027</p>
+<p>For entry in the academic year beginning September 2027</p>
+<h2>Application and selection</h2>
+<a href="{APPLICATION_URL}">Apply online</a>
+<p>Applications for 2027 entry:</p>
+<p>Stage 1: Application received by 6 November 2026; Decision by 8 January 2027.</p>
+<p>Stage 2: Application received by 1 January 2027; Decision by 5 March 2027.</p>
+"""
+
+
+def _direct_programme(central, detail, chooser=""):
+    pages = {
+        CATALOG_URL: '<a href="../21573/msc-advanced-computer-science/">Advanced Computer Science MSc</a>',
+        APPLICATION_URL: f"<p>{central}</p>",
+        POSTGRADUATE_URL: chooser,
+        "https://www.manchester.ac.uk/study/masters/courses/list/21573/msc-advanced-computer-science/": detail,
+    }
+    return (
+        ManchesterAdapter(minimum_expected_programmes=1)
+        .parse_catalog_from_fetcher(pages.__getitem__)
+        .programmes[0]
+    )
+
+
+def test_manchester_postgraduate_chooser_must_link_to_masters():
+    route = DIRECT.replace(APPLICATION_URL, POSTGRADUATE_URL)
+    assert _direct_programme(CENTRAL, route).windows[0].opens_at is None
+    chooser = f'<a href="{APPLICATION_URL}"><h2>Masters</h2><p>Apply now</p></a>'
+    assert (
+        _direct_programme(CENTRAL, route, chooser).windows[0].opens_at == "2026-10-10"
+    )
+
+
+def test_manchester_links_confirmed_opening_to_matching_staged_course():
+    programme = _direct_programme(CENTRAL, DIRECT)
+    assert [w.closes_at for w in programme.windows] == ["2026-11-06", "2027-01-01"]
+    assert all(
+        w.opens_at_basis == "official"
+        and w.opens_at == "2026-10-10"
+        and w.source_url == programme.source_url
+        for w in programme.windows
+    )
+    assert programme.parse_status == "parsed"
+    assert APPLICATION_URL in programme.deadline_text
+    assert "10 October 2026" in programme.deadline_text
+
+
+@pytest.mark.parametrize(
+    ("central", "detail"),
+    [
+        ("", DIRECT),
+        (CENTRAL.replace("2027/28", "2027/29"), DIRECT),
+        (CENTRAL.replace("2027/28", "2026/27"), DIRECT),
+        (CENTRAL.replace("10 October", "October"), DIRECT),
+        (CENTRAL.replace("October", "December"), DIRECT),
+        (CENTRAL + CENTRAL.replace("10 October", "12 October"), DIRECT),
+        (CENTRAL, DIRECT.replace("September", "January")),
+        (CENTRAL, DIRECT.replace(APPLICATION_URL, "https://example.org/apply")),
+        (CENTRAL, DIRECT.replace("Stage 2", "Stage 3")),
+        (CENTRAL, DIRECT.replace("6 November 2026", "6 November 2025")),
+        (CENTRAL, DIRECT + "<p>Applications for this course open in November.</p>"),
+        (CENTRAL, DIRECT + "<p>Stage 3: international applicants only.</p>"),
+    ],
+)
+def test_manchester_central_date_requires_unambiguous_scope(central, detail):
+    programme = _direct_programme(central, detail)
+    assert programme.windows
+    assert all(w.opens_at is None for w in programme.windows)
 
 
 def test_manchester_adapter_reads_complete_catalogue_and_safe_deadlines() -> None:

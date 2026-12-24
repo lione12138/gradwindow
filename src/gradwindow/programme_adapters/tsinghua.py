@@ -26,12 +26,17 @@ ADVANCED_COMPUTING_SOURCE_URL = "https://ac.cs.tsinghua.edu.cn/application.html"
 _FULL_RANGE = re.compile(
     r"(?P<sy>20\d{2})\s*年\s*(?P<sm>\d{1,2})\s*月\s*"
     r"(?P<sd>\d{1,2})\s*日(?:\s*\d{1,2}(?::\d{2})?)?\s*"
-    r"(?:至|—|–|-)+\s*(?P<ey>20\d{2})\s*年\s*"
+    r"(?:至|—|–|一|-)+\s*(?P<ey>20\d{2})\s*年\s*"
     r"(?P<em>\d{1,2})\s*月\s*(?P<ed>\d{1,2})\s*日"
 )
 _NOW_DEADLINE = re.compile(
-    r"(?:即日起|现在)\s*(?:至|—|–|-)+\s*(?P<y>20\d{2})\s*年\s*"
+    r"(?:即日起|现在)\s*(?:至|—|–|一|-)+\s*(?P<y>20\d{2})\s*年\s*"
     r"(?P<m>\d{1,2})\s*月\s*(?P<d>\d{1,2})\s*日"
+)
+_SHORT_RANGE = re.compile(
+    r"第(?P<number>[一二三四五六七八九])批次[：:]\s*"
+    r"(?P<sy>20\d{2})年(?P<sm>\d{1,2})月(?P<sd>\d{1,2})日\s*\d{1,2}:\d{2}"
+    r"\s*至\s*(?P<em>\d{1,2})月(?P<ed>\d{1,2})日"
 )
 _FINAL_DEADLINE = re.compile(r"20\d{2}-\d{2}-\d{2}")
 
@@ -264,6 +269,34 @@ def _programme_name(field: dict) -> str:
     return name
 
 
+def _confirmed_short_ranges(
+    schedule: str, previous_count: int, final_deadline: str
+) -> list[tuple[int, str, str]]:
+    # Some Chinese rows omit the closing year. Require both full dates in
+    # the matching English round and agreement with the catalogue deadline.
+    ranges = []
+    for match in _SHORT_RANGE.finditer(schedule):
+        number = "一二三四五六七八九".index(match["number"]) + 1
+        if number != previous_count + len(ranges) + 1:
+            return []
+        try:
+            start = date.fromisoformat(_date_from_match(match, "s"))
+            end = date(start.year, int(match["em"]), int(match["ed"]))
+        except ValueError:
+            return []
+        if end <= start or (ranges and ranges[-1][2] >= start.isoformat()):
+            return []
+        english = (
+            rf"\b{number}(?:st|nd|rd|th) Round:\s*\d{{1,2}}:\d{{2}} [AP]M "
+            rf"{start:%B} 0?{start.day},\s*{start.year}\s*-\s*"
+            rf"\d{{1,2}}:\d{{2}} [AP]M {end:%B} 0?{end.day},\s*{end.year}\b"
+        )
+        if not re.search(english, schedule, re.I):
+            return []
+        ranges.append((match.start(), start.isoformat(), end.isoformat()))
+    return ranges if ranges and ranges[-1][2] == final_deadline else []
+
+
 def _windows(
     field: dict,
     catalog_year: int,
@@ -283,9 +316,16 @@ def _windows(
                 _date_from_match(match, "e"),
             )
         )
+    final_deadline = _deadline(field)
+    if _SHORT_RANGE.search(schedule):
+        confirmed = _confirmed_short_ranges(schedule, len(events), final_deadline)
+        if not confirmed:
+            # A missing middle round would shift every following round label.
+            # Keep the programme for review without attributing its final date.
+            return []
+        events.extend(confirmed)
     events.sort(key=lambda item: item[0])
 
-    final_deadline = _deadline(field)
     if not events:
         events.append((0, None, final_deadline))
     elif final_deadline not in {event[2] for event in events}:

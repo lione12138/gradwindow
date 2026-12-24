@@ -8,6 +8,7 @@ from gradwindow.programme_adapters.tsinghua import (
     APPLICATION_URL,
     CATALOG_URL,
     TsinghuaAdapter,
+    _windows,
     catalog_query_url,
 )
 
@@ -186,6 +187,61 @@ def test_tsinghua_adapter_keeps_missing_openings_separate_from_exact_rounds() ->
         ("2026-01-01", "2026-03-31"),
         ("2026-04-07", "2026-05-31"),
     ]
+
+
+def test_tsinghua_recognises_ideographic_separator_without_inventing_opening():
+    windows = _windows(
+        {
+            "bmjssjyw": "Application Deadline:2027-02-26 17:00:00",
+            "bmsjms": (
+                "第一批次:即日起一2026年12月15日17:00 (北京时间)\n"
+                "第二批次:2027年01月01日8:00一2027年02月26日17:00(北京时间)"
+            ),
+        },
+        2027,
+        catalog_query_url("catalog-2027", "005"),
+    )
+    assert [(w.round, w.opens_at, w.closes_at) for w in windows] == [
+        ("Round 1", None, "2026-12-15"),
+        ("Round 2", "2027-01-01", "2027-02-26"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "english, complete",
+    [
+        (
+            "2nd Round: 8:00 AM January 1, 2027-5:00 PM February 28, 2027(Beijing Time) "
+            "3rd Round: 8:00 AM March 1, 2027-5:00 PM March 31, 2027(Beijing Time)",
+            True,
+        ),
+        ("", False),
+        ("2nd Round: 8:00 AM January 1, 2027-5:00 PM February 27, 2027", False),
+        ("3rd Round: 8:00 AM January 1, 2027-5:00 PM February 28, 2027", False),
+        ("2nd Round: 8:00 AM January 1, 2027-5:00 PM February 28, 2028", False),
+    ],
+)
+def test_tsinghua_short_dates_require_matching_full_bilingual_rounds(english, complete):
+    windows = _windows(
+        {
+            "bmjssjyw": "Application Deadline:2027-03-31 17:00:00",
+            "bmsjms": (
+                "第一批次：即日起至2026年12月20日17:00（北京时间）\n"
+                "第二批次：2027年1月1日8:00至2月28日17:00（北京时间）\n"
+                "第三批次：2027年3月1日8:00至3月31日17:00（北京时间）\n" + english
+            ),
+        },
+        2027,
+        catalog_query_url("catalog-2027", "067"),
+    )
+    if complete:
+        assert [(w.round, w.opens_at, w.closes_at) for w in windows] == [
+            ("Round 1", None, "2026-12-20"),
+            ("Round 2", "2027-01-01", "2027-02-28"),
+            ("Round 3", "2027-03-01", "2027-03-31"),
+        ]
+    else:
+        assert windows == []
 
 
 def test_tsinghua_adapter_rejects_truncated_catalogue() -> None:

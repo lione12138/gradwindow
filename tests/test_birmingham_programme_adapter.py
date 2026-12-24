@@ -6,6 +6,8 @@ from urllib.parse import parse_qs, urlparse
 from gradwindow.programme_adapters.birmingham import (
     CATALOG_URL,
     BirminghamAdapter,
+    _deduplicate_windows,
+    _shared_windows,
 )
 
 CATALOGUE = """
@@ -221,11 +223,82 @@ def test_birmingham_adapter_reads_catalogue_and_both_applicant_deadlines() -> No
         )
         for window in computer_science.windows
     ] == [
-        ("2026-07-03", "September 2026", ["international"], None),
+        ("2026-07-03", "September 2026", ["requires-uk-study-visa"], None),
         ("2026-08-28", "September 2026", ["home"], None),
-        ("2026-10-30", "January 2027", ["international"], None),
+        ("2026-10-30", "January 2027", ["requires-uk-study-visa"], None),
         ("2026-12-18", "January 2027", ["home"], None),
     ]
+
+
+def test_visa_policy_takes_precedence_over_fee_tab_and_advice_is_not_a_deadline():
+    shared = _shared(
+        "shared",
+        "PGT - 2027 - International application deadline",
+        [
+            (
+                "15 May 2027",
+                "We encourage you to apply early and no later than the 15 May.",
+            ),
+            (
+                "2 July 2027",
+                "Application deadline for international students requiring a visa.",
+            ),
+            (
+                "27 August 2027",
+                "Application deadline for UK and non visa requiring applicants.",
+            ),
+        ],
+    )
+    windows = _deduplicate_windows(
+        [
+            window
+            for audience in ("home", "international")
+            for window in _shared_windows(
+                shared, audience, "September", "2027", CATALOG_URL
+            )
+        ]
+    )
+    assert [(w.closes_at, w.round, w.applicant_categories) for w in windows] == [
+        ("2027-07-02", "Visa applicants", ["requires-uk-study-visa"]),
+        ("2027-08-27", "Non-visa applicants", ["does-not-require-uk-study-visa"]),
+    ]
+
+
+def test_only_explicit_intakes_can_disambiguate_multiple_start_months():
+    shared = _shared(
+        "online",
+        "PGT - 2027 - Application deadline",
+        [
+            (
+                "8 February 2027",
+                "Application deadline for applicants to apply to start in February 2027",
+            ),
+            (
+                "5 July 2027",
+                "Application deadline for applicants to apply to start in July 2027",
+            ),
+            (
+                "27 August 2027",
+                "Application deadline for UK and non visa requiring applicants.",
+            ),
+        ],
+    )
+    windows = _shared_windows(
+        shared, "home", "February, July, October", "2027", CATALOG_URL
+    )
+    assert [w.intake for w in windows] == ["February 2027", "July 2027"]
+    for start in ("", "September 2026", "March, October"):
+        windows = _shared_windows(shared, "home", start, "2027", CATALOG_URL)
+        assert not any(w.closes_at == "2027-08-27" for w in windows)
+
+
+def test_a_course_with_old_or_incompatible_starts_cannot_borrow_september():
+    facts = [
+        ("2 July 2027", "Application deadline for students starting in September 2027.")
+    ]
+    shared = _shared("stale", "PGT - 2027 - Application deadline", facts)
+    for start in ("September 2026 / January 2027", "March, July, October"):
+        assert not _shared_windows(shared, "home", start, "2027", CATALOG_URL)
 
 
 def test_birmingham_adapter_merges_same_deadline_for_both_audiences() -> None:
