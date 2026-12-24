@@ -2,15 +2,15 @@
   "universities": {
     "georgia-institute-of-technology": {
       "sourceUrl": "https://gradapp.gatech.edu/portal/program-info?cmd=get-programs",
-      "checkedAt": "2026-12-13T19:22:51.680107+00:00",
+      "checkedAt": "2026-12-24T05:03:57.851445+00:00",
       "itemCount": 116,
       "applicationOpensAt": null,
-      "catalogHash": "118d02a48a91b811704e43b41c6c8519a175bd178ba9201eededc42ce5a56c05",
+      "catalogHash": "bfe027fde5f18806645bcc3fac7f1bd89dd249315d73a1f60597ce55b5e19192",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "needs-opening-date",
-      "observedWindowCount": 344,
-      "exactWindowCount": 0,
+      "windowStatus": "partial",
+      "observedWindowCount": 347,
+      "exactWindowCount": 4,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
         "2026:fall:09": {
@@ -25,8 +25,8 @@
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 116,
-          "exactWindowCount": 0,
+          "observedWindowCount": 119,
+          "exactWindowCount": 4,
           "recurringPolicyWindowCount": 0
         },
         "2027:spring:01": {
@@ -70,13 +70,13 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 344,
+      "missingOpeningDateCount": 343,
       "programmesWithoutDeadlines": 0,
       "programmesNeedingReview": 116,
-      "limitationReason": "344 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-13T19:22:51.680107+00:00",
-      "windowFingerprint": "5a225013c80d06bc1dc491cb842040da30b501cb1cde37006424806a100fcc86",
-      "watchedWindowSourceHash": "cdff17464ddb1909e73be5475ef7fc6726d9873597791e4a4502996a43da29fa",
+      "limitationReason": "343 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-24T05:03:57.851445+00:00",
+      "windowFingerprint": "126c0c624879aedab34099c7cbd93bc35da2ab9b6b5bce66a1bbaff3e1fd1d99",
+      "watchedWindowSourceHash": "c1041d8297dd20db1801a84a647164ddbf71718d5aa40a611aed79e702fbc7da",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "gatech-aerospace-engineering-atlanta-master": {
@@ -855,9 +855,9 @@
           "faculty": "Scheller (Business)",
           "department": "Management",
           "parseStatus": "incomplete",
-          "deadlineHash": "c614f35d0212a41453947c12cd8138a61e199fece946ec1f55b59b6ccea68116",
-          "windowCount": 2,
-          "latestClosesAt": "2027-06-15"
+          "deadlineHash": "2e25cc4e8945fe29bb39769375ab8e83335430a78fdd792604d02989586297dc",
+          "windowCount": 5,
+          "latestClosesAt": "2027-05-14"
         },
         "gatech-major-in-management-online-graduate-certificate-online-master": {
           "name": "Major in Management - Online (Graduate Certificate Online)",
@@ -3097,13 +3097,37 @@
           "sourceUrl": "https://gradapp.gatech.edu/portal/program-info?cmd=view-program&program=176f261a-c9b1-c5bf-0b10-50839cf65a7d",
           "opensAtBasis": null
         },
-        "gatech-major-in-management-atlanta-master::Fall 2027::Application deadline::all": {
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 1::all": {
           "programmeId": "gatech-major-in-management-atlanta-master",
           "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-15",
-          "sourceUrl": "https://gradapp.gatech.edu/portal/program-info?cmd=view-program&program=176f261a-c9b1-c5bf-0b10-50839cf65a7d",
-          "opensAtBasis": null
+          "opensAt": "2026-08-17",
+          "closesAt": "2026-10-20",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
+        },
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 2::all": {
+          "programmeId": "gatech-major-in-management-atlanta-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-08-17",
+          "closesAt": "2027-01-08",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
+        },
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 3::all": {
+          "programmeId": "gatech-major-in-management-atlanta-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-08-17",
+          "closesAt": "2027-03-10",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
+        },
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 4::all": {
+          "programmeId": "gatech-major-in-management-atlanta-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-08-17",
+          "closesAt": "2027-05-14",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
         },
         "gatech-major-in-management-online-graduate-certificate-online-master::Fall 2026::Application deadline::all": {
           "programmeId": "gatech-major-in-management-online-graduate-certificate-online-master",
@@ -5851,13 +5875,37 @@
           "sourceUrl": "https://gradapp.gatech.edu/portal/program-info?cmd=view-program&program=176f261a-c9b1-c5bf-0b10-50839cf65a7d",
           "opensAtBasis": null
         },
-        "gatech-major-in-management-atlanta-master::Fall 2027::Application deadline::all": {
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 1::all": {
           "programmeId": "gatech-major-in-management-atlanta-master",
           "intake": "Fall 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-15",
-          "sourceUrl": "https://gradapp.gatech.edu/portal/program-info?cmd=view-program&program=176f261a-c9b1-c5bf-0b10-50839cf65a7d",
-          "opensAtBasis": null
+          "opensAt": "2026-08-17",
+          "closesAt": "2026-10-20",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
+        },
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 2::all": {
+          "programmeId": "gatech-major-in-management-atlanta-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-08-17",
+          "closesAt": "2027-01-08",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
+        },
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 3::all": {
+          "programmeId": "gatech-major-in-management-atlanta-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-08-17",
+          "closesAt": "2027-03-10",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
+        },
+        "gatech-major-in-management-atlanta-master::Fall 2027::Round 4::all": {
+          "programmeId": "gatech-major-in-management-atlanta-master",
+          "intake": "Fall 2027",
+          "opensAt": "2026-08-17",
+          "closesAt": "2027-05-14",
+          "sourceUrl": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html",
+          "opensAtBasis": "official"
         },
         "gatech-major-in-management-online-graduate-certificate-online-master::Fall 2026::Application deadline::all": {
           "programmeId": "gatech-major-in-management-online-graduate-certificate-online-master",
@@ -6751,10 +6799,10 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 2,
-          "directSuccesses": 2,
+          "requests": 3,
+          "directSuccesses": 3,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,

@@ -21,7 +21,6 @@ from .detail_queue import CatalogueCheckpoint, DetailQueue
 UNIVERSITY_ID = "university-of-edinburgh"
 CATALOG_URL = "https://study.ed.ac.uk/programmes/postgraduate-taught-a-z"
 APPLICATION_GUIDANCE_URL = "https://study.ed.ac.uk/postgraduate/applying/when"
-DEFAULT_INTAKE = "September 2026"
 COURSE_PATH_RE = re.compile(
     r"^/programmes/postgraduate-taught/(?:(?P<edition>20\d{2})/)?"
     r"(?P<code>\d+)-(?P<slug>[^/]+)/?$",
@@ -53,7 +52,9 @@ REMAIN_OPEN_RE = re.compile(
     re.I,
 )
 START_DATE_RE = re.compile(r"Start date:\s*(?P<month>[A-Z][a-z]+)\s+(?P<year>20\d{2})")
-ENTRY_YEAR_RE = re.compile(r"Year of entry:\s*(?P<year>20\d{2})", re.I)
+RESTRICTED_SCOPE_RE = re.compile(
+    r"\b(?:full|part)[ -]time applicants\b|\bfee status(?:es)?\b", re.I
+)
 
 
 class EdinburghAdapter(BaseProgrammeAdapter):
@@ -63,7 +64,7 @@ class EdinburghAdapter(BaseProgrammeAdapter):
     application_opens_at_basis = "missing"
     replace_pending_candidates = True
     uses_shared_detail_queue = True
-    intake = DEFAULT_INTAKE
+    intake = "Varies by programme"
     browser_fallback_limit = 6
 
     def __init__(
@@ -315,7 +316,6 @@ def _parse_detail(
     soup = BeautifulSoup(html, "html.parser")
     school = _key_fact(soup, "School")
     college = _key_fact(soup, "College")
-    default_intake, intake_date = _default_intake(soup)
     applying = soup.select_one(".pgt-programme-applying__when")
     if applying is None:
         return replace(
@@ -331,22 +331,27 @@ def _parse_detail(
         )
 
     section_text = _normalise(applying.get_text(" ", strip=True))
-    explicit_opening = _explicit_opening(section_text)
+    restricted = bool(RESTRICTED_SCOPE_RE.search(section_text))
+    intakes, flexible_start = _degree_intakes(soup)
+    default_intake = next(iter(intakes)) if len(intakes) == 1 else None
+    explicit_opening = _explicit_opening(section_text) if not restricted else None
     windows = _table_windows(
         applying,
         default_intake=default_intake,
-        default_intake_date=intake_date,
+        allowed_starts=set() if flexible_start else intakes,
+        restricted=restricted,
         source_url=programme.source_url,
         explicit_opening=explicit_opening,
     )
-    windows.extend(
-        _extension_windows(
-            section_text,
-            default_intake=default_intake,
-            source_url=programme.source_url,
-            opens_at=explicit_opening,
+    if default_intake and not restricted:
+        windows.extend(
+            _extension_windows(
+                section_text,
+                default_intake=default_intake,
+                source_url=programme.source_url,
+                opens_at=explicit_opening,
+            )
         )
-    )
     windows = _deduplicate_windows(windows)
     return replace(
         programme,
@@ -373,13 +378,24 @@ def _parse_detail(
 def _table_windows(
     applying,
     *,
-    default_intake: str,
-    default_intake_date: datetime,
+    default_intake: str | None,
+    allowed_starts: set[str],
+    restricted: bool,
     source_url: str,
     explicit_opening: str | None,
 ) -> list[DiscoveredWindow]:
     windows = []
     for table in applying.select("table"):
+        # Fee status is distinct from nationality. A mode-specific or fee-
+        # restricted round must not be presented as available to everyone.
+        if restricted:
+            heading = table.find_previous_sibling(["h3", "h4", "h5", "h6"])
+            if not heading or not re.fullmatch(
+                r"Deadlines for all fee statuses",
+                _normalise(heading.get_text(" ", strip=True)),
+                re.I,
+            ):
+                continue
         rows = table.find_all("tr")
         if not rows:
             continue
@@ -413,7 +429,7 @@ def _table_windows(
             (
                 index
                 for index, header in enumerate(headers)
-                if header.lower() in {"round", "year of entry"}
+                if header.lower() == "round"
             ),
             None,
         )
@@ -428,29 +444,27 @@ def _table_windows(
             if close_index >= len(values):
                 continue
             intake = default_intake
-            row_intake_date = default_intake_date
-            if start_index is not None and start_index < len(values):
-                parsed_intake = _intake_from_date(values[start_index])
-                if parsed_intake is not None:
-                    intake, row_intake_date = parsed_intake
-            closes_at = _date(values[close_index], row_intake_date)
+            closes_at = _date(values[close_index])
             if closes_at is None:
+                continue
+            if start_index is not None:
+                if start_index >= len(values):
+                    continue
+                start = _datetime(values[start_index])
+                if start is None or closes_at > start.date().isoformat():
+                    continue
+                intake = start.strftime("%B %Y")
+                if allowed_starts and intake not in allowed_starts:
+                    continue
+            if not intake:
                 continue
             opens_at = explicit_opening
             if open_index is not None and open_index < len(values):
-                opens_at = _date(values[open_index], row_intake_date)
+                opens_at = _date(values[open_index])
             round_label = "Main application deadline"
             if round_index is not None and round_index < len(values):
                 value = values[round_index]
-                round_label = (
-                    f"{value} entry deadline"
-                    if re.fullmatch(r"20\d{2}", value)
-                    else f"Round {value}"
-                    if value.isdigit()
-                    else "Equal consideration deadline"
-                    if "year of entry" in headers[round_index].lower()
-                    else value
-                )
+                round_label = f"Round {value}" if value.isdigit() else value
             windows.append(
                 DiscoveredWindow(
                     round=round_label,
@@ -473,7 +487,7 @@ def _extension_windows(
     windows = []
     for pattern in (EXTENDED_DEADLINE_RE, REMAIN_OPEN_RE):
         for match in pattern.finditer(text):
-            closes_at = _date(match.group("date"), None)
+            closes_at = _date(match.group("date"))
             if closes_at:
                 windows.append(
                     DiscoveredWindow(
@@ -512,56 +526,39 @@ def _round_priority(value: str) -> int:
 
 def _deadline_header(value: str) -> bool:
     lower = value.lower()
-    return (
-        "application deadline" in lower
-        or "apply by" in lower
-        or "equal consideration deadline" in lower
+    return "equal consideration" not in lower and (
+        "application deadline" in lower or "apply by" in lower
     )
 
 
 def _explicit_opening(text: str) -> str | None:
     match = EXPLICIT_OPEN_RE.search(text)
-    return _date(match.group("date"), None) if match else None
+    return _date(match.group("date")) if match else None
 
 
-def _default_intake(soup: BeautifulSoup) -> tuple[str, datetime]:
+def _degree_intakes(soup: BeautifulSoup) -> tuple[set[str], bool]:
     metadata = soup.select_one(".pgt-programme-metadata__study-options")
-    metadata_text = _normalise(metadata.get_text(" ", strip=True)) if metadata else ""
-    match = START_DATE_RE.search(metadata_text)
-    if match:
-        label = f"{match.group('month')} {match.group('year')}"
-        return label, datetime.strptime(label, "%B %Y")
-    page_text = _normalise(soup.get_text(" ", strip=True))
-    entry_match = ENTRY_YEAR_RE.search(page_text)
-    year = entry_match.group("year") if entry_match else "2026"
-    label = f"September {year}"
-    return label, datetime.strptime(label, "%B %Y")
-
-
-def _intake_from_date(value: str) -> tuple[str, datetime] | None:
-    parsed = _datetime(value)
-    if parsed is None:
-        return None
-    return parsed.strftime("%B %Y"), parsed
-
-
-def _date(value: str, intake_date: datetime | None) -> str | None:
-    parsed = _datetime(value)
-    if parsed is not None:
-        return parsed.date().isoformat()
-    if intake_date is None:
-        return None
-    cleaned = _clean_date(value)
-    for date_format in ("%d %B", "%d %b"):
-        try:
-            partial = datetime.strptime(cleaned, date_format)
-        except ValueError:
+    if not metadata:
+        return set(), False
+    # Some tables also list starts available only to PgProfDev students.
+    options = metadata.select("li") or [metadata]
+    labels = set()
+    flexible = False
+    for option in options:
+        text = _normalise(option.get_text(" ", strip=True))
+        if not DEGREE_RE.search(text):
             continue
-        candidate = partial.replace(year=intake_date.year)
-        if candidate >= intake_date:
-            candidate = candidate.replace(year=intake_date.year - 1)
-        return candidate.date().isoformat()
-    return None
+        if match := START_DATE_RE.search(text):
+            labels.add(f"{match.group('month')} {match.group('year')}")
+        elif "start date: multiple dates" in text.casefold():
+            flexible = True
+    return labels, flexible
+
+
+def _date(value: str) -> str | None:
+    # Day/month-only schedules cannot prove which cycle a deadline belongs to.
+    parsed = _datetime(value)
+    return parsed.date().isoformat() if parsed is not None else None
 
 
 def _datetime(value: str) -> datetime | None:

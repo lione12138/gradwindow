@@ -173,12 +173,12 @@ def test_vu_uses_search_api_first_and_parses_february_deadlines() -> None:
     assert [
         (item.applicant_categories, item.closes_at) for item in mathematics.windows
     ] == [
-        (["eu-efta"], "2026-12-01"),
-        (["non-eu-efta"], "2026-11-01"),
+        (["international-eu-citizens"], "2026-12-01"),
+        (["international-non-eu-visa"], "2026-11-01"),
     ]
     assert [(item.applicant_categories, item.closes_at) for item in law.windows] == [
-        (["eu-efta"], "2027-01-01"),
-        (["non-eu-efta"], "2026-11-01"),
+        (["international-eu-citizens"], "2027-01-01"),
+        (["international-non-eu-visa"], "2026-11-01"),
     ]
     assert all(
         window.opens_at is None

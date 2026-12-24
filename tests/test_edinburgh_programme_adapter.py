@@ -8,6 +8,7 @@ from gradwindow.programme_adapters.edinburgh import (
     EdinburghAdapter,
     _catalogue_programmes,
     _detail_failure_warnings,
+    _parse_detail,
 )
 
 CATALOGUE = """
@@ -99,8 +100,6 @@ def test_edinburgh_adapter_reads_catalogue_and_deadline_table_variants() -> None
     rounds = catalog.programmes[1]
     assert rounds.parse_status == "incomplete"
     assert [(window.round, window.closes_at) for window in rounds.windows] == [
-        ("Round 1", "2025-12-15"),
-        ("Round 2", "2026-03-31"),
         ("Extended application deadline", "2026-06-01"),
     ]
     standard = catalog.programmes[2]
@@ -108,6 +107,94 @@ def test_edinburgh_adapter_reads_catalogue_and_deadline_table_variants() -> None
     assert [(window.closes_at, window.intake) for window in standard.windows] == [
         ("2026-07-30", "September 2026")
     ]
+
+
+def _details(fragment, options="MSc | 1 year | Start date: September 2027"):
+    return _parse_detail(
+        _catalogue_programmes(CATALOGUE)[1],
+        f"""
+        <div class="pgt-programme-metadata__study-options">{options}</div>
+        <div class="pgt-programme-applying__when">{fragment}</div>
+        """,
+    ).windows
+
+
+def test_edinburgh_uses_only_unrestricted_fee_rounds():
+    result = _details("""
+        <p>When you are able to apply depends upon your fee status.</p>
+        <h6>Deadlines for all fee statuses</h6>
+        <table><tr><th>Round</th><th>Application deadline</th></tr>
+        <tr><td>4</td><td>9 July 2027</td></tr></table>
+        <h6>Deadlines for UK/Scotland fee status</h6>
+        <p>This round is only open to applicants eligible for the UK/Scotland rate.</p>
+        <table><tr><th>Round</th><th>Application deadline</th></tr>
+        <tr><td>5</td><td>20 August 2027</td></tr></table>
+    """)
+    assert [(w.round, w.closes_at) for w in result] == [("Round 4", "2027-07-09")]
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "<h4>Full-time applicants</h4><h5>Selection deadlines</h5>",
+        "<p>When you are able to apply depends upon your fee status.</p>",
+    ],
+)
+def test_edinburgh_withholds_ambiguous_applicant_scope(prefix):
+    table = """
+        <table><tr><th>Round</th><th>Apply by</th></tr>
+        <tr><td>1</td><td>7 January 2027</td></tr></table>
+    """
+    assert not _details(prefix + table)
+
+
+def test_edinburgh_does_not_turn_ucas_consideration_into_a_deadline():
+    assert not _details("""
+        <table><tr><th>Year of entry</th><th>Equal consideration deadline</th></tr>
+        <tr><td>2027</td><td>13 January 2027</td></tr></table>
+    """)
+
+
+def test_edinburgh_does_not_guess_intake_or_year():
+    table = """
+        <table><tr><th>Applications open</th><th>Apply by</th></tr>
+        <tr><td>15 October</td><td>31 March 2027</td></tr>
+        <tr><td>15 October 2026</td><td>31 May</td></tr></table>
+    """
+    assert not _details(table, "Start date: multiple dates")
+    assert [(w.opens_at, w.closes_at) for w in _details(table)] == [
+        (None, "2027-03-31")
+    ]
+
+
+def test_edinburgh_limits_row_dates_to_degree_and_intake():
+    result = _details(
+        """
+        <table><tr><th>Programme start date</th><th>Application deadline</th></tr>
+        <tr><td>1 April 2027</td><td>1 March 2027</td></tr>
+        <tr><td>13 September 2027</td><td>20 August 2027</td></tr>
+        <tr><td>13 September 2027</td><td>17th September 2027</td></tr>
+        <tr><td>13 September</td><td>1 June 2027</td></tr></table>
+        """,
+        "<li>PgProfDev | Start date: multiple dates</li>"
+        "<li>MSc | 3 years | Start date: September 2027</li>",
+    )
+    assert [(w.intake, w.closes_at) for w in result] == [
+        ("September 2027", "2027-08-20")
+    ]
+
+
+def test_edinburgh_keeps_later_start_for_a_flexible_masters_route():
+    result = _details(
+        """
+        <table><tr><th>Programme start date</th><th>Application deadline</th></tr>
+        <tr><td>13 September 2027</td><td>30 June 2027</td></tr>
+        <tr><td>12 January 2028</td><td>3 November 2027</td></tr></table>
+        """,
+        "<li>LLM | 1 year | Start date: September 2027</li>"
+        "<li>LLM | up to 32 months | Start date: multiple dates</li>",
+    )
+    assert [w.intake for w in result] == ["September 2027", "January 2028"]
 
 
 def test_edinburgh_adapter_checkpoints_blocked_details_without_erasing_candidates() -> (

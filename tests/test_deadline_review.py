@@ -40,6 +40,7 @@ def sources(tmp_path, monkeypatch):
         "discoveryEvidence": {"evidenceQuality": "official-full-text"},
     }
     data = {
+        "NOTES_PATH": {},
         "PROGRAMME_CANDIDATES_PATH": {"items": [candidate]},
         "PROGRAMS_PATH": {"programs": [programme]},
         "APPLICATIONS_PATH": {"applications": []},
@@ -62,6 +63,54 @@ def sources(tmp_path, monkeypatch):
 
 def queue():
     return deadline_review.review_queue(today=TODAY)
+
+
+def test_note_keeps_old_context_but_never_reuses_approval_id(sources):
+    original = queue()[0]["draft"]
+    note = {
+        "id": original["id"],
+        "reason": "Conflicting deadlines",
+        "sourceUrl": original["sourceUrl"],
+    }
+    deadline_review.note_reviews([note], "reviewer", today=TODAY)
+    sources["detectedAt"] = "2026-12-23T12:00:00+00:00"
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    row = queue()[0]
+    assert row["draft"]["id"] != original["id"]
+    assert row["followUp"]["reason"] == note["reason"]
+    assert not row["followUp"]["due"]
+    assert deadline_review.review_queue(today=date(2026, 12, 30))[0]["followUp"]["due"]
+    for key, value in [("closesAt", "2027-01-01"), ("round", "Priority")]:
+        updated = deepcopy(sources)
+        updated["windows"][0][key] = value
+        write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [updated]})
+        assert "followUp" not in queue()[0]
+    sources["discoveryEvidence"]["documentHash"] = "changed"
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    assert "followUp" not in queue()[0]
+
+
+def test_notes_are_atomic_and_do_not_override_intake_checks(sources):
+    sources["windows"][0].update(
+        intake="Fall", closesAt="2026-12-25", deadlineSemantics="before"
+    )
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    draft = queue()[0]["draft"]
+    note = {"id": draft["id"], "reason": "Check year", "sourceUrl": draft["sourceUrl"]}
+    for items in (
+        [note, note],
+        [note, {**note, "id": "obsolete"}],
+        [{**note, "sourceUrl": "https://notexample.edu"}],
+        [{**note, "reason": " "}],
+    ):
+        with pytest.raises(ValueError):
+            deadline_review.note_reviews(items, "reviewer", today=TODAY)
+        assert read_json(deadline_review.NOTES_PATH) == {}
+    deadline_review.note_reviews([note], "reviewer", today=TODAY)
+    row = queue()[0]
+    assert row["followUp"]["due"]
+    assert row["reviewBlocker"] == "Missing intake cycle year"
+    assert not reviewed_deadlines.load_reviewed_deadlines()["deadlines"]
 
 
 @pytest.mark.parametrize(
@@ -140,6 +189,23 @@ def test_existing_official_window_excludes_corresponding_guidance(sources, kind,
     }
     write_json(deadline_review.APPLICATIONS_PATH, {"applications": [application]})
     assert not queue()
+
+
+@pytest.mark.parametrize("day", [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31])
+def test_ordinal_date_evidence_checks_the_english_suffix_and_year(day):
+    closing = date(2027, 1, day)
+    suffix = (
+        "th" if 11 <= day <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+    )
+    wrong = "th" if suffix != "th" else "st"
+    assert deadline_review._mentions_deadline(
+        f"Apply by {day}{suffix} January 2027", closing
+    )
+    assert deadline_review._mentions_deadline(f"January {day}{suffix}, 2027", closing)
+    assert not deadline_review._mentions_deadline(f"{day}{wrong} January 2027", closing)
+    assert not deadline_review._mentions_deadline(
+        f"{day}{suffix} January 2026", closing
+    )
 
 
 def reviewed_draft():

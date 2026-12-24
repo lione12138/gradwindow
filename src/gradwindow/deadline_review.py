@@ -7,15 +7,16 @@ import hashlib
 import json
 import re
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from .discovery import same_official_domain
 from .intakes import parse_intake_details
-from .io import read_json
+from .io import read_json, write_json
 from .paths import (
     APPLICANT_CATEGORIES_PATH,
     APPLICATIONS_PATH,
+    OPS_DIR,
     PROGRAMME_CANDIDATES_PATH,
     PROGRAMS_PATH,
     UNIVERSITIES_PATH,
@@ -26,6 +27,8 @@ from .reviewed_deadlines import (
     deadline_scope,
     load_reviewed_deadlines,
 )
+
+NOTES_PATH = OPS_DIR / "deadline-review-notes.json"
 
 
 def _categories(window):
@@ -102,6 +105,22 @@ def _draft(candidate, window):
     }
 
 
+def _follow_up_key(candidate, row):
+    # Observation IDs change on every scan. Reuse context only for identical
+    # facts and evidence. Approval always requires the current observation ID.
+    facts = {k: v for k, v in row["draft"].items() if k != "id"}
+    identity = json.dumps(
+        [
+            facts,
+            row["programmeUrl"],
+            candidate.get("evidenceExcerpt"),
+            candidate["discoveryEvidence"].get("documentHash"),
+        ],
+        sort_keys=True,
+    )
+    return hashlib.sha256(identity.encode()).hexdigest()
+
+
 def review_queue(*, today: date, university_id: str | None = None) -> list[dict]:
     """Return unpublished facts; never change candidates or public datasets."""
     schools = {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]}
@@ -117,6 +136,7 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
             deadline_scope(record)
         )
 
+    notes = read_json(NOTES_PATH, {})
     rows = {}
     conflicts = set()
     for candidate in read_json(PROGRAMME_CANDIDATES_PATH)["items"]:
@@ -163,6 +183,13 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
             }
             if reason := _intake_blocker(window):
                 rows[key]["reviewBlocker"] = reason
+            row = rows[key]
+            row["reviewKey"] = _follow_up_key(candidate, row)
+            if note := notes.get(row["reviewKey"]):
+                row["followUp"] = {
+                    **note,
+                    "due": note["recheckOn"] <= today.isoformat(),
+                }
 
     return sorted(
         (row for key, row in rows.items() if key not in conflicts),
@@ -170,10 +197,51 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
     )
 
 
+def note_reviews(items: list[dict], reviewer: str, *, today: date) -> None:
+    """Record unresolved questions without altering or hiding any observation."""
+    if not isinstance(items, list) or not items or not reviewer.strip():
+        raise ValueError("Expected a non-empty note list and a reviewer")
+    schools = {
+        s["id"]: s["officialDomains"]
+        for s in read_json(UNIVERSITIES_PATH)["universities"]
+    }
+    queue = {row["draft"]["id"]: row for row in review_queue(today=today)}
+    notes = read_json(NOTES_PATH, {})
+    for item in items:
+        row = queue.pop(item["id"], None)
+        if not row:
+            raise ValueError(f"Stale or duplicate observation: {item['id']}")
+        draft = row["draft"]
+        reason = item["reason"].strip()
+        url = item["sourceUrl"].strip()
+        if not reason or not same_official_domain(url, schools[draft["universityId"]]):
+            raise ValueError(f"Expected a reason and an official URL for {item['id']}")
+        cutoff = date.fromisoformat(draft["closesAt"])
+        if draft["deadlineSemantics"] == "before":
+            cutoff -= timedelta(days=1)
+        recheck = min(today + timedelta(days=7), cutoff - timedelta(days=1))
+        notes[row["reviewKey"]] = {
+            "programmeId": draft["programmeId"],
+            "reason": reason,
+            "sourceUrl": url,
+            "reviewer": reviewer.strip(),
+            "checkedOn": today.isoformat(),
+            "recheckOn": max(today, recheck).isoformat(),
+        }
+    write_json(NOTES_PATH, notes)
+
+
 def _mentions_deadline(excerpt: str, deadline: date) -> bool:
     # Only unambiguous dates qualify here. Other languages and date formats
     # still have the separate manual approve-deadline workflow.
-    day = rf"0?{deadline.day}"
+    number = deadline.day
+    suffix = (
+        "th"
+        if 11 <= number <= 13
+        else {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    )
+    day = rf"{number:02d}" if number >= 10 else rf"0?{number}"
+    day += rf"(?:{suffix})?"
     month = rf"(?:{deadline:%B}|{deadline:%b})"
     return bool(
         re.search(
@@ -239,10 +307,19 @@ def main() -> None:
     )
     batch.add_argument("drafts", type=Path)
     batch.add_argument("--reviewer", required=True)
+    notes = commands.add_parser(
+        "note-batch", help="Record unresolved official-source checks"
+    )
+    notes.add_argument("items", type=Path)
+    notes.add_argument("--reviewer", required=True)
     args = parser.parse_args()
     if args.command == "list":
         rows = review_queue(today=date.today(), university_id=args.university)
         print(json.dumps(rows[: args.limit], indent=2))
+    elif args.command == "note-batch":
+        items = read_json(args.items)
+        note_reviews(items, args.reviewer, today=date.today())
+        print(f"Recorded {len(items)} follow-ups.")
     elif args.command == "approve-batch":
         records = approve_reviews(
             read_json(args.drafts), args.reviewer, today=date.today()
