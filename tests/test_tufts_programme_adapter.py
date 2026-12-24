@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
 
 from gradwindow.programme_adapters.tufts import (
@@ -53,7 +51,6 @@ def _adapter(**overrides) -> TuftsAdapter:
         minimum_expected_deadline_programmes=overrides.get(
             "minimum_expected_deadline_programmes", 1
         ),
-        reference_date=date(2026, 8, 29),
     )
 
 
@@ -69,21 +66,42 @@ def test_tufts_separates_university_identities_from_ase_deadlines() -> None:
 
     assert art.faculty == "Graduate School of Arts and Sciences"
     assert art.source_url == ART_URL
-    assert [window.round for window in art.windows] == [
-        "Priority deadline",
-        "Regular deadline",
-        "Rolling final deadline",
-    ]
-    assert [window.closes_at for window in art.windows] == [
-        "2027-01-15",
-        "2027-04-15",
-        "2027-08-01",
-    ]
-    assert all(window.intake == "Fall 2027" for window in art.windows)
-    assert all(window.opens_at is None for window in art.windows)
+    assert art.windows == []
+    assert "Fall: January 15 (priority)" in art.deadline_text
+    assert "rolling through August 1" in art.deadline_text
+    assert "2027" not in art.deadline_text
+    assert art.evidence_document_hash
+    assert catalog.diagnostics["deadlineMonitorProgrammes"] == 1
     assert art.parse_status == "incomplete"
     assert vet.windows == []
     assert vet.parse_status == "no-deadline"
+
+
+def test_tufts_keeps_restricted_spring_terms_out_of_all_applicant_windows() -> None:
+    restricted = DEADLINES_HTML.replace(
+        "<td>n/a</td>", "<td>Part-time, domestic only: October 1 (priority)</td>", 1
+    )
+    catalog = _adapter().parse_catalog_from_fetcher(
+        {CATALOG_URL: CATALOG_HTML, DEADLINES_URL: restricted}.__getitem__
+    )
+    art = next(p for p in catalog.programmes if p.source_url == ART_URL)
+    assert art.windows == []
+    assert "Spring: Part-time, domestic only: October 1" in art.deadline_text
+
+
+def test_tufts_deduplicates_cards_and_isolates_shared_programme_links() -> None:
+    joint = CATALOG_HTML.replace("Art Education", "Art Education and Law")
+    pages = {CATALOG_URL: CATALOG_HTML + joint, DEADLINES_URL: DEADLINES_HTML}
+    catalog = _adapter().parse_catalog_from_fetcher(pages.__getitem__)
+    assert len(catalog.programmes) == len({p.id for p in catalog.programmes}) == 3
+    assert catalog.diagnostics["sharedDeadlineLinkProgrammes"] == 2
+    for programme in catalog.programmes:
+        assert not programme.windows
+        assert "January 15" not in programme.deadline_text
+    with pytest.raises(ValueError, match="matched 1 master's programme"):
+        _adapter(minimum_expected_deadline_programmes=2).parse_catalog_from_fetcher(
+            pages.__getitem__
+        )
 
 
 def test_tufts_excludes_a_doctorate_card_with_a_combined_filter_label() -> None:

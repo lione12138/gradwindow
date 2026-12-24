@@ -158,14 +158,14 @@ test("Chinese search surfaces scoped rolling policies and time-limited open noti
   await expect(jhu.locator(".calendar-menu")).toHaveCount(0);
 });
 
-test("multiple reviewed rounds stay attached to one programme", async ({
+test("confirmed staged windows replace their former deadline-only rows", async ({
   page,
 }) => {
   await page.goto(
-    "/?university=the-university-of-manchester&q=MSc+Advanced+Computer+Science",
+    "/?university=the-university-of-manchester&q=MSc+Advanced+Computer+Science&dates=official&group=deadline",
   );
   const rows = page.locator(
-    '[data-programme-id="manchester-msc-advanced-computer-science"]',
+    '[data-provenance="official"][data-status="open"] .window-card-row',
   );
   await expect(rows).toHaveCount(3);
   for (const [i, date] of [
@@ -174,10 +174,38 @@ test("multiple reviewed rounds stay attached to one programme", async ({
     "21 May 2027",
   ].entries()) {
     await expect(rows.nth(i)).toContainText("Stage " + (i + 2));
+    await expect(rows.nth(i)).toContainText("10 Oct 2026");
     await expect(rows.nth(i)).toContainText(date);
+    await expect(rows.nth(i).locator(".calendar-menu")).toHaveCount(1);
   }
-  await expect(page.locator("#results-window-count")).toHaveText("1 programme");
-  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+  await page.goto(
+    "/?status=deadlines&group=deadline&university=the-university-of-manchester&q=MSc+Advanced+Computer+Science",
+  );
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(page.locator("[data-deadline-only]")).toHaveCount(0);
+});
+
+test("Birmingham separates visa routes and keeps unverified openings out of calendars", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const url =
+    "/?status=deadlines&group=deadline&university=university-of-birmingham&q=International+Business&applicant=";
+  const result = page.locator(
+    '[data-programme-id="birmingham-msc-international-business"]',
+  );
+  for (const [category, date, label] of [
+    ["requires-uk-study-visa", "2027-07-02", "需要英国学生签证"],
+    ["does-not-require-uk-study-visa", "2027-08-27", "无需英国学生签证"],
+  ]) {
+    await page.goto(url + category);
+    await expect(result).toHaveCount(1);
+    await expect(result).toHaveAttribute("data-closes-at", date);
+    await expect(result).toContainText(label);
+    await expect(result.locator(".calendar-menu")).toHaveCount(0);
+  }
 });
 
 test("reviewed dates can be browsed by school and deadline without fetching the full catalogue", async ({
@@ -198,13 +226,15 @@ test("reviewed dates can be browsed by school and deadline without fetching the 
     count,
   );
   const group = page.locator(
-    '[data-group-key="catalogue:the-university-of-manchester"]',
+    '[data-group-key="catalogue:university-of-edinburgh"]',
   );
-  await expect(group).toContainText("1 Jan 2027");
+  await expect(group).toContainText("7 Jan 2027");
   await group.locator(".university-group-toggle").click();
   await expect(
     page
-      .locator('[data-programme-id="manchester-msc-artificial-intelligence"]')
+      .locator(
+        '[data-programme-id="edinburgh-counselling-interpersonal-dialogue-mcouns"]',
+      )
       .first(),
   ).toBeVisible();
   await page.locator('[data-board-mode="deadline"]').click();

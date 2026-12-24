@@ -3,7 +3,11 @@ import { state } from "./state.js";
 import { setupAccount, openAccountHome } from "./account.js";
 import { t } from "./strings.js";
 import { translateTracker } from "./i18n.js";
-import { makeCalendarMenu } from "./calendar-export.js";
+import {
+  deadlineEventTitle,
+  makeCalendarMenu,
+  numberedRound,
+} from "./calendar-export.js";
 import {
   initAuth,
   loadInitialFavorites,
@@ -689,7 +693,7 @@ async function downloadFavoriteCalendars() {
       `UID:${record.id}@gradwindow`,
       `DTSTART;VALUE=DATE:${start}`,
       `DTEND;VALUE=DATE:${end}`,
-      `SUMMARY:${calendarTitlePrefix(record)}${record.school} ${record.program} application deadline`,
+      `SUMMARY:${calendarTitlePrefix(record)}${deadlineEventTitle(record)}`,
       `URL:${record.applicationUrl}`,
       "END:VEVENT",
     ];
@@ -1445,6 +1449,15 @@ function recordsForCurrentView(baseRecords) {
   );
 }
 
+function intakeAndRound(record) {
+  return [
+    intakeLabel(recordIntake(record), state.language),
+    roundLabel(numberedRound(record), state.language),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function createRow(record, status, windowGroup = null) {
   const row = document.createElement("tr");
   row.className = "window-card-row";
@@ -1460,11 +1473,10 @@ function createRow(record, status, windowGroup = null) {
     selectedRankForUniversity(record.universityId)?.rankDisplay ||
     record.qsRank;
   const school = makeSchoolDisplay(record, state.language);
-  const intake = intakeLabel(recordIntake(record), state.language);
   const programme = makeLinkedTextStack(
     programmeLabel(record.scopeId, record.program, state.language),
     record.applicationUrl,
-    intake,
+    intakeAndRound(record),
     "program-link date-primary",
   );
   programme.prepend(
@@ -2028,7 +2040,7 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
       makeLinkedTextStack(
         programmeLabel(programme.id, programme.name, state.language),
         programme.applicationUrl || deadline.sourceUrl,
-        `${deadline.intake} · ${deadline.round}`,
+        `${deadline.intake} · ${roundLabel(deadline.round, state.language)}`,
         "program-link date-primary",
       ),
     );
@@ -2361,7 +2373,7 @@ function appendReviewRows(
         makeLinkedTextStack(
           programmeLabel(record.scopeId, record.program, state.language),
           record.sourceUrl,
-          intakeLabel(recordIntake(record), state.language),
+          intakeAndRound(record),
           "program-link date-primary",
         ),
       ),

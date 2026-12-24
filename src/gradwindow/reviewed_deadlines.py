@@ -98,6 +98,34 @@ def validate_reviewed_deadlines(payload, universities, programmes, categories):
     return errors
 
 
+def deadline_scope(record: dict) -> tuple:
+    return (
+        record["intake"].strip().casefold(),
+        record["round"].strip().casefold(),
+        tuple(sorted(record["applicantCategories"])),
+    )
+
+
+def deadline_only_records(reviewed: list[dict], applications: list[dict]) -> list[dict]:
+    """Keep reviewed evidence on disk, but retire it from the board and counts
+    when a full official window covers the same programme, cycle and route.
+    A broader group or institution rule cannot replace a course-specific date.
+    """
+    complete = {
+        (row["universityId"], row["scopeId"], deadline_scope(row))
+        for row in applications
+        if row.get("scopeType") == "programme"
+        and row.get("opensAt")
+        and row.get("closesAt")
+    }
+    return [
+        row
+        for row in reviewed
+        if (row["universityId"], row["programmeId"], deadline_scope(row))
+        not in complete
+    ]
+
+
 def load_reviewed_deadlines(path: Path | None = None):
     payload = read_json(path or REVIEWED_DEADLINES_PATH)
     errors = validate_reviewed_deadlines(

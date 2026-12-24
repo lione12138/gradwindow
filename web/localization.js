@@ -101,6 +101,12 @@ export function setProgrammeTranslations(payload = {}) {
 }
 
 const ROUND_ZH = {
+  "Application deadline": "申请截止",
+  "Main application deadline": "主要申请截止日",
+  "Main deadline": "主要截止日",
+  "International students": "国际学生",
+  "UK students": "英国学生",
+  "Overseas applicants": "海外申请人",
   "August entrance examination": "8 月入学考试",
   "Coursework and mixed mode": "授课型及混合模式",
   "Extended deadline": "延期截止",
@@ -123,6 +129,13 @@ const ROUND_ZH = {
   "Round 1": "第一轮",
   "Round 2": "第二轮",
   "Round 3": "第三轮",
+  "Round 4": "第四轮",
+  "Round 5": "第五轮",
+  "Stage 1": "第一阶段",
+  "Stage 2": "第二阶段",
+  "Stage 3": "第三阶段",
+  "Stage 4": "第四阶段",
+  "Stage 5": "第五阶段",
   "Second application round": "第二轮申请",
   "Standard international application period": "国际申请常规批次",
   "Summer entrance examination": "夏季入学考试",

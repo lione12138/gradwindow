@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections import Counter
 from dataclasses import dataclass
-from datetime import date, datetime
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -11,7 +11,6 @@ from bs4 import BeautifulSoup
 from .base import (
     DiscoveredCatalog,
     DiscoveredProgramme,
-    DiscoveredWindow,
     Fetcher,
 )
 from .official_catalog import CatalogEntry, OfficialCatalogAdapter, normalise, slug
@@ -19,15 +18,6 @@ from .official_catalog import CatalogEntry, OfficialCatalogAdapter, normalise, s
 CATALOG_URL = "https://www.tufts.edu/graduate-programs"
 APPLICATION_URL = "https://www.tufts.edu/admissions/graduate"
 DEADLINES_URL = "https://asegrad.tufts.edu/applying/application-deadlines"
-
-_TERM_START_MONTHS = {"Spring": 1, "Summer": 6, "Fall": 9}
-_DEADLINE_RE = re.compile(
-    r"(?P<rolling>rolling through\s+)?"
-    r"(?P<month>January|February|March|April|May|June|July|August|September|"
-    r"October|November|December)\s+(?P<day>\d{1,2})"
-    r"(?:\s*\((?P<label>[^)]+)\))?",
-    re.I,
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,19 +36,18 @@ class TuftsAdapter(OfficialCatalogAdapter):
     browser_fallback_limit = 2
     catalogue_limitation_reason = (
         "Tufts' university-wide directory supplies canonical identities. The "
-        "central A&S/Engineering table supplies recurring month-and-day deadlines; "
-        "other graduate schools remain programme-level deadline monitors."
+        "central A&S/Engineering table lists recurring dates without cycle years. "
+        "Final deadlines depend on visa status. Monitor the table until the intake "
+        "and applicant scope are verified."
     )
 
     def __init__(
         self,
         minimum_expected_programmes: int = 93,
         minimum_expected_deadline_programmes: int = 50,
-        reference_date: date | None = None,
     ) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
         self.minimum_expected_deadline_programmes = minimum_expected_deadline_programmes
-        self.reference_date = reference_date or date.today()
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
         entries: list[TuftsEntry] = []
@@ -69,6 +58,8 @@ class TuftsAdapter(OfficialCatalogAdapter):
             html = fetcher(next_url)
             entries.extend(self.extract_entries(html))
             next_url = _next_page_url(html, next_url)
+        # A programme card can recur across adjacent directory pages.
+        entries = list(dict.fromkeys(entries))
         if len(entries) < self.minimum_expected_programmes:
             raise ValueError(
                 f"Tufts' catalogue contained {len(entries)} master's programmes; "
@@ -77,9 +68,8 @@ class TuftsAdapter(OfficialCatalogAdapter):
 
         deadline_document = fetcher(DEADLINES_URL)
         deadline_rows = _deadline_rows(deadline_document)
-        matched_deadline_programmes = sum(
-            _source_key(item.source_url) in deadline_rows for item in entries
-        )
+        link_counts = Counter(_source_key(item.source_url) for item in entries)
+        matched_deadline_programmes = len(link_counts.keys() & deadline_rows.keys())
         if matched_deadline_programmes < self.minimum_expected_deadline_programmes:
             raise ValueError(
                 "Tufts' central deadline table matched "
@@ -89,30 +79,29 @@ class TuftsAdapter(OfficialCatalogAdapter):
 
         evidence_hash = hashlib.sha256(deadline_document.encode()).hexdigest()
         programmes = []
+        monitored = shared = 0
         for item in entries:
-            deadline_row = deadline_rows.get(_source_key(item.source_url), {})
-            windows = [
-                window
-                for term, value in deadline_row.items()
-                for window in _deadline_windows(
-                    term,
-                    value,
-                    source_url=DEADLINES_URL,
-                    reference_date=self.reference_date,
-                )
-            ]
+            key = _source_key(item.source_url)
+            deadline_row = deadline_rows.get(key)
             programme_id = f"tufts-{slug(item.name)}-master"
-            if windows:
-                dates = ", ".join(
-                    f"{window.intake} {window.round}: {window.closes_at}"
-                    for window in windows
-                )
-                deadline_text = (
-                    "Tufts' official A&S/Engineering recurring deadline table "
-                    f"lists {dates}. The cycle years are deterministically mapped "
-                    "to the next applicable intake, and no exact opening date is "
-                    "published."
-                )
+            if deadline_row:
+                # The table omits the cycle year. Keep the original qualifiers
+                # (e.g. domestic only) and never infer an all-applicant window.
+                if link_counts[key] > 1:
+                    shared += 1
+                    deadline_text = (
+                        "Multiple programmes share this Tufts deadline link. "
+                        "Verify the individual programme and cycle before use."
+                    )
+                else:
+                    monitored += 1
+                    terms = "; ".join(
+                        f"{term}: {value}" for term, value in deadline_row.items()
+                    )
+                    deadline_text = (
+                        "Tufts A&S/Engineering recurring deadlines. Verify the "
+                        f"cycle year and visa restrictions before use. {terms}"
+                    )
                 parse_status = "incomplete"
                 document_hash = evidence_hash
             else:
@@ -132,12 +121,12 @@ class TuftsAdapter(OfficialCatalogAdapter):
                     department=item.faculty,
                     source_url=item.source_url,
                     application_url=APPLICATION_URL,
-                    windows=windows,
+                    windows=[],
                     deadline_text=deadline_text,
                     parse_status=parse_status,
                     retrieval_method=(
                         "official-directory-and-central-deadline-table"
-                        if windows
+                        if deadline_row
                         else self.retrieval_method
                     ),
                     evidence_quality="official-full-text",
@@ -145,7 +134,14 @@ class TuftsAdapter(OfficialCatalogAdapter):
                 )
             )
         programmes.sort(key=lambda item: item.name.casefold())
-        return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+        return DiscoveredCatalog(
+            application_opens_at=None,
+            programmes=programmes,
+            diagnostics={
+                "deadlineMonitorProgrammes": monitored,
+                "sharedDeadlineLinkProgrammes": shared,
+            },
+        )
 
     def extract_entries(self, html: str) -> list[TuftsEntry]:
         soup = BeautifulSoup(html, "html.parser")
@@ -213,62 +209,6 @@ def _deadline_rows(document: str) -> dict[str, dict[str, str]]:
                 if normalise(cell.get_text(" ", strip=True)).casefold() != "n/a"
             }
     return rows
-
-
-def _deadline_windows(
-    term: str,
-    value: str,
-    *,
-    source_url: str,
-    reference_date: date,
-) -> list[DiscoveredWindow]:
-    if term not in _TERM_START_MONTHS:
-        return []
-    matches = list(_DEADLINE_RE.finditer(value))
-    if not matches:
-        return []
-    intake_year = (
-        reference_date.year
-        if reference_date < date(reference_date.year, _TERM_START_MONTHS[term], 1)
-        else reference_date.year + 1
-    )
-    windows = _materialise_windows(term, intake_year, matches, source_url)
-    if (
-        windows
-        and max(window.closes_at for window in windows) < reference_date.isoformat()
-    ):
-        intake_year += 1
-        windows = _materialise_windows(term, intake_year, matches, source_url)
-    return windows
-
-
-def _materialise_windows(
-    term: str,
-    intake_year: int,
-    matches: list[re.Match[str]],
-    source_url: str,
-) -> list[DiscoveredWindow]:
-    start_month = _TERM_START_MONTHS[term]
-    windows = []
-    for match in matches:
-        month = datetime.strptime(match.group("month"), "%B").month
-        deadline_year = intake_year - 1 if month > start_month else intake_year
-        closes_at = date(deadline_year, month, int(match.group("day"))).isoformat()
-        if match.group("rolling"):
-            round_name = "Rolling final deadline"
-        elif label := match.group("label"):
-            round_name = f"{normalise(label).capitalize()} deadline"
-        else:
-            round_name = "Published deadline"
-        windows.append(
-            DiscoveredWindow(
-                round=round_name,
-                closes_at=closes_at,
-                intake=f"{term} {intake_year}",
-                source_url=source_url,
-            )
-        )
-    return windows
 
 
 def _canonical_source_url(value: str) -> str:

@@ -410,10 +410,10 @@ def _shared_windows(
             description = _normalise(fact.get("description") or "")
             source = _normalise(fact.get("source") or "")
             fact_text = _normalise(" ".join((stat, description, source)))
-            combined = _normalise(" ".join((title, fact_text)))
-            if "application deadline" not in combined.lower():
+            # The heading can cover recommendations as well as actual deadlines.
+            if "application deadline" not in fact_text.lower():
                 continue
-            date_match = FULL_DATE_RE.search(combined)
+            date_match = FULL_DATE_RE.search(fact_text)
             if date_match is None:
                 continue
             closes_at = parse_day_month_year(date_match.group("date"))
@@ -421,15 +421,23 @@ def _shared_windows(
             if int(closes_at[:4]) < cycle_year:
                 continue
             intake = _intake(fact_text, start_date, cycle_year, closes_at)
+            if not intake:
+                continue
+            # Fee tabs sometimes both reference the very same visa-specific box.
+            category = applicant_category
+            if re.search(r"\bnon[- ]visa[- ]requiring\b", fact_text, re.I):
+                category = "does-not-require-uk-study-visa"
+            elif re.search(
+                r"\binternational students requiring a visa\b", fact_text, re.I
+            ):
+                category = "requires-uk-study-visa"
+            elif "visa" in fact_text.lower():
+                continue
             windows.append(
                 DiscoveredWindow(
-                    round=(
-                        "Home applicants"
-                        if applicant_category == "home"
-                        else "International applicants"
-                    ),
+                    round=_ROUNDS[category],
                     closes_at=closes_at,
-                    applicant_categories=[applicant_category],
+                    applicant_categories=[category],
                     intake=intake,
                     source_url=source_url,
                 )
@@ -437,31 +445,38 @@ def _shared_windows(
     return windows
 
 
+_ROUNDS = {
+    "home": "Home applicants",
+    "international": "International applicants",
+    "requires-uk-study-visa": "Visa applicants",
+    "does-not-require-uk-study-visa": "Non-visa applicants",
+}
+
+
 def _deduplicate_windows(windows: list[DiscoveredWindow]) -> list[DiscoveredWindow]:
-    grouped: dict[tuple[str, str], set[str]] = {}
-    sources: dict[tuple[str, str], str | None] = {}
+    grouped: dict[tuple[str, str, str], set[str]] = {}
+    sources: dict[tuple[str, str, str], str | None] = {}
     for window in windows:
-        key = (window.closes_at, window.intake or DEFAULT_INTAKE)
+        category = window.applicant_categories[0]
+        route = "fee" if category in {"home", "international"} else category
+        key = (window.closes_at, window.intake or DEFAULT_INTAKE, route)
         grouped.setdefault(key, set()).update(window.applicant_categories)
         sources[key] = window.source_url
     result = []
-    for (closes_at, intake), categories in grouped.items():
+    for (closes_at, intake, route), categories in grouped.items():
         if categories == {"home", "international"}:
             applicant_categories = ["all"]
             round_name = "Application deadline"
-        elif "international" in categories:
-            applicant_categories = ["international"]
-            round_name = "International applicants"
         else:
-            applicant_categories = ["home"]
-            round_name = "Home applicants"
+            applicant_categories = sorted(categories)
+            round_name = _ROUNDS[applicant_categories[0]]
         result.append(
             DiscoveredWindow(
                 round=round_name,
                 closes_at=closes_at,
                 applicant_categories=applicant_categories,
                 intake=intake,
-                source_url=sources[(closes_at, intake)],
+                source_url=sources[(closes_at, intake, route)],
             )
         )
     return sorted(result, key=lambda window: (window.closes_at, window.round))
@@ -498,26 +513,39 @@ def _intake(
     start_date: str,
     cycle_year: int,
     closes_at: str,
-) -> str:
-    if re.search(r"\bJanuary(?:\s+start|\s+20\d{2})", evidence, re.I):
-        explicit = re.search(r"\bJanuary\s+(20\d{2})\b", evidence, re.I)
-        year = int(explicit.group(1)) if explicit else int(closes_at[:4]) + 1
-        return f"January {year}"
-    if re.search(r"\bSeptember(?:\s+start|\s+20\d{2})", evidence, re.I):
-        return f"September {cycle_year}"
-    match = MONTH_YEAR_RE.search(start_date)
-    if match:
-        year = max(int(match.group("year")), cycle_year)
-        return f"{match.group('month').title()} {year}"
-    month = re.search(
+) -> str | None:
+    months = re.findall(
         r"\b(January|February|March|April|May|June|July|August|September|"
         r"October|November|December)\b",
         start_date,
         re.I,
     )
-    if month:
-        return f"{month.group(1).title()} {cycle_year}"
-    return f"September {cycle_year}"
+    explicit_start = re.search(r"\bstart(?:ing)? in (.+)", evidence, re.I)
+    if explicit_start and (specified := MONTH_YEAR_RE.match(explicit_start.group(1))):
+        month = specified.group("month").title()
+        year = int(specified.group("year"))
+        if months and month not in {m.title() for m in months}:
+            return None
+        for declared in MONTH_YEAR_RE.finditer(start_date):
+            if (
+                declared.group("month").title() == month
+                and int(declared.group("year")) != year
+            ):
+                return None
+        return f"{month} {year}"
+    if re.search(r"\bJanuary start\b", evidence, re.I):
+        return f"January {int(closes_at[:4]) + 1}"
+    if re.search(r"\bSeptember start\b", evidence, re.I):
+        return f"September {cycle_year}"
+    if len(months) != 1:
+        return None
+    match = MONTH_YEAR_RE.search(start_date)
+    if match:
+        year = int(match.group("year"))
+        if year < cycle_year:
+            return None
+        return f"{match.group('month').title()} {year}"
+    return f"{months[0].title()} {cycle_year}"
 
 
 def _course_url(uri) -> str | None:

@@ -22,7 +22,7 @@ from .paths import (
 )
 from .programme_guidance import GUIDANCE_PATH
 from .published_data_audit import audit_published_data
-from .reviewed_deadlines import load_reviewed_deadlines
+from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 
 STALE_AFTER = timedelta(hours=48)
 
@@ -205,7 +205,7 @@ def snapshot(now: datetime) -> dict:
             health,
             applications,
             audit["recordTrustStatuses"],
-            load_reviewed_deadlines()["deadlines"],
+            deadline_only_records(load_reviewed_deadlines()["deadlines"], applications),
             today,
         ),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),

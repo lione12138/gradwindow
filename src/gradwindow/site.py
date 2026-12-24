@@ -36,7 +36,7 @@ from .paths import (
 )
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
-from .reviewed_deadlines import load_reviewed_deadlines
+from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 PUBLIC_FILES = (
@@ -244,8 +244,9 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
     write_compact_json(
         data_dir / "undergraduate-applications.json", undergraduate_windows
     )
+    applications = read_json(APPLICATIONS_PATH)["applications"]
     published_audit = audit_published_data(
-        read_json(APPLICATIONS_PATH)["applications"],
+        applications,
         catalog_state=read_json(
             PROGRAMME_CATALOG_STATE_PATH,
             {"universities": {}},
@@ -273,7 +274,7 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         build_date,
         published_audit=published_audit,
         tracker_dir=data_dir,
-        reviewed_deadlines=reviewed["deadlines"],
+        reviewed_deadlines=deadline_only_records(reviewed["deadlines"], applications),
     )
     write_compact_json(
         data_dir / REFRESH_STATUS_PATH.name, frontend_index["meta"]["refreshStatus"]

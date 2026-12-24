@@ -20,6 +20,11 @@ from .base import (
 UNIVERSITY_ID = "the-university-of-manchester"
 CATALOG_URL = "https://www.manchester.ac.uk/study/masters/courses/list/basic/"
 APPLICATION_URL = "https://www.manchester.ac.uk/study/masters/admissions/how-to-apply/"
+POSTGRADUATE_URL = "https://www.manchester.ac.uk/study/postgraduate/how-to-apply/"
+DIRECT_ROUTES = {
+    APPLICATION_URL,
+    "https://www.manchester.ac.uk/study/masters/admissions/apply/",
+}
 AMBS_APPLICATION_URL = (
     "https://www.alliancembs.manchester.ac.uk/study/masters/how-to-apply/"
 )
@@ -33,6 +38,11 @@ DEGREE_RE = re.compile(
     re.I,
 )
 DATE_TEXT = r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d{2}\b"
+CENTRAL_OPENING_RE = re.compile(
+    rf"Applications for our (20\d{{2}})/(\d{{2}}) master['’]s programmes "
+    rf"will open on ({DATE_TEXT})\s*\.",
+    re.I,
+)
 STAGE_DEADLINE_RE = re.compile(
     r"\b(?:Stage|Round)\s*(?P<number>[1-9]\d*)\b\s*[:.–—-]?\s*"
     rf"(?:Complete\s+)?Applications?\s+received\s+by\s*(?P<date>{DATE_TEXT})",
@@ -61,6 +71,14 @@ INTAKE_RE = re.compile(
     r"\b(?:year of entry:\s*(?P<label_year>20\d{2})|(?P<title_year>20\d{2})\s+entry\b)",
     re.I,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class CentralOpening:
+    intake: str
+    opens_at: str
+    excerpt: str
+    routes: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,11 +119,12 @@ class ManchesterAdapter(BaseProgrammeAdapter):
             ambs_rule = _parse_ambs_rule(fetcher(AMBS_APPLICATION_URL))
         except Exception:
             ambs_rule = None
+        central = _central_opening(fetcher)
 
         def parse_one(programme: DiscoveredProgramme) -> DiscoveredProgramme:
             try:
                 return _parse_detail(
-                    programme, fetcher(programme.source_url), ambs_rule
+                    programme, fetcher(programme.source_url), ambs_rule, central
                 )
             except Exception as exc:
                 return replace(
@@ -154,10 +173,80 @@ def _catalogue_programmes(html: str) -> list[DiscoveredProgramme]:
     return sorted(programmes.values(), key=lambda item: item.id)
 
 
+def _central_opening(fetcher: Callable[[str], str]) -> CentralOpening | None:
+    try:
+        soup = BeautifulSoup(fetcher(APPLICATION_URL), "html.parser")
+    except Exception:
+        return None
+    matches = list(
+        CENTRAL_OPENING_RE.finditer(_normalise(soup.get_text(" ", strip=True)))
+    )
+    if len(matches) != 1:
+        return None
+    year, end, opening = matches[0].groups()
+    intake = f"September {year}"
+    opens_at = _cycle_date(opening, intake)
+    if not opens_at or (int(year) + 1) % 100 != int(end):
+        return None
+    routes = DIRECT_ROUTES.copy()
+    # Some departments still point at the postgraduate chooser. Verify its
+    # taught master's destination before using the university schedule.
+    try:
+        chooser = BeautifulSoup(fetcher(POSTGRADUATE_URL), "html.parser")
+    except Exception:
+        chooser = None
+    if chooser and any(
+        urljoin(POSTGRADUATE_URL, link["href"]) == APPLICATION_URL
+        and _normalise(link.get_text(" ", strip=True)).lower().endswith("apply now")
+        for link in chooser.select("a[href]")
+    ):
+        routes.update(
+            {POSTGRADUATE_URL, "http://www.manchester.ac.uk/postgraduate/howtoapply/"}
+        )
+    return CentralOpening(intake, opens_at, matches[0].group(), frozenset(routes))
+
+
+def _matches_central_route(
+    opening: CentralOpening,
+    windows: list[DiscoveredWindow],
+    soup: BeautifulSoup,
+    page_text: str,
+    application_text: str,
+) -> bool:
+    # Stages are cutoffs in a single application cycle. Never assign a
+    # university default to an individual, partial or restricted schedule.
+    if (
+        not windows
+        or windows[0].intake != opening.intake
+        or f"beginning {opening.intake}" not in page_text
+        or opening.opens_at >= windows[0].closes_at
+        or re.search(
+            r"\bopen(?:s|ing|ed)?\b|\b(?:only for|applicants only(?! submit)|"
+            r"applications? (?:are )?closed|(?:international|home|overseas|UK|domestic) "
+            r"(?:students|applicants) (?:must|should|need|may only))\b",
+            application_text,
+            re.I,
+        )
+    ):
+        return False
+    stages = re.findall(r"\b(?:Stage|Round)\s*(\d+)\b", application_text, re.I)
+    if stages != [str(i) for i in range(1, len(windows) + 1)] or any(
+        window.round != f"Stage {index}" for index, window in enumerate(windows, 1)
+    ):
+        return False
+    links = {
+        urljoin(CATALOG_URL, link["href"])
+        for link in soup.select("a[href]")
+        if _normalise(link.get_text(" ", strip=True)).lower().startswith("apply online")
+    }
+    return len(links) == 1 and links <= opening.routes
+
+
 def _parse_detail(
     programme: DiscoveredProgramme,
     html: str,
     ambs_rule: SharedDeadlineRule | None,
+    central: CentralOpening | None = None,
 ) -> DiscoveredProgramme:
     soup = BeautifulSoup(html, "html.parser")
     heading = soup.find("h1")
@@ -179,6 +268,18 @@ def _parse_detail(
     faculty = _definition_value(soup, "School/Faculty") or department
     degree_type = _degree_type(title)
     parse_status = "incomplete" if windows else "no-deadline"
+    if (
+        central
+        and faculty != "Alliance Manchester Business School"
+        and degree_type in {"MA", "MSc", "LLM", "MEd"}
+        and _matches_central_route(central, windows, soup, page_text, application_text)
+    ):
+        windows = [
+            replace(w, opens_at=central.opens_at, opens_at_basis="official")
+            for w in windows
+        ]
+        excerpt = f"{central.excerpt} ({APPLICATION_URL}) {excerpt}"
+        parse_status = "parsed"
     if (
         ambs_rule is not None
         and not windows
