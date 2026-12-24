@@ -8,6 +8,40 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("shared international openings retain applicant restrictions and the scholarship exception", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const school =
+    "/?university=zhejiang-university&status=open&dates=official&group=deadline";
+  const rows = page.locator(
+    '[data-status="open"][data-provenance="official"] .window-card-row',
+  );
+  await page.goto(school + "&applicant=international-polimi-recommended");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("米兰理工大学推荐");
+  await expect(rows).toContainText("不含奖学金");
+  await expect(rows).toContainText("2027年5月31日");
+  await expect(rows.locator(".program-link")).toHaveAttribute(
+    "href",
+    "https://intlstudent.zju.edu.cn/",
+  );
+  await expect(rows.locator(".source-link")).toHaveAttribute("href", /\.pdf$/);
+  await page.goto(
+    school + "&q=技术转移&applicant=international-china-residence-permit",
+  );
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("中国居留许可");
+  await expect(rows).toContainText("2027年2月28日");
+  await expect(rows).toContainText("2026年11月10日");
+  await page.goto(school + "&q=技术转移&applicant=international-students");
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(rows).toHaveCount(0);
+});
+
 test("Oxford's reviewed deadline is searchable directly, without inventing a full window", async ({
   page,
 }) => {

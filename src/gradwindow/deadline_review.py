@@ -121,7 +121,9 @@ def _follow_up_key(candidate, row):
     return hashlib.sha256(identity.encode()).hexdigest()
 
 
-def review_queue(*, today: date, university_id: str | None = None) -> list[dict]:
+def review_queue(
+    *, today: date, university_id: str | None = None, include_reviewed: bool = False
+) -> list[dict]:
     """Return unpublished facts; never change candidates or public datasets."""
     schools = {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]}
     programmes = {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]}
@@ -131,10 +133,10 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
         uid, kind = record["universityId"], record["scopeType"]
         key = uid if kind == "institution" else record["scopeId"]
         published[uid, kind, key].add(deadline_scope(record))
-    for record in load_reviewed_deadlines()["deadlines"]:
-        published[record["universityId"], "programme", record["programmeId"]].add(
-            deadline_scope(record)
-        )
+    reviewed = {
+        (r["programmeId"], deadline_scope(r)): r
+        for r in load_reviewed_deadlines()["deadlines"]
+    }
 
     notes = read_json(NOTES_PATH, {})
     rows = {}
@@ -158,18 +160,36 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
         group = programme.get("programmeGroupId")
         for original in candidate.get("windows", []):
             window = _categories(original)
-            if not _eligible(
-                window, today, schools[uid]["officialDomains"], categories
+            if (
+                not window.get("intake")
+                or not window.get("round")
+                or not window.get("applicantCategories")
             ):
                 continue
             scope = deadline_scope(window)
+            key = (pid, scope)
+            previous = reviewed.get(key)
+            # Compare a newly shortened deadline even when it has already passed.
+            check_past = (
+                include_reviewed
+                and previous
+                and previous["closesAt"] >= today.isoformat()
+            )
+            if not _eligible(
+                window,
+                date.min if check_past else today,
+                schools[uid]["officialDomains"],
+                categories,
+            ):
+                continue
             if (
                 scope in published[uid, "programme", pid]
                 or scope in published[uid, "institution", uid]
                 or scope in published[uid, "programme-group", group]
             ):
                 continue
-            key = (pid, scope)
+            if key in reviewed and not include_reviewed:
+                continue
             draft = _draft(candidate, window)
             if key in rows and rows[key]["draft"] != draft:
                 conflicts.add(key)
@@ -185,6 +205,18 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
                 rows[key]["reviewBlocker"] = reason
             row = rows[key]
             row["reviewKey"] = _follow_up_key(candidate, row)
+            row["applicationUrl"] = candidate["programme"].get("applicationUrl")
+            row["sourceFingerprint"] = source_fingerprint(candidate, original)
+            if previous:
+                row["reviewedId"] = previous["id"]
+                previous = {"deadlineSemantics": "on", **previous}
+                changes = {
+                    field: previous[field]
+                    for field in ("closesAt", "deadlineSemantics", "sourceUrl")
+                    if previous[field] != draft[field]
+                }
+                if changes:
+                    row["previousValues"] = changes
             if note := notes.get(row["reviewKey"]):
                 row["followUp"] = {
                     **note,
@@ -195,6 +227,24 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
         (row for key, row in rows.items() if key not in conflicts),
         key=lambda row: (row["draft"]["closesAt"], row["draft"]["id"]),
     )
+
+
+def source_fingerprint(candidate: dict, window: dict) -> str:
+    """Bind an opening review to the source material, independent of scan time."""
+    evidence = candidate.get("discoveryEvidence") or {}
+    return hashlib.sha256(
+        json.dumps(
+            [
+                candidate["universityId"],
+                candidate["programme"],
+                window,
+                candidate.get("admissionRoute"),
+                candidate.get("evidenceExcerpt"),
+                evidence,
+            ],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
 
 
 def note_reviews(items: list[dict], reviewer: str, *, today: date) -> None:

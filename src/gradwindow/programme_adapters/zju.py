@@ -31,6 +31,18 @@ _CATALOG_TITLE_RE = re.compile(
     re.IGNORECASE,
 )
 _DURATION_RE = re.compile(r"\b\d(?:\.\d)?\s+years?\b", re.IGNORECASE)
+_ELIGIBILITY = {
+    "Only accept self-funded students": "international-self-funded",
+    "For applicants with China Residence Permit only": "international-china-residence-permit",
+    "only accept recommended applicants from Politecnico di Milano": "international-polimi-recommended",
+    "Exclusive for the applicants nominated by Singapore University of Technology and Design": "international-sutd-nominated",
+}
+_RESTRICTION_RE = re.compile(
+    r"\b(?:recommended applicants|only|exclusive\w*|eligib\w*|restrict\w*|limited to|"
+    r"nomina\w*|residence permit|self[- ]funded|citizens? of|applicants must be|"
+    r"reserved for|partner universit\w*|nationality|must hold a visa)\b",
+    re.I,
+)
 
 # Audited 2027 page totals exclude the title, notes and repeated column headings.
 # The smaller catalogues also have a known faculty and extended-deadline count.
@@ -59,8 +71,8 @@ class ZJUAdapter(BaseProgrammeAdapter):
     replace_pending_candidates = True
     window_watch_urls = (CATALOG_URL,)
     catalogue_limitation_reason = (
-        "ZJU opens applications on the guide's publication date. The English "
-        "catalogue page is undated. Only non-scholarship closing dates are tracked."
+        "ZJU opens applications on the guide's publication date. "
+        "The catalogues supply non-scholarship closing dates."
     )
 
     def __init__(
@@ -196,15 +208,27 @@ def _catalogue_programmes(
     ):
         raise ValueError("ZJU 2027 catalogue deadline policy changed")
 
+    # A PDF can change in place. Preserve null (merged) versus empty cells
+    # while ignoring line wrapping and whitespace differences.
+    tables = [
+        [
+            [None if cell is None else _normalise(cell) for cell in row]
+            for row in page.get("rows", [])
+        ]
+        for page in pages
+    ]
+    document_hash = hashlib.sha256(
+        json.dumps(tables, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     page_counts = []
     programmes = []
     seen = set()
-    for page in pages:
+    for page_number, table in enumerate(tables, 1):
         school = ""
         notes = None
         before = len(programmes)
-        for row in page.get("rows", []):
-            cells = [_normalise(cell) for cell in row]
+        for row_number, row in enumerate(table, 1):
+            cells = [cell or "" for cell in row]
             if len(cells) < 5 or not cells[1] or not _DURATION_RE.search(cells[2]):
                 continue
             if cells[0]:
@@ -244,10 +268,11 @@ def _catalogue_programmes(
                     source_url=source_url,
                     application_url=APPLICATION_URL,
                     windows=windows,
-                    deadline_text=evidence,
+                    deadline_text=f"PDF page {page_number}, row {row_number}. {evidence}",
                     parse_status="incomplete" if windows else "no-deadline",
                     retrieval_method="official-international-master-catalogue-pdf-table",
                     evidence_quality="official-full-text",
+                    evidence_document_hash=document_hash,
                 )
             )
             seen.add(canonical)
@@ -264,6 +289,27 @@ def _catalogue_programmes(
                 f"ZJU {language} 2027 catalogue changed; review its rows, faculties or deadlines"
             )
     return programmes
+
+
+def _eligibility(notes: str) -> tuple[list[str], str]:
+    # Only map complete, verified clauses. Keep unfamiliar or combined
+    # restrictions out of the general queue without exposing contact details.
+    matches = []
+    for clause, category in _ELIGIBILITY.items():
+        condition = re.search(
+            rf"(?:^|[.,])\s*{re.escape(clause)}\.?(?=$|\s+\d+\.)", notes
+        )
+        if condition:
+            matches.append((clause, category))
+            notes = notes[: condition.start()] + " " + notes[condition.end() :]
+    unknown = _RESTRICTION_RE.findall(notes)
+    if unknown or len(matches) > 1:
+        cues = [clause for clause, _ in matches] + unknown
+        return [], "Review eligibility before approval. " + ", ".join(cues)
+    if matches:
+        clause, category = matches[0]
+        return [category], clause
+    return ["international-students"], ""
 
 
 def _deadlines(
@@ -286,15 +332,14 @@ def _deadlines(
         ):
             raise ValueError("Unrecognised ZJU programme deadline")
         closes_at = "2027-05-31"
-    restriction = ""
+    categories, restriction = _eligibility(notes)
     round_name = "International master's application (excluding scholarships)"
-    if re.search("only accept|exclusive for", notes, re.I):
+    if restriction:
         round_name += " — restricted eligibility"
-        restriction = f" Review eligibility before approval. Catalogue notes: {notes}"
     return [
         DiscoveredWindow(
             round=round_name,
-            applicant_categories=["international-students"],
+            applicant_categories=categories,
             intake="Autumn 2027",
             opens_at_basis="missing",
             closes_at=closes_at,
@@ -302,8 +347,8 @@ def _deadlines(
         )
     ], (
         f"ZJU's 2027 master's catalogue gives a non-scholarship deadline of {closes_at}. "
-        f"The English guide opens applications on publication but does not display a publication date.{restriction}"
-    )
+        f"Applications open on the guide's publication date. {restriction}"
+    ).rstrip()
 
 
 def _fetch_pdf_payload(url: str) -> str:

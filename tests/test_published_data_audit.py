@@ -62,6 +62,43 @@ def test_audit_allows_a_structured_multiple_start_entry_pattern() -> None:
     assert payload["recordTrustStatuses"] == {"example-msc-fall-2027": "current"}
 
 
+def test_failed_shared_notice_is_scoped_even_during_maintenance():
+    notice = "https://example.edu/opening"
+    row = _window(
+        closesAt="2027-02-28", evidence=f"Application opens on publication ({notice})"
+    )
+    fields = (
+        "sourceUrl",
+        "intake",
+        "round",
+        "applicantCategories",
+        "opensAt",
+        "closesAt",
+    )
+    failure = {"sourceUrl": notice, "affectedScope": {k: row[k] for k in fields}}
+    uid = row["universityId"]
+    result = audit_published_data(
+        [
+            row,
+            {**row, "id": "second", "round": "Priority"},
+            {**row, "id": "independent", "evidence": "Another official notice"},
+        ],
+        today=date(2026, 12, 24),
+        catalog_state={
+            uid: {
+                "adapterDiagnostics": {"sharedOpenings": {"reviewRequired": [failure]}}
+            }
+        },
+        adapter_health={uid: {"healthStatus": "needs-maintenance"}},
+    )
+    assert result["quarantinedRecordIds"] == [row["id"]]
+    assert result["recordTrustStatuses"] == {
+        row["id"]: "needs-review",
+        "second": "current",
+        "independent": "current",
+    }
+
+
 def test_audit_reconciles_future_published_records_to_a_healthy_snapshot() -> None:
     published = _window(closesAt="2027-09-01")
     catalog_state = {

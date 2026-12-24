@@ -642,6 +642,13 @@ def _run_dedicated_discovery(
             timeout_seconds=timeout_seconds,
         )
         reports.append(report)
+        checks = report.get("adapterDiagnostics", {}).get("sharedOpenings", {})
+        if checks.get("reviewRequired"):
+            print(
+                f"::warning title=Opening notice needs review::{name} has "
+                f"{len(checks['reviewRequired'])} changed or unconfirmed groups. "
+                "Check the notice and the latest programme list before approval."
+            )
         save_progress()
         _print_pipeline_progress(
             "dedicated-adapter",

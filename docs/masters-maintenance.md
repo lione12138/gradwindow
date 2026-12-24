@@ -9,6 +9,51 @@ The job summary includes coverage and up to ten urgent groups. The
 JSON report for 14 days. The report never writes back to the review queue or
 approves any record.
 
+## Start with official notices
+
+Read `noticeSearches` in the maintenance artifact before choosing an adapter to
+edit. It ranks universities, entry cohorts and applicant categories by distinct
+programme count. A single notice may answer many opening-date questions.
+Investigate `deadlineChanges` and due follow-ups separately. Changes include a
+new URL, an earlier or later closing day, or a change from inclusive to exclusive
+submission. A changed observation cannot overwrite a reviewed deadline.
+
+1. Find the university's official application notice. Confirm the exact intake,
+   submission route, applicant categories, and any exceptions such as separate
+   scholarship dates or a departmental portal. Keep an uncertain opening empty.
+2. Use the membership hashes in the search result to locate the individual
+   `openingGroups`. Check each programme against the source. The report keeps
+   different rounds, deadlines, deadline semantics, source URLs and application
+   URLs separate. A search result alone never authorizes a date.
+3. After review, copy the exact `scope` objects into an entry in
+   [shared-openings.json](../data/ops/shared-openings.json). Record the reviewer,
+   UTC review day, official notice URL, intake, opening day, selector and full
+   wording. For an explicit opening, match the complete paragraph with the
+   named term and year. For a publication-based opening, confirm the dated
+   publication, the full paragraph making the notice effective on publication,
+   the title and the separate entry statement. Never derive a date from a URL.
+4. Run `gradwindow discover-programmes --university KEY --dry-run` and check
+   `adapterDiagnostics.sharedOpenings`. Review the count and exceptions, then
+   run discovery and the ordinary window-candidate approvals. A notice can
+   complete a known programme only. It cannot replace an inferred, recurring,
+   or programme-specific opening. Existing exact windows and date changes use
+   the same review and confirmation rules as other discoveries.
+
+The programme list and evidence fingerprint bind each group to one review.
+An edited notice, different programme list or changed document hash requires
+another check. The workflow warns during collection. The next snapshot lists
+the reason and updated group checklists under `openingChecks`. Matching published
+windows move to review even if the adapter also reports a drop in coverage.
+Do not copy a hash merely to clear a warning. Recheck the effective date,
+programme set, intake and restrictions against the new material.
+
+The Zhejiang example joins a dated notice with separate programme tables.
+The Berkeley example is a narrower exception for one reviewed course. A
+season-only listing stays blocked unless an explicit opening notice names the
+term and year, the exact degree page still verifies the deadline and season,
+and the reviewed programme and application links still match. Never extend
+that decision to other courses sharing a closing date.
+
 ## Recovering a failed schedule
 
 After a successful push validation on the latest main commit, the update job

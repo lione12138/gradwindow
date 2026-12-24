@@ -122,6 +122,10 @@ const ROUND_ZH = {
   "International applications round 2": "国际申请第二轮",
   "International Bachelor's window": "境外本科申请窗口",
   "International graduate admissions": "国际研究生招生",
+  "International master's application (excluding scholarships)":
+    "国际硕士申请（不含奖学金）",
+  "International master's application (excluding scholarships) — restricted eligibility":
+    "国际硕士申请（限特定申请人，不含奖学金）",
   "International student track": "国际学生通道",
   "IP Paris portal session 1": "巴黎理工学院第一轮",
   "IP Paris portal session 2": "巴黎理工学院第二轮",
