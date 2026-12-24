@@ -1,6 +1,9 @@
 from copy import deepcopy
 
-from gradwindow.reviewed_deadlines import validate_reviewed_deadlines
+from gradwindow.reviewed_deadlines import (
+    deadline_only_records,
+    validate_reviewed_deadlines,
+)
 
 
 def valid_record():
@@ -22,6 +25,34 @@ def valid_record():
             }
         ],
     }
+
+
+def test_complete_window_supersedes_only_the_same_programme_cycle_and_route():
+    row = valid_record()
+    window = {
+        "scopeType": "programme",
+        "scopeId": row["programmeId"],
+        "universityId": row["universityId"],
+        "intake": row["intake"],
+        "round": " MAIN Deadline ",
+        "applicantCategories": row["applicantCategories"],
+        "opensAt": "2026-09-01",
+        "closesAt": "2026-12-02",
+    }
+    # A revised official deadline supersedes the older date, too.
+    rows = [row]
+    assert deadline_only_records(rows, [window]) == []
+    for change in (
+        {"scopeId": "other"},
+        {"scopeType": "programme-group"},
+        {"universityId": "other"},
+        {"intake": "2028-2029 academic year"},
+        {"round": "Early"},
+        {"applicantCategories": ["international-students"]},
+        {"opensAt": None},
+    ):
+        assert deadline_only_records(rows, [{**window, **change}]) == [row]
+    assert rows == [valid_record()]
 
 
 def errors(record):

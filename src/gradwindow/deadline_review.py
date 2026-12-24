@@ -23,16 +23,9 @@ from .paths import (
 from .reviewed_deadlines import (
     ReviewedDeadline,
     approve_deadlines,
+    deadline_scope,
     load_reviewed_deadlines,
 )
-
-
-def _scope(record):
-    return (
-        record["intake"].strip().casefold(),
-        record["round"].strip().casefold(),
-        tuple(sorted(record["applicantCategories"])),
-    )
 
 
 def _categories(window):
@@ -118,10 +111,10 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
     for record in read_json(APPLICATIONS_PATH)["applications"]:
         uid, kind = record["universityId"], record["scopeType"]
         key = uid if kind == "institution" else record["scopeId"]
-        published[uid, kind, key].add(_scope(record))
+        published[uid, kind, key].add(deadline_scope(record))
     for record in load_reviewed_deadlines()["deadlines"]:
         published[record["universityId"], "programme", record["programmeId"]].add(
-            _scope(record)
+            deadline_scope(record)
         )
 
     rows = {}
@@ -149,7 +142,7 @@ def review_queue(*, today: date, university_id: str | None = None) -> list[dict]
                 window, today, schools[uid]["officialDomains"], categories
             ):
                 continue
-            scope = _scope(window)
+            scope = deadline_scope(window)
             if (
                 scope in published[uid, "programme", pid]
                 or scope in published[uid, "institution", uid]

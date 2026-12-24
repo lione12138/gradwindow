@@ -103,3 +103,25 @@ initial board loads neither the full catalogue nor the review file. A school
 count uses its last possible submission day and excludes paused programmes.
 Check official course pages for early closures and prerequisites, particularly
 for staged Manchester rounds and Bristol overseas routes.
+
+## When an exact opening is confirmed
+
+Keep the original review and source excerpts in the checked-in collection.
+The site build and maintenance report omit a deadline-only row once an
+official programme window matches its school, programme ID, intake, round
+and applicant categories. The closing day may have changed. A forecast,
+recurring policy, broader faculty rule or different applicant category
+cannot supersede that row. Refresh the candidates and review the full
+window through the normal approval path.
+
+On 24 December 2026 the Manchester review checked the university's
+[application opening](https://www.manchester.ac.uk/study/masters/admissions/how-to-apply/)
+against each staged course's entry year, route, and submission cutoffs.
+[Alliance MBS](https://www.alliancembs.manchester.ac.uk/study/masters/how-to-apply/)
+uses its own table. The opening day is shared across cutoffs for the same
+application. A decision date is never a submission deadline.
+
+At Birmingham check whether an applicant needs a UK Student visa. Do not
+substitute international fee status. At Tufts the current A&S and Engineering
+table lacks cycle years, and later dates have visa restrictions. Keep those
+rows in monitoring until the school confirms the cycle and eligibility.
