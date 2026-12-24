@@ -13,6 +13,7 @@ from .base import (
     DiscoveredWindow,
     Fetcher,
 )
+from .georgia_tech_routes import ROUTE_URLS, enrich_routes
 from .official_catalog import normalise, slug
 
 CATALOG_URL = "https://gradapp.gatech.edu/portal/program-info?cmd=get-programs"
@@ -25,6 +26,20 @@ MANAGEMENT_URL = (
     "https://www.scheller.gatech.edu/explore-programs/ms-management/"
     "on-campus/admissions/index.html"
 )
+MBA_BASE = "https://www.scheller.gatech.edu/explore-programs/mba-programs/"
+EVENING_FAQ = MBA_BASE + "evening-mba/faqs/index.html"
+EVENING_RESTRICTION = "No, we do not issue F-1 or J-1 visas for Evening MBA students."
+MBA_ROUTES = {
+    "gatech-business-administration-full-time-mba-atlanta-master": (
+        "Full-time",
+        MBA_BASE + "full-time-mba/admissions/index.html",
+    ),
+    "gatech-business-administration-evening-mba-mba-evening-master": (
+        "Evening",
+        MBA_BASE + "evening-mba/admissions/index.html",
+    ),
+}
+ONLINE_MANAGEMENT_GUID = "43e2fb9b-c445-b552-dfe6-3c7d2a5594e5"
 
 
 class GeorgiaTechAdapter(BaseProgrammeAdapter):
@@ -34,7 +49,13 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
     intake = "Varies by programme"
     application_opens_at_basis = "missing"
     replace_pending_candidates = True
-    window_watch_urls = (APPLICATION_URL, MANAGEMENT_URL)
+    window_watch_urls = (
+        APPLICATION_URL,
+        MANAGEMENT_URL,
+        EVENING_FAQ,
+        *(route[1] for route in MBA_ROUTES.values()),
+        *ROUTE_URLS,
+    )
     minimum_expected_programmes = 105
 
     def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
@@ -43,26 +64,44 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
         catalog = self.parse_catalog(payload)
         for programme in catalog.programmes:
             if (
+                programme.department != "Management"
+                or programme.faculty != "Scheller (Business)"
+            ):
+                continue
+            mba = MBA_ROUTES.get(programme.id)
+            if mba:
+                url = mba[1]
+            elif (
                 programme.id == "gatech-major-in-management-atlanta-master"
                 and programme.name == "Major in Management"
-                and programme.department == "Management"
-                and programme.faculty == "Scheller (Business)"
             ):
-                try:
-                    detail = fetcher(MANAGEMENT_URL)
-                except Exception as exc:
-                    reason = (
-                        f"Scheller admissions page unavailable: {type(exc).__name__}"
-                    )
+                url = MANAGEMENT_URL
+            else:
+                continue
+            try:
+                detail = fetcher(url)
+                if mba and mba[0] == "Evening":
+                    faq = BeautifulSoup(fetcher(EVENING_FAQ), "html.parser")
+                    if EVENING_RESTRICTION not in normalise(
+                        faq.get_text(" ", strip=True)
+                    ):
+                        detail = ""
+            except Exception as exc:
+                reason = f"Scheller admissions page unavailable: {type(exc).__name__}"
+            else:
+                if mba:
+                    if _mba_rounds(programme, detail, *mba):
+                        continue
                 else:
                     _management_rounds(programme, detail)
                     if any(w.opens_at for w in programme.windows):
                         continue
-                    reason = (
-                        "Scheller rounds missing or inconsistent with the directory."
-                    )
-                catalog.warnings.append({"sourceUrl": MANAGEMENT_URL, "reason": reason})
-                catalog.diagnostics["detailFailedProgrammeIds"] = [programme.id]
+                reason = "Scheller rounds missing or inconsistent with the directory."
+            catalog.warnings.append({"sourceUrl": url, "reason": reason})
+            catalog.diagnostics.setdefault("detailFailedProgrammeIds", []).append(
+                programme.id
+            )
+        enrich_routes(catalog, fetcher)
         return catalog
 
     def parse_catalog(self, payload: str) -> DiscoveredCatalog:
@@ -82,6 +121,14 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
                 continue
             display_name = name if campus == "Atlanta" else f"{name} ({campus})"
             programme_id = f"gatech-{slug(name)}-{slug(campus)}-master"
+            # The online MS uses a portal campus label shared with certificates.
+            # Its Scheller degree page links directly to this master's GUID.
+            if (
+                guid == ONLINE_MANAGEMENT_GUID
+                and name == "Major in Management - Online"
+            ):
+                display_name = name
+                programme_id = "gatech-major-in-management-online-graduate-certificate-online-master"
             if name == "Computer Science" and campus == "Atlanta":
                 programme_id = EXISTING_COMPUTER_SCIENCE_ID
             source_url = DETAIL_URL.format(guid)
@@ -134,6 +181,102 @@ class GeorgiaTechAdapter(BaseProgrammeAdapter):
 
 def _iso_date(value: str) -> str:
     return datetime.strptime(value.strip(), "%m/%d/%Y").date().isoformat()
+
+
+def _mba_rounds(programme: DiscoveredProgramme, html: str, mode: str, url: str) -> bool:
+    """The graduate portal defers to the matching MBA route for submission rounds."""
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.find("h1")
+    if (
+        not title
+        or normalise(title.get_text(" ", strip=True)) != f"{mode} MBA Admissions"
+    ):
+        return False
+    if not soup.find("a", href=programme.application_url):
+        return False
+    evening = mode == "Evening"
+    heading = "Evening" if evening else "Start"
+    expected = [
+        "Round",
+        "Application Deadline",
+        "Interviews",
+        "Decision Notification",
+        "Enrollment Fee Due" if evening else "Deposit Deadline",
+    ]
+    matched = {}
+    for table in soup.select("table"):
+        header = table.find_previous("h3")
+        if not header or not table.caption:
+            continue
+        term = re.fullmatch(
+            rf"(Fall 20\d{{2}}) {heading} MBA Application Deadlines",
+            normalise(header.get_text(" ", strip=True)),
+        )
+        if not term:
+            continue
+        intake = term[1]
+        portal = [w for w in programme.windows if w.intake == intake]
+        if not portal:
+            continue
+        caption = (
+            "Application Deadline Dates"
+            if evening
+            else "MBA Application Deadline Dates"
+        )
+        if (
+            len(portal) != 1
+            or intake in matched
+            or normalise(table.caption.get_text(" ", strip=True))
+            != f"{intake} {caption}"
+        ):
+            return False
+        rows = [
+            [normalise(c.get_text(" ", strip=True)) for c in tr.select("th,td")]
+            for tr in table.select("tr")
+        ]
+        if len(rows) != 5 or rows[0] != expected:
+            return False
+        rounds = []
+        for number, cells in enumerate(rows[1:], 1):
+            if len(cells) != len(expected) or cells[0] != str(number):
+                return False
+            try:
+                day = datetime.strptime(cells[1], "%B %d, %Y").date()
+            except ValueError:
+                return False
+            if (
+                day.year not in {int(intake[-4:]) - 1, int(intake[-4:])}
+                or day.isoformat() > portal[0].closes_at
+                or (rounds and rounds[-1].closes_at >= day.isoformat())
+            ):
+                return False
+            rounds.append(
+                DiscoveredWindow(
+                    round=f"Round {number}",
+                    intake=intake,
+                    applicant_categories=["no-f1-j1-sponsorship-required"]
+                    if evening
+                    else ["all"],
+                    closes_at=day.isoformat(),
+                    opens_at=None,
+                    source_url=url,
+                )
+            )
+        matched[intake] = rounds
+    if not matched:
+        return False
+    programme.windows = [w for w in programme.windows if w.intake not in matched]
+    programme.deadline_text = f"{mode} MBA Admissions. " + " ".join(
+        f"{w.intake} {w.round} application deadline {w.closes_at}."
+        for rounds in matched.values()
+        for w in rounds
+    )
+    for rounds in matched.values():
+        programme.windows.extend(rounds)
+    if evening:
+        programme.deadline_text += f" {EVENING_RESTRICTION} ({EVENING_FAQ})"
+    programme.retrieval_method = "official-graduate-admissions-json-and-scheller-html"
+    return True
 
 
 def _management_rounds(programme: DiscoveredProgramme, html: str) -> None:

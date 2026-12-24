@@ -185,3 +185,194 @@ def test_uncertain_mdes_details_preserve_the_directory_deadline_only(detail):
     assert design.windows[0].closes_at == "2027-01-06"
     assert design.parse_status == "incomplete"
     assert catalog.warnings[0]["sourceUrl"] == MDES_URL
+
+
+REQUIREMENTS = "https://grad.berkeley.edu/admissions/application-process/requirements/"
+FALL_OPEN = """
+<p>For Fall 2027 admissions, the application will open on September 24, 2026
+at 12:00 pm Pacific Time.</p>"""
+BIOENG = "https://bioeng.berkeley.edu/meng/application-instructions"
+BIOENG_PAGE = """
+<p>Applications for Fall 2027 are due January 6, 2027 at 8:59pm (PST).</p>
+<a href="https://grad.berkeley.edu/admissions/steps-to-apply/apply/">online application</a>"""
+
+
+def _one_course(
+    slug, details, term="Fall", deadline="January 6, 2027", opening=FALL_OPEN
+):
+    html = (
+        CATALOG_HTML.replace("electrical-engineering-computer-sciences-meng", slug)
+        .replace("January 14, 2026", deadline)
+        .replace(">Fall<", f">{term}<")
+    )
+    pages = {CATALOG_URL: html, REQUIREMENTS: opening, MDES_URL: MDES_PAGE, **details}
+    catalog = BerkeleyAdapter(3).parse_catalog_from_fetcher(pages.__getitem__)
+    assert catalog.application_opens_at is None
+    return catalog.programmes[0]
+
+
+def test_berkeley_grad_division_opening_needs_a_matched_application_route():
+    programme = _one_course("bioengineering-meng", {BIOENG: BIOENG_PAGE})
+    (window,) = programme.windows
+    assert (window.intake, window.opens_at, window.closes_at) == (
+        "Fall 2027",
+        "2026-09-24",
+        "2027-01-06",
+    )
+    assert window.source_url == BIOENG
+    assert window.opens_at_basis == "official"
+    assert REQUIREMENTS in programme.deadline_text
+    assert programme.application_url == "https://gradapp.berkeley.edu/apply/"
+
+
+@pytest.mark.parametrize(
+    "page, opening, term",
+    [
+        (BIOENG_PAGE.replace("Fall 2027", "Fall 2028"), FALL_OPEN, "Fall"),
+        (BIOENG_PAGE.replace("January 6", "January 7"), FALL_OPEN, "Fall"),
+        (
+            BIOENG_PAGE.replace("grad.berkeley.edu", "elsewhere.example"),
+            FALL_OPEN,
+            "Fall",
+        ),
+        (BIOENG_PAGE, FALL_OPEN + FALL_OPEN, "Fall"),
+        (BIOENG_PAGE, FALL_OPEN.replace("Fall 2027", "Fall 2028"), "Fall"),
+        (BIOENG_PAGE, FALL_OPEN, "Summer"),
+        (
+            BIOENG_PAGE.replace("steps-to-apply/apply/", "").replace(
+                "online application", "Admissions home"
+            ),
+            FALL_OPEN,
+            "Fall",
+        ),
+    ],
+)
+def test_berkeley_never_extrapolates_a_fall_opening(page, opening, term):
+    programme = _one_course(
+        "bioengineering-meng", {BIOENG: page}, term, opening=opening
+    )
+    assert programme.windows[0].opens_at is None
+    assert programme.windows[0].intake == f"{term} admission"
+
+
+def test_berkeley_separate_statistics_schedule_needs_both_dates():
+    url = "https://statistics.berkeley.edu/academics/masters"
+    schedule = """
+    <p>Applications for Fall 2027 Are Open! F27 Applications Open: September 24, 2026
+    Application Deadline: 01/06/2027</p>"""
+    result = _one_course("statistics-and-data-science-ma", {url: schedule}, opening="")
+    assert result.windows[0].opens_at == "2026-09-24"
+    assert result.windows[0].intake == "Fall 2027"
+    result = _one_course(
+        "statistics-and-data-science-ma", {url: schedule.replace("01/06", "01/07")}
+    )
+    assert result.windows[0].opens_at is None
+
+
+def test_berkeley_financial_engineering_uses_the_published_spring_cycle():
+    url = "https://mfe.haas.berkeley.edu/admissions"
+    page = """
+    Berkeley Haas MFE offers a one-year full-time program and a two-year Flex option.
+    Both programs start in the spring. Spring 2028 Application
+    Round 1 Deadline: December 1, 2026, 9:00 a.m. ET
+    Round 2 Deadline: January 27, 2027, 9:00 a.m. ET
+    Round 3 Deadline: April 1, 2027, 9:00 a.m. ET
+    Round 4 Deadline: July 1, 2027, 9:00 a.m. ET
+    Late applications accepted until July 15, 2027.
+    """
+    programme = _one_course(
+        "master-of-financial-engineering-mfe", {url: page}, "Spring", "July 1, 2027"
+    )
+    assert [(w.intake, w.round, w.closes_at) for w in programme.windows][-3:] == [
+        ("Spring 2028", "Round 2", "2027-01-27"),
+        ("Spring 2028", "Round 3", "2027-04-01"),
+        ("Spring 2028", "Round 4", "2027-07-01"),
+    ]
+    assert all(w.opens_at is None for w in programme.windows)
+
+
+def test_berkeley_matches_architecture_to_its_own_deadline_block():
+    url = "https://ced.berkeley.edu/admissions/graduate-admissions"
+    page = """<p>For the following fall term only, submit your application through UC Berkeley’s Graduate Division.</p>
+    <h3>Deadline: January 5, 2027</h3>Master of Architecture (MArch)
+    <h3>Deadline: January 22, 2027</h3>Other programme"""
+    result = _one_course("architecture-march", {url: page}, deadline="January 5, 2027")
+    assert result.windows[0].opens_at == "2026-09-24"
+    other = _one_course("architecture-march", {url: page}, deadline="January 22, 2027")
+    assert other.windows[0].opens_at is None
+
+
+def test_berkeley_mba_meng_only_uses_the_two_allowed_haas_rounds():
+    url = "https://mba.haas.berkeley.edu/admissions"
+    pages = {
+        url: """<h2>2026-2027 Application Deadlines</h2>Round 1 Deadline: September 10, 2026
+            Round 2 Deadline: January 7 , 2027 Decision: March 25, 2027
+            Round 3 Deadline: April 1 , 2027""",
+        url + "/uc-advantage": f"""Full-time MBA Program for Fall 2027 enrollment.
+            There are three <a href="{url}">Application Deadlines</a>""",
+        url
+        + "/concurrent-degree-applicants": """<p>MBA/MEng program applicants must complete the MBA application form
+            and must apply in Round 1 or Round 2.</p>""",
+    }
+    slug = "business-administration-bioengineering-mba-meng"
+    result = _one_course(slug, pages, deadline="January 7, 2027")
+    assert [(w.round, w.closes_at, w.opens_at) for w in result.windows] == [
+        ("Round 1", "2026-09-10", None),
+        ("Round 2", "2027-01-07", None),
+    ]
+    del pages[url + "/concurrent-degree-applicants"]
+    assert (
+        _one_course(slug, pages, deadline="January 7, 2027").windows[0].intake
+        == "Fall admission"
+    )
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "https://design.berkeley.edu/\nhttps://grad.berkeley.edu/apply/",
+        "https://design.berkeley.edu/MS:https://grad.berkeley.edu/apply/",
+        "https://design.berkeley.edu/course name",
+    ],
+)
+def test_berkeley_falls_back_to_programme_page_on_combined_website_urls(bad):
+    adapter = BerkeleyAdapter(minimum_expected_programmes=1)
+    catalog = adapter.parse_catalog(
+        CATALOG_HTML.replace('href="https://design.berkeley.edu/"', f'href="{bad}"')
+    )
+    design = next(p for p in catalog.programmes if p.degree_type == "MDes")
+    assert design.application_url == design.source_url
+
+
+def test_berkeley_mpa_does_not_offer_the_restricted_final_round_to_everyone():
+    url = "https://gspp.berkeley.edu/programs/masters-of-public-affairs-mpa/apply-for-the-mpa"
+    page = """<p>Our online application for the student cohort beginning May 2027 will be available
+        on September 24th, 2026. Applications are submitted through the Graduate Division using
+        the Summer 2027 Application.</p>
+        Round: Online Application submitted by: Decision Released:
+        One December 1, 2026 (Best option for International applicants given visa processing times) Late January
+        Two February 1, 2027 Early-March Final March 1, 2027 Mid-March
+        International applicants requiring F-1 or J-1 visas must apply by either the Round One or Round Two deadlines."""
+    result = _one_course("public-affairs-mpa", {url: page}, "Summer", "March 1, 2027")
+    assert [(w.round, w.intake, w.opens_at, w.closes_at) for w in result.windows] == [
+        ("Round 1", "Summer 2027", "2026-09-24", "2026-12-01"),
+        ("Round 2", "Summer 2027", "2026-09-24", "2027-02-01"),
+        ("Final deadline", "Summer 2027", "2026-09-24", "2027-03-01"),
+    ]
+    assert [w.applicant_categories for w in result.windows] == [
+        ["all"],
+        ["all"],
+        ["no-f1-j1-visa-required"],
+    ]
+    for old, new in [
+        ("One December 1, 2026", "One December 1, 2027"),
+        ("must apply by either", "may apply by either"),
+        ("Final March 1, 2027", "Final April 1, 2027"),
+    ]:
+        changed = _one_course(
+            "public-affairs-mpa",
+            {url: page.replace(old, new)},
+            "Summer",
+            "March 1, 2027",
+        )
+        assert all(w.opens_at is None for w in changed.windows)

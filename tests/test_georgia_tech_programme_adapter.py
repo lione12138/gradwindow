@@ -115,6 +115,22 @@ def test_scheller_does_not_fetch_or_apply_stages_to_online_or_bsms():
     assert all(w.opens_at is None for w in programme.windows)
 
 
+def test_scheller_online_masters_keeps_its_key_without_certificate_campus_label():
+    record = {
+        **PROGRAMME,
+        "guid": "43e2fb9b-c445-b552-dfe6-3c7d2a5594e5",
+        "name": "Major in Management - Online",
+        "campus": "Graduate Certificate Online",
+    }
+    (programme,) = parse(None, [record, {**record, "level": "Graduate Certificate"}])
+    assert programme.name == "Major in Management - Online"
+    assert (
+        programme.id
+        == "gatech-major-in-management-online-graduate-certificate-online-master"
+    )
+    assert all(w.opens_at is None for w in programme.windows)
+
+
 @pytest.mark.parametrize(
     "old,new",
     [
@@ -134,3 +150,90 @@ def test_scheller_does_not_fetch_or_apply_stages_to_online_or_bsms():
 def test_uncertain_or_conflicting_scheller_schedule_stays_incomplete(old, new):
     (programme,) = parse(PAGE.replace(old, new), [PROGRAMME])
     assert all(w.opens_at is None for w in programme.windows)
+
+
+def _mba_page(evening=False):
+    programme = {
+        **PROGRAMME,
+        "guid": "mba",
+        "name": "Business Administration (Evening MBA)"
+        if evening
+        else "Business Administration (Full-time MBA)",
+        "campus": "MBA Evening" if evening else "Atlanta",
+        "deadlines": [
+            {"ayt_guid": "fall", "date": "06/16/2027" if evening else "05/05/2027"}
+        ],
+    }
+    dates = (
+        ["January 30, 2027", "March 5, 2027", "April 30, 2027", "June 15, 2027"]
+        if evening
+        else ["October 5, 2026", "January 8, 2027", "March 5, 2027", "April 30, 2027"]
+    )
+    rows = "".join(
+        f"<tr><td>{i}</td><td>{day}</td><td>Invitation</td><td>Rolling</td><td>Later</td></tr>"
+        for i, day in enumerate(dates, 1)
+    )
+    html = f"""
+    <h1>{"Evening" if evening else "Full-time"} MBA Admissions</h1>
+    <p>No, we do not issue F-1 or J-1 visas for Evening MBA students.</p>
+    <h3>Fall 2027 {"Evening" if evening else "Start"} MBA Application Deadlines</h3>
+    <table><caption>Fall 2027 {"Application" if evening else "MBA Application"} Deadline Dates</caption>
+    <tr><th>Round</th><th>Application Deadline</th><th>Interviews</th>
+    <th>Decision Notification</th><th>{"Enrollment Fee Due" if evening else "Deposit Deadline"}</th></tr>
+    {rows}</table>
+    <a href="https://gradapp.gatech.edu/portal/program-info?cmd=view-program&amp;program=mba">Start Your Application</a>
+    """
+    return programme, html
+
+
+def _mba_catalog(programme, html):
+    adapter = GeorgiaTechAdapter()
+    adapter.minimum_expected_programmes = 1
+    return adapter.parse_catalog_from_fetcher(
+        lambda url: json.dumps({"row": [programme]}) if url == CATALOG_URL else html
+    )
+
+
+@pytest.mark.parametrize("evening", [False, True])
+def test_mba_uses_only_numbered_submission_deadlines_for_the_linked_route(evening):
+    programme, html = _mba_page(evening)
+    result = _mba_catalog(programme, html).programmes[0]
+    assert [w.round for w in result.windows] == [
+        "Round 1",
+        "Round 2",
+        "Round 3",
+        "Round 4",
+    ]
+    assert result.windows[-1].closes_at == ("2027-06-15" if evening else "2027-04-30")
+    assert result.windows[-1].applicant_categories == (
+        ["no-f1-j1-sponsorship-required"] if evening else ["all"]
+    )
+    if evening:
+        missing = _mba_catalog(programme, html.replace("do not issue", "issue"))
+        assert missing.diagnostics["detailFailedProgrammeIds"] == [result.id]
+    assert all(
+        w.intake == "Fall 2027"
+        and w.opens_at is None
+        and "scheller.gatech.edu" in w.source_url
+        for w in result.windows
+    )
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("program=mba", "program=elsewhere"),
+        ("Fall 2027 MBA", "Fall 2026 MBA"),
+        ("<th>Application Deadline", "<th>Decision Deadline"),
+        ("October 5, 2026", "October 2026"),
+        ("April 30, 2027", "June 30, 2027"),
+        ("<td>2</td>", "<td>1</td>"),
+        ("March 5, 2027", "March 5, 2026"),
+        ("Full-time MBA Admissions", "Evening MBA Admissions"),
+    ],
+)
+def test_unmatched_mba_schedule_never_creates_rounds(old, new):
+    record, html = _mba_page()
+    result = _mba_catalog(record, html.replace(old, new))
+    assert result.diagnostics["detailFailedProgrammeIds"] == [result.programmes[0].id]
+    assert all(w.round == "Application deadline" for w in result.programmes[0].windows)
