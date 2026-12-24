@@ -6,7 +6,7 @@ import { translateTracker } from "./i18n.js";
 import {
   deadlineEventTitle,
   makeCalendarMenu,
-  numberedRound,
+  applicationRound,
 } from "./calendar-export.js";
 import {
   initAuth,
@@ -1453,7 +1453,7 @@ function recordsForCurrentView(baseRecords) {
 function intakeAndRound(record) {
   return [
     intakeLabel(recordIntake(record), state.language),
-    roundLabel(numberedRound(record), state.language),
+    roundLabel(applicationRound(record), state.language),
   ]
     .filter(Boolean)
     .join(" · ");

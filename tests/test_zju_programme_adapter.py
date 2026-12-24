@@ -270,3 +270,96 @@ def test_zju_restrictions_stay_in_review_evidence() -> None:
         restricted = programme.faculty == "Ocean College"
         assert ("recommended applicants" in programme.deadline_text) == restricted
         assert ("restricted eligibility" in programme.windows[0].round) == restricted
+        assert programme.windows[0].applicant_categories == (
+            [] if restricted else ["international-students"]
+        )
+
+
+@pytest.mark.parametrize(
+    "restriction, category",
+    [
+        ("Only accept self-funded students", "international-self-funded"),
+        (
+            "For applicants with China Residence Permit only",
+            "international-china-residence-permit",
+        ),
+        (
+            "only accept recommended applicants from Politecnico di Milano",
+            "international-polimi-recommended",
+        ),
+        (
+            "This is a joint dual-master's degree program. Exclusive for the applicants nominated by Singapore University of Technology and Design",
+            "international-sutd-nominated",
+        ),
+    ],
+)
+def test_zju_restricted_route_covers_merged_rows_without_contact_details(
+    restriction, category
+):
+    adapter = _current_adapter()
+    fetch = adapter.pdf_payload_fetcher
+    adapter.pdf_payload_fetcher = lambda url: fetch(url).replace(
+        "May 31st,2027",
+        f"May 31st,2027 2.{restriction}. 3.Contact: +86 571 12345678, test@zju.edu.cn",
+    )
+    result = adapter.parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+    for p in result.programmes:
+        [w] = p.windows
+        assert w.opens_at is None and w.opens_at_basis == "missing"
+        assert "undated" not in p.deadline_text
+        assert "12345678" not in p.deadline_text and "@" not in p.deadline_text
+        assert w.closes_at in p.deadline_text
+        if p.faculty == "Ocean College":
+            assert w.applicant_categories == [category]
+            assert w.round.endswith(" — restricted eligibility")
+            assert restriction.split(". ")[-1] in p.deadline_text
+            row = 4 if p.name.startswith("Electronics") else 5
+            assert f"page 1, row {row}" in p.deadline_text
+        else:
+            assert w.applicant_categories == ["international-students"]
+            assert restriction not in p.deadline_text
+
+
+@pytest.mark.parametrize(
+    "restriction",
+    [
+        "Only accept self-funded students 3.Partner nominations only",
+        "Only accept self-funded students from a partner university",
+        "For applicants with China Residence Permit only during summer",
+        "Limited to dual degree applicants.",
+    ],
+)
+def test_zju_unverified_restrictions_do_not_default_to_a_single_route(restriction):
+    adapter = _current_adapter()
+    fetch = adapter.pdf_payload_fetcher
+    adapter.pdf_payload_fetcher = lambda url: fetch(url).replace(
+        "May 31st,2027",
+        f"May 31st,2027 2.{restriction}",
+    )
+    result = adapter.parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+    for p in result.programmes:
+        if p.faculty == "Ocean College":
+            assert not p.windows[0].applicant_categories
+            assert "restricted eligibility" in p.windows[0].round
+
+
+def test_zju_hash_tracks_policy_and_merged_cell_changes_at_same_url():
+    adapter = _current_adapter()
+    fetch = adapter.pdf_payload_fetcher
+
+    def hashes(old, new):
+        adapter.pdf_payload_fetcher = lambda url: fetch(url).replace(old, new)
+        result = adapter.parse_catalog_from_fetcher(lambda _: GUIDE_2027)
+        return {p.id: p.evidence_document_hash for p in result.programmes}
+
+    before = hashes("", "")
+    assert all(h and len(h) == 64 for h in before.values())
+    assert len(set(before.values())) == 2
+    assert before == hashes("Ocean College", "Ocean   College ")
+    assert before.keys() == hashes("Note:", "Notice:").keys()
+    assert not set(before.values()) & set(hashes("Note:", "Notice:").values())
+    assert not set(before.values()) & set(
+        hashes(
+            "May 31st,2027", "May 31st,2027 2.Only accept self-funded students"
+        ).values()
+    )

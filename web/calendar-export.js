@@ -10,8 +10,14 @@ export function numberedRound(record) {
   return /^(Stage|Round) \d+$/.test(record.round) ? record.round : "";
 }
 
+export function applicationRound(record) {
+  return record.round?.includes("(excluding scholarships)")
+    ? record.round
+    : numberedRound(record);
+}
+
 export function deadlineEventTitle(record) {
-  const round = numberedRound(record);
+  const round = applicationRound(record);
   return `${record.school} ${record.program}${round ? ` (${round})` : ""} application deadline`;
 }
 

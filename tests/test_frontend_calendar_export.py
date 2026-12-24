@@ -50,6 +50,18 @@ def test_staged_deadlines_have_distinguishable_calendar_titles() -> None:
     ]
 
 
+def test_calendar_keeps_the_exclusion_for_non_scholarship_applications():
+    result = run_node(
+        f"""
+        const {{ icsFileBody }} = await import({json.dumps(MODULE_URI)});
+        const record = {json.dumps(RECORD)};
+        record.round = "International master's application (excluding scholarships)";
+        console.log(JSON.stringify(icsFileBody(record).includes("excluding scholarships")));
+        """
+    )
+    assert result is True
+
+
 def test_frontend_google_calendar_url_official_and_estimate() -> None:
     script = """
       const { googleCalendarUrl } = await import(__MODULE__);
