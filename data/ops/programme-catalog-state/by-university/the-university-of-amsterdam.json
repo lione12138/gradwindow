@@ -1,11 +1,11 @@
 {
   "universities": {
     "the-university-of-amsterdam": {
-      "sourceUrl": "https://www.uva.nl/en/education/master-s/master-s-programmes/masters-programmes.html",
-      "checkedAt": "2026-11-05T13:28:27.758612+00:00",
-      "itemCount": 269,
+      "sourceUrl": "https://www.uva.nl/en/masters/masters-programmes",
+      "checkedAt": "2026-12-24T08:33:28.517717+00:00",
+      "itemCount": 275,
       "applicationOpensAt": null,
-      "catalogHash": "3e6242f3526020b3f1dce358ad102a24c2bcfd9c3a93d74812463650878be840",
+      "catalogHash": "f7dc6212106ef49bbff155dad6703d7c30f14c2a8a8334b0c6ac390bfc011d33",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,12 +14,12 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 269,
-      "programmesNeedingReview": 269,
+      "programmesWithoutDeadlines": 275,
+      "programmesNeedingReview": 275,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-11-05T13:28:27.758612+00:00",
-      "windowFingerprint": "115c6d5f5d20e6a45c52eeda8129d7d0eba9182663d69d5edc4b02fcd4d5825f",
-      "watchedWindowSourceHash": "8c587ff8ba35b87baf6ab82874cb1d8f2c4290da3e4671093c434d32579a17e5",
+      "lastSuccessfulAt": "2026-12-24T08:33:28.517717+00:00",
+      "windowFingerprint": "5f867f6d13fd21191007f00146cd0a6480998e2186a75efa9a4c78f8b8e28980",
+      "watchedWindowSourceHash": "82279a5588b3400e073996e4db859f652b2b63449655a1844c5c9ad19ec2b3f9",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "uva-ai-for-health-medical-informatics-master": {
@@ -27,6 +27,16 @@
           "degreeType": "MSC",
           "faculty": "Faculty Of Medicine",
           "department": "Faculty Of Medicine",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-aardrijkskunde-master": {
+          "name": "Aardrijkskunde (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -62,11 +72,31 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-technology-governance-advanced-llm-master": {
+          "name": "Advanced LLM in Technology Governance",
+          "degreeType": "LLM",
+          "faculty": "Amsterdam Law School",
+          "department": "Amsterdam Law School",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-advanced-matter-and-energy-physics-physics-and-astronomy-master": {
-          "name": "Advanced Matter and Energy Physics (Physics and Astronomy)",
+          "name": "Advanced Matter and Energy Physics (Physics and Astronomy - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-algemene-economie-master": {
+          "name": "Algemene economie (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -83,7 +113,7 @@
           "latestClosesAt": null
         },
         "uva-analytical-sciences-chemistry-master": {
-          "name": "Analytical Sciences (Chemistry)",
+          "name": "Analytical Sciences (Chemistry - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -95,6 +125,16 @@
         "uva-applied-anthropology-cultural-and-social-anthropology-master": {
           "name": "Applied Anthropology (Cultural and Social Anthropology)",
           "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-arabisch-master": {
+          "name": "Arabisch (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -172,6 +212,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-arts-and-culture-research-master": {
+          "name": "Arts and Culture (research)",
+          "degreeType": "Master",
+          "faculty": "University of Amsterdam",
+          "department": "University of Amsterdam",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-asset-management-finance-master": {
           "name": "Asset Management (Finance)",
           "degreeType": "MSC",
@@ -183,7 +233,7 @@
           "latestClosesAt": null
         },
         "uva-astronomy-and-astrophysics-physics-and-astronomy-master": {
-          "name": "Astronomy and Astrophysics (Physics and Astronomy)",
+          "name": "Astronomy and Astrophysics (Physics and Astronomy - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -197,6 +247,16 @@
           "degreeType": "MSC",
           "faculty": "Economics And Business",
           "department": "Economics And Business",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-bedrijfseconomie-master": {
+          "name": "Bedrijfseconomie (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -223,7 +283,7 @@
           "latestClosesAt": null
         },
         "uva-big-data-engineering-computer-science-master": {
-          "name": "Big Data Engineering (Computer Science)",
+          "name": "Big Data Engineering (Computer Science - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -233,7 +293,7 @@
           "latestClosesAt": null
         },
         "uva-bioinformatics-and-systems-biology-joint-degree-uva-vu-master": {
-          "name": "Bioinformatics and Systems Biology (joint degree UvA/VU)",
+          "name": "Bioinformatics and Systems Biology (joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -252,6 +312,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-biologie-master": {
+          "name": "Biologie (Leraar Voorbereidend Hoger Onderwijs in de Bètawetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-biomedical-sciences-master": {
           "name": "Biomedical Sciences",
           "degreeType": "MSC",
@@ -263,7 +333,7 @@
           "latestClosesAt": null
         },
         "uva-biophysics-and-biophotonics-physics-and-astronomy-master": {
-          "name": "Biophysics and Biophotonics (Physics and Astronomy)",
+          "name": "Biophysics and Biophotonics (Physics and Astronomy - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -313,7 +383,7 @@
           "latestClosesAt": null
         },
         "uva-business-analytics-and-artificial-intelligence-data-science-and-business-analytics-master": {
-          "name": "Business Analytics  and Artificial Intelligence (Data Science and Business Analytics)",
+          "name": "Business Analytics and Artificial Intelligence (Data Science and Business Analytics)",
           "degreeType": "MSC",
           "faculty": "Economics And Business",
           "department": "Economics And Business",
@@ -343,7 +413,7 @@
           "latestClosesAt": null
         },
         "uva-chemistry-joint-degree-uva-vu-master": {
-          "name": "Chemistry (joint degree UvA/VU)",
+          "name": "Chemistry (joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -353,7 +423,7 @@
           "latestClosesAt": null
         },
         "uva-chemistry-of-life-chemistry-master": {
-          "name": "Chemistry of Life (Chemistry)",
+          "name": "Chemistry of Life (Chemistry - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -364,7 +434,7 @@
         },
         "uva-child-development-and-education-research-master": {
           "name": "Child Development and Education (research)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -414,7 +484,7 @@
         },
         "uva-communication-science-research-master": {
           "name": "Communication Science (research)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -423,7 +493,7 @@
           "latestClosesAt": null
         },
         "uva-communication-and-information-master": {
-          "name": "Communication and Information",
+          "name": "Communication and Information (Communication & Information Studies)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
@@ -473,7 +543,7 @@
           "latestClosesAt": null
         },
         "uva-computational-science-joint-degree-uva-vu-master": {
-          "name": "Computational Science (joint degree UvA/VU)",
+          "name": "Computational Science (joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -483,27 +553,17 @@
           "latestClosesAt": null
         },
         "uva-vu-computer-science-msc": {
-          "name": "Computer Science (joint degree UvA/VU)",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Science",
-          "department": "Faculty Of Science",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-computer-science-software-engineering-and-green-it-master": {
-          "name": "Computer Science: Software Engineering and Green IT",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Science",
-          "department": "Faculty Of Science",
+          "name": "Computer Science (joint degree)",
+          "degreeType": "MSc",
+          "faculty": "Faculty of Science",
+          "department": "Faculty of Science",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         },
         "uva-computer-systems-and-infrastructure-computer-science-master": {
-          "name": "Computer Systems and Infrastructure (Computer Science)",
+          "name": "Computer Systems and Infrastructure (Computer Science -joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -614,7 +674,7 @@
         },
         "uva-cultural-and-social-anthropology-master": {
           "name": "Cultural and Social Anthropology",
-          "degreeType": "MSC",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -723,10 +783,20 @@
           "latestClosesAt": null
         },
         "uva-duits-educatie-en-communicatie-master": {
-          "name": "Duits (Educatie en communicatie)",
+          "name": "Duits (Educatie en communicatie in de taal- en cultuurwetenschappen)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-duits-master": {
+          "name": "Duits (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -833,10 +903,20 @@
           "latestClosesAt": null
         },
         "uva-engels-educatie-en-communicatie-master": {
-          "name": "Engels (Educatie en communicatie)",
+          "name": "Engels (Educatie en communicatie in de taal- en cultuurwetenschappen)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-engels-master": {
+          "name": "Engels (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -863,7 +943,7 @@
           "latestClosesAt": null
         },
         "uva-entrepreneurship-master": {
-          "name": "Entrepreneurship",
+          "name": "Entrepreneurship (joint degree)",
           "degreeType": "MSC",
           "faculty": "Economics And Business",
           "department": "Economics And Business",
@@ -894,7 +974,7 @@
         },
         "uva-environmental-economics-economics-master": {
           "name": "Environmental Economics (Economics)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Economics And Business",
           "department": "Economics And Business",
           "parseStatus": "no-deadline",
@@ -912,9 +992,19 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-journalism-media-and-globalisation-erasmus-mundus-master-s-master": {
+          "name": "Erasmus Mundus Master Journalism, Media and Globalisation (joint degree)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-european-competition-law-and-regulation-international-and-european-law-master": {
           "name": "European Competition Law and Regulation (International and European Law)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Amsterdam Law School",
           "department": "Amsterdam Law School",
           "parseStatus": "no-deadline",
@@ -992,6 +1082,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-filosofie-master": {
+          "name": "Filosofie (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-finance-master": {
           "name": "Finance",
           "degreeType": "MSC",
@@ -1042,6 +1142,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-fiscaal-recht-fiscaal-recht-master": {
+          "name": "Fiscaal Recht (Fiscaal Recht)",
+          "degreeType": "Master",
+          "faculty": "University of Amsterdam",
+          "department": "University of Amsterdam",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-fiscale-economie-master": {
           "name": "Fiscale Economie",
           "degreeType": "MSC",
@@ -1073,7 +1183,7 @@
           "latestClosesAt": null
         },
         "uva-foundations-of-computing-and-concurrency-computer-science-master": {
-          "name": "Foundations of Computing and Concurrency (Computer Science)",
+          "name": "Foundations of Computing and Concurrency (Computer Science -joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -1083,10 +1193,20 @@
           "latestClosesAt": null
         },
         "uva-frans-educatie-en-communicatie-master": {
-          "name": "Frans (Educatie en communicatie)",
+          "name": "Frans (Educatie en communicatie in de taal- en cultuurwetenschappen)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-frans-master": {
+          "name": "Frans (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1133,7 +1253,7 @@
           "latestClosesAt": null
         },
         "uva-general-linguistics-master": {
-          "name": "General Linguistics",
+          "name": "General Linguistics (Linguistics)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
@@ -1153,7 +1273,7 @@
           "latestClosesAt": null
         },
         "uva-geschiedenis-educatie-en-communicatie-master": {
-          "name": "Geschiedenis (Educatie en communicatie)",
+          "name": "Geschiedenis (Educatie en communicatie in de mens- en maatschappijwetenschappen)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
@@ -1167,6 +1287,16 @@
           "degreeType": "RESEARCH-MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-geschiedenis-en-staatsinrichting-master": {
+          "name": "Geschiedenis en staatsinrichting (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1212,8 +1342,18 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-godsdienst-en-levensbeschouwing-master": {
+          "name": "Godsdienst en levensbeschouwing (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-gravitation-astro-and-particle-physics-physics-and-astronomy-master": {
-          "name": "Gravitation, Astro-, and Particle Physics (Physics and Astronomy)",
+          "name": "Gravitation, Astro- and Particle Physics (Physics and Astronomy - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -1227,6 +1367,16 @@
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-griekse-en-latijnse-taal-en-cultuur-master": {
+          "name": "Griekse en Latijnse taal en cultuur (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1247,6 +1397,26 @@
           "degreeType": "MSC",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-hebreeuws-master": {
+          "name": "Hebreeuws (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-heritage-studies-dual-master-s-master": {
+          "name": "Heritage Studies (dual Master's)",
+          "degreeType": "Master",
+          "faculty": "University of Amsterdam",
+          "department": "University of Amsterdam",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1322,6 +1492,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-informatica-master": {
+          "name": "Informatica (Leraar Voorbereidend Hoger Onderwijs in de Bètawetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-informatierecht-master": {
           "name": "Informatierecht",
           "degreeType": "LLM",
@@ -1364,7 +1544,7 @@
         },
         "uva-international-criminal-law-master": {
           "name": "International Criminal Law",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Amsterdam Law School",
           "department": "Amsterdam Law School",
           "parseStatus": "no-deadline",
@@ -1394,9 +1574,19 @@
         },
         "uva-international-development-studies-research-master": {
           "name": "International Development Studies (research)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-international-dramaturgy-arts-and-culture-master": {
+          "name": "International Dramaturgy (Arts and Culture)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Humanities",
+          "department": "Faculty Of Humanities",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1423,7 +1613,7 @@
           "latestClosesAt": null
         },
         "uva-international-tax-law-advanced-llm-master": {
-          "name": "International Tax Law (Advanced LLM)",
+          "name": "International Tax Law",
           "degreeType": "LLM",
           "faculty": "Amsterdam Law School",
           "department": "Amsterdam Law School",
@@ -1444,7 +1634,7 @@
         },
         "uva-international-and-european-law-master": {
           "name": "International and European Law",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Amsterdam Law School",
           "department": "Amsterdam Law School",
           "parseStatus": "no-deadline",
@@ -1462,21 +1652,21 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "uva-jewish-studies-middle-eastern-studies-master": {
-          "name": "Jewish Studies (Middle Eastern Studies)",
+        "uva-lerarenopleiding-italiaans-master": {
+          "name": "Italiaans (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
           "degreeType": "MA",
-          "faculty": "Faculty Of Humanities",
-          "department": "Faculty Of Humanities",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "uva-journalism-media-and-globalisation-erasmus-mundus-master-s-master": {
-          "name": "Journalism, Media and Globalisation (Erasmus Mundus Master's)",
+        "uva-jewish-studies-middle-eastern-studies-master": {
+          "name": "Jewish Studies (Middle Eastern Studies)",
           "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
+          "faculty": "Faculty Of Humanities",
+          "department": "Faculty Of Humanities",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1552,6 +1742,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-kunstgeschiedenis-en-culturele-en-kunstzinnige-vorming-kunst-algemeen-master": {
+          "name": "Kunstgeschiedenis en Culturele en Kunstzinnige Vorming/Kunst Algemeen (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-language-and-society-linguistics-master": {
           "name": "Language and Society (Linguistics)",
           "degreeType": "MA",
@@ -1567,6 +1767,16 @@
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-latijnse-taal-en-cultuur-master": {
+          "name": "Latijnse taal en cultuur (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1597,246 +1807,6 @@
           "degreeType": "MSC",
           "faculty": "Economics And Business",
           "department": "Economics And Business",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-aardrijkskunde-master": {
-          "name": "Lerarenopleiding Aardrijkskunde",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-algemene-economie-master": {
-          "name": "Lerarenopleiding Algemene economie",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-arabisch-master": {
-          "name": "Lerarenopleiding Arabisch",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-bedrijfseconomie-master": {
-          "name": "Lerarenopleiding Bedrijfseconomie",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-biologie-master": {
-          "name": "Lerarenopleiding Biologie",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-duits-master": {
-          "name": "Lerarenopleiding Duits",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-engels-master": {
-          "name": "Lerarenopleiding Engels",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-filosofie-master": {
-          "name": "Lerarenopleiding Filosofie",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-frans-master": {
-          "name": "Lerarenopleiding Frans",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-geschiedenis-en-staatsinrichting-master": {
-          "name": "Lerarenopleiding Geschiedenis en staatsinrichting",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-godsdienst-en-levensbeschouwing-master": {
-          "name": "Lerarenopleiding Godsdienst en levensbeschouwing",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-griekse-en-latijnse-taal-en-cultuur-master": {
-          "name": "Lerarenopleiding Griekse en Latijnse taal en cultuur",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-hebreeuws-master": {
-          "name": "Lerarenopleiding Hebreeuws",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-informatica-master": {
-          "name": "Lerarenopleiding Informatica",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-italiaans-master": {
-          "name": "Lerarenopleiding Italiaans",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-kunstgeschiedenis-en-culturele-en-kunstzinnige-vorming-kunst-algemeen-master": {
-          "name": "Lerarenopleiding Kunstgeschiedenis en Culturele en Kunstzinnige Vorming/Kunst Algemeen",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-latijnse-taal-en-cultuur-master": {
-          "name": "Lerarenopleiding Latijnse taal en cultuur",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-maatschappijleer-en-maatschappijwetenschappen-master": {
-          "name": "Lerarenopleiding Maatschappijleer en Maatschappijwetenschappen",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-natuurkunde-master": {
-          "name": "Lerarenopleiding Natuurkunde",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-nederlands-master": {
-          "name": "Lerarenopleiding Nederlands",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-russisch-master": {
-          "name": "Lerarenopleiding Russisch",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-scheikunde-master": {
-          "name": "Lerarenopleiding Scheikunde",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-spaans-master": {
-          "name": "Lerarenopleiding Spaans",
-          "degreeType": "MA",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-lerarenopleiding-wiskunde-master": {
-          "name": "Lerarenopleiding Wiskunde",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -1902,6 +1872,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-maatschappijleer-en-maatschappijwetenschappen-master": {
+          "name": "Maatschappijleer en Maatschappijwetenschappen (Leraar Voorbereidend Hoger Onderwijs in de Mens- en Maatschappijwetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-management-of-international-business-and-trade-business-administration-master": {
           "name": "Management of International Business and Trade (Business Administration)",
           "degreeType": "MSC",
@@ -1947,6 +1927,16 @@
           "degreeType": "RESEARCH-MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-media-studies-dual-master-s-master": {
+          "name": "Media Studies (dual Master's)",
+          "degreeType": "Master",
+          "faculty": "University of Amsterdam",
+          "department": "University of Amsterdam",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -2013,7 +2003,7 @@
           "latestClosesAt": null
         },
         "uva-molecular-sciences-chemistry-master": {
-          "name": "Molecular Sciences (Chemistry)",
+          "name": "Molecular Sciences (Chemistry - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -2052,11 +2042,31 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-lerarenopleiding-natuurkunde-master": {
+          "name": "Natuurkunde (Leraar Voorbereidend Hoger Onderwijs in de Bètawetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-nederlands-educatie-en-communicatie-master": {
-          "name": "Nederlands (Educatie en communicatie)",
+          "name": "Nederlands (Educatie en communicatie in de taal- en cultuurwetenschappen)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-nederlands-master": {
+          "name": "Nederlands (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -2107,16 +2117,6 @@
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-onderwijswetenschappen-master": {
-          "name": "Onderwijswetenschappen",
-          "degreeType": "MSC",
-          "faculty": "Faculty Of Social And Behavioural Sciences",
-          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -2173,7 +2173,7 @@
           "latestClosesAt": null
         },
         "uva-philosophy-of-the-humanities-and-the-social-sciences-master": {
-          "name": "Philosophy of the Humanities and the Social Sciences",
+          "name": "Philosophy of the Humanities and the Social Sciences (Philosophy 120 EC)",
           "degreeType": "MA",
           "faculty": "Faculty Of Humanities",
           "department": "Faculty Of Humanities",
@@ -2183,7 +2183,7 @@
           "latestClosesAt": null
         },
         "uva-physics-and-astronomy-joint-degree-uva-vu-master": {
-          "name": "Physics and Astronomy (joint degree UvA/VU)",
+          "name": "Physics and Astronomy (joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -2264,7 +2264,7 @@
         },
         "uva-privaatrecht-master": {
           "name": "Privaatrecht",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Amsterdam Law School",
           "department": "Amsterdam Law School",
           "parseStatus": "no-deadline",
@@ -2294,7 +2294,7 @@
         },
         "uva-psychology-research-master": {
           "name": "Psychology (research)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -2334,7 +2334,7 @@
         },
         "uva-publiekrecht-master": {
           "name": "Publiekrecht",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Amsterdam Law School",
           "department": "Amsterdam Law School",
           "parseStatus": "no-deadline",
@@ -2402,6 +2402,36 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uva-research-master-business-data-science-joint-degree-master": {
+          "name": "Research Master Business Data Science (joint degree)",
+          "degreeType": "Master",
+          "faculty": "University of Amsterdam",
+          "department": "University of Amsterdam",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-russisch-master": {
+          "name": "Russisch (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-scheikunde-master": {
+          "name": "Scheikunde (Leraar Voorbereidend Hoger Onderwijs in de Bètawetenschappen)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uva-science-for-energy-and-sustainability-chemistry-master": {
           "name": "Science for Energy and Sustainability (Chemistry)",
           "degreeType": "MSC",
@@ -2413,7 +2443,7 @@
           "latestClosesAt": null
         },
         "uva-science-for-energy-and-sustainability-physics-and-astronomy-master": {
-          "name": "Science for Energy and Sustainability (Physics and Astronomy)",
+          "name": "Science for Energy and Sustainability (Physics and Astronomy - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
@@ -2444,7 +2474,7 @@
         },
         "uva-social-sciences-research-master": {
           "name": "Social Sciences (research)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -2467,6 +2497,26 @@
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-computer-science-software-engineering-and-green-it-master": {
+          "name": "Software Engineering and Green IT (Computer Science - joint degree)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Science",
+          "department": "Faculty Of Science",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-spaans-master": {
+          "name": "Spaans (Leraar Voorbereidend Hoger Onderwijs in de Taal- en cultuurwetenschappen)",
+          "degreeType": "MA",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -2594,19 +2644,9 @@
         },
         "uva-tandheelkunde-master": {
           "name": "Tandheelkunde",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Dentistry",
           "department": "Faculty Of Dentistry",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "uva-technology-governance-advanced-llm-master": {
-          "name": "Technology Governance (Advanced LLM)",
-          "degreeType": "LLM",
-          "faculty": "Amsterdam Law School",
-          "department": "Amsterdam Law School",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -2633,10 +2673,20 @@
           "latestClosesAt": null
         },
         "uva-theoretical-physics-physics-and-astronomy-master": {
-          "name": "Theoretical Physics (Physics and Astronomy)",
+          "name": "Theoretical Physics (Physics and Astronomy - joint degree)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Science",
           "department": "Faculty Of Science",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-tinbergen-institute-research-master-in-economics-joint-degree-master": {
+          "name": "Tinbergen Institute Research Master in Economics (joint degree)",
+          "degreeType": "Master",
+          "faculty": "University of Amsterdam",
+          "department": "University of Amsterdam",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -2674,7 +2724,7 @@
         },
         "uva-urban-studies-research-master": {
           "name": "Urban Studies (research)",
-          "degreeType": "",
+          "degreeType": "Master",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",
           "parseStatus": "no-deadline",
@@ -2694,6 +2744,16 @@
         },
         "uva-visual-anthropology-cultural-and-social-anthropology-master": {
           "name": "Visual Anthropology (Cultural and Social Anthropology)",
+          "degreeType": "MSC",
+          "faculty": "Faculty Of Social And Behavioural Sciences",
+          "department": "Faculty Of Social And Behavioural Sciences",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "uva-lerarenopleiding-wiskunde-master": {
+          "name": "Wiskunde (Leraar Voorbereidend Hoger Onderwijs in de Bètawetenschappen)",
           "degreeType": "MSC",
           "faculty": "Faculty Of Social And Behavioural Sciences",
           "department": "Faculty Of Social And Behavioural Sciences",

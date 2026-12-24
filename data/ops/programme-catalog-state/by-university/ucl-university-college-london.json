@@ -2,23 +2,32 @@
   "universities": {
     "ucl-university-college-london": {
       "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses",
-      "checkedAt": "2026-12-13T20:04:00.539960+00:00",
-      "itemCount": 553,
+      "checkedAt": "2026-12-24T08:00:32.176153+00:00",
+      "itemCount": 555,
       "applicationOpensAt": null,
-      "catalogHash": "91e6fde478ae4dd31ed4d0d163b5cfd6dfa0e534c3901efb5fa99458c4b7ef8e",
+      "catalogHash": "fbeb09fd1169dcfde64b5f87e25fd62fbd092fb1e21e904fe24d1d570841bab0",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
-      "exactWindowCount": 0,
+      "windowStatus": "partial",
+      "observedWindowCount": 4,
+      "exactWindowCount": 4,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
+      "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "September 2027"
+          ],
+          "observedWindowCount": 4,
+          "exactWindowCount": 4,
+          "recurringPolicyWindowCount": 0
+        }
+      },
       "missingOpeningDateCount": 0,
       "programmesWithoutDeadlines": 553,
       "programmesNeedingReview": 553,
-      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-13T20:04:00.539960+00:00",
-      "windowFingerprint": "a4731b2b54fa850405dc002db36d6933ccaa8d06fe2e3444035bff375234ff43",
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 553 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-24T08:00:32.176153+00:00",
+      "windowFingerprint": "2f45e4c1db735a6353cb29d42b603f012650d5be38b1bcbbcd9907274257be14",
       "watchedWindowSourceHash": "41505f028a918015f71cabf57e9eab065fa3732b9dc0e360ca72bc853f2c3546",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -564,6 +573,19 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
+          "availableIntakes": [
+            "September 2027"
+          ]
+        },
+        "ucl-artificial-intelligence-biosciences-mres": {
+          "name": "Artificial Intelligence for Biosciences MRes",
+          "degreeType": "MRes",
+          "faculty": "Faculty of Life Sciences",
+          "department": "",
+          "parseStatus": "parsed",
+          "deadlineHash": "d61fe92828cc234cd121567803aec1c5eb7e6f6343e92dd782dfbe2253562241",
+          "windowCount": 2,
+          "latestClosesAt": "2027-08-27",
           "availableIntakes": [
             "September 2027"
           ]
@@ -2664,7 +2686,7 @@
           "degreeType": "MA",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "needs-review",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2729,7 +2751,7 @@
           "degreeType": "MA",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "needs-review",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2755,7 +2777,7 @@
           "degreeType": "MA",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "needs-review",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2768,7 +2790,7 @@
           "degreeType": "MA",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "needs-review",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2794,7 +2816,7 @@
           "degreeType": "MA",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "needs-review",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2807,7 +2829,7 @@
           "degreeType": "MSc",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "needs-review",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2820,7 +2842,7 @@
           "degreeType": "MA",
           "faculty": "Institute of Education",
           "department": "",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "needs-review",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -2833,10 +2855,10 @@
           "degreeType": "MSc",
           "faculty": "Faculty of Engineering Sciences",
           "department": "",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null,
+          "parseStatus": "parsed",
+          "deadlineHash": "b04f70066ad4e288cfff275a56c01ecca143147455218def799ac4244cdb7072",
+          "windowCount": 2,
+          "latestClosesAt": "2027-08-27",
           "availableIntakes": [
             "September 2027"
           ]
@@ -2862,17 +2884,14 @@
           "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
-          "latestClosesAt": null,
-          "availableIntakes": [
-            "September 2027"
-          ]
+          "latestClosesAt": null
         },
         "ucl-energy-systems-and-data-analytics-msc": {
           "name": "Artificial Intelligence (AI) for Energy Systems MSc",
           "degreeType": "MSc",
           "faculty": "Faculty of the Built Environment",
           "department": "",
-          "parseStatus": "needs-review",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null,
@@ -6535,6 +6554,19 @@
             "September 2027"
           ]
         },
+        "ucl-special-and-inclusive-education-ma": {
+          "name": "Special and Inclusive Education MA",
+          "degreeType": "MA",
+          "faculty": "Institute of Education",
+          "department": "",
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null,
+          "availableIntakes": [
+            "September 2027"
+          ]
+        },
         "ucl-special-and-inclusive-education-specific-learning-difficulties-ma": {
           "name": "Special and Inclusive Education (Specific Learning Difficulties) MA",
           "degreeType": "MA",
@@ -7212,8 +7244,73 @@
           ]
         }
       },
-      "windows": {},
+      "windows": {
+        "ucl-artificial-intelligence-biosciences-mres::September 2027::Application period::does-not-require-uk-study-visa": {
+          "programmeId": "ucl-artificial-intelligence-biosciences-mres",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-08-27",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres",
+          "opensAtBasis": "official"
+        },
+        "ucl-artificial-intelligence-biosciences-mres::September 2027::Application period::requires-uk-study-visa": {
+          "programmeId": "ucl-artificial-intelligence-biosciences-mres",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-06-25",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres",
+          "opensAtBasis": "official"
+        },
+        "ucl-electrochemical-propulsion-engineering-msc::September 2027::Application period::does-not-require-uk-study-visa": {
+          "programmeId": "ucl-electrochemical-propulsion-engineering-msc",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-08-27",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc",
+          "opensAtBasis": "official"
+        },
+        "ucl-electrochemical-propulsion-engineering-msc::September 2027::Application period::requires-uk-study-visa": {
+          "programmeId": "ucl-electrochemical-propulsion-engineering-msc",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-06-25",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc",
+          "opensAtBasis": "official"
+        }
+      },
       "windowBaseline": {
+        "ucl-artificial-intelligence-biosciences-mres::September 2027::Application period::does-not-require-uk-study-visa": {
+          "programmeId": "ucl-artificial-intelligence-biosciences-mres",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-08-27",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres",
+          "opensAtBasis": "official"
+        },
+        "ucl-artificial-intelligence-biosciences-mres::September 2027::Application period::requires-uk-study-visa": {
+          "programmeId": "ucl-artificial-intelligence-biosciences-mres",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-06-25",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres",
+          "opensAtBasis": "official"
+        },
+        "ucl-electrochemical-propulsion-engineering-msc::September 2027::Application period::does-not-require-uk-study-visa": {
+          "programmeId": "ucl-electrochemical-propulsion-engineering-msc",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-08-27",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc",
+          "opensAtBasis": "official"
+        },
+        "ucl-electrochemical-propulsion-engineering-msc::September 2027::Application period::requires-uk-study-visa": {
+          "programmeId": "ucl-electrochemical-propulsion-engineering-msc",
+          "intake": "September 2027",
+          "opensAt": "2026-10-19",
+          "closesAt": "2027-06-25",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc",
+          "opensAtBasis": "official"
+        },
         "ucl-drug-discovery-and-development-msc::September 2027::Application period::does-not-require-uk-study-visa": {
           "programmeId": "ucl-drug-discovery-and-development-msc",
           "intake": "September 2027",
@@ -8873,45 +8970,39 @@
       },
       "adapterWarnings": [
         {
-          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-ai-energy-systems-msc",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-leadership-ma",
           "reason": "needs-date-review"
         },
         {
-          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-health-promotion-and-international-development-ma",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-neuroscience-msc",
           "reason": "needs-date-review"
         },
         {
-          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-ma",
-          "reason": "needs-date-review"
-        },
-        {
-          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-psychology-ma",
-          "reason": "needs-date-review"
-        },
-        {
-          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-assessment-ma",
+          "sourceUrl": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-planning-economics-and-international-development-ma",
           "reason": "needs-date-review"
         }
       ],
       "adapterDiagnostics": {
         "directoryPages": 36,
-        "directoryCourses": 701,
-        "masterCourseCards": 500,
+        "directoryCourses": 706,
+        "masterCourseCards": 502,
         "additionalStudyOptions": 53,
         "comingSoonCourses": [
-          "Computational Cell Biophysics MRes"
+          "Computational Cell Biophysics MRes",
+          "Endodontics MSc"
         ],
         "intakeReviewProgrammeIds": [],
         "detailWindowDiscovery": "bounded-exact-window-discovery",
         "catalogueComplete": true,
         "catalogueVersion": "current-course-feed",
-        "detailSucceededProgrammeIds": [],
+        "detailSucceededProgrammeIds": [
+          "ucl-artificial-intelligence-biosciences-mres",
+          "ucl-electrochemical-propulsion-engineering-msc"
+        ],
         "detailFailedProgrammeIds": [
-          "ucl-education-assessment-ma",
-          "ucl-education-health-promotion-and-international-development-ma",
-          "ucl-education-ma",
-          "ucl-education-psychology-ma",
-          "ucl-energy-systems-and-data-analytics-msc"
+          "ucl-educational-leadership-service-ma",
+          "ucl-educational-neuroscience-msc",
+          "ucl-educational-planning-economics-and-international-development-ma"
         ],
         "detailUnvisitedProgrammeIds": [
           "ucl-advanced-audiology-audiovestibular-medicine-msc",
@@ -9117,18 +9208,19 @@
           "ucl-education-and-international-development-conflict-emergencies-and-peace-cep-ma",
           "ucl-education-and-international-development-ma",
           "ucl-education-and-technology-ma",
+          "ucl-education-assessment-ma",
           "ucl-education-citizenship-ma",
           "ucl-education-gender-and-international-development-ma",
           "ucl-education-geography-ma",
           "ucl-education-health-professionals-msc",
+          "ucl-education-health-promotion-and-international-development-ma",
           "ucl-education-history-ma",
+          "ucl-education-ma",
+          "ucl-education-psychology-ma",
           "ucl-education-science-ma",
-          "ucl-educational-leadership-service-ma",
-          "ucl-educational-neuroscience-msc",
-          "ucl-educational-planning-economics-and-international-development-ma",
-          "ucl-electrochemical-propulsion-engineering-msc",
           "ucl-emerging-digital-technologies-msc",
           "ucl-endodontics-msc",
+          "ucl-energy-systems-and-data-analytics-msc",
           "ucl-engineering-and-education-msc",
           "ucl-engineering-finance-msc",
           "ucl-engineering-innovation-and-entrepreneurship-msc",
@@ -9410,6 +9502,7 @@
           "ucl-spatial-planning-msc",
           "ucl-spatio-temporal-analytics-and-big-data-mining-msc",
           "ucl-special-and-inclusive-education-autism-ma",
+          "ucl-special-and-inclusive-education-ma",
           "ucl-special-and-inclusive-education-specific-learning-difficulties-ma",
           "ucl-special-care-dentistry-msc",
           "ucl-specific-learning-difficulties-dyslexia-ma",
@@ -9464,38 +9557,38 @@
           "ucl-womens-health-msc"
         ],
         "detailMonitor": {
-          "eligiblePages": 552,
+          "eligiblePages": 553,
           "eligibleOptionRoutes": 53,
           "attemptedThisRun": 5,
-          "unvisitedPages": 335,
+          "unvisitedPages": 331,
           "lastObservedStatusCounts": {
             "dates-to-be-confirmed": 1,
-            "needs-date-review": 84,
+            "needs-date-review": 87,
             "needs-page-review": 1,
             "fetch-failed": 2,
             "apply-via-parent": 19,
-            "exact-windows": 110
+            "exact-windows": 112
           }
         },
         "detailQueue": {
-          "eligibleTasks": 552,
+          "eligibleTasks": 553,
           "attemptedThisRun": 5,
-          "checkedThisRun": 0,
-          "failedThisRun": 5,
-          "deferredThisRun": 547,
-          "neverChecked": 445,
+          "checkedThisRun": 2,
+          "failedThisRun": 3,
+          "deferredThisRun": 548,
+          "neverChecked": 444,
           "lastOutcomeCounts": {
             "apply-via-parent": 18,
             "dates-to-be-confirmed": 1,
-            "exact-windows": 106,
-            "needs-date-review": 81,
+            "exact-windows": 108,
+            "needs-date-review": 84,
             "needs-page-review": 1,
-            "unvisited": 345
+            "unvisited": 341
           }
         },
         "catalogueCheckpoint": {
           "reused": false,
-          "fetchedAt": "2026-12-13T20:04:00.749851+00:00",
+          "fetchedAt": "2026-12-24T08:00:32.308994+00:00",
           "maxAgeDays": 7
         },
         "transport": {
@@ -12219,6 +12312,20 @@
             "checkedAt": "2026-12-12T20:51:19.330195+00:00",
             "windowCount": 0
           },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-assessment-ma": {
+            "programmeId": "ucl-education-assessment-ma",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-13T20:11:50.562956+00:00",
+            "status": "needs-date-review",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Educational Assessment MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Educational Assessment Full-time, September 2027 MA Educational Assessment Part-time, September 2027 MA Educational Assessment Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
+            "evidenceHash": "4075a3e03d89a88107e7b85c102c913cdae03da7cd0efb4663055846f4c02e22",
+            "reviewReason": "UCL application route does not identify this intake",
+            "checkedAt": "2026-12-13T20:11:50.562956+00:00",
+            "windowCount": 0
+          },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/citizenship-education-ma": {
             "programmeId": "ucl-education-citizenship-ma",
             "intakes": [
@@ -12259,6 +12366,62 @@
             "evidenceHash": "8286e01295ddefde283a3f69b829af3b5195ec1e13fff775795d72c4cfe442c4",
             "reviewReason": "UCL applicant scope is unknown or duplicated",
             "checkedAt": "2026-12-12T20:51:55.892852+00:00",
+            "windowCount": 0
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-health-promotion-and-international-development-ma": {
+            "programmeId": "ucl-education-health-promotion-and-international-development-ma",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-13T20:11:14.826124+00:00",
+            "status": "needs-date-review",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Education, Health Promotion and International Development MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Education, Health Promotion and International Development Full-time, September 2027 MA Education, Health Promotion and International Development Full-time: distance learning, September 2027 MA Education, Health Promotion and International Development Full-time: mixed mode distance, September 2027 MA Education, Health Promotion and International Development Part-time, September 2027 MA Education, Health Promotion and International Development Part-time: distance learning, September 2027 MA Education, Health Promotion and International Development Part-time: mixed mode distance, September 2027 MA Education, Health Promotion and International Development Modular/flexible study, September 2027 MA Education, Health Promotion and International Development Flexible study: distance learning, September 2027 MA Education, Health Promotion and International Development Flexible study: mixed mode distance, September 2027 Select study mode and start date Full-time, September 2027 Full-time: distance learning, September 2027 Full-time: mixed mode distance, September 2027 Part-time, September 2027 Part-time: distance learning, September 2027 Part-time: mixed mode distance, September 2027 Modular/flexible study, September 2027 Flexible study: distance learning, September 2027 Flexible study: mixed mode distance, September 2027 Apply for this course",
+            "evidenceHash": "88eacf286a7e78739632df7d502ebc434fe808e9a39d8630fab01cc3b8664d4b",
+            "reviewReason": "UCL application route does not identify this intake",
+            "checkedAt": "2026-12-13T20:11:14.826124+00:00",
+            "windowCount": 0
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-ma": {
+            "programmeId": "ucl-education-ma",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-13T20:11:26.415225+00:00",
+            "status": "needs-date-review",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Education MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Education Full-time, September 2027 MA Education Full-time: distance learning, September 2027 MA Education Part-time, September 2027 MA Education Part-time: distance learning, September 2027 MA Education Modular/flexible study, September 2027 MA Education Flexible study: distance learning, September 2027 Select study mode and start date Full-time, September 2027 Full-time: distance learning, September 2027 Part-time, September 2027 Part-time: distance learning, September 2027 Modular/flexible study, September 2027 Flexible study: distance learning, September 2027 Apply for this course",
+            "evidenceHash": "1fa9eb98df1eb05065241ddb199fe35100191c10144da24c6adcd32a40836797",
+            "reviewReason": "UCL application route does not identify this intake",
+            "checkedAt": "2026-12-13T20:11:26.415225+00:00",
+            "windowCount": 0
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-psychology-ma": {
+            "programmeId": "ucl-education-psychology-ma",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-13T20:11:38.000447+00:00",
+            "status": "needs-date-review",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 22 Mar 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 22 Mar 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 22 Mar 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Education (Psychology) MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Education (Psychology) Full-time, September 2027 MA Education (Psychology) Part-time, September 2027 MA Education (Psychology) Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
+            "evidenceHash": "a93ced3839bb83f0c4775e5e2cfd3a6018d3060e6aab4c7a16dca49ba4844fbe",
+            "reviewReason": "UCL application route does not identify this intake",
+            "checkedAt": "2026-12-13T20:11:38.000447+00:00",
+            "windowCount": 0
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-ai-energy-systems-msc": {
+            "programmeId": "ucl-energy-systems-and-data-analytics-msc",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-13T20:11:02.035021+00:00",
+            "status": "needs-date-review",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Artificial Intelligence (AI) for Energy Systems MSc course. For application guidance please visit Application guidelines . This course is now closed for applications. MSc Artificial Intelligence for Energy Systems Full-time, September 2027 MSc Artificial Intelligence for Energy Systems Part-time, September 2027 MSc Artificial Intelligence for Energy Systems Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
+            "evidenceHash": "d3429235edbb13986c3ba6454ae554c94acd06fcd4cf116fd624307046c455ad",
+            "reviewReason": "UCL application route does not identify this intake",
+            "checkedAt": "2026-12-13T20:11:02.035021+00:00",
             "windowCount": 0
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/east-european-history-ma": {
@@ -12358,75 +12521,73 @@
             "checkedAt": "2026-12-10T20:26:42.348799+00:00",
             "windowCount": 0
           },
-          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-ai-energy-systems-msc": {
-            "programmeId": "ucl-energy-systems-and-data-analytics-msc",
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres": {
+            "programmeId": "ucl-artificial-intelligence-biosciences-mres",
             "intakes": [
               "September 2027"
             ],
-            "attemptedAt": "2026-12-13T20:11:02.035021+00:00",
+            "attemptedAt": "2026-12-24T08:07:35.124691+00:00",
+            "status": "exact-windows",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Artificial Intelligence for Biosciences MRes course. For application guidance please visit Application guidelines . Course starts: September 2027 This course is now closed for applications. Apply for this course",
+            "evidenceHash": "26eb5fd87fb591480f127606497c4174ca4a23c9e5ef2c80e6b365e8c30c131d",
+            "checkedAt": "2026-12-24T08:07:35.124691+00:00",
+            "windowCount": 2
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-leadership-ma": {
+            "programmeId": "ucl-educational-leadership-service-ma",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-24T08:07:45.653899+00:00",
             "status": "needs-date-review",
             "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
-            "applicationText": "Apply for this course You are applying for the Artificial Intelligence (AI) for Energy Systems MSc course. For application guidance please visit Application guidelines . This course is now closed for applications. MSc Artificial Intelligence for Energy Systems Full-time, September 2027 MSc Artificial Intelligence for Energy Systems Part-time, September 2027 MSc Artificial Intelligence for Energy Systems Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
-            "evidenceHash": "d3429235edbb13986c3ba6454ae554c94acd06fcd4cf116fd624307046c455ad",
+            "applicationText": "Apply for this course You are applying for the Educational Leadership MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Educational Leadership Full-time, September 2027 MA Educational Leadership Part-time, September 2027 MA Educational Leadership Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
+            "evidenceHash": "0475f0384ab9d490bb59dc1c62cec148f74700267c11b0fdb815c188e1ebaca1",
             "reviewReason": "UCL application route does not identify this intake",
-            "checkedAt": "2026-12-13T20:11:02.035021+00:00",
+            "checkedAt": "2026-12-24T08:07:45.653899+00:00",
             "windowCount": 0
           },
-          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-health-promotion-and-international-development-ma": {
-            "programmeId": "ucl-education-health-promotion-and-international-development-ma",
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-neuroscience-msc": {
+            "programmeId": "ucl-educational-neuroscience-msc",
             "intakes": [
               "September 2027"
             ],
-            "attemptedAt": "2026-12-13T20:11:14.826124+00:00",
+            "attemptedAt": "2026-12-24T08:07:57.884839+00:00",
+            "status": "needs-date-review",
+            "deadlineText": "For information about application dates for this course please visit <a href=\"https://www.bbk.ac.uk/courses/postgraduate/educational-neuroscience\">Birkbeck, University of London</a>. | For information about application dates for this course please visit <a href=\"https://www.bbk.ac.uk/courses/postgraduate/educational-neuroscience\">Birkbeck, University of London</a>.",
+            "applicationText": "Apply for this course You are applying for the Educational Neuroscience MSc course. For application guidance please visit Application guidelines .",
+            "evidenceHash": "d018a384fdbdd6820e425a534b80f6b1f8b077080ec78ed5f690e8de77782c08",
+            "reviewReason": "UCL applicant scope is unknown or duplicated",
+            "checkedAt": "2026-12-24T08:07:57.884839+00:00",
+            "windowCount": 0
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-planning-economics-and-international-development-ma": {
+            "programmeId": "ucl-educational-planning-economics-and-international-development-ma",
+            "intakes": [
+              "September 2027"
+            ],
+            "attemptedAt": "2026-12-24T08:08:09.870277+00:00",
             "status": "needs-date-review",
             "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
-            "applicationText": "Apply for this course You are applying for the Education, Health Promotion and International Development MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Education, Health Promotion and International Development Full-time, September 2027 MA Education, Health Promotion and International Development Full-time: distance learning, September 2027 MA Education, Health Promotion and International Development Full-time: mixed mode distance, September 2027 MA Education, Health Promotion and International Development Part-time, September 2027 MA Education, Health Promotion and International Development Part-time: distance learning, September 2027 MA Education, Health Promotion and International Development Part-time: mixed mode distance, September 2027 MA Education, Health Promotion and International Development Modular/flexible study, September 2027 MA Education, Health Promotion and International Development Flexible study: distance learning, September 2027 MA Education, Health Promotion and International Development Flexible study: mixed mode distance, September 2027 Select study mode and start date Full-time, September 2027 Full-time: distance learning, September 2027 Full-time: mixed mode distance, September 2027 Part-time, September 2027 Part-time: distance learning, September 2027 Part-time: mixed mode distance, September 2027 Modular/flexible study, September 2027 Flexible study: distance learning, September 2027 Flexible study: mixed mode distance, September 2027 Apply for this course",
-            "evidenceHash": "88eacf286a7e78739632df7d502ebc434fe808e9a39d8630fab01cc3b8664d4b",
+            "applicationText": "Apply for this course You are applying for the Educational Planning, Economics and International Development MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Educational Planning, Economics and International Development Full-time: mixed mode distance, September 2027 MA Educational Planning, Economics and International Development Full-time, September 2027 MA Educational Planning, Economics and International Development Full-time: distance learning, September 2027 MA Educational Planning, Economics and International Development Part-time: mixed mode distance, September 2027 MA Educational Planning, Economics and International Development Part-time, September 2027 MA Educational Planning, Economics and International Development Part-time: distance learning, September 2027 MA Educational Planning, Economics and International Development Flexible study: mixed mode distance, September 2027 MA Educational Planning, Economics and International Development Modular/flexible study, September 2027 MA Educational Planning, Economics and International Development Flexible study: distance learning, September 2027 Select study mode and start date Full-time: mixed mode distance, September 2027 Full-time, September 2027 Full-time: distance learning, September 2027 Part-time: mixed mode distance, September 2027 Part-time, September 2027 Part-time: distance learning, September 2027 Flexible study: mixed mode distance, September 2027 Modular/flexible study, September 2027 Flexible study: distance learning, September 2027 Apply for this course",
+            "evidenceHash": "b1a9b3adec6ae33d382dde87b981dc84e10a73edc78697c92a17c27d57a0df8a",
             "reviewReason": "UCL application route does not identify this intake",
-            "checkedAt": "2026-12-13T20:11:14.826124+00:00",
+            "checkedAt": "2026-12-24T08:08:09.870277+00:00",
             "windowCount": 0
           },
-          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-ma": {
-            "programmeId": "ucl-education-ma",
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc": {
+            "programmeId": "ucl-electrochemical-propulsion-engineering-msc",
             "intakes": [
               "September 2027"
             ],
-            "attemptedAt": "2026-12-13T20:11:26.415225+00:00",
-            "status": "needs-date-review",
-            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
-            "applicationText": "Apply for this course You are applying for the Education MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Education Full-time, September 2027 MA Education Full-time: distance learning, September 2027 MA Education Part-time, September 2027 MA Education Part-time: distance learning, September 2027 MA Education Modular/flexible study, September 2027 MA Education Flexible study: distance learning, September 2027 Select study mode and start date Full-time, September 2027 Full-time: distance learning, September 2027 Part-time, September 2027 Part-time: distance learning, September 2027 Modular/flexible study, September 2027 Flexible study: distance learning, September 2027 Apply for this course",
-            "evidenceHash": "1fa9eb98df1eb05065241ddb199fe35100191c10144da24c6adcd32a40836797",
-            "reviewReason": "UCL application route does not identify this intake",
-            "checkedAt": "2026-12-13T20:11:26.415225+00:00",
-            "windowCount": 0
-          },
-          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/education-psychology-ma": {
-            "programmeId": "ucl-education-psychology-ma",
-            "intakes": [
-              "September 2027"
-            ],
-            "attemptedAt": "2026-12-13T20:11:38.000447+00:00",
-            "status": "needs-date-review",
-            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 22 Mar 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 22 Mar 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 22 Mar 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
-            "applicationText": "Apply for this course You are applying for the Education (Psychology) MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Education (Psychology) Full-time, September 2027 MA Education (Psychology) Part-time, September 2027 MA Education (Psychology) Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
-            "evidenceHash": "a93ced3839bb83f0c4775e5e2cfd3a6018d3060e6aab4c7a16dca49ba4844fbe",
-            "reviewReason": "UCL application route does not identify this intake",
-            "checkedAt": "2026-12-13T20:11:38.000447+00:00",
-            "windowCount": 0
-          },
-          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-assessment-ma": {
-            "programmeId": "ucl-education-assessment-ma",
-            "intakes": [
-              "September 2027"
-            ],
-            "attemptedAt": "2026-12-13T20:11:50.562956+00:00",
-            "status": "needs-date-review",
-            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time | Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
-            "applicationText": "Apply for this course You are applying for the Educational Assessment MA course. For application guidance please visit Application guidelines . This course is now closed for applications. MA Educational Assessment Full-time, September 2027 MA Educational Assessment Part-time, September 2027 MA Educational Assessment Modular/flexible study, September 2027 Select study mode and start date Full-time, September 2027 Part-time, September 2027 Modular/flexible study, September 2027 Apply for this course",
-            "evidenceHash": "4075a3e03d89a88107e7b85c102c913cdae03da7cd0efb4663055846f4c02e22",
-            "reviewReason": "UCL application route does not identify this intake",
-            "checkedAt": "2026-12-13T20:11:50.562956+00:00",
-            "windowCount": 0
+            "attemptedAt": "2026-12-24T08:08:21.744923+00:00",
+            "status": "exact-windows",
+            "deadlineText": "Applicants who require a visa 19 Oct 2026 - 25 Jun 2027 Applications close at 5pm UK time Applicants who do not require a visa 19 Oct 2026 - 27 Aug 2027 Applications close at 5pm UK time",
+            "applicationText": "Apply for this course You are applying for the Electrochemical Propulsion Engineering MSc course. For application guidance please visit Application guidelines . Course starts: September 2027 This course is now closed for applications. Apply for this course",
+            "evidenceHash": "00c3145f64af152ffb1a36d2b3a3e61202ebca0a954c3d0ca85c664e2f457da9",
+            "checkedAt": "2026-12-24T08:08:21.744923+00:00",
+            "windowCount": 2
           }
         },
         "detailQueue": {
@@ -12714,6 +12875,14 @@
             "checkedAt": "2026-11-22T13:30:05.473116+00:00",
             "failures": 0,
             "nextAttemptAt": "2026-11-23T13:30:05.473116+00:00"
+          },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres": {
+            "fingerprint": "6c51a886fca21ffc371497ece137e7b0539f9a84954718e32db33deabd88ddfd",
+            "attemptedAt": "2026-12-24T08:07:35.122664+00:00",
+            "status": "exact-windows",
+            "checkedAt": "2026-12-24T08:07:35.122664+00:00",
+            "failures": 0,
+            "nextAttemptAt": "2026-12-25T08:07:35.122664+00:00"
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-enabled-healthcare-mres": {
             "fingerprint": "1f5daf890e4e1b41aa9030700634ae1ef055bcdf85ca5a67545fc4e469437559",
@@ -13984,26 +14153,35 @@
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-leadership-ma": {
             "fingerprint": "45486ff1fe169070e86c9cbcd504c964aa7ac9a86f2026cf57a2a71ae8089507",
-            "attemptedAt": ""
+            "attemptedAt": "2026-12-24T08:07:35.122664+00:00",
+            "status": "needs-date-review",
+            "failures": 1,
+            "nextAttemptAt": "2026-12-24T10:07:35.122664+00:00"
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-neuroscience-msc": {
             "fingerprint": "95980c09fcd5ba57a1174f13471422d9aacfcd78d1750992c06316809fdf37b6",
-            "attemptedAt": ""
+            "attemptedAt": "2026-12-24T08:07:35.122664+00:00",
+            "status": "needs-date-review",
+            "failures": 1,
+            "nextAttemptAt": "2026-12-24T10:07:35.122664+00:00"
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/educational-planning-economics-and-international-development-ma": {
             "fingerprint": "bc32218347dae9990f3e38c59049975e1ffddc7ce3ec5c4063521668c05d936c",
-            "attemptedAt": ""
+            "attemptedAt": "2026-12-24T08:07:35.122664+00:00",
+            "status": "needs-date-review",
+            "failures": 1,
+            "nextAttemptAt": "2026-12-24T10:07:35.122664+00:00"
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc": {
             "fingerprint": "feac5e56d5defee9edd29ebca966f3812472a32f2cd88a281cca1c1cc80d1697",
-            "attemptedAt": ""
+            "attemptedAt": "2026-12-24T08:07:35.122664+00:00",
+            "status": "exact-windows",
+            "checkedAt": "2026-12-24T08:07:35.122664+00:00",
+            "failures": 0,
+            "nextAttemptAt": "2026-12-25T08:07:35.122664+00:00"
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/emerging-digital-technologies-msc": {
             "fingerprint": "ba4493abc429d19ea633bb100bc27d5d2026c554930ec35f94b22fb3fcc3d89a",
-            "attemptedAt": ""
-          },
-          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/endodontics-msc": {
-            "fingerprint": "d1be9da5a2f60ccd023e5d93b6a1603065928a698c415b6109d776c5dd8f1cdf",
             "attemptedAt": ""
           },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-ai-energy-systems-msc": {
@@ -15159,6 +15337,10 @@
             "fingerprint": "91a83d591f37870640e2a26f2ad99a6ac7ccd4cbd4dfa77155e3b00a38c62a51",
             "attemptedAt": ""
           },
+          "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/special-and-inclusive-education-ma": {
+            "fingerprint": "a68d5c7a37744676bd25056c1c0d8822f32861217bf39a99f81d95a65257afc6",
+            "attemptedAt": ""
+          },
           "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/special-and-inclusive-education-specific-learning-difficulties-ma": {
             "fingerprint": "c8fa937bfe8e4fd9666fb8bbf5e00b1fad49e8ee168d7e0b5c5a9648801d95b2",
             "attemptedAt": ""
@@ -15370,8 +15552,8 @@
         },
         "catalogueCheckpoint": {
           "key": "ucl-directory-v1:550:500",
-          "fetchedAt": "2026-12-13T20:04:00.749851+00:00",
-          "hash": "4cd581b1055ebc7fba47f6a8dbefce44e643d94524b2864d7b5b3ddc0f735573",
+          "fetchedAt": "2026-12-24T08:00:32.308994+00:00",
+          "hash": "503d91986bc9a60aca5548eb203934721271ef74a7827cf61e5bbab01c6fe16f",
           "catalogue": {
             "programmes": [
               {
@@ -16325,6 +16507,29 @@
                 "department": "",
                 "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biomedicine-and-healthcare-msc",
                 "application_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biomedicine-and-healthcare-msc",
+                "windows": [],
+                "deadline_text": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
+                "parse_status": "no-deadline",
+                "retrieval_method": "official-current-graduate-directory-html",
+                "evidence_quality": "official-full-text",
+                "evidence_document_hash": null,
+                "admission_route": null,
+                "available_intakes": [
+                  "September 2027"
+                ],
+                "application_status": null,
+                "admission_status": null,
+                "moratorium_from": null,
+                "moratorium_to": null
+              },
+              {
+                "id": "ucl-artificial-intelligence-biosciences-mres",
+                "name": "Artificial Intelligence for Biosciences MRes",
+                "degree_type": "MRes",
+                "faculty": "Faculty of Life Sciences",
+                "department": "",
+                "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres",
+                "application_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biosciences-mres",
                 "windows": [],
                 "deadline_text": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
                 "parse_status": "no-deadline",
@@ -20393,18 +20598,16 @@
                 "degree_type": "MSc",
                 "faculty": "Faculty of Medical Sciences",
                 "department": "",
-                "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/endodontics-msc",
-                "application_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/endodontics-msc",
+                "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses",
+                "application_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses",
                 "windows": [],
-                "deadline_text": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
+                "deadline_text": "UCL explicitly marks this course Coming soon; its new-cycle detail page and dates are not published.",
                 "parse_status": "no-deadline",
                 "retrieval_method": "official-current-graduate-directory-html",
                 "evidence_quality": "official-full-text",
                 "evidence_document_hash": null,
                 "admission_route": null,
-                "available_intakes": [
-                  "September 2027"
-                ],
+                "available_intakes": [],
                 "application_status": null,
                 "admission_status": null,
                 "moratorium_from": null,
@@ -26899,6 +27102,29 @@
                 "moratorium_to": null
               },
               {
+                "id": "ucl-special-and-inclusive-education-ma",
+                "name": "Special and Inclusive Education MA",
+                "degree_type": "MA",
+                "faculty": "Institute of Education",
+                "department": "",
+                "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/special-and-inclusive-education-ma",
+                "application_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/special-and-inclusive-education-ma",
+                "windows": [],
+                "deadline_text": "UCL's current directory confirms this course and intake. Application dates require programme-specific detail review; directory availability does not mean applications are open.",
+                "parse_status": "no-deadline",
+                "retrieval_method": "official-current-graduate-directory-html",
+                "evidence_quality": "official-full-text",
+                "evidence_document_hash": null,
+                "admission_route": null,
+                "available_intakes": [
+                  "September 2027"
+                ],
+                "application_status": null,
+                "admission_status": null,
+                "moratorium_from": null,
+                "moratorium_to": null
+              },
+              {
                 "id": "ucl-special-and-inclusive-education-specific-learning-difficulties-ma",
                 "name": "Special and Inclusive Education (Specific Learning Difficulties) MA",
                 "degree_type": "MA",
@@ -28098,11 +28324,12 @@
             "warnings": [],
             "diagnostics": {
               "directoryPages": 36,
-              "directoryCourses": 701,
-              "masterCourseCards": 500,
+              "directoryCourses": 706,
+              "masterCourseCards": 502,
               "additionalStudyOptions": 53,
               "comingSoonCourses": [
-                "Computational Cell Biophysics MRes"
+                "Computational Cell Biophysics MRes",
+                "Endodontics MSc"
               ],
               "intakeReviewProgrammeIds": [],
               "detailWindowDiscovery": "pending",

@@ -2,10 +2,10 @@
   "universities": {
     "new-york-university-nyu": {
       "sourceUrl": "https://bulletins.nyu.edu/programs/",
-      "checkedAt": "2026-10-05T12:18:30.544692+00:00",
-      "itemCount": 226,
+      "checkedAt": "2026-12-24T07:22:02.602674+00:00",
+      "itemCount": 228,
       "applicationOpensAt": null,
-      "catalogHash": "d0b7c46fd35b988f4718b34fded3ed1f60c1b55f26ec4d03794de0e1e371eafb",
+      "catalogHash": "440a4b1de195e2e4766e402fd88bf9d1b303c8a3060122e0abbd45a2826a5c5c",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -14,11 +14,11 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 226,
-      "programmesNeedingReview": 226,
+      "programmesWithoutDeadlines": 228,
+      "programmesNeedingReview": 228,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-10-05T12:18:30.544692+00:00",
-      "windowFingerprint": "d69143457ee88f8eb5a87f9e58a7c1cf62b17dee63a845b80c95f10ca0c6c75f",
+      "lastSuccessfulAt": "2026-12-24T07:22:02.602674+00:00",
+      "windowFingerprint": "08a1cc7404dd4dc0afcffd4ccd1579db8041f629e98cdbb919193378af5ca340",
       "watchedWindowSourceHash": "4b2ce8b43d0c3fcfa9deb418ee536660f342168ed589073c7139f6e2fba15276",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -1054,7 +1054,7 @@
         },
         "nyu-sps-human-capital-management-human-capital-analytics-and-technology-ms-ms": {
           "name": "Human Capital Management/Human Capital Analytics and Technology (MS/MS)",
-          "degreeType": "Masters",
+          "degreeType": "MS/MS",
           "faculty": "SPS",
           "department": "SPS",
           "parseStatus": "no-deadline",
@@ -2092,6 +2092,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "nyu-tandon-urban-data-science-ms": {
+          "name": "Urban Data Science (MS)",
+          "degreeType": "MS",
+          "faculty": "Tandon",
+          "department": "Tandon",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "nyu-tandon-urban-infrastructure-systems-ms": {
           "name": "Urban Infrastructure Systems (MS)",
           "degreeType": "MS",
@@ -2232,6 +2242,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "nyu-wagner-executive-mpa": {
+          "name": "Executive (MPA)",
+          "degreeType": "MPA",
+          "faculty": "Wagner",
+          "department": "Wagner",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "nyu-wagner-health-administration-mha": {
           "name": "Health Administration (MHA)",
           "degreeType": "MHA",
@@ -2284,11 +2304,12 @@
         }
       },
       "windows": {},
+      "windowBaseline": {},
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 1,
-          "directSuccesses": 1,
+          "requests": 2,
+          "directSuccesses": 2,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

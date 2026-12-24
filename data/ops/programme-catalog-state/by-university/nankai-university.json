@@ -1,21 +1,21 @@
 {
   "universities": {
     "nankai-university": {
-      "sourceUrl": "https://ensie.nankai.edu.cn/info/1084/1334.htm",
-      "checkedAt": "2026-10-05T12:16:53.674188+00:00",
+      "sourceUrl": "https://ensie.nankai.edu.cn/DEGREE_PROGRAMS/mas.htm",
+      "checkedAt": "2026-12-24T07:19:55.603956+00:00",
       "itemCount": 171,
-      "applicationOpensAt": "2025-10-20",
-      "catalogHash": "961843b93cae94f5a352e06a838d11c26ac402eeca8d3d8bdde1991f85efaf12",
-      "catalogueStatus": "ok",
-      "catalogueGranularity": "programme-level",
-      "windowStatus": "partial",
+      "applicationOpensAt": "2026-10-20",
+      "catalogHash": "3288fc40c818c9fb68048527e8acd8ab5e8cabaf3ea2f921a5ea694bc988d13a",
+      "catalogueStatus": "blocked",
+      "catalogueGranularity": "admissions-route-level",
+      "windowStatus": "exact",
       "observedWindowCount": 1,
       "exactWindowCount": 1,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
-        "2026:fall:09": {
+        "2027:other:00": {
           "intakes": [
-            "Autumn 2026"
+            "2027 intake"
           ],
           "observedWindowCount": 1,
           "exactWindowCount": 1,
@@ -23,14 +23,24 @@
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 170,
-      "programmesNeedingReview": 170,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 170 programme(s) expose no parsed deadline.",
+      "programmesWithoutDeadlines": 0,
+      "programmesNeedingReview": 0,
+      "limitationReason": "Nankai requires interactive verification to download its 2027 master's workbook. Only the shared application period was checked.",
       "lastSuccessfulAt": "2026-10-05T12:16:53.674188+00:00",
-      "windowFingerprint": "30f6454e5a281b8cc76888b2bda265a73ba7e9add52596f2131ce053f13c69db",
-      "watchedWindowSourceHash": "74096db8893a323678ddad5df8c6ab2e5588012bf7ee9ba9eb517508af0ff210",
+      "windowFingerprint": "d8f1a9a437060d372b85e98dbdb029f59adebcd99f3643bcac74cb406bf17d16",
+      "watchedWindowSourceHash": "5823a8a61b43ea98594de8a681924e21a8b5a43a14fb1fb01f0cb57114089360",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
+        "nankai-international-master-admissions": {
+          "name": "International master's admissions",
+          "degreeType": "Master",
+          "faculty": "International Students Section",
+          "department": "",
+          "parseStatus": "parsed",
+          "deadlineHash": "0950d7d4de1b646810f900e5ca60546498f17aa2d0d5e0368834bf8c04bfbc5c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-05-31"
+        },
         "nankai-business-school-accounting-chinese": {
           "name": "Accounting (Chinese-medium)",
           "degreeType": "Master",
@@ -1730,33 +1740,34 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
-        },
-        "nankai-international-master-admissions": {
-          "name": "International master's admissions",
-          "degreeType": "Master",
-          "faculty": "International Students Section",
-          "department": "International Students Section",
-          "parseStatus": "parsed",
-          "deadlineHash": "55d6decaa6fd73519b85c01c940dc5d5950b943027098dc879365e896d0d9406",
-          "windowCount": 1,
-          "latestClosesAt": "2026-05-31"
         }
       },
       "windows": {
-        "nankai-international-master-admissions::Autumn 2026::International master's admissions::international-students": {
+        "nankai-international-master-admissions::2027 intake::International master's admissions::international-students": {
           "programmeId": "nankai-international-master-admissions",
-          "intake": "Autumn 2026",
-          "opensAt": "2025-10-20",
-          "closesAt": "2026-05-31",
-          "sourceUrl": "https://ensie.nankai.edu.cn/info/1085/1328.htm",
+          "intake": "2027 intake",
+          "opensAt": "2026-10-20",
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://ensie.nankai.edu.cn/info/1085/1358.htm",
+          "opensAtBasis": "official"
+        }
+      },
+      "windowBaseline": {
+        "nankai-international-master-admissions::2027 intake::International master's admissions::international-students": {
+          "programmeId": "nankai-international-master-admissions",
+          "intake": "2027 intake",
+          "opensAt": "2026-10-20",
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://ensie.nankai.edu.cn/info/1085/1358.htm",
           "opensAtBasis": "official"
         }
       },
       "adapterWarnings": [],
       "adapterDiagnostics": {
+        "catalogueDeferred": true,
         "transport": {
-          "requests": 2,
-          "directSuccesses": 2,
+          "requests": 3,
+          "directSuccesses": 3,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
@@ -1765,7 +1776,10 @@
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
           "failureKinds": {}
-        }
+        },
+        "catalogueComplete": false,
+        "retainedProgrammeCount": 170,
+        "observedProgrammeCount": 1
       }
     }
   }

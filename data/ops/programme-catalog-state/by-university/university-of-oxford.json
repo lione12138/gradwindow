@@ -1,27 +1,100 @@
 {
   "universities": {
     "university-of-oxford": {
-      "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/courses-a-z-listing",
-      "checkedAt": "2026-07-14T03:14:35.526337+00:00",
-      "itemCount": 2,
+      "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
+      "checkedAt": "2026-12-24T08:50:46.141335+00:00",
+      "itemCount": 3,
       "applicationOpensAt": null,
-      "catalogHash": "c37e061f1a6473bf774d1a714bfa2c736f8b625a38ed2cd2016ae2a2d8e47ceb",
+      "catalogHash": "8660dbefc622f46e320bf5c6f7dc9dcf572c635283622677cc48e541f8a24f61",
+      "catalogueStatus": "ok",
+      "catalogueGranularity": "programme-level",
+      "windowStatus": "needs-opening-date",
+      "observedWindowCount": 1,
+      "exactWindowCount": 0,
+      "recurringPolicyWindowCount": 0,
+      "windowCountsByCycle": {
+        "2027-2028:other:00": {
+          "intakes": [
+            "2027-28"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        }
+      },
+      "missingOpeningDateCount": 1,
+      "programmesWithoutDeadlines": 2,
+      "programmesNeedingReview": 3,
+      "limitationReason": "1 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-24T08:50:46.141335+00:00",
+      "windowFingerprint": "2898df6613ebe4163ae80e6185a430b99fd1272d08b24959d3d72986d7446689",
+      "watchedWindowSourceHash": null,
+      "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
-        "oxford-mphil-in-english-studies-medieval-period": {
-          "name": "MPhil in English Studies (Medieval Period)",
-          "degreeType": "MPhil",
-          "faculty": "English",
-          "department": "Faculty of English",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "oxford-oxford-1-1-mba": {
-          "name": "Oxford 1+1 MBA",
-          "degreeType": "MBA",
-          "faculty": "Saïd Business School",
+        "oxford-mathematical-and-theoretical-physics": {
+          "name": "Mathematical and Theoretical Physics",
+          "degreeType": "MSc",
+          "faculty": "",
           "department": "",
           "parseStatus": "incomplete",
-          "deadlineHash": "2d87b8ef19411f0f9ba092466161abbe3001d534f06c5c0e744672f5ffb1c469"
+          "deadlineHash": "049ca128299ca7da5ba38d4d9e57113d4c37cc660b923a12cf971fa147927395",
+          "windowCount": 1,
+          "latestClosesAt": "2027-01-27"
+        },
+        "oxford-msc-in-law-governance-and-ai": {
+          "name": "MSc in Law, Governance and AI",
+          "degreeType": "MSc",
+          "faculty": "",
+          "department": "Department of Politics and International Relations",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "oxford-msc-in-politics-of-global-challenges": {
+          "name": "MSc in Politics of Global Challenges",
+          "degreeType": "MSc",
+          "faculty": "",
+          "department": "Department of Politics and International Relations",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        }
+      },
+      "windows": {
+        "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all": {
+          "programmeId": "oxford-mathematical-and-theoretical-physics",
+          "intake": "2027-28",
+          "opensAt": null,
+          "closesAt": "2027-01-27",
+          "sourceUrl": "https://mmathphys.physics.ox.ac.uk/apply",
+          "opensAtBasis": null
+        }
+      },
+      "windowBaseline": {
+        "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all": {
+          "programmeId": "oxford-mathematical-and-theoretical-physics",
+          "intake": "2027-28",
+          "opensAt": null,
+          "closesAt": "2027-01-27",
+          "sourceUrl": "https://mmathphys.physics.ox.ac.uk/apply",
+          "opensAtBasis": null
+        }
+      },
+      "adapterWarnings": [],
+      "adapterDiagnostics": {
+        "transport": {
+          "requests": 0,
+          "directSuccesses": 0,
+          "directFailures": 0,
+          "fallbackEnabled": true,
+          "fallbackLimit": 3,
+          "fallbackAttempts": 0,
+          "fallbackSuccesses": 0,
+          "fallbackFailures": 0,
+          "fallbackBudgetExhausted": 0,
+          "failureKinds": {}
         }
       }
     }

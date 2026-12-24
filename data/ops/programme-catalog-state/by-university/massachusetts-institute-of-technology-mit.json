@@ -2,7 +2,7 @@
   "universities": {
     "massachusetts-institute-of-technology-mit": {
       "sourceUrl": "https://oge.mit.edu/graduate-admissions/programs/masters-degrees/",
-      "checkedAt": "2026-12-13T19:40:32.000500+00:00",
+      "checkedAt": "2026-12-24T07:18:21.503540+00:00",
       "itemCount": 30,
       "applicationOpensAt": null,
       "catalogHash": "116b37fd0a79e84baf97af52064610ed7dc7d18905b20ab6779b6c28fbfdd9fe",
@@ -26,7 +26,7 @@
       "programmesWithoutDeadlines": 1,
       "programmesNeedingReview": 9,
       "limitationReason": "14 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-13T19:40:32.000500+00:00",
+      "lastSuccessfulAt": "2026-12-24T07:18:21.503540+00:00",
       "windowFingerprint": "d51093edfe4fc79e3d99da3756d963e733d9800528234d704a3b328fef9fc23d",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
@@ -964,15 +964,17 @@
       "adapterDiagnostics": {
         "transport": {
           "requests": 1,
-          "directSuccesses": 1,
-          "directFailures": 0,
+          "directSuccesses": 0,
+          "directFailures": 1,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 0,
-          "fallbackSuccesses": 0,
+          "fallbackAttempts": 1,
+          "fallbackSuccesses": 1,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "failureKinds": {
+            "blocked": 1
+          }
         }
       }
     }

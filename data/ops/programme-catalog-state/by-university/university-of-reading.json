@@ -2,23 +2,40 @@
   "universities": {
     "university-of-reading": {
       "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/postgraduate-study",
-      "checkedAt": "2026-10-05T12:22:43.048402+00:00",
-      "itemCount": 99,
+      "checkedAt": "2026-12-24T07:34:09.091264+00:00",
+      "itemCount": 101,
       "applicationOpensAt": null,
-      "catalogHash": "f59f76461ec498a754f704f3c1143e4c7d5ad77b9c69aca4734c1cbf52a8e953",
+      "catalogHash": "bc456e269df62b3c1ddb6c929736d7f6bcd218fd78276425cd682d76740edccd",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
+      "windowStatus": "needs-opening-date",
+      "observedWindowCount": 3,
       "exactWindowCount": 0,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
-      "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 99,
-      "programmesNeedingReview": 99,
-      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-10-05T12:22:43.048402+00:00",
-      "windowFingerprint": "b1df9f051d3baff27cd6d118a16ef3eda103264de024a9f3d430bc5e22084b65",
+      "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "September 2027"
+          ],
+          "observedWindowCount": 2,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        },
+        "2027:other:10": {
+          "intakes": [
+            "October 2027"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        }
+      },
+      "missingOpeningDateCount": 3,
+      "programmesWithoutDeadlines": 98,
+      "programmesNeedingReview": 101,
+      "limitationReason": "3 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-24T07:34:09.091264+00:00",
+      "windowFingerprint": "7954c87f7914670303da17b8e397ae4affa5801ed21fdacb033642a02374ce17",
       "watchedWindowSourceHash": "4729ea7fa2e585584c228b07a83456e336f25684d7da0993bdf8e5e154cfc606",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
@@ -372,16 +389,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "reading-msc-applied-international-development-msc": {
-          "name": "MSc Applied International Development",
-          "degreeType": "MSc",
-          "faculty": "University of Reading",
-          "department": "University of Reading",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "reading-msc-applied-meteorology-and-climate-msc": {
           "name": "MSc Applied Meteorology and Climate",
           "degreeType": "MSc",
@@ -702,8 +709,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "reading-msc-finance-and-financial-technology-fintech-msc": {
-          "name": "MSc Finance and Financial Technology (FinTech)",
+        "reading-msc-finance-fintech-and-data-analytics-msc": {
+          "name": "MSc Finance, FinTech and Data Analytics",
           "degreeType": "MSc",
           "faculty": "University of Reading",
           "department": "University of Reading",
@@ -754,6 +761,16 @@
         },
         "reading-msc-food-technology-quality-assurance-msc": {
           "name": "MSc Food Technology – Quality Assurance",
+          "degreeType": "MSc",
+          "faculty": "University of Reading",
+          "department": "University of Reading",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "reading-msc-global-development-in-practice-msc": {
+          "name": "MSc Global Development in Practice",
           "degreeType": "MSc",
           "faculty": "University of Reading",
           "department": "University of Reading",
@@ -997,10 +1014,10 @@
           "degreeType": "MSc",
           "faculty": "University of Reading",
           "department": "University of Reading",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "d9e7cbcc749f15534170da8af1bd71e52cb506d3c5ea90df4405f0057f95aa42",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-01"
         },
         "reading-msc-theory-and-practice-in-clinical-psychology-with-clinical-or-research-placement-msc": {
           "name": "MSc Theory and Practice in Clinical Psychology (with clinical or research placement)",
@@ -1011,14 +1028,85 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
+        },
+        "reading-the-henley-executive-mba-global-mba": {
+          "name": "The Henley Executive MBA - Global",
+          "degreeType": "MBA",
+          "faculty": "University of Reading",
+          "department": "University of Reading",
+          "parseStatus": "incomplete",
+          "deadlineHash": "0a7adcdb4f8b95bb0d0bd7e113765a47fc140ea5b6d7e57672f80fd3f4ab53f1",
+          "windowCount": 1,
+          "latestClosesAt": "2027-09-06"
+        },
+        "reading-the-henley-flexible-executive-mba-mba": {
+          "name": "The Henley Flexible Executive MBA",
+          "degreeType": "MBA",
+          "faculty": "University of Reading",
+          "department": "University of Reading",
+          "parseStatus": "incomplete",
+          "deadlineHash": "dc17a64b20a8611bc032da0062fad27bf869fcf6e011b397e45d2b1630a23441",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         }
       },
-      "windows": {},
+      "windows": {
+        "reading-msc-speech-and-language-therapy-msc::September 2027::Guaranteed consideration::all": {
+          "programmeId": "reading-msc-speech-and-language-therapy-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/subject-area/speech-and-language-therapy-pg/msc-speech-and-language-therapy",
+          "opensAtBasis": "missing"
+        },
+        "reading-the-henley-executive-mba-global-mba::October 2027::Final application deadline::all": {
+          "programmeId": "reading-the-henley-executive-mba-global-mba",
+          "intake": "October 2027",
+          "opensAt": null,
+          "closesAt": "2027-09-06",
+          "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/subject-area/business-post-experience-pg/henley-executive-mba",
+          "opensAtBasis": "missing"
+        },
+        "reading-the-henley-flexible-executive-mba-mba::September 2027::Final application deadline::all": {
+          "programmeId": "reading-the-henley-flexible-executive-mba-mba",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/subject-area/business-post-experience-pg/the-henley-flexible-executive-mba",
+          "opensAtBasis": "missing"
+        }
+      },
+      "windowBaseline": {
+        "reading-msc-speech-and-language-therapy-msc::September 2027::Guaranteed consideration::all": {
+          "programmeId": "reading-msc-speech-and-language-therapy-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-01",
+          "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/subject-area/speech-and-language-therapy-pg/msc-speech-and-language-therapy",
+          "opensAtBasis": "missing"
+        },
+        "reading-the-henley-executive-mba-global-mba::October 2027::Final application deadline::all": {
+          "programmeId": "reading-the-henley-executive-mba-global-mba",
+          "intake": "October 2027",
+          "opensAt": null,
+          "closesAt": "2027-09-06",
+          "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/subject-area/business-post-experience-pg/henley-executive-mba",
+          "opensAtBasis": "missing"
+        },
+        "reading-the-henley-flexible-executive-mba-mba::September 2027::Final application deadline::all": {
+          "programmeId": "reading-the-henley-flexible-executive-mba-mba",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://www.reading.ac.uk/ready-to-study/study/subject-area/business-post-experience-pg/the-henley-flexible-executive-mba",
+          "opensAtBasis": "missing"
+        }
+      },
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 61,
-          "directSuccesses": 61,
+          "requests": 162,
+          "directSuccesses": 162,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

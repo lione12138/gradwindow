@@ -1,36 +1,46 @@
 {
   "universities": {
     "dalian-university-of-technology": {
-      "sourceUrl": "https://sie.dlut.edu.cn/English/Scholarship1/CSC_Scholarship/Chinese_University_Program.htm",
-      "checkedAt": "2026-10-05T11:57:41.411556+00:00",
+      "sourceUrl": "https://sie.dlut.edu.cn/info/1180/2483.htm",
+      "checkedAt": "2026-12-24T06:56:12.441080+00:00",
       "itemCount": 81,
-      "applicationOpensAt": "2025-11-01",
-      "catalogHash": "8ba04c6de9a70a7abd08c71dadb66564b697e351fc0d1551286a0930d88eb547",
-      "catalogueStatus": "ok",
-      "catalogueGranularity": "programme-level",
-      "windowStatus": "partial",
-      "observedWindowCount": 1,
-      "exactWindowCount": 1,
+      "applicationOpensAt": "2026-11-01",
+      "catalogHash": "e29a831fcdb8c0ace55a72ed7cd7323e236676e97ea19db23d528faee232a03b",
+      "catalogueStatus": "blocked",
+      "catalogueGranularity": "admissions-route-level",
+      "windowStatus": "exact",
+      "observedWindowCount": 3,
+      "exactWindowCount": 3,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
-        "2026:fall:09": {
+        "2027:fall:09": {
           "intakes": [
-            "Autumn 2026"
+            "Autumn 2027"
           ],
-          "observedWindowCount": 1,
-          "exactWindowCount": 1,
+          "observedWindowCount": 3,
+          "exactWindowCount": 3,
           "recurringPolicyWindowCount": 0
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 80,
-      "programmesNeedingReview": 80,
-      "limitationReason": "DUT's official general master's page gives an exact November 1, 2025 opening but only a June 2026 closing month. The adapter therefore publishes no general exact window; its parsed exact window is restricted to Chinese Government Scholarship applicants. Observed dates are incomplete or not safe for automatic publication. 80 programme(s) expose no parsed deadline.",
+      "programmesWithoutDeadlines": 0,
+      "programmesNeedingReview": 0,
+      "limitationReason": "DUT requires interactive verification to download the master's PDF catalogue. Only shared application windows were checked.",
       "lastSuccessfulAt": "2026-10-05T11:57:41.411556+00:00",
-      "windowFingerprint": "857249887e103f77fdb11883d1fa9fb8906fd8834fba9a75ddd296c098ef0535",
-      "watchedWindowSourceHash": "c5c56337a8ad857f42e7cbd76850b94f2a3c70360f859bc642e0ccd16a476354",
+      "windowFingerprint": "bef5c4fbeee5c26b9c9d6c37422f9a5dc61652fe162e2ba81105c0ab3b525ccf",
+      "watchedWindowSourceHash": "1ce523873b41cf3e9f1c4c5a8adad638d2ff68fcaff0c4a81e8574764d4e01a6",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
+        "dlut-international-master-admissions": {
+          "name": "International master's admissions",
+          "degreeType": "Master",
+          "faculty": "School of International Education",
+          "department": "International master's programmes",
+          "parseStatus": "parsed",
+          "deadlineHash": "eabc37cbe3e86d47f6f5d5163b937d50b09845d6ed3865cc4c5bc693486973b2",
+          "windowCount": 3,
+          "latestClosesAt": "2027-06-30"
+        },
         "dlut-dut-bsu-joint-institute-condensed-matter-physics-english": {
           "name": "Condensed Matter Physics (English-medium)",
           "degreeType": "Master",
@@ -830,33 +840,66 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
-        },
-        "dlut-cgs-high-level-postgraduate-admissions": {
-          "name": "Chinese Government Scholarship postgraduate admissions",
-          "degreeType": "Master/Doctoral",
-          "faculty": "School of International Education",
-          "department": "School of International Education",
-          "parseStatus": "parsed",
-          "deadlineHash": "d2c0caf985832748e5ab2a06825b074325e0fe2d68db19eca9ad1db6316ae8f5",
-          "windowCount": 1,
-          "latestClosesAt": "2026-02-15"
         }
       },
       "windows": {
-        "dlut-cgs-high-level-postgraduate-admissions::Autumn 2026::Chinese Government Scholarship postgraduate round::chinese-government-scholarship": {
-          "programmeId": "dlut-cgs-high-level-postgraduate-admissions",
-          "intake": "Autumn 2026",
-          "opensAt": "2025-11-01",
-          "closesAt": "2026-02-15",
+        "dlut-international-master-admissions::Autumn 2027::Chinese Government Scholarship postgraduate round::chinese-government-scholarship": {
+          "programmeId": "dlut-international-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-11-01",
+          "closesAt": "2027-02-15",
           "sourceUrl": "https://sie.dlut.edu.cn/English/Scholarship1/CSC_Scholarship/Chinese_University_Program.htm",
+          "opensAtBasis": "official"
+        },
+        "dlut-international-master-admissions::Autumn 2027::DUT International Students Presidential Scholarship::international-students": {
+          "programmeId": "dlut-international-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-11-01",
+          "closesAt": "2027-02-15",
+          "sourceUrl": "https://sie.dlut.edu.cn/English/Scholarship1/DUT_Scholarship/DUT_Scholarship.htm",
+          "opensAtBasis": "official"
+        },
+        "dlut-international-master-admissions::Autumn 2027::Self-funded::international-students": {
+          "programmeId": "dlut-international-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-11-01",
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://sie.dlut.edu.cn/info/1180/2483.htm",
+          "opensAtBasis": "official"
+        }
+      },
+      "windowBaseline": {
+        "dlut-international-master-admissions::Autumn 2027::Chinese Government Scholarship postgraduate round::chinese-government-scholarship": {
+          "programmeId": "dlut-international-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-11-01",
+          "closesAt": "2027-02-15",
+          "sourceUrl": "https://sie.dlut.edu.cn/English/Scholarship1/CSC_Scholarship/Chinese_University_Program.htm",
+          "opensAtBasis": "official"
+        },
+        "dlut-international-master-admissions::Autumn 2027::DUT International Students Presidential Scholarship::international-students": {
+          "programmeId": "dlut-international-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-11-01",
+          "closesAt": "2027-02-15",
+          "sourceUrl": "https://sie.dlut.edu.cn/English/Scholarship1/DUT_Scholarship/DUT_Scholarship.htm",
+          "opensAtBasis": "official"
+        },
+        "dlut-international-master-admissions::Autumn 2027::Self-funded::international-students": {
+          "programmeId": "dlut-international-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-11-01",
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://sie.dlut.edu.cn/info/1180/2483.htm",
           "opensAtBasis": "official"
         }
       },
       "adapterWarnings": [],
       "adapterDiagnostics": {
+        "catalogueDeferred": true,
         "transport": {
-          "requests": 1,
-          "directSuccesses": 1,
+          "requests": 4,
+          "directSuccesses": 4,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
@@ -865,7 +908,10 @@
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
           "failureKinds": {}
-        }
+        },
+        "catalogueComplete": false,
+        "retainedProgrammeCount": 80,
+        "observedProgrammeCount": 1
       }
     }
   }

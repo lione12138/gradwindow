@@ -1,21 +1,21 @@
 {
   "universities": {
     "hunan-university": {
-      "sourceUrl": "http://gra.hnu.edu.cn/system/_content/download.jsp?urltype=news.DownloadAttachUrl&owner=1327586600&wbfileid=16077077",
-      "checkedAt": "2026-10-05T12:03:47.516546+00:00",
+      "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10620.htm",
+      "checkedAt": "2026-12-24T07:07:30.354094+00:00",
       "itemCount": 101,
-      "applicationOpensAt": "2025-10-10",
-      "catalogHash": "db1182b2b78fd0aa08595db8c4401833f62ca66a0dcf53e86a6739474e838a77",
-      "catalogueStatus": "ok",
-      "catalogueGranularity": "programme-level",
-      "windowStatus": "partial",
+      "applicationOpensAt": "2026-10-09",
+      "catalogHash": "a7753f5fec802029a6e803100afc7b8d8096d6bfd188dc51138e5178395b64b2",
+      "catalogueStatus": "blocked",
+      "catalogueGranularity": "admissions-route-level",
+      "windowStatus": "exact",
       "observedWindowCount": 2,
       "exactWindowCount": 2,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
-        "2026:fall:09": {
+        "2027:fall:09": {
           "intakes": [
-            "Autumn 2026"
+            "Autumn 2027"
           ],
           "observedWindowCount": 2,
           "exactWindowCount": 2,
@@ -23,14 +23,24 @@
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 100,
-      "programmesNeedingReview": 100,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 100 programme(s) expose no parsed deadline.",
+      "programmesWithoutDeadlines": 0,
+      "programmesNeedingReview": 0,
+      "limitationReason": "Hunan requires interactive verification to download the 2027 master's catalogue. Only the national registration periods were verified.",
       "lastSuccessfulAt": "2026-10-05T12:03:47.516546+00:00",
-      "windowFingerprint": "1e621ae80356f5cad26a9fe4d0f3fd1a339caa93c359497dd237cbe90389d96b",
-      "watchedWindowSourceHash": "601cb69234568b113a153938a4c619447c796b5d1675d8664d63cec3c2458f03",
+      "windowFingerprint": "0dd245b3c2514fb61a706699a0035207a6e403d9a63911fdbe2c6ab684f66b3d",
+      "watchedWindowSourceHash": "f8010d838b45ec5b5d8609227efd253b6f0bf65d883cbeb1b9375b980696adf2",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
+        "hunan-national-master-admissions": {
+          "name": "National master's admissions",
+          "degreeType": "Master",
+          "faculty": "Graduate School",
+          "department": "Graduate Admissions Office",
+          "parseStatus": "parsed",
+          "deadlineHash": "80438cd5617ff6280a8bf38066e746d7b919183af9b1fe045fce2cef590d8043",
+          "windowCount": 2,
+          "latestClosesAt": "2026-10-24"
+        },
         "hunan-f156485c15-050100-full-time": {
           "name": "中国语言文学（全日制）",
           "degreeType": "Master",
@@ -1030,41 +1040,50 @@
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
-        },
-        "hunan-national-master-admissions": {
-          "name": "National master's admissions",
-          "degreeType": "Master",
-          "faculty": "Graduate School",
-          "department": "Graduate Admissions Office",
-          "parseStatus": "parsed",
-          "deadlineHash": "221ce5be0a64bcad1de8a10f9f77108030c7f84d52840f806d44742287873b58",
-          "windowCount": 2,
-          "latestClosesAt": "2025-10-27"
         }
       },
       "windows": {
-        "hunan-national-master-admissions::Autumn 2026::National master's formal registration::domestic-students": {
+        "hunan-national-master-admissions::Autumn 2027::National master's formal registration::domestic-students": {
           "programmeId": "hunan-national-master-admissions",
-          "intake": "Autumn 2026",
-          "opensAt": "2025-10-16",
-          "closesAt": "2025-10-27",
-          "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10250.htm",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-10-15",
+          "closesAt": "2026-10-24",
+          "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10621.htm",
           "opensAtBasis": "official"
         },
-        "hunan-national-master-admissions::Autumn 2026::National master's pre-registration::domestic-students": {
+        "hunan-national-master-admissions::Autumn 2027::National master's pre-registration::domestic-students": {
           "programmeId": "hunan-national-master-admissions",
-          "intake": "Autumn 2026",
-          "opensAt": "2025-10-10",
-          "closesAt": "2025-10-13",
-          "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10250.htm",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-10-09",
+          "closesAt": "2026-10-12",
+          "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10621.htm",
+          "opensAtBasis": "official"
+        }
+      },
+      "windowBaseline": {
+        "hunan-national-master-admissions::Autumn 2027::National master's formal registration::domestic-students": {
+          "programmeId": "hunan-national-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-10-15",
+          "closesAt": "2026-10-24",
+          "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10621.htm",
+          "opensAtBasis": "official"
+        },
+        "hunan-national-master-admissions::Autumn 2027::National master's pre-registration::domestic-students": {
+          "programmeId": "hunan-national-master-admissions",
+          "intake": "Autumn 2027",
+          "opensAt": "2026-10-09",
+          "closesAt": "2026-10-12",
+          "sourceUrl": "https://gra.hnu.edu.cn/info/1075/10621.htm",
           "opensAtBasis": "official"
         }
       },
       "adapterWarnings": [],
       "adapterDiagnostics": {
+        "catalogueDeferred": true,
         "transport": {
-          "requests": 1,
-          "directSuccesses": 1,
+          "requests": 3,
+          "directSuccesses": 3,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
@@ -1073,7 +1092,10 @@
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
           "failureKinds": {}
-        }
+        },
+        "catalogueComplete": false,
+        "retainedProgrammeCount": 100,
+        "observedProgrammeCount": 1
       }
     }
   }

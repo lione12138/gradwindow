@@ -2,10 +2,10 @@
   "universities": {
     "university-of-wollongong": {
       "sourceUrl": "https://uow-search.searchblox.com/rest/v2/api/search?query=master&pagesize=500&collection=courses&default=AND&col=25",
-      "checkedAt": "2026-12-13T20:24:20.465875+00:00",
+      "checkedAt": "2026-12-24T08:33:37.225833+00:00",
       "itemCount": 165,
       "applicationOpensAt": null,
-      "catalogHash": "415c30e619c469250a1a0d2648b77f74557658c53ea54432b9c28aaab468536d",
+      "catalogHash": "839e2be28e0548cd11c3d17a04350fc5af9a13b9060dfb58ee064d905f7abef6",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "monitoring",
@@ -17,9 +17,9 @@
       "programmesWithoutDeadlines": 165,
       "programmesNeedingReview": 165,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-13T20:24:20.465875+00:00",
-      "windowFingerprint": "953101c06b0009d7edacb1a226472e8b18859025d5795b67f14728820ab223c8",
-      "watchedWindowSourceHash": "99f7c6caf4e66793bf26dda5ea48e682c47056c09774a6606f643d309ab0e0e3",
+      "lastSuccessfulAt": "2026-12-24T08:33:37.225833+00:00",
+      "windowFingerprint": "25ea558ddc8ce2cfd7d708ef3463cd6b147920cca375304cdebf40b809df59b1",
+      "watchedWindowSourceHash": "ca2a2342c8083e7cdc16462409976bf017446fccea0cb82f48900aa8059970f3",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "uow-master-of-applied-finance-double-specialisation-master": {
@@ -1002,6 +1002,16 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
+        "uow-master-of-philosophy-eis-master": {
+          "name": "Master of Philosophy - EIS",
+          "degreeType": "Master",
+          "faculty": "University of Wollongong",
+          "department": "University of Wollongong",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "uow-master-of-philosophy-faculty-of-arts-society-and-business-master": {
           "name": "Master of Philosophy - Faculty of Arts, Society and Business",
           "degreeType": "Master",
@@ -1152,16 +1162,6 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "uow-master-of-philosophy-smah-master": {
-          "name": "Master of Philosophy - SMAH",
-          "degreeType": "Master",
-          "faculty": "University of Wollongong",
-          "department": "University of Wollongong",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
         "uow-master-of-philosophy-smah-biological-sciences-master": {
           "name": "Master of Philosophy - SMAH (Biological Sciences)",
           "degreeType": "Master",
@@ -1222,8 +1222,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "uow-master-of-philosophy-faculty-of-engineering-and-information-sciences-master": {
-          "name": "Master of Philosophy- Faculty of Engineering and Information Sciences",
+        "uow-master-of-philosophy-smah-master": {
+          "name": "Master of Philosophy -SMAH",
           "degreeType": "Master",
           "faculty": "University of Wollongong",
           "department": "University of Wollongong",
@@ -1602,8 +1602,8 @@
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "uow-master-of-science-master": {
-          "name": "Master of Science",
+        "uow-master-of-science-leadership-in-gerontology-rehabilitation-studies-master": {
+          "name": "Master of Science (Leadership in Gerontology & Rehabilitation Studies)",
           "degreeType": "Master",
           "faculty": "University of Wollongong",
           "department": "University of Wollongong",
