@@ -43,6 +43,37 @@ def test_guidance_rejects_unsupported_claims(tmp_path, field, value):
         load_programme_guidance(path, today=date(2026, 12, 23))
 
 
+def test_conflicting_sources_are_temporary_and_never_create_a_date():
+    pid = "gatech-architecture-march-atlanta-master"
+    notice = load_programme_guidance(today=date(2026, 12, 24))[pid]
+    assert notice["kind"] == "conflicting-sources"
+    assert notice["portalUrl"].startswith("https://gradapp.gatech.edu/")
+    assert notice["sourceUrl"].startswith("https://arch.gatech.edu/")
+    assert not {"opensAt", "closesAt", "excerpt", "portalExcerpt"} & notice.keys()
+    assert pid not in load_programme_guidance(today=date(2026, 12, 31))
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("portalUrl", "https://example.org/"),
+        ("portalUrl", "https://gradapp.gatech.edu/another-degree"),
+        ("portalExcerpt", None),
+        ("reviewThrough", "2027-01-03"),
+    ],
+)
+def test_conflict_requires_both_sources_for_the_same_programme(tmp_path, key, value):
+    item = next(
+        r
+        for r in read_json(GUIDANCE_PATH)["policies"]
+        if r["kind"] == "conflicting-sources"
+    )
+    path = tmp_path / "guidance.json"
+    write_json(path, {"policies": [{**item, key: value}]})
+    with pytest.raises(ValueError):
+        load_programme_guidance(path, today=date(2026, 12, 24))
+
+
 def test_cached_guidance_expires_without_a_rebuild():
     script = """
       import {decodeProgrammeIndex} from "./web/frontend-data.js";

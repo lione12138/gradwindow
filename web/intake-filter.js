@@ -59,6 +59,25 @@ export function intakeLabel(intake, language = "en") {
     : `${labels.en[intake.term]} ${intake.year}`;
 }
 
+export function deadlineIntakeLabel(record, language) {
+  const label = record.intake;
+  if (language !== "zh" || !record.intakeDetails?.cycleYear) return label;
+  const { cycleYear, startMonth } = record.intakeDetails;
+  // A season can have a nominal startMonth in the filter. Only print a
+  // month if the programme actually named one.
+  if (
+    /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/i.test(
+      label,
+    ) &&
+    startMonth
+  ) {
+    return `${cycleYear} 年 ${startMonth} 月`;
+  }
+  if (/^(Spring|Summer|Autumn|Fall|Winter) \d{4}$/i.test(label))
+    return intakeLabel(canonicalIntake(record), language);
+  return label;
+}
+
 export function compareIntakes(left, right) {
   return (
     left.year - right.year ||
