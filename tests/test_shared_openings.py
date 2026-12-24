@@ -289,3 +289,97 @@ def test_source_change_provides_new_checklist_without_granting_approval(bundle):
     assert replacement["programmeIds"] == ["one", "two"]
     assert replacement["scope"]["membershipHash"] != rule["groups"][0]["membershipHash"]
     assert result["reviewRequired"][0]["affectedScope"]["opensAt"] == "2026-11-10"
+
+
+@pytest.mark.parametrize(
+    "change,expected",
+    [
+        ("none", 2),
+        ("previous-date", 0),
+        ("wrong-year", 0),
+        ("changed-exceptions", 0),
+        ("wrong-intake", 0),
+        ("wrong-closing", 0),
+        ("no-course-review", 1),
+        ("edited-course", 1),
+        ("wrong-audience", 1),
+        ("lost-evidence", 1),
+        ("two-notices", 0),
+    ],
+)
+def test_annual_notice_requires_separate_intake_and_individual_course_proof(
+    bundle, monkeypatch, change, expected
+):
+    catalog, rule = bundle
+    for p in catalog.programmes:
+        p.source_url += "/" + p.id
+    scopes = [scope for scope, _ in shared._observations(records(catalog))]
+    courses = {
+        k: v
+        for k, v in scopes[0].items()
+        if k not in {"sourceUrl", "count", "membershipHash"}
+    }
+    courses["sources"] = {s["sourceUrl"]: s["membershipHash"] for s in scopes}
+    rule.pop("groups")
+    statement = "Applications for 2027 entry will open 10 November 2026."
+    line = "Taught courses for 2026 entry opened 1 October 2025. " + statement
+    intake = "Apply for Fall 2027. Deadline 28 February 2027."
+    exceptions = "Separate route for clinical degrees."
+    rule.update(
+        basis="entry-year",
+        courseGroups=[courses],
+        scopeText="Taught courses for 2026 entry opened 1 October 2025. Applications for 2027 entry",
+        dateSelector="p",
+        dateLine=line,
+        openingStatement=statement,
+        routeSelector="section",
+        routeHash=shared._digest([intake, exceptions]),
+        intakeStatement="Apply for Fall 2027.",
+    )
+    reviews = [
+        {
+            **s,
+            "programmeId": p.id,
+            "evidence": [
+                {"sourceUrl": s["sourceUrl"], "excerpt": "Closes 28 February 2027."}
+            ],
+        }
+        for p, s in zip(catalog.programmes, scopes, strict=True)
+    ]
+    monkeypatch.setattr(
+        shared, "load_reviewed_deadlines", lambda: {"deadlines": reviews}
+    )
+    if change == "previous-date":
+        rule["opensAt"] = "2025-10-01"
+    if change == "wrong-year":
+        rule["openingStatement"] = statement.replace("2027", "2028")
+    if change == "changed-exceptions":
+        exceptions += " Now includes science."
+    if change == "wrong-intake":
+        rule["intakeStatement"] = "Apply for"
+    if change == "wrong-closing":
+        intake = intake.replace("28", "27")
+        rule["routeHash"] = shared._digest([intake, exceptions])
+    if change == "no-course-review":
+        reviews.pop()
+    if change == "edited-course":
+        catalog.programmes[1].source_url += "/new"
+    if change == "wrong-audience":
+        reviews[1]["applicantCategories"] = ["other"]
+    if change == "lost-evidence":
+        reviews[1]["evidence"] = []
+    html = f"<p>{line}</p><section>{intake}</section><section>{exceptions}</section>"
+    if change == "two-notices":
+        html += f"<p>{line}</p>"
+    check = apply(bundle, html)
+    assert check["applied"] == expected
+    assert len(check["reviewRequired"]) == 2 - expected
+    if expected:
+        p = catalog.programmes[0]
+        (candidate,) = known_programme_window_candidates(
+            Adapter(), p, {}, None, {}, set(), TODAY.isoformat()
+        )
+        assert candidate["record"]["opensAt"] == "2026-11-10"
+        assert "Closes 28 February 2027." in candidate["record"]["evidence"]
+        assert statement in candidate["record"]["evidence"]
+        assert candidate["status"] == "pending"

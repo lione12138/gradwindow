@@ -11,6 +11,7 @@ from pathlib import Path
 from .deadline_review import review_queue
 from .frontend import _application_status
 from .io import read_json, write_json
+from .opening_watches import check_watches
 from .paths import (
     APPLICATION_SOURCE_STATE_PATH,
     APPLICATIONS_PATH,
@@ -171,7 +172,7 @@ def group_reviews(
     )
 
 
-def snapshot(now: datetime) -> dict:
+def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     today = now.date()
     schools = {
         school["id"]
@@ -198,6 +199,10 @@ def snapshot(now: datetime) -> dict:
     observed = review_queue(today=today, include_reviewed=True)
     candidates = [row for row in observed if "reviewedId" not in row]
     batches = opening_groups(observed)
+    checks_live, waiting = (
+        check_watches(batches, today, watch_fetcher) if watch_fetcher else ([], [])
+    )
+    deferred = set(waiting)
     checks = {
         uid: data["adapterDiagnostics"]["sharedOpenings"]
         for uid, data in catalog_state.items()
@@ -207,7 +212,11 @@ def snapshot(now: datetime) -> dict:
         "asOf": today.isoformat(),
         "guidanceDue": due,
         "openingGroups": batches,
-        "noticeSearches": notice_searches(batches),
+        "noticeSearches": notice_searches(
+            [g for g in batches if g["scope"]["membershipHash"] not in deferred]
+        ),
+        "openingWatches": checks_live,
+        "waitingForOpening": waiting,
         "openingChecks": checks,
         "deadlineChanges": [r for r in observed if "previousValues" in r],
         "deadlineReview": [r for r in candidates if not r.get("reviewBlocker")],
@@ -269,6 +278,13 @@ def render_summary(report: dict) -> str:
             "Verify each underlying programme group separately. Changed records and follow-ups are separate.",
             "See noticeSearches, openingGroups, openingChecks and deadlineChanges in maintenance.json.",
         ]
+        watches = report.get("openingWatches", [])
+        if watches:
+            lines.append(
+                f"{len(report['waitingForOpening'])} reviewed groups awaiting new guidance. "
+                f"{sum(bool(w['reasons']) for w in watches)} watches require attention. "
+                "See openingWatches and waitingForOpening in maintenance.json."
+            )
         for item in report["noticeSearches"][:8]:
             school = re.sub(r"[^a-zA-Z0-9-]", "", item["universityId"])[:90]
             intake = re.sub(r"[^a-zA-Z0-9 /-]", "", item["intake"])[:48]
@@ -313,8 +329,22 @@ def render_summary(report: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    output = parser.parse_args().output
-    report = snapshot(datetime.now(timezone.utc))
+    parser.add_argument("--check-notices", action="store_true")
+    args = parser.parse_args()
+    output = args.output
+    fetcher = None
+    if args.check_notices:
+        from .programme_discovery import fetch_catalog
+
+        fetcher = fetch_catalog
+    report = snapshot(datetime.now(timezone.utc), watch_fetcher=fetcher)
+    for watch in report["openingWatches"]:
+        if watch["reasons"]:
+            school = re.sub(r"[^a-zA-Z0-9-]", "", watch["universityId"])[:90]
+            print(
+                f"::warning title=Review master's opening guidance::{school} "
+                f"({', '.join(watch['reasons'])}). See maintenance.json."
+            )
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "maintenance.json", report)
     (output / "summary.md").write_text(render_summary(report), encoding="utf-8")

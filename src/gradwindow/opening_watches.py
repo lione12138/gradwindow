@@ -1,0 +1,97 @@
+"""Check reviewed guidance without deriving admission dates from it."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+from bs4 import BeautifulSoup
+
+from .io import read_json
+from .paths import OPS_DIR, UNIVERSITIES_PATH
+from .shared_openings import _digest, _normalise, _official
+
+WATCHES_PATH = OPS_DIR / "opening-watches.json"
+
+
+def watch_text(html, selector):
+    matches = BeautifulSoup(html, "html.parser").select(selector)
+    if len(matches) != 1:
+        return ""
+    return _normalise(matches[0].get_text(" ", strip=True))
+
+
+def watch_scope(groups, uid, intake):
+    return sorted(
+        g["scope"]["membershipHash"]
+        for g in groups
+        if g["scope"]["universityId"] == uid
+        and g["scope"]["intake"] == intake
+        and g["reviewedDeadlines"] == g["scope"]["count"]
+        and not g["changed"]
+        and not g["followUps"]
+    )
+
+
+def check_watches(groups, today, fetcher):
+    """Only defer unchanged reviewed groups. Never modify observations or rules."""
+    domains = {
+        s["id"]: s["officialDomains"]
+        for s in read_json(UNIVERSITIES_PATH)["universities"]
+    }
+    pages = {}
+    reports = []
+    waiting = set()
+    for rule in read_json(WATCHES_PATH):
+        uid, intake = rule["universityId"], rule["intake"]
+        keys = watch_scope(groups, uid, intake)
+        reasons = []
+        if not keys or _digest(keys) != rule["groupsHash"]:
+            reasons.append("scope-changed")
+        reviewed = date.fromisoformat(rule["reviewedAt"])
+        due = date.fromisoformat(rule["recheckOn"])
+        if not (reviewed <= today < due <= reviewed + timedelta(days=30)):
+            reasons.append("review-due")
+        if not rule["reviewedBy"].strip() or not rule["pages"]:
+            reasons.append("missing-review")
+        sources = []
+        for page in rule["pages"]:
+            url = page["url"]
+            if not _official(url, domains.get(uid, [])):
+                status = "untrusted"
+            else:
+                if url not in pages:
+                    try:
+                        pages[url] = fetcher(url)
+                    except Exception:
+                        pages[url] = ""
+                observed = watch_text(pages[url], page["selector"])
+                status = (
+                    "unchanged"
+                    if observed and _digest(observed) == page["textHash"]
+                    else ("changed" if observed else "unavailable")
+                )
+            if status != "unchanged":
+                reasons.append(status)
+            sources.append({**page, "status": status})
+        if not reasons:
+            waiting.update(keys)
+        reports.append(
+            {
+                "universityId": uid,
+                "intake": intake,
+                "pages": sources,
+                "recheckOn": rule["recheckOn"],
+                "reasons": reasons,
+                "groups": len(keys),
+            }
+        )
+    # Keep the last week actionable even before a scheduled recheck.
+    deferred = []
+    for group in groups:
+        scope = group["scope"]
+        day = date.fromisoformat(scope["closesAt"])
+        if scope["deadlineSemantics"] == "before":
+            day -= timedelta(days=1)
+        if scope["membershipHash"] in waiting and day > today + timedelta(days=7):
+            deferred.append(scope["membershipHash"])
+    return reports, deferred

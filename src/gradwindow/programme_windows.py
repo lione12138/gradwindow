@@ -112,7 +112,7 @@ def known_programme_window_candidates(
         }
         if window.deadline_semantics != "on":
             record_payload["deadlineSemantics"] = window.deadline_semantics
-        excerpt = programme.deadline_text
+        excerpt = window.closing_evidence or programme.deadline_text
         if window.opening_evidence:
             excerpt = f"{window.opening_evidence} {excerpt}"
             record_payload["evidence"] = excerpt

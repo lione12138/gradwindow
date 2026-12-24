@@ -1,0 +1,56 @@
+[
+  {
+    "universityId": "university-of-edinburgh",
+    "intake": "September 2027",
+    "groupsHash": "46bae531544e88de6cf3976670e241417ba01a7e5145299c1da94df2fec0466e",
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-24",
+    "recheckOn": "2026-12-31",
+    "pages": [
+      {
+        "url": "https://registryservices.ed.ac.uk/student-systems/key-dates/key-dates-202627",
+        "selector": "main tr:has(td:nth-of-type(2):-soup-contains(\"28-Sep-2026\")) td:nth-of-type(3) > p:-soup-contains(\"apply links\")",
+        "reason": "The registry dates the 2027/28 admissions system changeover to 30 September 2026. It does not establish when each taught programme or application round began accepting submissions.",
+        "textHash": "4797d27c4353ee4e12d182699bb07c884d7619a96e02c31fc45d06aa9c69fc5e"
+      },
+      {
+        "url": "https://informatics.ed.ac.uk/study-with-us/our-degrees/postgraduate-taught",
+        "selector": "main .card-featurebox:has(h3:-soup-contains(\"Thinking of applying\")) .card-text p:has(strong)",
+        "reason": "Informatics describes early October 2026 for September 2027 entry without naming a day. The faculty page lists a deadline in the wrong year and treats Design Informatics separately. Check the individual degree pages.",
+        "textHash": "a13d8156f9cfee7228ebe1e00fe02adbef80dd5882bea60604bdb1281529619b"
+      }
+    ]
+  },
+  {
+    "universityId": "university-of-bristol",
+    "intake": "September 2027",
+    "groupsHash": "eea7753aaca3b2655541aa10a3c9373e25ee37331cd9e1e70b4f9f9fd3ac687b",
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-24",
+    "recheckOn": "2027-01-14",
+    "pages": [
+      {
+        "url": "https://www.bristol.ac.uk/study/postgraduate/apply/when-to-apply/",
+        "selector": ".content_block_responsive:has(h2:-soup-contains(\"Taught programmes\"))",
+        "reason": "The taught application system is open. No exact opening day or explicit intake is stated. Some applications may close early.",
+        "textHash": "8e3792eaa3e2f7bcd038d10b39cdb52c9aae91bbd36158609d960313a5579973"
+      }
+    ]
+  },
+  {
+    "universityId": "university-of-southampton",
+    "intake": "September 2027",
+    "groupsHash": "b5f5e95dd9b8a05447bc29da0d95db413d9847c8e99a0b9390ab1b99ea100156",
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-24",
+    "recheckOn": "2027-01-14",
+    "pages": [
+      {
+        "url": "https://www.southampton.ac.uk/study/postgraduate-taught/apply",
+        "selector": ".edit-info-content:has(p:-soup-contains(\"Before you apply, check the application deadline\"))",
+        "reason": "The central guide directs applicants to the course pages and warns of early closure for some countries. No common exact opening day is stated.",
+        "textHash": "b870e43b7299b6479c51248652edb62bee0b88efd973342e5fa420980eaaefe7"
+      }
+    ]
+  }
+]
