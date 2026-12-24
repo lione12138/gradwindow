@@ -68,6 +68,7 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     assert active_ids == board_ids + supplement_ids
     ids = active_ids + closed_ids
     assert len(ids) == len(set(ids))
+    assert {x["id"] for x in read_json(APPLICATIONS_PATH)["applications"]} <= set(ids)
     assert {x["id"] for x in read_json(PREDICTIONS_PATH)["predictions"]} <= set(ids)
     assert (tmp_path / "frontend-board.json").stat().st_size < len(
         json.dumps(frontend, ensure_ascii=False).encode()
@@ -107,14 +108,12 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     sample = initial_rows[0]
     assert dictionaries["urls"][sample[8]].startswith("http")
     assert dictionaries["urls"][sample[9]].startswith("http")
-    quarantine_bundle = next(
-        bundle
-        for bundle in (frontend["records"], closed["records"])
-        if any(row[0] == quarantined_id for row in bundle["rows"])
+    quarantine_bundle, decoded = (
+        (frontend["records"], active_ids)
+        if quarantined_id in active_ids
+        else (closed["records"], closed_ids)
     )
-    quarantined_row = next(
-        row for row in quarantine_bundle["rows"] if row[0] == quarantined_id
-    )
+    quarantined_row = quarantine_bundle["rows"][decoded.index(quarantined_id)]
     assert (
         quarantine_bundle["dictionaries"]["trustStatuses"][quarantined_row[18]]
         == "needs-review"

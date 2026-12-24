@@ -343,12 +343,16 @@ def assert_monthly_applicant_rows(output: Path) -> None:
     for index in ("frontend-index", "frontend-closed"):
         bundle = read_json(output / "data" / f"{index}.json")["records"]
         dictionaries = bundle["dictionaries"]
-        eligible.update(
-            row[0]
-            for row in bundle["rows"]
-            if dictionaries["statuses"][row[12]] == "official"
-            and dictionaries["trustStatuses"][row[18]] == "current"
-        )
+        for row in bundle["rows"]:
+            if dictionaries["statuses"][row[12]] != "official" or (
+                dictionaries["trustStatuses"][row[18]] != "current"
+            ):
+                continue
+            identity = row[0]
+            if isinstance(identity, int):
+                prefix, suffix = dictionaries["predictionIds"][identity]
+                identity = prefix + dictionaries["scopes"][row[2]][0] + suffix
+            eligible.add(identity)
     names = {p["id"]: p["name"] for p in read_json(site.PROGRAMS_PATH)["programs"]}
     schools = {
         u["id"]: u["school"] for u in read_json(site.UNIVERSITIES_PATH)["universities"]
