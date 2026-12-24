@@ -90,6 +90,12 @@ jobs:
           gradwindow validate
           gradwindow coverage
 
+      - name: Recover a missed full refresh
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m gradwindow.refresh_recovery
+
       - uses: ./.github/actions/browser-checkpoint
         with:
           mode: restore
