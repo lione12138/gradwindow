@@ -1,6 +1,13 @@
 name: Notify subscribers
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/notify-subscribers.yml"
+      - "scripts/notify_subscribers.py"
+      - "src/gradwindow/published_data_audit.py"
+      - "src/gradwindow/window_reviews.py"
+      - "pyproject.toml"
   push:
     branches:
       - main
@@ -14,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: notify-subscribers
+  group: notify-subscribers${{ github.event_name == 'pull_request' && format('-test-{0}', github.event.number) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +32,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+          cache: pip
+      - name: Install runtime dependencies for the published data audit
+        run: python -m pip install .
+      - name: Check notification eligibility without sending
+        if: github.event_name == 'pull_request'
+        run: python scripts/notify_subscribers.py --dry-run
       - name: Send newly opened official windows
+        if: github.event_name != 'pull_request'
         env:
           GRADWINDOW_SUBSCRIBE_URL: ${{ vars.GRADWINDOW_SUBSCRIBE_URL }}
           GRADWINDOW_NOTIFY_API_KEY: ${{ secrets.GRADWINDOW_NOTIFY_API_KEY }}
