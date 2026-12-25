@@ -136,9 +136,26 @@ def _official_cutoff(record: dict) -> str | None:
     """Read the exact local time from the reviewed column for this applicant."""
     if (
         record.get("dataStatus") != "official"
-        or record.get("universityId") != "city-university-of-hong-kong"
         or record.get("deadlineSemantics", "on") != "on"
     ):
+        return None
+    if record.get("universityId") == "massachusetts-institute-of-technology-mit":
+        day = date.fromisoformat(record["closesAt"])
+        text = record.get("evidence") or ""
+        target = rf"\b{day:%B} {day.day}, {day.year}\b"
+        if (
+            day.month in (1, 2)
+            and record.get("applicantCategories") == ["all"]
+            and record.get("round") == "Main deadline"
+            and len(re.findall(target, text)) == 1
+            and re.search(
+                r"Application deadline: " + target + r" at 11:59 PM Eastern Time\.",
+                text,
+            )
+        ):
+            return "23:59-05:00"
+        return None
+    if record.get("universityId") != "city-university-of-hong-kong":
         return None
     column = {
         ("cityu-local",): ("Local", "app_deadline"),
@@ -287,6 +304,14 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
         return "23:59+08:00"
     uk_date = rf"\b0?{day.day} {day:%B} {day.year}\b"
     if (
+        deadline.get("universityId") == "delft-university-of-technology"
+        and day.month == 4
+        and len(passages) == 1
+        and len(re.findall(uk_date, passages[0])) == 1
+        and re.search(rf"Deadline is {uk_date} \(23:59 CEST\)", passages[0])
+    ):
+        return "23:59+02:00"
+    if (
         deadline["round"]
         in {"First application deadline", "Final application deadline"}
         and sum(len(re.findall(uk_date, p, re.I)) for p in passages) == 1
@@ -321,6 +346,11 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
             text = " ".join(entry["excerpt"].split())
             if len(re.findall(target, text, re.I)) != 1:
                 continue
+            if deadline["round"] == "Main deadline" and re.search(
+                rf"\bThe application deadline is {target}, at 11:59 PM ET\.",
+                text,
+            ):
+                timed.add("23:59-05:00")
             if re.search(
                 target
                 + r"(?: \([A-Za-z]+\))? (?:at )?\(?11:59 ?p\.?m\.? \(?(?:Pacific Time|PST|PT)\b",

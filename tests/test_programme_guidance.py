@@ -9,6 +9,31 @@ from gradwindow.paths import ROOT
 from gradwindow.programme_guidance import GUIDANCE_PATH, load_programme_guidance
 
 
+def test_unavailable_intake_is_scoped_and_expires(tmp_path):
+    item = next(
+        x
+        for x in read_json(GUIDANCE_PATH)["policies"]
+        if x["kind"] == "intake-unavailable"
+    )
+    path = tmp_path / "guidance.json"
+    (pid,) = item["programmeIds"]
+    expires = date.fromisoformat(item["reviewThrough"])
+    write_json(path, {"policies": [item]})
+    assert (
+        load_programme_guidance(path, today=expires)[pid]["kind"]
+        == "intake-unavailable"
+    )
+    assert not load_programme_guidance(path, today=expires + timedelta(days=1))
+    for change in (
+        {"programmeIds": [pid, pid]},
+        {"intake": "all"},
+        {"reviewThrough": "2099-01-01"},
+    ):
+        write_json(path, {"policies": [item | change]})
+        with pytest.raises(ValueError):
+            load_programme_guidance(path)
+
+
 def _checked_policy(pid):
     return next(
         item

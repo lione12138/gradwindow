@@ -2127,7 +2127,11 @@ function guidanceText(guidance) {
 
 function catalogueNote(programme, shared) {
   if (programme.admissionStatus === "paused") return t("cataloguePaused");
-  if (programme.guidance?.kind === "conflicting-sources")
+  if (
+    ["conflicting-sources", "intake-unavailable"].includes(
+      programme.guidance?.kind,
+    )
+  )
     return guidanceText(programme.guidance);
   if (shared)
     return t("catalogueShared").replace(
@@ -2285,7 +2289,12 @@ function appendCatalogueRows(tbody, university, programmes = []) {
             text: `${t("verifiedOn")} ${guidance.verifiedAt}`,
           }),
         );
-      if (!paused && p.applicationUrl && p.applicationUrl !== p.sourceUrl) {
+      if (
+        !paused &&
+        guidance?.kind !== "intake-unavailable" &&
+        p.applicationUrl &&
+        p.applicationUrl !== p.sourceUrl
+      ) {
         row.children[7].append(
           makeLink(t("applicationEntry"), p.applicationUrl, "source-link"),
         );

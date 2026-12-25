@@ -105,7 +105,9 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
         for item in payload["predictions"]
         if item["basedOnRecordId"] == "kth-computer-science-autumn-2027"
     )
-    assert kth["intake"] == "Autumn 2028"
+    # KTH specifies August. The stable source ID still contains "autumn".
+    assert kth["intake"] == "August 2028"
+    assert kth["intakeDetails"]["startMonth"] == 8
     assert kth["opensAt"] == "2027-10-16"
     assert kth["closesAt"] == "2028-01-15"
     assert payload["meta"]["official"] is False

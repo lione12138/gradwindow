@@ -9,6 +9,7 @@ from pathlib import Path
 from gradwindow.frontend import (
     _last_reviewed_deadlines,
     _official_cutoff,
+    _reviewed_cutoff,
     build_deadline_index,
     build_frontend_payloads,
     build_programme_index,
@@ -41,6 +42,65 @@ def test_official_cutoff_requires_matching_date_column_and_verification():
         {"evidence": row["evidence"] + " " + row["evidence"]},
     ):
         assert _official_cutoff(row | change) is None
+
+
+def test_reviewed_eastern_time_requires_the_exact_main_deadline():
+    row = dict(
+        dataStatus="official",
+        universityId="massachusetts-institute-of-technology-mit",
+        closesAt="2027-01-07",
+        applicantCategories=["all"],
+        round="Main deadline",
+        evidence="Application deadline: January 7, 2027 at 11:59 PM Eastern Time.",
+    )
+    assert _official_cutoff(row) == "23:59-05:00"
+    for change in (
+        {"dataStatus": "predicted"},
+        {"round": "Round 2"},
+        {"closesAt": "2028-01-07"},
+        {"applicantCategories": ["international-students"]},
+        {"evidence": row["evidence"].replace("Application", "Reference")},
+        {"evidence": row["evidence"] + " January 7, 2027"},
+        {
+            "evidence": row["evidence"].replace("January", "June"),
+            "closesAt": "2027-06-07",
+        },
+    ):
+        assert _official_cutoff(row | change) is None
+
+
+def test_deadline_only_does_not_use_the_reference_deadline_time():
+    source = "https://example.edu/masters"
+    text = "The application deadline is January 15, 2027, at 11:59 PM ET."
+    row = dict(
+        sourceUrl=source,
+        round="Main deadline",
+        closesAt="2027-01-15",
+        evidence=[dict(sourceUrl=source, excerpt=text)],
+    )
+    assert _reviewed_cutoff(row) == "23:59-05:00"
+    assert _reviewed_cutoff(row | {"round": "Round 2"}) is None
+    assert _reviewed_cutoff(row | {"closesAt": "2027-01-16"}) is None
+    row["evidence"][0]["excerpt"] = text.replace("application", "reference")
+    assert _reviewed_cutoff(row) is None
+
+
+def test_reviewed_cest_deadline_requires_unambiguous_april_wording():
+    source = "https://www.tudelft.nl/msc"
+    evidence = {
+        "sourceUrl": source,
+        "excerpt": "Deadline is 1 April 2027 (23:59 CEST).",
+    }
+    row = dict(
+        universityId="delft-university-of-technology",
+        closesAt="2027-04-01",
+        round="Main MSc deadline",
+        sourceUrl=source,
+        evidence=[evidence],
+    )
+    assert _reviewed_cutoff(row) == "23:59+02:00"
+    evidence["excerpt"] = "Deadline is 15 January 2027 (23:59 CEST)."
+    assert _reviewed_cutoff(row | {"closesAt": "2027-01-15"}) is None
 
 
 def test_frontend_payload_is_compact_complete_and_trust_preserving(
