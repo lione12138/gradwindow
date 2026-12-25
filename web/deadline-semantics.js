@@ -1,3 +1,12 @@
+// Calendar events are all-day reminders on the last eligible civil day.
+// Keep closesAt unchanged for the university's actual wording.
+export function deadlineReminderDate(record) {
+  if (record.deadlineSemantics !== "before") return record.closesAt;
+  const day = new Date(`${record.closesAt}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 1);
+  return day.toISOString().slice(0, 10);
+}
+
 export function formatDeadlineDate(record, formattedDate, language = "en") {
   if (record?.cutoffTime) {
     const time = record.cutoffTime.replace(

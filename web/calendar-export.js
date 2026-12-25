@@ -1,6 +1,7 @@
 import { t } from "./strings.js";
 import { makeElement, makeLink, parseDate } from "./dom.js";
 import { calendarTitlePrefix, calendarWarning } from "./window-provenance.js";
+import { deadlineReminderDate } from "./deadline-semantics.js";
 
 // Build "add to calendar" links and downloads for a single application window.
 // Pure with respect to page state: everything derives from the record. The
@@ -17,8 +18,15 @@ export function applicationRound(record) {
 }
 
 export function deadlineEventTitle(record) {
-  const round = applicationRound(record);
-  return `${record.school} ${record.program}${round ? ` (${round})` : ""} application deadline`;
+  const round =
+    record.deadlineSemantics === "before"
+      ? record.round
+      : applicationRound(record);
+  const action =
+    record.deadlineSemantics === "before"
+      ? `submit before ${record.closesAt}`
+      : "application deadline";
+  return `${record.school} ${record.program}${round ? ` (${round})` : ""} ${action}`;
 }
 
 function calendarText(record, { title, notes = [] } = {}) {
@@ -27,6 +35,8 @@ function calendarText(record, { title, notes = [] } = {}) {
     title: `${calendarTitlePrefix(record)}${eventTitle}`,
     details: [
       calendarWarning(record),
+      record.deadlineSemantics === "before" &&
+        `Submit before ${record.closesAt}. This reminder is on the preceding day.`,
       ...notes,
       `Application: ${record.applicationUrl}`,
       `Source: ${record.sourceUrl}`,
@@ -36,11 +46,17 @@ function calendarText(record, { title, notes = [] } = {}) {
   };
 }
 
-export function googleCalendarUrl(record, content) {
-  const start = record.closesAt.replaceAll("-", "");
-  const endDate = parseDate(record.closesAt);
+function reminderRange(record) {
+  const start = deadlineReminderDate(record);
+  const endDate = parseDate(start);
   endDate.setUTCDate(endDate.getUTCDate() + 1);
-  const end = endDate.toISOString().slice(0, 10).replaceAll("-", "");
+  return [start, endDate.toISOString().slice(0, 10)];
+}
+
+export function googleCalendarUrl(record, content) {
+  const [start, end] = reminderRange(record).map((day) =>
+    day.replaceAll("-", ""),
+  );
   const { title, details } = calendarText(record, content);
   const params = new URLSearchParams({
     action: "TEMPLATE",
@@ -52,10 +68,7 @@ export function googleCalendarUrl(record, content) {
 }
 
 export function outlookCalendarUrl(record, content) {
-  const start = `${record.closesAt}T00:00:00Z`;
-  const endDate = parseDate(record.closesAt);
-  endDate.setUTCDate(endDate.getUTCDate() + 1);
-  const end = `${endDate.toISOString().slice(0, 10)}T00:00:00Z`;
+  const [start, end] = reminderRange(record).map((day) => `${day}T00:00:00Z`);
   const { title, details } = calendarText(record, content);
   const params = new URLSearchParams({
     path: "/calendar/action/compose",
@@ -69,11 +82,10 @@ export function outlookCalendarUrl(record, content) {
   return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
 }
 
-export function icsFileBody(record, now = new Date(), content) {
-  const start = record.closesAt.replaceAll("-", "");
-  const endDate = parseDate(record.closesAt);
-  endDate.setUTCDate(endDate.getUTCDate() + 1);
-  const end = endDate.toISOString().slice(0, 10).replaceAll("-", "");
+export function icsEventLines(record, now = new Date(), content) {
+  const [start, end] = reminderRange(record).map((day) =>
+    day.replaceAll("-", ""),
+  );
   const { title, details } = calendarText(record, content);
   const escapeIcs = (value) =>
     value
@@ -82,9 +94,6 @@ export function icsFileBody(record, now = new Date(), content) {
       .replaceAll(",", "\\,")
       .replaceAll(";", "\\;");
   return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//GradWindow//Application Deadline//CN",
     "BEGIN:VEVENT",
     `UID:${record.id}@gradwindow`,
     `DTSTAMP:${now.toISOString().replaceAll(/[-:]/g, "").split(".")[0]}Z`,
@@ -94,6 +103,15 @@ export function icsFileBody(record, now = new Date(), content) {
     `DESCRIPTION:${escapeIcs(details)}`,
     `URL:${record.applicationUrl}`,
     "END:VEVENT",
+  ];
+}
+
+export function icsFileBody(record, now = new Date(), content) {
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//GradWindow//Application Deadline//CN",
+    ...icsEventLines(record, now, content),
     "END:VCALENDAR",
   ].join("\r\n");
 }

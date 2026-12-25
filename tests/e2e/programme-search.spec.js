@@ -20,15 +20,19 @@ test("a common opening keeps exclusive local and non-local cutoffs separate", as
   const rows = page.locator(
     '[data-status="open"][data-provenance="official"] .window-card-row',
   );
-  for (const [category, label, cutoff] of [
-    ["hkust-local", "香港本地申请人", "2027年6月30日前"],
-    ["hkust-non-local", "香港非本地申请人", "2027年6月1日前"],
+  for (const [category, label, cutoff, reminder] of [
+    ["hkust-local", "香港本地申请人", "2027年6月30日前", "20270629"],
+    ["hkust-non-local", "香港非本地申请人", "2027年6月1日前", "20270531"],
   ]) {
     await page.goto(school + "&applicant=" + category);
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText(label);
     await expect(rows).toContainText("2026年9月1日");
     await expect(rows).toContainText(cutoff);
+    const google = new URL(
+      await rows.locator(".calendar-menu-item").first().getAttribute("href"),
+    );
+    expect(google.searchParams.get("dates").split("/")[0]).toBe(reminder);
     await expect(rows.locator(".calendar-menu")).toHaveCount(1);
     await expect(rows.locator(".program-link")).toHaveAttribute(
       "href",

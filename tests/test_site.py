@@ -33,6 +33,39 @@ def test_primary_cycle_follows_live_official_dates_before_forecasts():
     assert site.primary_cycle_year([], today, []) == 2032
 
 
+def test_university_calendar_uses_last_submission_day_for_exclusive_deadlines():
+    record = {
+        "round": "Non-local Applicants",
+        "scopeType": "programme",
+        "scopeId": "Science",
+        "closesAt": "2028-03-01",
+        "applicationUrl": "https://example.edu/apply",
+        "sourceUrl": "https://example.edu/deadlines",
+    }
+    calendar = site.render_university_calendar(
+        "Example",
+        [
+            {**record, "id": kind, "deadlineSemantics": kind}
+            for kind in ("before", "on")
+        ],
+        {},
+        {},
+    )
+    _, before, inclusive = calendar.split("BEGIN:VEVENT")
+    assert "DTSTART;VALUE=DATE:20280229\r\nDTEND;VALUE=DATE:20280301" in before
+    assert (
+        "SUMMARY:Example: Science (Non-local Applicants) submit before 2028-03-01"
+        in before
+    )
+    assert (
+        "DESCRIPTION:Verified official application deadline. Submit before 2028-03-01."
+        in before
+    )
+    assert "DTSTART;VALUE=DATE:20280301\r\nDTEND;VALUE=DATE:20280302" in inclusive
+    assert "SUMMARY:Example: Science application deadline\r\n" in inclusive
+    assert "submit before" not in inclusive.lower()
+
+
 def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) -> None:
     schools = [
         {"id": key, "school": key, "qsRank": rank, "qsPosition": rank}
