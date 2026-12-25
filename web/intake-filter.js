@@ -5,6 +5,8 @@ const TERM_ORDER = {
   winter: 3,
   academic: 4,
   other: 5,
+  semester1: 6,
+  semester2: 7,
 };
 
 export function canonicalIntake(record) {
@@ -13,6 +15,8 @@ export function canonicalIntake(record) {
   const month = details.startMonth;
   let term = details.term || "other";
   const label = String(record.intake || details.label || "").toLowerCase();
+  const semester = /^semester ([12]) (\d{4})$/.exec(label);
+  if (semester && Number(semester[2]) === year) term = "semester" + semester[1];
 
   if (label.startsWith("academic year")) term = "academic";
   if (term === "michaelmas" || term === "fall") term = "fall";
@@ -38,6 +42,8 @@ export function intakeLabel(intake, language = "en") {
       winter: "Winter",
       academic: "Academic Year",
       other: "Other",
+      semester1: "Semester 1",
+      semester2: "Semester 2",
     },
     zh: {
       spring: "春季",
@@ -46,6 +52,8 @@ export function intakeLabel(intake, language = "en") {
       winter: "冬季",
       academic: "学年",
       other: "其他",
+      semester1: "第一学期",
+      semester2: "第二学期",
     },
   };
   if (intake.term === "academic" && intake.academicYearEnd) {
@@ -73,7 +81,7 @@ export function deadlineIntakeLabel(record, language) {
   ) {
     return `${cycleYear} 年 ${startMonth} 月`;
   }
-  if (/^(Spring|Summer|Autumn|Fall|Winter) \d{4}$/i.test(label))
+  if (/^(Spring|Summer|Autumn|Fall|Winter|Semester [12]) \d{4}$/i.test(label))
     return intakeLabel(canonicalIntake(record), language);
   return label;
 }

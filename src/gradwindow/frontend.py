@@ -6,7 +6,9 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from .catalogue_reviews import catalogue_reviews, visible_programmes
 from .intakes import parse_intake_details
 from .io import read_json
 from .paths import (
@@ -27,6 +29,7 @@ from .paths import (
 )
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
+from .reviewed_deadlines import explicit_hk_cutoff
 
 LIVE_RANKINGS = {"the", "arwu"}
 UPCOMING_WINDOW_DAYS = 30
@@ -249,6 +252,29 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
         if entry["sourceUrl"] == deadline["sourceUrl"]
     ]
     # Multiple mentions can carry different cutoffs for different applicants.
+    if explicit_hk_cutoff(deadline):
+        return "23:59+08:00"
+    uk_date = rf"\b0?{day.day} {day:%B} {day.year}\b"
+    if (
+        deadline["round"]
+        in {"First application deadline", "Final application deadline"}
+        and sum(len(re.findall(uk_date, p, re.I)) for p in passages) == 1
+        and any(
+            re.search(
+                re.escape(deadline["round"]) + rf" is on {uk_date} \(23:59 UK time\)",
+                p,
+                re.I,
+            )
+            for p in passages
+        )
+    ):
+        try:
+            instant = datetime(
+                day.year, day.month, day.day, 23, 59, tzinfo=ZoneInfo("Europe/London")
+            )
+        except ZoneInfoNotFoundError:
+            return None
+        return instant.isoformat(timespec="minutes").split("T")[1]
     if sum(len(re.findall(target, text, re.I)) for text in passages) != 1:
         return None
     # Restrict PT/ET conversion to winter. Never guess whether EST on
@@ -267,6 +293,15 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
             if re.search(
                 target
                 + r"(?: \([A-Za-z]+\))? (?:at )?\(?11:59 ?p\.?m\.? \(?(?:Pacific Time|PST|PT)\b",
+                text,
+                re.I,
+            ):
+                timed.add("23:59-08:00")
+            if re.search(
+                target
+                + r" \(by 11:59 PM PST\): "
+                + re.escape(deadline["round"])
+                + r"\b",
                 text,
                 re.I,
             ):
@@ -535,7 +570,9 @@ def build_frontend_payloads(
         "records": _compact_records(initial_records, university_indexes),
     }
     if tracker_dir is not None:
-        catalogue = build_programme_index(list(programs.values()))
+        catalogue = build_programme_index(
+            visible_programmes(programs, catalogue_reviews(), today)
+        )
         catalogue["guidance"] = load_programme_guidance(today=today)
         write_compact_json(tracker_dir / "programme-index.json", catalogue)
         if reviewed_deadlines is not None:

@@ -173,6 +173,46 @@ def test_winter_deadlines_require_an_explicit_zone_for_the_verified_day():
     assert cutoff("Round 2: January 5, 2027 at 11:59 PM Eastern Time") == "23:59-05:00"
 
 
+def test_uk_local_cutoff_follows_daylight_saving_and_requires_the_correct_round():
+    from gradwindow.frontend import _reviewed_cutoff
+
+    def check(day, text):
+        return _reviewed_cutoff(
+            {
+                "closesAt": day,
+                "round": "First application deadline",
+                "sourceUrl": "course",
+                "evidence": [{"sourceUrl": "course", "excerpt": text}],
+            }
+        )
+
+    winter = "Our first application deadline is on 9 March 2027 (23:59 UK time)."
+    summer = "Our first application deadline is on 17 August 2027 (23:59 UK time)."
+    assert check("2027-03-09", winter) == "23:59+00:00"
+    assert check("2027-08-17", summer) == "23:59+01:00"
+    assert check("2027-08-17", summer.replace("first", "final")) is None
+    assert check("2027-08-17", summer + summer) is None
+
+
+def test_reviewed_phase_table_rejects_interview_day_and_generic_exclusive_wording():
+    from gradwindow.reviewed_deadlines import explicit_hk_cutoff
+
+    passage = (
+        "Application Deadline (23:59 HK Time) Interview Notification By* "
+        "Phase 0 1 Oct 11 2026 Nov 11 2026 Phase 0 2 Nov 29 2026 Dec 29 2026 "
+        "Phase 0 3 Jan 10 2027 Feb 10 2027 Phase 0 4 Feb 28 2027 Mar 28 2027"
+    )
+    r = {
+        "sourceUrl": "programme",
+        "closesAt": "2027-02-28",
+        "evidence": [{"sourceUrl": "programme", "excerpt": passage}],
+    }
+    assert explicit_hk_cutoff(r)
+    assert not explicit_hk_cutoff({**r, "closesAt": "2027-03-28"})
+    assert not explicit_hk_cutoff({**r, "deadlineSemantics": "before"})
+    assert not explicit_hk_cutoff({**r, "sourceUrl": "other"})
+
+
 def test_cutoff_checks_the_named_applicant_and_full_time_tab():
     from gradwindow.frontend import _reviewed_cutoff
 
