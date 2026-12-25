@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -108,6 +109,29 @@ def validate_reviewed_deadlines(payload, universities, programmes, categories):
         if record.verified_at > date.today() or not record.reviewed_by.strip():
             errors.append(f"{label}: invalid verification date or reviewer")
     return errors
+
+
+def explicit_hk_cutoff(record: dict) -> bool:
+    """Check the final application column, never the neighbouring interview date."""
+    if record.get("deadlineSemantics", "on") != "on":
+        return False
+    passages = [
+        " ".join(e["excerpt"].split())
+        for e in record.get("evidence", [])
+        if e["sourceUrl"] == record["sourceUrl"]
+    ]
+    if len(passages) != 1:
+        return False
+    day = date.fromisoformat(record["closesAt"])
+    stamp = r"[A-Z][a-z]{2} \d{1,2} 20\d{2}"
+    return bool(
+        re.fullmatch(
+            r"Application Deadline \(23:59 HK Time\) Interview Notification By\* "
+            + "".join(rf"Phase 0 {n} {stamp} {stamp} " for n in range(1, 4))
+            + rf"Phase 0 4 {day:%b} 0?{day.day} {day.year} {stamp}",
+            passages[0],
+        )
+    )
 
 
 def deadline_scope(record: dict) -> tuple:

@@ -1045,6 +1045,8 @@ def _candidate_record(
         ),
         "evidenceExcerpt": programme.deadline_text,
     }
+    if programme.policy_context is not None:
+        candidate["policyContext"] = programme.policy_context
     if programme.admission_status:
         candidate["programme"].update(
             {

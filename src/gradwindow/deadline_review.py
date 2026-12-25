@@ -26,6 +26,7 @@ from .reviewed_deadlines import (
     ReviewedDeadline,
     approve_deadlines,
     deadline_scope,
+    explicit_hk_cutoff,
     load_reviewed_deadlines,
 )
 
@@ -227,7 +228,12 @@ def _follow_up_key(candidate, row):
 
 def _supplemental_review(candidate, window, quality, reviewed, notes, today):
     """Relate weak catalogue rows to separate reviews without authorizing a date."""
-    if quality not in {"missing-year", "academic-year-only"}:
+    if quality not in {
+        "missing-year",
+        "academic-year-only",
+        "intake-unconfirmed",
+        "scope-unconfirmed",
+    }:
         return {}
     proof = window.get("deadlineEvidence")
     if not proof or not window.get("round") or not window.get("applicantCategories"):
@@ -251,13 +257,50 @@ def _supplemental_review(candidate, window, quality, reviewed, notes, today):
             )
         ]
     else:
+        legacy_domestic = (
+            quality == "intake-unconfirmed"
+            and candidate["universityId"] == "the-university-of-melbourne"
+            and window.get("applicantCategories") == ["domestic"]
+        )
+        if legacy_domestic:
+            scope = (*scope[:2], ("domestic-students",))
         record = reviewed.get((pid, scope))
+        quotes = {
+            e["excerpt"]
+            for e in (record or {}).get("evidence", [])
+            if e["sourceUrl"] == proof["sourceUrl"]
+        }
+        # The programme's own table can explicitly include the closing day
+        # where the directory used generic "before" wording. Only relate an
+        # independent review of this exact observation, never infer a cutoff.
+        if (
+            quality == "scope-unconfirmed"
+            and record
+            and record["id"] == _draft(candidate, window)["id"]
+            and record["universityId"] == candidate["universityId"]
+            and record["closesAt"] == window["closesAt"]
+            and window.get("deadlineSemantics") == "before"
+            and proof["excerpt"] in quotes
+            and record["sourceUrl"] != proof["sourceUrl"]
+            and explicit_hk_cutoff(record)
+        ):
+            return {
+                "reviewedId": record["id"],
+                "reviewedIntake": record["intake"],
+                "reviewedSemantics": "on",
+            }
         matches = (
             [record]
             if (
                 record
+                and record["universityId"] == candidate["universityId"]
                 and record["sourceUrl"] == window["sourceUrl"]
                 and record["closesAt"] == window["closesAt"]
+                and (quality == "academic-year-only" or proof["excerpt"] in quotes)
+                and (
+                    not legacy_domestic
+                    or any("considered a domestic student" in s for s in quotes)
+                )
             )
             else []
         )

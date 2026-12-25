@@ -102,7 +102,8 @@ def build_scope_catalog() -> dict[str, dict[str, str]]:
     ]
     # Programme-specific advice is also visible in catalogue searches when
     # there is no publishable window or deadline yet.
-    for policy in read_json(DATA_DIR / "programme-guidance.json")["policies"]:
+    guidance = read_json(DATA_DIR / "programme-guidance.json")
+    for policy in guidance["policies"]:
         reviewed_scopes.extend(
             {
                 "scopeId": pid,
@@ -111,6 +112,15 @@ def build_scope_catalog() -> dict[str, dict[str, str]]:
             }
             for pid in policy["programmeIds"]
         )
+    reviewed_scopes.extend(
+        {
+            "scopeId": rule["programmeId"],
+            "scopeType": "programme",
+            "universityId": rule["universityId"],
+        }
+        for rule in guidance.get("courseRules", [])
+        if {"guidance", "exception"}.intersection(rule["decisions"].values())
+    )
     catalog: dict[str, dict[str, str]] = {}
     for record in [*reviewed_scopes, *applications, *predictions, *recurring_windows]:
         scope_id = record["scopeId"]

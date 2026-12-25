@@ -179,6 +179,98 @@ test("Oxford's reviewed deadline is searchable directly, without inventing a ful
   await expect(row).toBeVisible();
 });
 
+test("Australian course policies respect study mode and never add an application window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date("2026-12-25T08:00:00Z"));
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const all = (school, term) =>
+    "/?university=the-university-of-" +
+    school +
+    "&status=all&group=deadline&q=" +
+    term;
+  // Test the catalogue behaviour independently of today's review expiry.
+  await page.route("**/data/programme-index.json*", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    for (const [id, kind, textZh] of [
+      [
+        "sydney-master-of-business-law",
+        "general-calendar",
+        "第二学期国际生于入学当年 3 月 31 日截止。",
+      ],
+      [
+        "uq-agribusiness-master-5562",
+        "relative-year",
+        "入学当年第二学期国际生 5 月 31 日、本地生 6 月 30 日。",
+      ],
+    ]) {
+      const row = payload.rows.find((item) => item[0] === id);
+      payload.guidance[id] = {
+        kind,
+        textZh,
+        sourceUrl: payload.urls[row[5]],
+        verifiedAt: "2026-12-25",
+        reviewThrough: "2027-01-15",
+      };
+    }
+    await route.fulfill({ response, json: payload });
+  });
+  await page.goto(all("sydney", "Business+Law"));
+  const law = page.locator(
+    '[data-programme-id="sydney-master-of-business-law"]',
+  );
+  await expect(law).toHaveAttribute("data-guidance", "general-calendar");
+  await expect(law).toContainText("3 月 31 日");
+  await expect(law).not.toContainText("5 月 29 日");
+  await expect(law.locator(".calendar-menu")).toHaveCount(0);
+  await page.goto(all("queensland", "Agribusiness"));
+  const uq = page.locator(
+    '[data-programme-id="uq-agribusiness-master-5562"][data-guidance="relative-year"]',
+  );
+  await expect(uq).toContainText("国际生 5 月 31 日、本地生 6 月 30 日");
+  await expect(uq.locator(".calendar-menu")).toHaveCount(0);
+  await page.goto(
+    "/?university=the-university-of-sydney&status=deadlines&group=deadline&q=Leadership+and+Enterprise",
+  );
+  const mba = page.locator(
+    '[data-programme-id="sydney-master-of-business-administration-leadership-and-enterprise"][data-deadline-only]',
+  );
+  await expect(mba).toHaveCount(4);
+  await expect(mba.last()).toContainText("2027 第二学期");
+  await expect(mba.last()).toContainText("2027年5月30日");
+  await expect(mba.last().locator(".calendar-menu")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+test("Melbourne IT separates the two domestic semesters without inventing an opening date", async ({
+  page,
+}) => {
+  const base =
+    "/?university=the-university-of-melbourne&group=deadline&status=deadlines&q=Master+of+Information+Technology&applicant=";
+  const rows = page.locator(
+    '[data-programme-id="melbourne-master-of-information-technology-mc-it"][data-deadline-only]',
+  );
+  await page.goto(base + "domestic-students");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("Semester 1 2027");
+  await expect(rows.first()).toContainText("12 Feb 2027");
+  await expect(rows.last()).toContainText("Semester 2 2027");
+  await expect(rows.last()).toContainText("31 May 2027");
+  await expect(rows.first().locator("a.applicant-category")).toContainText(
+    "CSP",
+  );
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+  await page.goto(base + "international-students");
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(rows).toHaveCount(0);
+});
+
 test("a school link can search its catalogue, preserve scope and switch languages", async ({
   page,
 }) => {
@@ -264,12 +356,17 @@ test("Chinese search surfaces scoped rolling policies and time-limited open noti
   const { policies } = JSON.parse(
     await readFile("data/programme-guidance.json", "utf8"),
   );
+  const notice = policies.find((x) =>
+    x.programmeIds.includes("oxford-social-data-science-msc-full-time"),
+  );
+  await page.clock.setFixedTime(new Date(notice.verifiedAt + "T12:00:00Z"));
   await page.route("**/data/programme-index.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();
     for (const policy of policies) {
       for (const id of policy.programmeIds) {
-        if (policy.verifiedAt === "2026-12-23") payload.guidance[id] ??= policy;
+        if (policy === notice || policy.kind === "rolling-year-round")
+          payload.guidance[id] ??= policy;
       }
     }
     await route.fulfill({ response, json: payload });
@@ -285,9 +382,11 @@ test("Chinese search surfaces scoped rolling policies and time-limited open noti
   await expect(oxford).toContainText("社会数据科学");
   await expect(oxford).toHaveAttribute("data-guidance", "open-confirmed");
   await expect(oxford.locator("td").nth(4)).toContainText("已开放");
-  await expect(oxford.locator("td").nth(4)).toContainText("2026-12-23");
+  await expect(oxford.locator("td").nth(4)).toContainText(notice.verifiedAt);
   await expect(oxford.locator(".calendar-menu")).toHaveCount(0);
-  await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
+  const expired = new Date(notice.reviewThrough + "T12:00:00Z");
+  expired.setUTCDate(expired.getUTCDate() + 1);
+  await page.clock.setFixedTime(expired);
   await page.reload();
   await expect(oxford).toContainText("精确开放日期尚未核实");
   await expect(oxford).not.toContainText("已开放");
@@ -338,13 +437,16 @@ test("confirmed staged windows replace their former deadline-only rows", async (
 test("conflicting architecture dates show both sources without a bookable deadline", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date("2026-12-24T12:00:00Z"));
   await page.addInitScript(() =>
     localStorage.setItem("gradwindow:language", "zh"),
   );
   const { policies } = JSON.parse(
     await readFile("data/programme-guidance.json", "utf8"),
   );
+  const conflict = policies.find((x) =>
+    x.programmeIds.includes("gatech-architecture-march-atlanta-master"),
+  );
+  await page.clock.setFixedTime(new Date(conflict.verifiedAt + "T12:00:00Z"));
   await page.route("**/data/programme-index.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();

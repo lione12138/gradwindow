@@ -121,7 +121,14 @@ export function additionalProgrammes(
       const shared = paused ? null : scopes?.get(sharedScope(programme));
       if (
         !partial.length &&
-        (scopes?.has(programme.id) || (!shared && !allowUndated))
+        ((scopes?.has(programme.id) &&
+          !(
+            allowUndated &&
+            ["relative-year", "general-calendar"].includes(
+              programme.guidance?.kind,
+            )
+          )) ||
+          (!shared && !allowUndated))
       )
         continue;
       additional.push({ programme, deadlines: partial, shared });

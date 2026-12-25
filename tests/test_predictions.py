@@ -53,9 +53,14 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
         )
         not in official_keys
     }
-    assert {item["basedOnRecordId"] for item in payload["predictions"]} == (
-        expected_sources
-    )
+    old_code = {
+        "uq-cyber-security-master-5257-2026-semester-1",
+        "uq-cyber-security-master-5257-2026-semester-2",
+    }
+    assert old_code <= {x["id"] for x in applications["applications"]}
+    assert {
+        item["basedOnRecordId"] for item in payload["predictions"]
+    } == expected_sources - old_code
     cambridge = next(
         item
         for item in payload["predictions"]

@@ -93,6 +93,9 @@ class DiscoveredProgramme:
     admission_status: Literal["paused"] | None = None
     moratorium_from: str | None = None
     moratorium_to: str | None = None
+    # Programme-specific qualifications of a general or relative schedule.
+    # Never a source of exact dates or part of an approved programme record.
+    policy_context: dict | None = None
 
 
 @dataclass(slots=True)

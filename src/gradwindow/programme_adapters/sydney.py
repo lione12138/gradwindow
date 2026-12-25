@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import concurrent.futures
+import hashlib
+import json
 import re
 from collections.abc import Callable
 from dataclasses import replace
@@ -81,7 +83,19 @@ class SydneyAdapter(BaseProgrammeAdapter):
                 general_excerpt=general_excerpt,
             )
             try:
-                return _parse_detail(programme, fetcher(course_url))
+                html = fetcher(course_url)
+                detail = _parse_detail(programme, html)
+                if (
+                    "m-js-submit-how-to-apply" in html
+                    and detail.windows == programme.windows
+                ):
+                    try:
+                        detail.policy_context = _course_policy(course_url, fetcher)
+                    except Exception:
+                        # Retain catalogue details, but never reuse a missing
+                        # context to claim a general rule applies to a course.
+                        detail.deadline_text += " Course policy unavailable."
+                return detail
             except Exception as exc:
                 return replace(
                     programme,
@@ -101,6 +115,78 @@ class SydneyAdapter(BaseProgrammeAdapter):
         )
 
 
+def _course_policy(url: str, fetcher: Callable[[str], str]) -> dict | None:
+    """Pin the course's own semester switches and exceptions, never the cache age."""
+    stem = url.removesuffix(".html")
+    model = json.loads(fetcher(stem + ".model.json"))
+    core = json.loads(fetcher(stem + ".coredata.json"))
+    attr = core["attributes"]
+    if (
+        not core.get("id")
+        or model.get("link") != url
+        or model.get("ippCode") != core["id"]
+        or model.get("isPG") is not True
+        or model.get("isPC") is not True
+        or model.get("coursecitizenship") != "DOM|INT"
+        or str(INTAKE_YEAR) not in model.get("availableYears", "").split("|")
+        or attr.get("active") is not True
+        or attr.get("published") is not True
+        or attr.get("status") != "P"
+        or str(INTAKE_YEAR) not in attr.get("offeredYears", [])
+        or INTAKE_YEAR not in attr.get("supportedYears", [])
+    ):
+        return None
+    items = model[":items"]
+    flags = items.get("nd-key-information-panel", {})
+    apply = items.get("nd-submit-how-to-apply", {})
+    fees = {
+        f["type"]
+        for year in attr.get("feeSummary", {}).get("feesByYear", [])
+        if str(year["year"]) == str(INTAKE_YEAR)
+        for f in year["fees"]
+    }
+    scopes = []
+    for category, prefix, eligible in [
+        ("domestic", "dom", fees & {"DOMCSP", "DOMFEE"}),
+        ("international", "int", fees & {"INTFEE"}),
+    ]:
+        for n in (1, 2):
+            if eligible and flags.get(f"{prefix}Sem{n}") is True:
+                scopes.append(f"Semester {n} {INTAKE_YEAR} | {category}-students")
+    # Includes any custom dates, CSP exceptions and opening instructions.
+    rules = {k: v for k, v in apply.items() if k not in ("dataLayer", "order")}
+    rules["intake"] = {
+        k: v for k, v in flags.items() if k not in ("dataLayer", "order")
+    }
+    for field in ("cricosCode", "entryRequirements", "routeCode"):
+        rules[field] = attr.get(field)
+    # A valid CRICOS code can still have semester-specific student visa limits.
+    for section, keys in (
+        ("nd-cricos-message", ("messageTitle", "messageDescription")),
+        ("nd-qualifications-pg", ("description",)),
+    ):
+        if section in items:
+            rules[section] = {key: items[section].get(key) for key in keys}
+    return {
+        "course": core["id"],
+        "offered": scopes,
+        "fees": sorted(fees),
+        "standard": [
+            n
+            for n in (1, 2)
+            if not apply
+            or (
+                apply.get(f"showStandardS{n}ClosingDate") is True
+                and not apply.get("showCustomOpenText")
+                and apply.get("selection", "standard") == "standard"
+            )
+        ],
+        "instructions": hashlib.sha256(
+            json.dumps(rules, sort_keys=True).encode()
+        ).hexdigest(),
+    }
+
+
 def _course_urls(xml: str) -> list[str]:
     root = ElementTree.fromstring(xml)
     urls: set[str] = set()
@@ -111,7 +197,11 @@ def _course_urls(xml: str) -> list[str]:
         ):
             continue
         url = (node.text or "").strip().split("?", 1)[0]
-        if COURSE_PATH_RE.match(urlsplit(url).path):
+        if (
+            urlsplit(url).netloc == "www.sydney.edu.au"
+            and urlsplit(url).scheme == "https"
+            and COURSE_PATH_RE.match(urlsplit(url).path)
+        ):
             urls.add(url)
     return sorted(urls)
 
