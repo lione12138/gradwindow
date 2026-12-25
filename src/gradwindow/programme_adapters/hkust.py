@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -122,9 +123,8 @@ class HKUSTAdapter(BaseProgrammeAdapter):
         programme: DiscoveredProgramme,
         html: str,
     ) -> DiscoveredProgramme:
-        text = _normalise_text(
-            BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
-        )
+        soup = BeautifulSoup(html, "html.parser")
+        text = _normalise_text(soup.get_text(" ", strip=True))
         title = (
             _extract_between(text, "Award Title", "Award Title (Chinese)")
             or programme.name
@@ -133,9 +133,19 @@ class HKUSTAdapter(BaseProgrammeAdapter):
         department = _extract_between(text, "Offering Unit", "Program Advisor") or ""
         website = _extract_between(text, "Website", "Enquiry")
         application_url = _normalise_url(website) or programme.application_url
+        links = [
+            a["href"]
+            for a in soup.select("a[href]")
+            if _normalise_text(a.get_text(" ", strip=True)).casefold() == "apply online"
+        ]
+        if links == [APPLICATION_URL]:
+            application_url = APPLICATION_URL
         excerpt = _application_excerpt(text)
         windows = _parse_windows(
-            excerpt, cycle_label=self.cycle_label, intake=self.intake
+            excerpt,
+            cycle_label=self.cycle_label,
+            source_url=programme.source_url,
+            portal_confirmed=links == [APPLICATION_URL],
         )
         return replace(
             programme,
@@ -152,46 +162,86 @@ class HKUSTAdapter(BaseProgrammeAdapter):
 
 
 def _parse_windows(
-    text: str, *, cycle_label: str = "2027/28", intake: str = "September 2027"
+    text: str, *, cycle_label: str, source_url: str, portal_confirmed: bool
 ) -> list[DiscoveredWindow]:
-    if not text:
-        return []
-    fall_match = re.search(
-        rf"For\s+{re.escape(cycle_label)}\s+Fall\s+Term\s+Intake.*?(?=For\s+20\d{{2}}/\d{{2}}\s+Spring|Admissions is|Back Privacy|$)",
-        text,
-        flags=re.IGNORECASE,
-    )
-    if fall_match is None:
-        return []
-    target = fall_match.group(0)
-    windows: list[DiscoveredWindow] = []
-    seen: set[tuple[str, str, tuple[str, ...]]] = set()
-    for label, categories in (
-        ("Non-local Applicants", ["international-students"]),
-        ("Local Applicants", ["domestic-students"]),
-    ):
-        block_match = re.search(
-            rf"{re.escape(label)}\*?\s*(?P<block>.*?)(?=Non-local Applicants|Local Applicants|Admissions is|For\s+20\d{{2}}/\d{{2}}|$)",
-            target,
+    semesters = list(
+        re.finditer(
+            rf"For {re.escape(cycle_label)} Fall Term Intake\s*"
+            rf"\(commencing in (?P<start>(?:{MONTHS}) {cycle_label[:4]})\):?\s*"
+            r"(?P<deadlines>.*?)(?=For 20\d{2}/\d{2} |Admissions is|Priority Round|"
+            r"Applicants should apply|Back Privacy|\* Applicants are considered|$)",
+            text,
             flags=re.IGNORECASE,
         )
-        if block_match is None:
+    )
+    if len(semesters) != 1:
+        return []
+    (fall_match,) = semesters
+    start = datetime.fromisoformat(_parse_date("1 " + fall_match["start"]))
+    intake = start.strftime("%B %Y")
+    excerpt = text[: fall_match.end()].strip()
+    before = "apply online before the application deadlines" in excerpt.casefold()
+    target = fall_match["deadlines"].strip()
+    # The diploma can have its own schedule preceding the master's schedule.
+    if target.startswith("PGD "):
+        target = target.partition(" MSc ")[2]
+    # One pass over both labels prevents a search for "Local Applicants"
+    # from also matching the tail of "Non-local Applicants".
+    blocks = re.split(
+        r"(?<![\w-])((?:Non-local|Local) Applicants)\*?\s*", target, flags=re.I
+    )
+    if blocks[0] or len({s.casefold() for s in blocks[1::2]}) != len(blocks[1::2]):
+        return []
+    windows: list[DiscoveredWindow] = []
+    for label, block in zip(blocks[1::2], blocks[2::2], strict=True):
+        category = (
+            "hkust-non-local"
+            if label.lower().startswith("non-local")
+            else "hkust-local"
+        )
+        modes = re.split(r"\b((?:Full|Part)-time):\s*", block.strip(), flags=re.I)
+        labels = [name.capitalize() for name in modes[1::2]]
+        if modes[0] or not labels or len(set(labels)) != len(labels):
             continue
-        block = block_match.group("block")
-        for match in DATE_RE.finditer(block):
-            closes_at = _parse_date(match.group("date"))
-            round_label = match.group("round") or label
-            key = (round_label, closes_at, tuple(categories))
-            if key in seen:
-                continue
-            seen.add(key)
+        observed = {}
+        confirmed = portal_confirmed and not re.search(
+            r"\b(?:Priority|Early) Round\b", text, re.I
+        )
+        for mode, schedule in zip(labels, modes[2::2], strict=True):
+            rounds = set()
+            for part in schedule.strip().split(";"):
+                match = DATE_RE.fullmatch(part.strip())
+                if not match:
+                    confirmed = False
+                    continue
+                if int(match["date"][-4:]) not in (start.year - 1, start.year):
+                    confirmed = False
+                    continue
+                round_name = match["round"] or ""
+                if round_name in rounds:
+                    confirmed = False
+                rounds.add(round_name)
+                observed.setdefault((round_name, match["date"]), set()).add(mode)
+        for (round_name, raw_date), offered in observed.items():
+            # Only merge modes agreeing on the same date and round.
+            round_label = round_name or label
+            if len(offered) < len(labels) or offered == {"Part-time"}:
+                (mode,) = offered
+                round_label = f"{mode} {round_name}".strip()
             windows.append(
                 DiscoveredWindow(
                     round=round_label,
-                    closes_at=closes_at,
-                    applicant_categories=categories,
+                    closes_at=_parse_date(raw_date),
+                    applicant_categories=[category],
                     opens_at=None,
                     intake=intake,
+                    deadline_semantics="before" if before else "on",
+                    deadline_evidence=DeadlineObservation(
+                        basis="exact" if confirmed else "scope-unconfirmed",
+                        excerpt=excerpt,
+                        date_text=raw_date,
+                        source_url=source_url,
+                    ),
                 )
             )
     return windows

@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -114,6 +115,12 @@ def _programme_windows(card) -> list[DiscoveredWindow]:
                     round=heading,
                     closes_at=closes_at,
                     intake=intake,
+                    deadline_evidence=DeadlineObservation(
+                        basis="exact",
+                        excerpt=_normalise_text(row.get_text(" ", strip=True)),
+                        date_text=deadline_text,
+                        source_url=CATALOG_URL,
+                    ),
                 )
             )
     return windows
@@ -151,6 +158,8 @@ def _deadline_text(
 def _intake_from_entry_term(entry_term: str) -> str | None:
     match = ENTRY_TERM_RE.match(_normalise_text(entry_term))
     if match is None:
+        return None
+    if int(match["end_year"]) != int(match["start_year"]) + 1:
         return None
     term = match.group("term").title()
     if term == "Fall":

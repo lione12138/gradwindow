@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -51,8 +52,8 @@ class HarvardAdapter(BaseProgrammeAdapter):
         html_pages = [fetcher(url) for url in MASTER_FILTER_URLS]
         programmes = [
             programme
-            for html in html_pages
-            for programme in self._parse_programmes(html)
+            for url, html in zip(MASTER_FILTER_URLS, html_pages, strict=True)
+            for programme in self._parse_programmes(html, url)
         ]
         catalog = self._catalog_from_programmes(programmes)
         catalog.diagnostics = {
@@ -66,12 +67,14 @@ class HarvardAdapter(BaseProgrammeAdapter):
     def parse_catalog(self, html: str) -> DiscoveredCatalog:
         return self._catalog_from_programmes(self._parse_programmes(html))
 
-    def _parse_programmes(self, html: str) -> list[DiscoveredProgramme]:
+    def _parse_programmes(
+        self, html: str, source: str = CATALOG_URL
+    ) -> list[DiscoveredProgramme]:
         soup = BeautifulSoup(html, "html.parser")
         return [
             programme
             for row in soup.select(".views-row")
-            for programme in self._parse_row(row)
+            for programme in self._parse_row(row, source)
         ]
 
     def _catalog_from_programmes(
@@ -90,7 +93,7 @@ class HarvardAdapter(BaseProgrammeAdapter):
             )
         return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
 
-    def _parse_row(self, row) -> list[DiscoveredProgramme]:
+    def _parse_row(self, row, source: str = CATALOG_URL) -> list[DiscoveredProgramme]:
         title_link = row.select_one(".program-title a[href]")
         if title_link is None:
             return []
@@ -116,6 +119,14 @@ class HarvardAdapter(BaseProgrammeAdapter):
                 [
                     DiscoveredWindow(
                         round="Main deadline",
+                        deadline_evidence=DeadlineObservation(
+                            basis="academic-year-only",
+                            excerpt=_normalise_text(degree.get_text(" ", strip=True)),
+                            date_text=_normalise_text(
+                                degree.find("time").get_text(" ", strip=True)
+                            ),
+                            source_url=source,
+                        ),
                         closes_at=deadline,
                         intake=self.intake,
                         source_url=source_url,

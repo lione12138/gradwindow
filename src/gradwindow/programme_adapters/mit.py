@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -69,6 +70,7 @@ class MITAdapter(BaseProgrammeAdapter):
         deadline_text = _normalise_text(cells[2].get_text(" ", strip=True))
         opening_dates = _month_days(opening_text)
         deadline_dates = _month_days(deadline_text)
+        deadline_tokens = MONTH_DAY_RE.findall(deadline_text)
         windows: list[DiscoveredWindow] = []
         for index, deadline in enumerate(deadline_dates):
             opening = _opening_for_deadline(opening_dates, index)
@@ -88,15 +90,19 @@ class MITAdapter(BaseProgrammeAdapter):
                         else f"Round {index + 1}"
                     ),
                     opens_at=opens_at,
+                    opens_at_basis="inferred-cycle-year" if opens_at else None,
                     closes_at=closes_at,
+                    deadline_evidence=DeadlineObservation(
+                        basis="missing-year",
+                        excerpt=_normalise_text(row.get_text(" ", strip=True)),
+                        date_text=" ".join(deadline_tokens[index]),
+                        source_url=CATALOG_URL,
+                    ),
                 )
             )
-        if not windows:
-            parse_status = "no-deadline"
-        elif not opening_dates:
-            parse_status = "incomplete"
-        else:
-            parse_status = "parsed"
+        # Both years are mapped from the requested cycle, even when the
+        # table contains a day and month in both columns.
+        parse_status = "incomplete" if windows else "no-deadline"
         return DiscoveredProgramme(
             id=_programme_id(name),
             name=name,

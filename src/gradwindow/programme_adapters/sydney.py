@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -164,6 +165,12 @@ def _general_deadlines(
                     closes_at=closes_at,
                     intake=_intake(headers[index], intake_year),
                     source_url=DATES_URL,
+                    deadline_evidence=DeadlineObservation(
+                        basis="general-calendar",
+                        excerpt=" ".join(cells[:3]),
+                        date_text=value,
+                        source_url=DATES_URL,
+                    ),
                 )
             )
     if len(windows) != 4:

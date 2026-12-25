@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 from ..http_client import FetchFailure
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -39,9 +40,11 @@ MONTHS = (
     "November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
 )
 ROUND_DATE_RE = re.compile(
-    r"(?P<label>Round\s+\d+(?:\s*\((?!for\s)[^)]+\))?|Main|Clearing|Final|"
+    r"(?P<label>(?:Full-time\s+)?Round\s+\d+(?:\s*\((?!for\s)[^)]+\))?|Main|Clearing|Final|"
     r"(?:Non-)?local (?:students|applicants))"
-    r"(?P<restriction>\s*\(for (?:non-)?local (?:applicants|students) only\))?"
+    r"(?:\s+Application Deadline)?"
+    r"(?P<restriction>\s*\(for (?:non-)?local (?:applicants|students) only\)"
+    r"|\s*:\s*(?:Non-local applicants and Local applicants|(?:Non-)?local applicants))?"
     rf"\s*:\s*(?:12:00\s+noon\s+\(GMT\s*\+8\),\s*)?"
     rf"(?P<date>(?:{MONTHS})\s+\d{{1,2}},\s+20\d{{2}})",
     flags=re.IGNORECASE,
@@ -213,7 +216,9 @@ class HKUAdapter(BaseProgrammeAdapter):
                 continue
             audience = (match.group("restriction") or label).casefold()
             categories = (
-                ["hku-non-local"]
+                ["all"]
+                if "non-local applicants and local applicants" in audience
+                else ["hku-non-local"]
                 if "non-local" in audience
                 else ["hku-local"]
                 if re.search(r"\blocal (?:students|applicants)\b", audience)
@@ -233,6 +238,12 @@ class HKUAdapter(BaseProgrammeAdapter):
                     ),
                     intake=intake,
                     source_url=programme.source_url,
+                    deadline_evidence=DeadlineObservation(
+                        basis="exact",
+                        excerpt=excerpt,
+                        date_text=match.group("date"),
+                        source_url=programme.source_url,
+                    ),
                     opens_at_basis="official"
                     if opening and opening[0] <= closes_at
                     else "missing",
