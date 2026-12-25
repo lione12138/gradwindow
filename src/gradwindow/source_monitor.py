@@ -203,7 +203,11 @@ def monitor_application_sources(
 
 def _previous_result(records: list[dict], old_entries: dict[str, dict]) -> dict | None:
     previous = [
-        old_entries[record["id"]] for record in records if record["id"] in old_entries
+        old_entries[record["id"]]
+        for record in records
+        if record["id"] in old_entries
+        and old_entries[record["id"]].get("url", record["sourceUrl"])
+        == record["sourceUrl"]
     ]
     return max(previous, key=lambda item: item.get("checkedAt", ""), default=None)
 

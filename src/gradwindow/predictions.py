@@ -9,6 +9,7 @@ from .catalogue_reviews import catalogue_reviews
 from .intakes import intake_identity, parse_intake_details
 from .io import read_json, write_json
 from .paths import APPLICATIONS_PATH, PREDICTIONS_PATH
+from .window_reviews import window_reviews
 
 PREDICTION_METHOD = "calendar-date-shift-plus-one-year"
 PREDICTION_DISCLAIMER = (
@@ -112,6 +113,7 @@ def generate_predictions(
             latest_by_signature[signature] = item
 
     official_keys = {official_cycle_key(item) for item in applications}
+    reviews = window_reviews(applications)
     # A documented change of programme code blocks this specific projection.
     # Never transfer a historical application date to the new degree.
     replaced = (
@@ -126,6 +128,9 @@ def generate_predictions(
     predictions = []
     generated_from = payload.get("meta", {}).get("updatedAt", "")
     for source in latest_by_signature.values():
+        review = reviews.get(source["id"])
+        if review and review.action in {"hold", "no-prediction"}:
+            continue
         confidence, confidence_reason = prediction_confidence(
             history_by_signature[window_signature(source)]
         )

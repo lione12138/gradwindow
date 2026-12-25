@@ -51,6 +51,9 @@ export function decodeRecordBundle(bundle, universities) {
       const [prefix, suffix] = dictionaries.predictionIds[id];
       id = prefix + scopeId + suffix;
     }
+    const dataStatus = valueAt(statuses, row[12], "official");
+    const prerequisite =
+      dataStatus === "official" && bundle.prerequisites?.[id];
     return {
       id,
       universityId: university.id || "",
@@ -67,13 +70,15 @@ export function decodeRecordBundle(bundle, universities) {
       sourceUrl: valueAt(urls, row[9], ""),
       verifiedAt: row[10] || undefined,
       policyCheckedAt: row[11] || undefined,
-      dataStatus: valueAt(statuses, row[12], "official"),
+      dataStatus,
       sourceCycle: valueAt(sourceCycles, row[13], ""),
       confidence: valueAt(confidences, row[14], ""),
       evidenceCycleCount: row[15] ?? undefined,
       sourceMonitor: valueAt(monitors, row[16], {}),
       deadlineSemantics: valueAt(deadlineSemantics, row[17], "on"),
       trustStatus: valueAt(trustStatuses, row[18], "current"),
+      ...(row[19] ? { cutoffTime: row[19] } : {}),
+      ...(prerequisite ? { prerequisite } : {}),
       school: university.school || "",
       schoolZh: university.schoolZh || "",
       schoolAliasesZh: university.schoolAliasesZh || [],

@@ -221,6 +221,11 @@ def main() -> None:
         help="Promote all complete official exact-window candidates from adapters",
     )
     approve_adapter_windows.add_argument("--reviewer", required=True)
+    approve_adapter_windows.add_argument(
+        "--intake-corrections",
+        type=Path,
+        help="Approve only these reviewed intake pairs, preserving IDs and dates",
+    )
     args = parser.parse_args()
 
     if args.command == "validate":
@@ -403,6 +408,9 @@ def main() -> None:
         print(json.dumps(report, ensure_ascii=False))
     elif args.command == "approve-adapter-windows":
         report = approve_official_adapter_window_candidates(
+            reviewed_corrections=(read_json(args.intake_corrections)["pairs"] or [])
+            if args.intake_corrections
+            else None,
             reviewer=args.reviewer,
         )
         generate_predictions()

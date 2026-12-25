@@ -8,6 +8,7 @@ from pathlib import Path
 
 from gradwindow.frontend import (
     _last_reviewed_deadlines,
+    _official_cutoff,
     build_deadline_index,
     build_frontend_payloads,
     build_programme_index,
@@ -21,6 +22,25 @@ from gradwindow.paths import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_official_cutoff_requires_matching_date_column_and_verification():
+    row = dict(
+        dataStatus="official",
+        universityId="city-university-of-hong-kong",
+        closesAt="2027-03-31",
+        applicantCategories=["cityu-non-local"],
+        evidence="Non-Local application deadline 2027/03/31 11:59:00 HKT (app_deadline_nl).",
+    )
+    assert _official_cutoff(row) == "11:59+08:00"
+    for change in (
+        {"dataStatus": "predicted"},
+        {"closesAt": "2028-03-31"},
+        {"applicantCategories": ["cityu-local"]},
+        {"evidence": row["evidence"].replace("_nl", "")},
+        {"evidence": row["evidence"] + " " + row["evidence"]},
+    ):
+        assert _official_cutoff(row | change) is None
 
 
 def test_frontend_payload_is_compact_complete_and_trust_preserving(

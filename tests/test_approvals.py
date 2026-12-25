@@ -12,6 +12,125 @@ from gradwindow.approvals import (
 from gradwindow.paths import APPLICATIONS_PATH, PROGRAMS_PATH
 
 
+def test_relabel_intake_requires_exact_review_and_preserves_record_id(tmp_path):
+    applications_path = tmp_path / "applications.json"
+    candidates_path = tmp_path / "window-candidates.json"
+    original = APPLICATIONS_PATH.read_text(encoding="utf-8")
+    applications_path.write_text(original, encoding="utf-8")
+    old = next(
+        r for r in json.loads(original)["applications"] if r["scopeType"] == "programme"
+    )
+    new = {**old, "id": "different-window-id", "intake": "Fall 2042"}
+    new.pop("intakeDetails", None)
+    item = {
+        "id": "reviewed-candidate",
+        "status": "pending",
+        "type": "adapter-new-window",
+        "openingBasis": "official",
+        "record": new,
+        "evidenceExcerpt": "Official calendar for Fall 2042",
+    }
+    candidates_path.write_text(json.dumps({"items": [item]}), encoding="utf-8")
+    kwargs = dict(
+        reviewer="reviewer",
+        applications_path=applications_path,
+        candidates_path=candidates_path,
+    )
+    result = approve_official_adapter_window_candidates(**kwargs)
+    assert result == {"promotedWindows": 0, "remainingPending": 1}
+    assert (
+        "intake"
+        in json.loads(candidates_path.read_text(encoding="utf-8"))["items"][0][
+            "reviewNotes"
+        ]
+    )
+    review = {
+        "candidateId": item["id"],
+        "previous": old,
+        "observed": new,
+        "evidenceExcerpt": item["evidenceExcerpt"],
+    }
+    for invalid in [
+        [],
+        [review, review],
+        [{**review, "previous": new}],
+        [{**review, "observed": old}],
+        [{**review, "evidenceExcerpt": "replaced"}],
+    ]:
+        with pytest.raises(ValueError):
+            approve_official_adapter_window_candidates(
+                **kwargs, reviewed_corrections=invalid
+            )
+    assert applications_path.read_text(encoding="utf-8") == original
+    result = approve_official_adapter_window_candidates(
+        **kwargs, reviewed_corrections=[review]
+    )
+    assert result == {"promotedWindows": 1, "remainingPending": 0}
+    rows = json.loads(applications_path.read_text(encoding="utf-8"))["applications"]
+    assert not any(r["id"] == new["id"] for r in rows)
+    assert (
+        next(r for r in rows if r["id"] == old["id"])["intakeDetails"]["cycleYear"]
+        == 2042
+    )
+    approved = json.loads(candidates_path.read_text(encoding="utf-8"))["items"][0]
+    assert approved["status"] == "approved"
+    assert approved["correctedRecordId"] == old["id"]
+    with pytest.raises(ValueError):
+        approve_official_adapter_window_candidates(
+            **kwargs, reviewed_corrections=[review]
+        )
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "opensAt",
+        "closesAt",
+        "deadlineSemantics",
+        "scopeId",
+        "universityId",
+        "openingBasis",
+    ],
+)
+def test_intake_correction_cannot_change_scope_dates_or_approve_inferred(
+    tmp_path, field
+):
+    applications_path = tmp_path / "applications.json"
+    candidates_path = tmp_path / "window-candidates.json"
+    original = APPLICATIONS_PATH.read_text(encoding="utf-8")
+    applications_path.write_text(original, encoding="utf-8")
+    old = next(
+        r for r in json.loads(original)["applications"] if r["scopeType"] == "programme"
+    )
+    new = {**old, "id": "different-window-id", "intake": "Fall 2042"}
+    new.pop("intakeDetails", None)
+    if field != "openingBasis":
+        new[field] = "different"
+    item = {
+        "id": "c1",
+        "type": "adapter-new-window",
+        "openingBasis": "inferred" if field == "openingBasis" else "official",
+        "record": new,
+        "evidenceExcerpt": "Official calendar",
+    }
+    candidates_path.write_text(json.dumps({"items": [item]}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        approve_official_adapter_window_candidates(
+            reviewer="reviewer",
+            applications_path=applications_path,
+            candidates_path=candidates_path,
+            reviewed_corrections=[
+                {
+                    "candidateId": "c1",
+                    "previous": old,
+                    "observed": new,
+                    "evidenceExcerpt": "Official calendar",
+                }
+            ],
+        )
+    assert applications_path.read_text(encoding="utf-8") == original
+
+
 def test_approve_window_promotes_valid_candidate(tmp_path) -> None:
     applications_path = tmp_path / "applications.json"
     candidates_path = tmp_path / "candidates.json"

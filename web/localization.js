@@ -101,6 +101,15 @@ export function setProgrammeTranslations(payload = {}) {
 }
 
 const ROUND_ZH = {
+  "Main round": "主轮",
+  "Priority round": "优先轮",
+  "Final round": "最后一轮",
+  "Clearing round": "补录轮",
+  "First round": "第一轮",
+  "Second round": "第二轮",
+  "Third round": "第三轮",
+  "Local applicants": "本地申请人",
+  "Non-local applicants": "非本地申请人",
   "ATAS required": "需 ATAS 审查",
   "ATAS exempt": "免 ATAS 审查",
   "February intake application deadline": "2 月入学申请截止",
@@ -226,5 +235,10 @@ export function programmeSearchTerms(scopeId, fallback) {
 
 export function roundLabel(round, language = "en") {
   if (!round || language !== "zh") return round || "";
+  const mode = round.match(/^(.+) \((Full-time|Part-time)\)$/);
+  if (mode)
+    return `${roundLabel(mode[1], language)}（${mode[2] === "Full-time" ? "全日制" : "非全日制"}）`;
+  const ordinal = round.match(/^(\d+)(?:st|nd|rd|th) round$/i);
+  if (ordinal) return `第 ${ordinal[1]} 轮`;
   return ROUND_ZH[round] || round;
 }
