@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 import pytest
 
 from gradwindow.io import read_json, write_json
+from gradwindow.programme_adapters.base import InconsistentCatalogueError
 from gradwindow.programme_adapters.tudelft import (
     APPLICATION_URL,
     CATALOG_URL,
@@ -217,6 +221,55 @@ CALENDAR = """
           Application deadline EU/EFTA applicants all MSc programmes</td></tr>
     </table>
 """
+
+
+def test_delft_fetches_public_html_and_retries_only_empty_catalogue(
+    tmp_path, monkeypatch
+):
+    calls = []
+
+    def fetch(url, **options):
+        calls.append(url)
+        assert options["user_agent"].startswith("GradWindow/")
+        assert options["accept"] == "text/html,application/xhtml+xml"
+        body = CALENDAR if url == DATES_URL else "<title>Loading</title>"
+        return SimpleNamespace(body=body, final_url=url, truncated=False)
+
+    monkeypatch.setattr("gradwindow.programme_adapters.tudelft.fetch_page", fetch)
+    browser = Mock(
+        return_value=f'<a href="{CATALOG_URL}/cs/msc-computer-science">'
+        "English | 2 years | Full-time MSc Computer Science</a>"
+    )
+    write_json(tmp_path / "programs.json", {"programs": []})
+    report = discover_programmes(
+        TUDelftAdapter(minimum_expected_programmes=1),
+        programs_path=tmp_path / "programs.json",
+        state_path=tmp_path / "state.json",
+        candidates_path=tmp_path / "candidates.json",
+        browser_fetcher=browser,
+        dry_run=True,
+    )
+    assert calls == [DATES_URL, CATALOG_URL]
+    browser.assert_called_once_with(CATALOG_URL)
+    assert report["programmesNeedingReview"] == 1
+    assert report["exactWindowCount"] == 0
+
+
+def test_delft_drops_partial_catalogue_cache_and_keeps_state(tmp_path):
+    browser = Mock()
+    state = tmp_path / "state.json"
+    previous = {"universities": {TUDelftAdapter.university_id: {"count": 37}}}
+    write_json(state, previous)
+    with pytest.raises(InconsistentCatalogueError, match="expected at least 30"):
+        discover_programmes(
+            TUDelftAdapter(),
+            state_path=state,
+            fetcher={DATES_URL: CALENDAR, CATALOG_URL: "<html></html>"}.__getitem__,
+            browser_fetcher=browser,
+        )
+    browser.assert_not_called()
+    browser.invalidate.assert_called_once_with((CATALOG_URL,))
+    assert read_json(state) == previous
 
 
 def test_tudelft_yearless_observations_are_not_publishable(tmp_path):

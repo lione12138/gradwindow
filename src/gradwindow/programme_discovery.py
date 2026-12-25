@@ -129,8 +129,12 @@ def discover_programmes(
             DEFAULT_BROWSER_FALLBACK_LIMIT,
         )
     )
+    # Keep custom HTTP requests inside the common fallback and watch pipeline.
+    direct_fetcher = fetcher
+    if fetcher is fetch_catalog:
+        direct_fetcher = getattr(adapter, "direct_catalog_fetcher", fetcher)
     transport = ResilientFetcher(
-        fetcher,
+        direct_fetcher,
         browser_fetcher=browser_fetcher,
         browser_fallback_limit=effective_browser_fallback_limit,
     )
