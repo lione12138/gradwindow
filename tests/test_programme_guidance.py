@@ -1,12 +1,20 @@
 import json
 import subprocess
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 from gradwindow.io import read_json, write_json
 from gradwindow.paths import ROOT
 from gradwindow.programme_guidance import GUIDANCE_PATH, load_programme_guidance
+
+
+def _checked_policy(pid):
+    return next(
+        item
+        for item in read_json(GUIDANCE_PATH)["policies"]
+        if item["programmeIds"] == [pid]
+    )
 
 
 def test_guidance_is_scoped_not_inherited_by_other_courses_or_windows():
@@ -16,9 +24,27 @@ def test_guidance_is_scoped_not_inherited_by_other_courses_or_windows():
     assert "jhu-497-computer-science-master-science-engineering" not in guidance
     assert not any({"opensAt", "closesAt"} & item.keys() for item in guidance.values())
     assert guidance["harvard-middle-eastern-studies-am"]["kind"] == "month-only"
-    pid = "oxford-social-data-science-msc-full-time"
-    assert guidance[pid]["kind"] == "open-confirmed"
-    assert pid not in load_programme_guidance(today=date(2026, 12, 30))
+
+
+@pytest.mark.parametrize(
+    "pid",
+    [
+        "oxford-advanced-computer-science-msc-full-time",
+        "oxford-mathematical-sciences-msc-full-time",
+        "oxford-social-data-science-msc-full-time",
+    ],
+)
+def test_open_notices_apply_only_during_the_review_period(pid):
+    policy = _checked_policy(pid)
+    checked = date.fromisoformat(policy["verifiedAt"])
+    expires = date.fromisoformat(policy["reviewThrough"])
+    assert checked <= expires <= checked + timedelta(days=7)
+    assert pid not in load_programme_guidance(today=checked - timedelta(days=1))
+    notice = load_programme_guidance(today=checked)[pid]
+    assert notice["kind"] == "open-confirmed"
+    assert not {"opensAt", "closesAt"} & notice.keys()
+    assert load_programme_guidance(today=expires)[pid] == notice
+    assert pid not in load_programme_guidance(today=expires + timedelta(days=1))
 
 
 @pytest.mark.parametrize(
@@ -43,13 +69,22 @@ def test_guidance_rejects_unsupported_claims(tmp_path, field, value):
         load_programme_guidance(path, today=date(2026, 12, 23))
 
 
-def test_conflicting_sources_are_temporary_and_never_create_a_date():
-    pid = "gatech-architecture-march-atlanta-master"
-    notice = load_programme_guidance(today=date(2026, 12, 24))[pid]
+@pytest.mark.parametrize(
+    "pid",
+    ["gatech-architecture-march-atlanta-master", "gatech-architecture-atlanta-master"],
+)
+def test_conflicting_sources_are_temporary_and_never_create_a_date(pid):
+    policy = _checked_policy(pid)
+    notice = load_programme_guidance(today=date.fromisoformat(policy["verifiedAt"]))[
+        pid
+    ]
     assert notice["kind"] == "conflicting-sources"
     assert notice["portalUrl"].startswith("https://gradapp.gatech.edu/")
     assert notice["sourceUrl"].startswith("https://arch.gatech.edu/")
     assert not {"opensAt", "closesAt", "excerpt", "portalExcerpt"} & notice.keys()
+    expires = date.fromisoformat(policy["reviewThrough"])
+    assert expires < date(2026, 12, 31)
+    assert pid not in load_programme_guidance(today=expires + timedelta(days=1))
     assert pid not in load_programme_guidance(today=date(2026, 12, 31))
 
 
