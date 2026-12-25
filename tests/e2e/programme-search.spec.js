@@ -8,6 +8,68 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("deadline-only records show the verified entry month and eligibility with no reminders", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto(
+    "/?university=massachusetts-institute-of-technology-mit&status=deadlines&group=deadline&q=Evening+MBA",
+  );
+  const rows = page.locator(
+    '[data-programme-id="mit-sloan-evening-mba-program-masters"][data-deadline-only]',
+  );
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("2027 年 8 月");
+  await expect(rows.first()).toContainText("2027年2月2日 15:00 (UTC-5)");
+  const eligibility = rows.first().locator("a.applicant-category");
+  await expect(eligibility).toBeVisible();
+  await expect(eligibility).toContainText("不提供学生签证支持");
+  await expect(eligibility).toHaveAttribute(
+    "href",
+    /^https:\/\/mitsloan\.mit\.edu\//,
+  );
+  await expect(rows.first()).not.toContainText("所有申请人");
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.goto(
+    "/?university=the-university-of-hong-kong&status=deadlines&group=deadline&q=Applied+Linguistics",
+  );
+  const hku = page.locator(
+    '[data-programme-id="hku-applied-linguistics-ma"][data-deadline-only]',
+  );
+  await expect(hku).toHaveCount(2);
+  await expect(hku.last()).toContainText("全日制第二轮（补录）");
+  await expect(hku.last()).toContainText("2027年2月24日 12:00 (UTC+8)");
+});
+
+test("the Stanford round table supplies a complete summer window", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto(
+    "/?university=stanford-university&status=open&dates=official&group=deadline&q=Clinical+Informatics",
+  );
+  const row = page.locator(
+    '[data-status="open"][data-provenance="official"] .window-card-row',
+  );
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("2027 夏季 · 第二轮");
+  await expect(row).toContainText("2026年11月10日");
+  await expect(row).toContainText("2027年1月11日");
+  await expect(row.locator(".program-link")).toHaveAttribute(
+    "href",
+    "https://gradadmissions.stanford.edu/apply/apply-now",
+  );
+  await expect(row.locator(".calendar-menu")).toHaveCount(1);
+});
+
 test("a common opening keeps exclusive local and non-local cutoffs separate", async ({
   page,
 }) => {

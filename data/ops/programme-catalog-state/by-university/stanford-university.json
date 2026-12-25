@@ -2,15 +2,15 @@
   "universities": {
     "stanford-university": {
       "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-      "checkedAt": "2026-12-24T12:22:07.886583+00:00",
+      "checkedAt": "2026-12-25T06:11:47.433387+00:00",
       "itemCount": 47,
       "applicationOpensAt": null,
-      "catalogHash": "b8d2c517d92ee22278dfd35633fb848f08498d5a384f71cd246c25a603d85f82",
+      "catalogHash": "53d20e9ca65a73fe2039d0f227d0f07fd94e8a86ae6c9cdbb1d1f36271e718ed",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "needs-opening-date",
+      "windowStatus": "partial",
       "observedWindowCount": 66,
-      "exactWindowCount": 0,
+      "exactWindowCount": 1,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
         "2027:fall:09": {
@@ -34,7 +34,7 @@
             "Summer 2027"
           ],
           "observedWindowCount": 2,
-          "exactWindowCount": 0,
+          "exactWindowCount": 1,
           "recurringPolicyWindowCount": 0
         },
         "2027:winter:01": {
@@ -46,12 +46,12 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 66,
+      "missingOpeningDateCount": 65,
       "programmesWithoutDeadlines": 1,
-      "programmesNeedingReview": 47,
-      "limitationReason": "66 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-24T12:22:07.886583+00:00",
-      "windowFingerprint": "88062d91e9e98f5bfe0ce7713b4847dd3737e7f915d6fc49918c90fc47e6ddb5",
+      "programmesNeedingReview": 46,
+      "limitationReason": "65 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-25T06:11:47.433387+00:00",
+      "windowFingerprint": "d606e2ea787b02f7a534aa7331a4433a66d69a46d7ef86b95ca465519eae32b3",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -111,7 +111,7 @@
           "faculty": "School of Engineering",
           "department": "Chemical Engineering",
           "parseStatus": "incomplete",
-          "deadlineHash": "671bc815e59779d1f2283cefd09673e1b93236fd76ec7a486c60664a29825729",
+          "deadlineHash": "109d4aa4342c148ccc48beea5850fc4bc010716cf2688a4c8f3a84ac671c32d7",
           "windowCount": 2,
           "latestClosesAt": "2027-04-02"
         },
@@ -130,8 +130,8 @@
           "degreeType": "MS",
           "faculty": "School of Medicine",
           "department": "Clinical Informatics Management",
-          "parseStatus": "incomplete",
-          "deadlineHash": "c2deab3f0b1a4fb558ae9ab2e511ed80364d9a0d8202c3d26fd599804b7a81aa",
+          "parseStatus": "parsed",
+          "deadlineHash": "35502d3f64bf96dad5de9fdaa6995a7eb27c7d04df28662ba7ff671b10713c83",
           "windowCount": 1,
           "latestClosesAt": "2027-01-11"
         },
@@ -621,7 +621,8 @@
           "opensAt": null,
           "closesAt": "2027-04-02",
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-          "opensAtBasis": null
+          "opensAtBasis": null,
+          "deadlineSemantics": "before"
         },
         "stanford-chemical-engineering-ms::Spring 2027::Honors Cooperative Program::all": {
           "programmeId": "stanford-chemical-engineering-ms",
@@ -629,7 +630,8 @@
           "opensAt": null,
           "closesAt": "2027-01-08",
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-          "opensAtBasis": null
+          "opensAtBasis": null,
+          "deadlineSemantics": "before"
         },
         "stanford-civil-and-environmental-engineering-ms::Autumn 2027::Full-Time Program::all": {
           "programmeId": "stanford-civil-and-environmental-engineering-ms",
@@ -647,13 +649,13 @@
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
           "opensAtBasis": null
         },
-        "stanford-clinical-informatics-management-ms::Summer 2027::Full-Time Program::all": {
+        "stanford-clinical-informatics-management-ms::Summer 2027::Round 2::all": {
           "programmeId": "stanford-clinical-informatics-management-ms",
           "intake": "Summer 2027",
-          "opensAt": null,
+          "opensAt": "2026-11-10",
           "closesAt": "2027-01-11",
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-          "opensAtBasis": null
+          "opensAtBasis": "official"
         },
         "stanford-communication-ma::Autumn 2027::Full-Time Program::all": {
           "programmeId": "stanford-communication-ma",
@@ -1151,7 +1153,8 @@
           "opensAt": null,
           "closesAt": "2027-04-02",
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-          "opensAtBasis": null
+          "opensAtBasis": null,
+          "deadlineSemantics": "before"
         },
         "stanford-chemical-engineering-ms::Spring 2027::Honors Cooperative Program::all": {
           "programmeId": "stanford-chemical-engineering-ms",
@@ -1159,7 +1162,8 @@
           "opensAt": null,
           "closesAt": "2027-01-08",
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-          "opensAtBasis": null
+          "opensAtBasis": null,
+          "deadlineSemantics": "before"
         },
         "stanford-civil-and-environmental-engineering-ms::Autumn 2027::Full-Time Program::all": {
           "programmeId": "stanford-civil-and-environmental-engineering-ms",
@@ -1177,13 +1181,13 @@
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
           "opensAtBasis": null
         },
-        "stanford-clinical-informatics-management-ms::Summer 2027::Full-Time Program::all": {
+        "stanford-clinical-informatics-management-ms::Summer 2027::Round 2::all": {
           "programmeId": "stanford-clinical-informatics-management-ms",
           "intake": "Summer 2027",
-          "opensAt": null,
+          "opensAt": "2026-11-10",
           "closesAt": "2027-01-11",
           "sourceUrl": "https://applygrad.stanford.edu/portal/explore-programs?cmd=grad-program-list",
-          "opensAtBasis": null
+          "opensAtBasis": "official"
         },
         "stanford-communication-ma::Autumn 2027::Full-Time Program::all": {
           "programmeId": "stanford-communication-ma",
@@ -1589,16 +1593,20 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 1,
-          "directSuccesses": 1,
+          "requests": 2,
+          "directSuccesses": 2,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
           "failureKinds": {}
+        },
+        "sharedOpenings": {
+          "applied": 1,
+          "reviewRequired": []
         }
       }
     }
