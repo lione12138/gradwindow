@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from gradwindow.frontend import (
+    _last_reviewed_deadlines,
     build_deadline_index,
     build_frontend_payloads,
     build_programme_index,
@@ -142,6 +143,58 @@ def test_deadline_index_preserves_scope_and_only_uses_recorded_intakes():
     assert records[2]["intakeDetails"]["academicYearEnd"] == 2028
     assert records[2]["intake"] == "2027–2028"
     assert all(r["opensAt"] is None and "intakeDetails" not in r for r in deadlines)
+
+
+def test_reviewed_cutoff_requires_one_primary_matching_round_and_date():
+    program = read_json(PROGRAMS_PATH)["programs"][0]
+    programs = {program["id"]: program}
+    source = program["sourceUrl"]
+    excerpt = (
+        "Round 1 (Main): 12:00 noon (GMT +8), January 04, 2027 "
+        "Round 2 (Clearing): April 09, 2027"
+    )
+    primary = {"sourceUrl": source, "excerpt": excerpt}
+    row = {
+        "programmeId": program["id"],
+        "universityId": program["universityId"],
+        "intake": "September 2027",
+        "round": "Round 1 (Main)",
+        "closesAt": "2027-01-04",
+        "sourceUrl": source,
+        "evidence": [primary],
+    }
+    other_round = {**row, "round": "Round 2 (Clearing)", "closesAt": "2027-04-09"}
+    ambiguous = {**primary, "excerpt": excerpt + " Other: 16:00, January 4, 2027"}
+    untimed = {**row, "evidence": [ambiguous]}
+    records = build_deadline_index(
+        [
+            row,
+            other_round,
+            untimed,
+            {**row, "round": "Round 2 (Clearing)"},
+            {**row, "deadlineSemantics": "before"},
+            {
+                **row,
+                "evidence": [{**primary, "sourceUrl": "https://example.edu/other"}],
+            },
+            {
+                **row,
+                "evidence": [
+                    {**primary, "excerpt": excerpt.replace("GMT +8", "GMT -8")}
+                ],
+            },
+        ],
+        programs,
+        {},
+    )["deadlines"]
+    assert records[0]["cutoffTime"] == "12:00+08:00"
+    assert "cutoffTime" not in row
+    assert all("cutoffTime" not in record for record in records[1:])
+    uid = row["universityId"]
+    assert _last_reviewed_deadlines([row], programs)[uid] == "2027-01-04T12:00+08:00"
+    for same_day in ([row, untimed], [untimed, row]):
+        assert _last_reviewed_deadlines(same_day, programs)[uid] == "2027-01-04"
+    assert _last_reviewed_deadlines([other_round, row], programs)[uid] == "2027-04-09"
 
 
 def test_programme_index_round_trips_public_records_only():

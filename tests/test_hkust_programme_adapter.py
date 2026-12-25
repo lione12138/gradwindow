@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from gradwindow.programme_adapters.hkust import HKUSTAdapter
+import pytest
+
+from gradwindow.programme_adapters.hkust import APPLICATION_URL, HKUSTAdapter
 
 CATALOG_HTML = """
 <div>
@@ -57,12 +59,12 @@ def test_hkust_adapter_extracts_catalog_and_deadline_candidates() -> None:
         (w.round, w.closes_at, w.applicant_categories, w.opens_at)
         for w in programme.windows
     ] == [
-        ("Round 1", "2025-11-01", ["international-students"], None),
-        ("Round 2", "2026-01-01", ["international-students"], None),
-        ("Round 3", "2026-03-01", ["international-students"], None),
-        ("Round 1", "2025-11-01", ["domestic-students"], None),
-        ("Round 2", "2026-01-01", ["domestic-students"], None),
-        ("Round 3", "2026-03-01", ["domestic-students"], None),
+        ("Round 1", "2025-11-01", ["hkust-non-local"], None),
+        ("Round 2", "2026-01-01", ["hkust-non-local"], None),
+        ("Round 3", "2026-03-01", ["hkust-non-local"], None),
+        ("Round 1", "2025-11-01", ["hkust-local"], None),
+        ("Round 2", "2026-01-01", ["hkust-local"], None),
+        ("Round 3", "2026-03-01", ["hkust-local"], None),
     ]
 
 
@@ -97,3 +99,115 @@ def test_old_cycle_detail_is_not_relabelled_as_current_cycle() -> None:
 
     catalog = adapter.parse_catalog_from_fetcher(fetcher)
     assert catalog.programmes[0].windows == []
+
+
+def parse_fall(block, start="Sep 2027", url=APPLICATION_URL):
+    adapter = HKUSTAdapter(minimum_expected_programmes=1)
+    course = adapter.parse_catalog(
+        CATALOG_HTML.replace("2026-27", "2027-28")
+    ).programmes[0]
+    html = f"""
+      Website https://seng.hkust.edu.hk/msc/ai Enquiry
+      APPLICATION <a href="{url}">Apply online</a> before the application deadlines.
+      Application Deadlines For 2027/28 Fall Term Intake (commencing in {start}):
+      {block}
+      Back Privacy
+    """
+    return adapter._parse_detail(course, html)
+
+
+def test_hkust_binds_exact_excerpt_to_correct_status_and_portal():
+    course = parse_fall(
+        "Non-local Applicants* Full-time: 1 Jun 2027 Part-time: 1 Jun 2027 "
+        "Local Applicants Full-time: 30 Jun 2027 Part-time: 30 Jun 2027 "
+        "For 2026/27 Spring Term Intake (commencing in Feb 2027): "
+        "Local Applicants Full-time: 1 Jan 2027"
+    )
+    nonlocal_window, local = course.windows
+    assert nonlocal_window.applicant_categories == ["hkust-non-local"]
+    assert nonlocal_window.closes_at == "2027-06-01"
+    assert local.applicant_categories == ["hkust-local"]
+    assert local.closes_at == "2027-06-30"
+    assert course.application_url == APPLICATION_URL
+    for window in course.windows:
+        assert window.deadline_semantics == "before"
+        assert not window.opens_at
+        evidence = window.deadline_evidence
+        assert evidence.basis == "exact"
+        assert evidence.source_url == course.source_url
+        assert evidence.excerpt in course.deadline_text
+        assert "For 2027/28 Fall" in evidence.excerpt
+        assert "Spring Term" not in evidence.excerpt
+    assert local.deadline_evidence.date_text == "30 Jun 2027"
+
+
+def test_hkust_non_local_only_and_non_september_commencement():
+    (window,) = parse_fall(
+        "Non-local Applicants* Full-time: 1 Jun 2027", "Aug 2027"
+    ).windows
+    assert window.intake == "August 2027"
+    assert window.applicant_categories == ["hkust-non-local"]
+    assert not parse_fall(
+        "Non-local Applicants* Full-time: 1 Jun 2027", "Sep 2026"
+    ).windows
+
+
+def test_hkust_does_not_invent_local_rounds_or_import_diploma_deadlines():
+    course = parse_fall(
+        "PGD Non-local Applicants* Part-time: 3 Feb 2027 "
+        "Local Applicants Part-time: 4 Feb 2027 "
+        "MSc Non-local Applicants* Full-time: 1 Apr 2027 (Round 1); 1 Jun 2027 (Round 2) "
+        "Local Applicants Full-time: 15 May 2027 (Round 1)"
+    )
+    assert [(w.round, w.closes_at) for w in course.windows] == [
+        ("Round 1", "2027-04-01"),
+        ("Round 2", "2027-06-01"),
+        ("Round 1", "2027-05-15"),
+    ]
+
+
+def test_hkust_keeps_different_mode_cutoffs_and_priority_out_of_shared_approval():
+    course = parse_fall(
+        "Non-local Applicants* Full-time: 28 Feb 2027 Part-time: 2 May 2027 "
+        "Admissions is on rolling basis. Priority Round application of HKUST Business School "
+        "for 2027/28 Fall Term Intake opens from 2 Jul 2026 to 15 Aug 2026."
+    )
+    assert [(w.round, w.closes_at) for w in course.windows] == [
+        ("Full-time", "2027-02-28"),
+        ("Part-time", "2027-05-02"),
+    ]
+    assert all(w.deadline_evidence.basis == "scope-unconfirmed" for w in course.windows)
+    local = parse_fall(
+        "Local Applicants Full-time: 1 Apr 2027 (Round 2) "
+        "Part-time: 1 Apr 2027 (Round 2); 1 Jun 2027 (Round 3)"
+    )
+    assert [w.round for w in local.windows] == ["Round 2", "Part-time Round 3"]
+
+
+@pytest.mark.parametrize("suffix", [" Scholarship opens 1 Jan 2027", " (Round 2"])
+def test_hkust_malformed_or_mixed_signals_cannot_establish_a_cutoff(suffix):
+    course = parse_fall("Local Applicants Full-time: 1 Apr 2027" + suffix)
+    assert all(w.deadline_evidence.basis == "scope-unconfirmed" for w in course.windows)
+    assert not any(w.closes_at == "2027-01-01" for w in course.windows)
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        "Local Applicants Full-time: 1 Apr 2025",
+        "Local Applicants Full-time: 1 Apr 2027 Full-time: 1 May 2027",
+        "Local Applicants Full-time: 1 Apr 2027 Local Applicants Full-time: 1 May 2027",
+        "Local Applicants Full-time: 1 Apr 2027 For 2027/28 Fall Term Intake "
+        "(commencing in Sep 2027): Local Applicants Full-time: 1 May 2027",
+    ],
+)
+def test_hkust_unrelated_year_or_conflicting_scope_is_not_used(block):
+    assert parse_fall(block).windows == []
+
+
+def test_hkust_does_not_follow_an_unverified_application_link():
+    course = parse_fall(
+        "Local Applicants Full-time: 1 Jun 2027", url="https://unrelated.example/apply"
+    )
+    assert course.application_url == "https://seng.hkust.edu.hk/msc/ai"
+    assert course.windows[0].deadline_evidence.basis == "scope-unconfirmed"

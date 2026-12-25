@@ -13,7 +13,10 @@ import {
   setProgrammeTranslations,
 } from "./localization.js";
 import { decodeRecordBundle } from "./frontend-data.js";
-import { formatDeadlineDate } from "./deadline-semantics.js";
+import {
+  deadlineReminderDate,
+  formatDeadlineDate,
+} from "./deadline-semantics.js";
 
 const state = {
   records: [],
@@ -58,7 +61,9 @@ function formatDate(value) {
 }
 
 function formatEventDate(event) {
-  const formatted = formatDate(event.date);
+  const formatted = formatDate(
+    event.type === "deadline" ? event.record.closesAt : event.date,
+  );
   return event.type === "deadline"
     ? formatDeadlineDate(event.record, formatted, state.language)
     : formatted;
@@ -82,7 +87,7 @@ function weekdayFormatter() {
 function calendarEvents(records) {
   return records.flatMap((record) => [
     { type: "open", date: record.opensAt, record },
-    { type: "deadline", date: record.closesAt, record },
+    { type: "deadline", date: deadlineReminderDate(record), record },
   ]);
 }
 

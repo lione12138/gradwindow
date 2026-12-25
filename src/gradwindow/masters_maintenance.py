@@ -196,7 +196,22 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         for entry in read_json(GUIDANCE_PATH)["policies"]
         if date.fromisoformat(entry["reviewThrough"]) <= today + timedelta(days=7)
     ]
-    observed = review_queue(today=today, include_reviewed=True)
+    audit_rows = []
+    observed = review_queue(
+        today=today, include_reviewed=True, evidence_audit=audit_rows
+    )
+    evidence_counts = defaultdict(Counter)
+    for row in audit_rows:
+        state = catalog_state.get(row["universityId"], {})
+        # An old retained candidate can outlive its catalogue entry. It is
+        # still useful to investigate but does not describe a current offer.
+        if (
+            row["status"] == "missing-evidence"
+            and isinstance(state.get("programmes"), dict)
+            and row["programmeId"] not in state["programmes"]
+        ):
+            row["status"] = "not-in-catalogue"
+        evidence_counts[row["universityId"]][row["status"]] += 1
     candidates = [row for row in observed if "reviewedId" not in row]
     batches = opening_groups(observed)
     checks_live, waiting = (
@@ -210,6 +225,10 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     }
     return {
         "asOf": today.isoformat(),
+        "deadlineEvidence": {
+            "byUniversity": dict(evidence_counts),
+            "observations": audit_rows,
+        },
         "guidanceDue": due,
         "openingGroups": batches,
         "noticeSearches": notice_searches(
@@ -295,6 +314,24 @@ def render_summary(report: dict) -> str:
                 f"- {school} · {intake} · {categories} · {item['programmes']} programmes · "
                 f"first deadline {item['firstDeadline']}"
             )
+    if "deadlineEvidence" in report:
+        counts = report["deadlineEvidence"]["byUniversity"]
+        lines.extend(
+            [
+                "",
+                "#### Deadline evidence by university",
+                "",
+                "Window-level evidence and older observations missing full-text proof. "
+                "These are observations before review and deduplication. See deadlineEvidence in maintenance.json.",
+            ]
+        )
+        for uid, values in sorted(counts.items()):
+            school = re.sub(r"[^a-zA-Z0-9-]", "", uid)[:90]
+            summary = ", ".join(
+                f"{re.sub('[^a-zA-Z0-9-]', '', key)[:50]} {n}"
+                for key, n in sorted(values.items())
+            )
+            lines.append(f"- {school} · {summary}")
     if "deadlineReview" in report:
         drafts = report["deadlineReview"]
         follow_ups = [

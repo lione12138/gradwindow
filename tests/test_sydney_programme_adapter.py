@@ -59,6 +59,7 @@ def test_sydney_adapter_discovers_masters_and_parses_specific_deadline() -> None
         for window in data_science.windows
     ] == [("Semester 1 2027", "2026-11-30", ["domestic-students"])]
     assert data_science.parse_status == "incomplete"
+    assert data_science.windows[0].deadline_evidence is None
 
     executive = catalog.programmes[0]
     assert len(executive.windows) == 4
@@ -71,3 +72,23 @@ def test_sydney_adapter_discovers_masters_and_parses_specific_deadline() -> None
         ("Semester 1 2027", "2026-12-18", ("international-students",)),
         ("Semester 2 2027", "2027-05-29", ("international-students",)),
     }
+    # A failed course fetch cannot turn calendar guidance into programme proof.
+    assert executive.evidence_quality is None
+    expected_dates = {
+        "2027-01-31": "31 January of the commencing year",
+        "2027-07-15": "15 July of the commencing year",
+        "2026-12-18": "18 December of the year prior to commencement",
+        "2027-05-29": "29 May of the commencing year",
+    }
+    for window in executive.windows:
+        proof = window.deadline_evidence
+        assert proof is not None
+        assert proof.source_url == window.source_url == DATES_URL
+        assert proof.basis == "general-calendar"
+        assert proof.date_text == expected_dates[window.closes_at]
+        assert proof.date_text in proof.excerpt
+        assert "2027" not in proof.excerpt and "2026" not in proof.excerpt
+        if window.applicant_categories == ["domestic-students"]:
+            assert proof.excerpt.startswith("Domestic students ")
+        else:
+            assert proof.excerpt.startswith("International students ")

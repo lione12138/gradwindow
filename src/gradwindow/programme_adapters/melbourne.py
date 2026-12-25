@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -222,6 +223,12 @@ def _add_course_deadlines(
                 closes_at=deadline,
                 intake=_intake(intake_label, deadline),
                 source_url=programme.application_url,
+                deadline_evidence=DeadlineObservation(
+                    basis="intake-unconfirmed",
+                    excerpt=match.group(0),
+                    date_text=match.group("date"),
+                    source_url=programme.application_url,
+                ),
             )
         )
     windows = list(

@@ -4,7 +4,7 @@ import { setupAccount, openAccountHome } from "./account.js";
 import { t } from "./strings.js";
 import { translateTracker } from "./i18n.js";
 import {
-  deadlineEventTitle,
+  icsEventLines,
   makeCalendarMenu,
   applicationRound,
 } from "./calendar-export.js";
@@ -70,7 +70,6 @@ import {
   groupWindowRecordsForDisplay,
 } from "./window-grouping.js";
 import {
-  calendarTitlePrefix,
   groupRecordsByProvenance,
   isPredictedRecord,
   isRecurringPolicyRecord,
@@ -684,21 +683,7 @@ async function downloadFavoriteCalendars() {
       state.favorites.has(favoriteKey("window", record.id)),
   );
   if (!records.length) return;
-  const events = records.flatMap((record) => {
-    const start = record.closesAt.replaceAll("-", "");
-    const endDate = parseDate(record.closesAt);
-    endDate.setUTCDate(endDate.getUTCDate() + 1);
-    const end = endDate.toISOString().slice(0, 10).replaceAll("-", "");
-    return [
-      "BEGIN:VEVENT",
-      `UID:${record.id}@gradwindow`,
-      `DTSTART;VALUE=DATE:${start}`,
-      `DTEND;VALUE=DATE:${end}`,
-      `SUMMARY:${calendarTitlePrefix(record)}${deadlineEventTitle(record)}`,
-      `URL:${record.applicationUrl}`,
-      "END:VEVENT",
-    ];
-  });
+  const events = records.flatMap((record) => icsEventLines(record));
   const body = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -2769,8 +2754,13 @@ function render() {
   } else if (!windowFilters && !state.search.trim()) {
     const latest = state.meta.lastReviewedDeadlineBySchool;
     deadlineCount.textContent = latest
-      ? directory.filter(({ id }) => latest[id] && daysUntil(latest[id]) >= 0)
-          .length
+      ? directory.filter(({ id }) => {
+          const end = latest[id];
+          if (!end) return false;
+          return end.includes("T")
+            ? Date.now() < Date.parse(end)
+            : daysUntil(end) >= 0;
+        }).length
       : "";
   } else if (reviewedDeadlinePromise) {
     const schoolIds = new Set(directory.map(({ id }) => id));

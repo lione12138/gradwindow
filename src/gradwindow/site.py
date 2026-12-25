@@ -1228,27 +1228,34 @@ def render_university_calendar(
     events = []
     for item in sorted(records, key=lambda value: (value["closesAt"], value["id"])):
         closes_at = date.fromisoformat(item["closesAt"])
-        end_at = closes_at + timedelta(days=1)
+        before = item.get("deadlineSemantics") == "before"
+        # All-day iCalendar events end on the first excluded civil day.
+        start_at = closes_at - timedelta(days=1) if before else closes_at
+        end_at = start_at + timedelta(days=1)
         recurring = bool(item.get("recurrence"))
         scope = scope_name(item, program_names, group_names)
         provenance = " (recurring policy)" if recurring else ""
+        if before and item.get("round"):
+            scope = f"{scope} ({item['round']})"
         deadline_wording = (
-            "submit before" if item.get("deadlineSemantics") == "before" else "deadline"
+            f"submit before {closes_at}" if before else "application deadline"
         )
         evidence_note = (
             "Official recurring day/month policy mapped to this cycle by GradWindow."
             if recurring
             else "Verified official application deadline."
         )
+        if before:
+            evidence_note += f" Submit before {closes_at}."
         verified_at = iso_date(item.get("verifiedAt")) or item["closesAt"]
         events.extend(
             [
                 "BEGIN:VEVENT",
                 f"UID:{_ics_escape(item['id'])}-deadline@gradwindow.com",
                 f"DTSTAMP:{verified_at.replace('-', '')}T000000Z",
-                f"DTSTART;VALUE=DATE:{closes_at.strftime('%Y%m%d')}",
+                f"DTSTART;VALUE=DATE:{start_at.strftime('%Y%m%d')}",
                 f"DTEND;VALUE=DATE:{end_at.strftime('%Y%m%d')}",
-                f"SUMMARY:{_ics_escape(f'{school}: {scope} application {deadline_wording}{provenance}')}",
+                f"SUMMARY:{_ics_escape(f'{school}: {scope} {deadline_wording}{provenance}')}",
                 "DESCRIPTION:"
                 + _ics_escape(
                     f"{evidence_note}\nApplication: {item['applicationUrl']}\n"

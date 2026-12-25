@@ -9,6 +9,7 @@ import re
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .discovery import same_official_domain
 from .intakes import parse_intake_details
@@ -29,6 +30,108 @@ from .reviewed_deadlines import (
 )
 
 NOTES_PATH = OPS_DIR / "deadline-review-notes.json"
+
+
+def _binding(candidate, window, proof):
+    # Seal one observation independently of neighbouring rounds and scan time.
+    fields = {k: v for k, v in window.items() if k != "deadlineEvidence"}
+    passage = {k: v for k, v in proof.items() if k != "fingerprint"}
+    return hashlib.sha256(
+        json.dumps(
+            [candidate["universityId"], candidate["programme"], fields, passage],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+
+
+def bind_deadline_evidence(candidate, window, observation):
+    proof = {
+        "basis": observation.basis,
+        "sourceUrl": observation.source_url,
+        "excerpt": " ".join(observation.excerpt.split()),
+        "dateText": " ".join(observation.date_text.split()),
+    }
+    proof["fingerprint"] = _binding(candidate, window, proof)
+    window["deadlineEvidence"] = proof
+
+
+def _explicit_intake(label, excerpt):
+    # An academic year can identify the start or end year of a named term.
+    match = re.fullmatch(r"([A-Za-z]+) (20\d{2})", label)
+    if not match:
+        return False
+    term, year = match.groups()
+    aliases = {
+        "Autumn": "(?:Autumn|Fall)",
+        "September": "Sep(?:t|tember)?",
+        "August": "Aug(?:ust)?",
+    }
+    name = aliases.get(term, term)
+    if term in {"Winter", "Spring", "Summer"}:
+        name += rf"(?: {int(year) - 1}-| )"
+    else:
+        name += " "
+    return bool(
+        re.search(rf"\b{name}{year}\b", excerpt, re.I)
+        or re.search(rf"\bExpected Programme Start Date {year} {term}\b", excerpt, re.I)
+    )
+
+
+def evidence_status(candidate, window, domains):
+    """A course-level label must never override a more specific observation."""
+    if candidate.get("evidenceStale"):
+        return "not-reobserved"
+    legacy = (candidate.get("discoveryEvidence") or {}).get("evidenceQuality")
+    if "deadlineEvidence" not in window:
+        return legacy or "missing-evidence"
+    if legacy and legacy != "official-full-text":
+        return "insufficient-source"
+    proof = window["deadlineEvidence"]
+    if not isinstance(proof, dict) or proof.get("fingerprint") != _binding(
+        candidate, window, proof
+    ):
+        return "changed-evidence"
+    url = proof["sourceUrl"]
+    if (
+        urlsplit(url).scheme != "https"
+        or urlsplit(url).username is not None
+        or not same_official_domain(url, domains)
+    ):
+        return "unconfirmed-source"
+    text, token = proof["excerpt"], proof["dateText"]
+    if not token or token not in text:
+        return "missing-passage"
+    if proof["basis"] != "exact":
+        return (
+            proof["basis"]
+            if proof["basis"]
+            in {
+                "general-calendar",
+                "relative-year",
+                "missing-year",
+                "intake-unconfirmed",
+                "academic-year-only",
+                "scope-unconfirmed",
+            }
+            else "unknown-basis"
+        )
+    if url != window.get("sourceUrl"):
+        return "unconfirmed-source"
+    try:
+        day = date.fromisoformat(window["closesAt"])
+    except (ValueError, KeyError, TypeError):
+        return "invalid-date"
+    if (
+        not re.fullmatch(
+            r"(?:[A-Za-z]+ \d{1,2},? |\d{1,2} [A-Za-z]+ )20\d\d|20\d\d-\d\d-\d\d", token
+        )
+        or not _mentions_deadline(token, day)
+        or not _mentions_deadline(text, day)
+    ):
+        return "unconfirmed-date"
+    if not _explicit_intake(window.get("intake", ""), text):
+        return "intake-unconfirmed"
+    return "official-full-text"
 
 
 def _categories(window):
@@ -114,7 +217,8 @@ def _follow_up_key(candidate, row):
             facts,
             row["programmeUrl"],
             candidate.get("evidenceExcerpt"),
-            candidate["discoveryEvidence"].get("documentHash"),
+            (candidate.get("discoveryEvidence") or {}).get("documentHash")
+            or row.get("deadlineEvidence", {}).get("fingerprint"),
         ],
         sort_keys=True,
     )
@@ -122,7 +226,11 @@ def _follow_up_key(candidate, row):
 
 
 def review_queue(
-    *, today: date, university_id: str | None = None, include_reviewed: bool = False
+    *,
+    today: date,
+    university_id: str | None = None,
+    include_reviewed: bool = False,
+    evidence_audit: list | None = None,
 ) -> list[dict]:
     """Return unpublished facts; never change candidates or public datasets."""
     schools = {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]}
@@ -143,7 +251,6 @@ def review_queue(
     conflicts = set()
     for candidate in read_json(PROGRAMME_CANDIDATES_PATH)["items"]:
         uid = candidate.get("universityId")
-        evidence = candidate.get("discoveryEvidence") or {}
         pid = (candidate.get("programme") or {}).get("id")
         programme = programmes.get(pid)
         if (
@@ -151,7 +258,6 @@ def review_queue(
             or uid not in schools
             or candidate.get("status") != "pending"
             or candidate.get("type") != "known-programme-window-guidance"
-            or evidence.get("evidenceQuality") != "official-full-text"
             or not programme
             or programme["universityId"] != uid
             or programme.get("admissionStatus") == "paused"
@@ -159,6 +265,29 @@ def review_queue(
             continue
         group = programme.get("programmeGroupId")
         for original in candidate.get("windows", []):
+            quality = evidence_status(
+                candidate, original, schools[uid]["officialDomains"]
+            )
+            if (
+                evidence_audit is not None
+                and not original.get("opensAt")
+                and (original.get("closesAt") or "") >= today.isoformat()
+                and ("deadlineEvidence" in original or quality != "official-full-text")
+            ):
+                evidence_audit.append(
+                    {
+                        "universityId": uid,
+                        "programmeId": pid,
+                        "status": quality,
+                        "sourceUrl": original.get("sourceUrl"),
+                        "intake": original.get("intake"),
+                        "round": original.get("round"),
+                        "closesAt": original["closesAt"],
+                        "applicantCategories": original.get("applicantCategories", []),
+                    }
+                )
+            if quality != "official-full-text":
+                continue
             window = _categories(original)
             if (
                 not window.get("intake")
@@ -204,6 +333,8 @@ def review_queue(
             if reason := _intake_blocker(window):
                 rows[key]["reviewBlocker"] = reason
             row = rows[key]
+            if "deadlineEvidence" in original:
+                row["deadlineEvidence"] = original["deadlineEvidence"]
             row["reviewKey"] = _follow_up_key(candidate, row)
             row["applicationUrl"] = candidate["programme"].get("applicationUrl")
             row["sourceFingerprint"] = source_fingerprint(candidate, original)

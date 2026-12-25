@@ -90,10 +90,16 @@ def test_mit_discovery_keeps_inexact_openings_for_review(tmp_path) -> None:
 
     assert report["catalogProgrammes"] == 4
     assert report["programmesWithoutDeadlines"] == 1
-    assert report["programmesNeedingReview"] == 2
+    assert report["programmesNeedingReview"] == 4
+    assert report["exactWindowCount"] == 0
     import json
 
     candidates = json.loads(candidates_path.read_text(encoding="utf-8"))["items"]
+    architecture = next(c for c in candidates if "architecture" in c["programme"]["id"])
+    (window,) = architecture["windows"]
+    assert window["opensAtBasis"] == "inferred-cycle-year"
+    assert window["deadlineEvidence"]["basis"] == "missing-year"
+    assert window["deadlineEvidence"]["dateText"] == "January 7"
     mba = next(
         item
         for item in candidates

@@ -168,3 +168,54 @@ def test_hku_preserves_local_and_non_local_deadlines():
     assert all(
         w.opens_at is None and w.opens_at_basis == "missing" for w in parsed.windows
     )
+
+
+def test_hku_preserves_explicit_full_time_round():
+    adapter = HKUAdapter()
+    seed = adapter._programme_from_api_item(LISTING_PAYLOAD["data"][0])
+    detail = """
+    Expected Programme Start Date August 2027 Application Deadline
+    Full-time Round 1: 12:00 noon (GMT +8), December 30, 2026
+    """
+    (window,) = adapter._parse_detail(seed, detail).windows
+    assert window.round == "Full-time Round 1"
+    assert window.intake == "August 2027"
+
+
+def test_hku_repeated_application_deadline_headings_preserve_each_round():
+    adapter = HKUAdapter()
+    seed = adapter._programme_from_api_item(LISTING_PAYLOAD["data"][0])
+    detail = """
+    Expected Programme Start Date September 2027 Application Deadline
+    Round 1 Application Deadline: 12:00 noon (GMT +8), November 30, 2026
+    Round 2 Application Deadline: 12:00 noon (GMT +8), January 11, 2027
+    Round 3 (Clearing Round): 12:00 noon (GMT +8), March 01, 2027
+    """
+    windows = adapter._parse_detail(seed, detail).windows
+    assert [(w.round, w.closes_at, w.deadline_evidence.date_text) for w in windows] == [
+        ("Round 1", "2026-11-30", "November 30, 2026"),
+        ("Round 2", "2027-01-11", "January 11, 2027"),
+        ("Round 3 (Clearing Round)", "2027-03-01", "March 01, 2027"),
+    ]
+    for window in windows:
+        proof = window.deadline_evidence
+        assert proof.basis == "exact" and proof.source_url == seed.source_url
+        assert proof.date_text in proof.excerpt and window.intake in proof.excerpt
+        assert window.opens_at is None
+
+
+def test_hku_applicants_after_round_label_apply_to_that_round_only():
+    adapter = HKUAdapter()
+    seed = adapter._programme_from_api_item(LISTING_PAYLOAD["data"][0])
+    detail = """
+    Expected Programme Start Date September 2027 Application Deadline
+    Round 1 (Early admissions): Non-local applicants and Local applicants: March 30, 2027 (12:00 noon GMT+8)
+    Round 2 (Main): Local applicants: May 30, 2027 (12:00 noon GMT+8)
+    Round 3 (Clearing): Local applicants: June 30, 2027 (12:00 noon GMT+8)
+    """
+    windows = adapter._parse_detail(seed, detail).windows
+    assert [(w.round, w.applicant_categories, w.closes_at) for w in windows] == [
+        ("Round 1 (Early admissions)", ["all"], "2027-03-30"),
+        ("Round 2 (Main)", ["hku-local"], "2027-05-30"),
+        ("Round 3 (Clearing)", ["hku-local"], "2027-06-30"),
+    ]

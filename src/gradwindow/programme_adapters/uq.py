@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import json
 import math
 import re
 import unicodedata
@@ -13,6 +14,7 @@ from bs4 import BeautifulSoup
 from ..http_client import fetch_page
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -34,9 +36,10 @@ MONTHS = (
     "January|February|March|April|May|June|July|August|September|October|"
     "November|December"
 )
-MONTH_DAY_RE = re.compile(
-    rf"(?P<month>{MONTHS})\s+(?P<day>\d{{1,2}})\s+"
-    rf"of\s+the\s+(?P<year_ref>previous\s+year|year\s+of\s+commencement)",
+SEMESTER_DEADLINE = re.compile(
+    r"To commence study in semester (?P<semester>[12]) - "
+    rf"(?P<date>(?P<month>{MONTHS}) (?P<day>\d{{1,2}}) "
+    r"of the (?P<year_ref>previous year|year of commencement))\.?",
     flags=re.IGNORECASE,
 )
 
@@ -145,7 +148,8 @@ class UQAdapter(BaseProgrammeAdapter):
     ) -> DiscoveredProgramme:
         soup = BeautifulSoup(html, "html.parser")
         title = _page_title(soup) or programme.name
-        _validate_detail_year(html, self.target_intake_year)
+        _validate_detail_year(soup, self.target_intake_year)
+        starts = _start_semesters(soup, self.target_intake_year)
         windows: list[DiscoveredWindow] = []
         excerpts: list[str] = []
         for section in soup.select("section[data-student-type]"):
@@ -157,25 +161,41 @@ class UQAdapter(BaseProgrammeAdapter):
                 continue
             if "The closing date for this program is" not in section_text:
                 continue
-            category = section.get("data-student-type")
-            applicant_categories = (
-                ["international-students"]
-                if category == "international"
-                else ["domestic-students"]
-            )
+            category = section["data-student-type"]
+            if category not in {"domestic", "international"}:
+                continue
             excerpts.append(section_text)
-            for semester, closes_at in _parse_closing_dates(
-                section_text, self.target_intake_year
-            ):
+            # Each list item must independently identify its term and date.
+            # A field-specific cutoff cannot be applied to the whole degree.
+            for item in section.find_all("li"):
+                if item.find_parent("section") is not section:
+                    continue
+                sentence = _normalise_text(item.get_text(" ", strip=True))
+                match = SEMESTER_DEADLINE.fullmatch(sentence)
+                if match is None:
+                    continue
+                semester = f"Semester {match['semester']}"
+                if starts is not None and (category, semester) not in starts:
+                    continue
+                year = self.target_intake_year
+                if match["year_ref"].lower() == "previous year":
+                    year -= 1
+                deadline = date(year, datetime_month(match["month"]), int(match["day"]))
                 windows.append(
                     DiscoveredWindow(
                         round=semester,
-                        closes_at=closes_at,
-                        applicant_categories=applicant_categories,
+                        closes_at=deadline.isoformat(),
+                        applicant_categories=[f"{category}-students"],
                         opens_at=None,
                         intake=f"{semester} {self.target_intake_year}",
                         source_url=programme.source_url,
                         opens_at_basis="missing",
+                        deadline_evidence=DeadlineObservation(
+                            basis="relative-year",
+                            excerpt=sentence,
+                            date_text=match["date"],
+                            source_url=programme.source_url,
+                        ),
                     )
                 )
         return replace(
@@ -205,31 +225,6 @@ def _finder_programme_urls(html: str) -> list[str]:
         for link in soup.select("a[href*='/study-options/programs/master-']")
     }
     return sorted(url if url.startswith("http") else f"{BASE_URL}{url}" for url in urls)
-
-
-def _parse_closing_dates(text: str, intake_year: int) -> list[tuple[str, str]]:
-    windows: list[tuple[str, str]] = []
-    for sentence in re.split(r"(?<=\.)\s+|(?=To commence study)", text):
-        if "To commence study" not in sentence:
-            continue
-        semester_match = re.search(r"semester\s+(?P<semester>[12])", sentence, re.I)
-        date_match = MONTH_DAY_RE.search(sentence)
-        if semester_match is None or date_match is None:
-            continue
-        year = (
-            intake_year - 1
-            if "previous" in date_match.group("year_ref").lower()
-            else intake_year
-        )
-        month = datetime_month(date_match.group("month"))
-        day = int(date_match.group("day"))
-        windows.append(
-            (
-                f"Semester {semester_match.group('semester')}",
-                date(year, month, day).isoformat(),
-            )
-        )
-    return windows
 
 
 def datetime_month(value: str) -> int:
@@ -263,16 +258,41 @@ def _page_title(soup: BeautifulSoup) -> str | None:
     return None
 
 
-def _validate_detail_year(html: str, target_year: int) -> None:
-    soup = BeautifulSoup(html, "html.parser")
+def _start_semesters(
+    soup: BeautifulSoup, target_year: int
+) -> set[tuple[str, str]] | None:
+    # The query year alone may survive on a page for an older intake. Check
+    # dates in the matching student tab when the course lists start semesters.
+    tabs = soup.select("a[data-tab-student-type]")
+    if not tabs:
+        return None
+    starts = set()
+    for tab in tabs:
+        href = tab.get("href", "")
+        panel = soup.find(id=href[1:]) if href.startswith("#") else None
+        if not panel:
+            continue
+        label = panel.find("dt", string="Start Semester")
+        value = label.find_next_sibling() if label else None
+        if value and value.name == "dd":
+            for semester in re.findall(
+                rf"(Semester [12]) \([^)]*\b{target_year}\)",
+                _normalise_text(value.get_text(" ", strip=True)),
+            ):
+                starts.add((tab["data-tab-student-type"], semester))
+    return starts
+
+
+def _validate_detail_year(soup: BeautifulSoup, target_year: int) -> None:
     heading = soup.find("h1")
-    heading_has_year = heading is not None and re.search(
-        rf"\b{target_year}\b", heading.get_text(" ", strip=True)
-    )
-    settings_have_year = re.search(
-        rf'"currentQuery"\s*:\s*\{{\s*"year"\s*:\s*"{target_year}"', html
-    )
-    if not heading_has_year and not settings_have_year:
+    years = set()
+    if heading:
+        years.update(re.findall(r"\b20\d{2}\b", heading.get_text(" ", strip=True)))
+    for script in soup.select('script[data-drupal-selector="drupal-settings-json"]'):
+        query = json.loads(script.get_text()).get("path", {}).get("currentQuery", {})
+        if "year" in query:
+            years.add(str(query["year"]))
+    if years != {str(target_year)}:
         raise ValueError(f"UQ detail page did not confirm the {target_year} cycle")
 
 

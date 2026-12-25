@@ -15,6 +15,10 @@ def has_official_exact_window(window: Mapping[str, Any]) -> bool:
         window.get("opensAt")
         and window.get("closesAt")
         and window.get("opensAtBasis") == "official"
+        and (
+            "deadlineEvidence" not in window
+            or (window.get("deadlineEvidence") or {}).get("basis") == "exact"
+        )
     )
 
 
@@ -69,6 +73,8 @@ def known_programme_window_candidates(
     scope_id = getattr(adapter, "known_programme_window_scope_id", None) or programme.id
     candidates = []
     for window in programme.windows:
+        if window.deadline_evidence and window.deadline_evidence.basis != "exact":
+            continue
         opens_at = window.opens_at or shared_opens_at
         opening_basis = window.opens_at_basis or (
             "official" if window.opens_at else shared_opening_basis

@@ -7,6 +7,7 @@ import pytest
 
 from gradwindow import deadline_review, reviewed_deadlines
 from gradwindow.io import read_json, write_json
+from gradwindow.programme_adapters.base import DeadlineObservation
 
 TODAY = date(2026, 12, 23)
 
@@ -63,6 +64,102 @@ def sources(tmp_path, monkeypatch):
 
 def queue():
     return deadline_review.review_queue(today=TODAY)
+
+
+def bind_passage(candidate, window, **changes):
+    fields = {
+        "basis": "exact",
+        "excerpt": "Science MS Fall 2027 deadline January 2, 2027.",
+        "date_text": "January 2, 2027",
+        "source_url": window["sourceUrl"],
+    }
+    deadline_review.bind_deadline_evidence(
+        candidate, window, DeadlineObservation(**{**fields, **changes})
+    )
+
+
+def test_window_proof_only_admits_its_own_round_and_audits_raw_rows(sources):
+    sources.pop("discoveryEvidence")
+    main = sources["windows"][0]
+    other = {**main, "round": "Clearing"}
+    unresolved = {**main, "round": "Priority"}
+    bind_passage(sources, main)
+    bind_passage(sources, other, basis="scope-unconfirmed")
+    sources["windows"] += [other, unresolved, deepcopy(main)]
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    audit = []
+    (row,) = deadline_review.review_queue(today=TODAY, evidence_audit=audit)
+    assert row["draft"]["round"] == "Main deadline"
+    assert row["deadlineEvidence"] == main["deadlineEvidence"]
+    assert [(r["round"], r["status"]) for r in audit] == [
+        ("Main deadline", "official-full-text"),
+        ("Clearing", "scope-unconfirmed"),
+        ("Priority", "missing-evidence"),
+        ("Main deadline", "official-full-text"),
+    ]
+    sources["detectedAt"] = "2026-12-23T12:00:00+00:00"
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    (rescanned,) = queue()
+    assert rescanned["draft"]["id"] != row["draft"]["id"]
+    assert rescanned["reviewKey"] == row["reviewKey"]
+
+
+@pytest.mark.parametrize(
+    "changes,reason",
+    [
+        ({"basis": "general-calendar"}, "general-calendar"),
+        ({"basis": "relative-year"}, "relative-year"),
+        ({"basis": "missing-year"}, "missing-year"),
+        ({"basis": "academic-year-only"}, "academic-year-only"),
+        ({"source_url": "https://example.edu/another"}, "unconfirmed-source"),
+        ({"source_url": "https://notexample.edu/deadlines"}, "unconfirmed-source"),
+        ({"date_text": "January 2"}, "unconfirmed-date"),
+        ({"date_text": "January 3, 2027"}, "missing-passage"),
+        ({"excerpt": "Fall 2028 deadline January 2, 2027."}, "intake-unconfirmed"),
+        ({"excerpt": "2027-28 deadline January 2, 2027."}, "intake-unconfirmed"),
+    ],
+)
+def test_course_level_quality_cannot_override_weaker_proof(sources, changes, reason):
+    bind_passage(sources, sources["windows"][0], **changes)
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    audit = []
+    assert not deadline_review.review_queue(today=TODAY, evidence_audit=audit)
+    assert audit[0]["status"] == reason
+
+
+@pytest.mark.parametrize(
+    "change,reason",
+    [
+        ("closesAt", "changed-evidence"),
+        ("sourceUrl", "changed-evidence"),
+        ("applicantCategories", "changed-evidence"),
+        ("programme", "changed-evidence"),
+        ("passage", "changed-evidence"),
+        ("snippet", "insufficient-source"),
+        ("stale", "not-reobserved"),
+    ],
+)
+def test_observation_must_still_match_its_source_and_route(sources, change, reason):
+    main = sources["windows"][0]
+    bind_passage(sources, main)
+    if change == "closesAt":
+        main["closesAt"] = "2027-01-03"
+    elif change == "sourceUrl":
+        main["sourceUrl"] += "/new"
+    elif change == "applicantCategories":
+        main["applicantCategories"] = ["international-students"]
+    elif change == "programme":
+        sources["programme"]["sourceUrl"] += "/new"
+    elif change == "passage":
+        main["deadlineEvidence"]["excerpt"] += " Doctoral students only."
+    elif change == "snippet":
+        sources["discoveryEvidence"]["evidenceQuality"] = "search-snippet"
+    elif change == "stale":
+        sources["evidenceStale"] = True
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    audit = []
+    assert not deadline_review.review_queue(today=TODAY, evidence_audit=audit)
+    assert audit[0]["status"] == reason
 
 
 def test_note_keeps_old_context_but_never_reuses_approval_id(sources):

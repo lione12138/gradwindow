@@ -159,6 +159,36 @@ def test_frontend_calendar_labels_mapped_recurring_policy_dates() -> None:
     }
 
 
+def test_exclusive_cutoff_is_not_a_valid_submission_day_in_any_export():
+    result = run_node(
+        f"""
+        const {{ googleCalendarUrl, outlookCalendarUrl, icsFileBody, icsEventLines }} =
+          await import({json.dumps(MODULE_URI)});
+        const record = {{ ...{json.dumps(RECORD)}, deadlineSemantics: "before",
+          closesAt: "2028-03-01", round: "Non-local Applicants" }};
+        const google = new URL(googleCalendarUrl(record)).searchParams;
+        const outlook = new URL(outlookCalendarUrl(record)).searchParams;
+        const ics = icsFileBody(record);
+        console.log(JSON.stringify([
+          google.get("dates"), outlook.get("startdt"), outlook.get("enddt"),
+          ics.includes("DTSTART;VALUE=DATE:20280229"),
+          ics.includes("DTEND;VALUE=DATE:20280301"),
+          google.get("text").includes("(Non-local Applicants) submit before 2028-03-01"),
+          icsEventLines({{...record, closesAt:"2027-01-01"}}).includes("DTSTART;VALUE=DATE:20261231")
+        ]));
+        """
+    )
+    assert result == [
+        "20280229/20280301",
+        "2028-02-29T00:00:00Z",
+        "2028-03-01T00:00:00Z",
+        True,
+        True,
+        True,
+        True,
+    ]
+
+
 def test_frontend_ics_body_escapes_and_spans_deadline_day() -> None:
     script = """
       const { icsFileBody } = await import(__MODULE__);

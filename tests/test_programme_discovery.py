@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from io import BytesIO
 
 import pytest
 from openpyxl import Workbook
 
 from gradwindow import programme_discovery
+from gradwindow.deadline_review import evidence_status
 from gradwindow.http_client import FetchedPage, FetchFailure
-from gradwindow.io import partition_json_file
+from gradwindow.io import partition_json_file, read_json, write_json
 from gradwindow.programme_adapters.base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -747,6 +750,100 @@ def test_known_programme_missing_opening_stays_in_guidance_queue(tmp_path) -> No
             "sourceUrl": "https://example.edu/programmes/known",
         }
     ]
+
+
+def test_retained_guidance_tracks_current_proof_and_only_retires_matching_pending_rows(
+    tmp_path,
+):
+    class RetainingAdapter(BaseProgrammeAdapter):
+        university_id = "example-university"
+        catalog_url = "https://example.edu/programmes"
+        intake = "September 2027"
+
+        def parse_catalog(self, _html):
+            return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+
+    adapter = RetainingAdapter()
+    source = "https://example.edu/deadlines"
+    excerpt = "September 2027 intake. Applications close on 1 August 2027."
+    proof = DeadlineObservation("exact", excerpt, "1 August 2027", source)
+    partial = DiscoveredWindow(
+        round="Final deadline", closes_at="2027-08-01", deadline_evidence=proof
+    )
+    complete = replace(
+        partial,
+        opens_at="2026-10-01",
+        opens_at_basis="official",
+        opening_evidence="Applications open on 1 October 2026.",
+    )
+    updates = {
+        "resolved": complete,
+        "reviewed": complete,
+        "other-intake": replace(complete, intake="August 2027"),
+        "other-source": replace(complete, source_url="https://example.edu/other"),
+        "no-opening-proof": replace(complete, opening_evidence=None),
+        "no-closing-proof": replace(complete, deadline_evidence=None),
+        "unconfirmed": replace(
+            complete, deadline_evidence=replace(proof, basis="scope-unconfirmed")
+        ),
+        "unchanged": partial,
+    }
+    programmes = [
+        DiscoveredProgramme(
+            id=pid,
+            name=pid,
+            degree_type="MSc",
+            faculty="",
+            department="",
+            source_url=source,
+            application_url="https://example.edu/apply",
+            windows=[partial],
+            deadline_text=excerpt,
+            parse_status="incomplete",
+        )
+        for pid in [*updates, "missing"]
+    ]
+    programs = tmp_path / "programs.json"
+    queue = tmp_path / "programme-candidates.json"
+    write_json(
+        programs,
+        {
+            "programs": [
+                {"id": p.id, "universityId": adapter.university_id} for p in programmes
+            ]
+        },
+    )
+
+    def refresh():
+        discover_programmes(
+            adapter,
+            programs_path=programs,
+            applications_path=tmp_path / "applications.json",
+            candidates_path=queue,
+            state_path=tmp_path / "state.json",
+            fetcher=lambda _: "",
+        )
+        return {c["programme"]["id"]: c for c in read_json(queue)["items"]}
+
+    def status(candidate):
+        return evidence_status(candidate, candidate["windows"][0], ["example.edu"])
+
+    initial = refresh()
+    assert all(status(c) == "official-full-text" for c in initial.values())
+    initial["reviewed"]["status"] = "rejected"
+    write_json(queue, {"items": list(initial.values())})
+
+    missing = programmes.pop()
+    programmes = [replace(p, windows=[updates[p.id]]) for p in programmes]
+    retained = refresh()
+    assert set(retained) == set(initial) - {"resolved"}
+    assert retained["reviewed"] == initial["reviewed"]
+    assert status(retained["unchanged"]) == "official-full-text"
+    assert status(retained["missing"]) == "not-reobserved"
+    assert retained["missing"]["windows"] == initial["missing"]["windows"]
+
+    programmes.append(missing)
+    assert status(refresh()["missing"]) == "official-full-text"
 
 
 def test_shared_group_window_creates_one_candidate_for_multiple_programmes(

@@ -8,6 +8,60 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("a common opening keeps exclusive local and non-local cutoffs separate", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const school =
+    "/?university=the-hong-kong-university-of-science-and-technology&status=open&dates=official&group=deadline&q=Environmental+Science";
+  const rows = page.locator(
+    '[data-status="open"][data-provenance="official"] .window-card-row',
+  );
+  for (const [category, label, cutoff, reminder] of [
+    ["hkust-local", "香港本地申请人", "2027年6月30日前", "20270629"],
+    ["hkust-non-local", "香港非本地申请人", "2027年6月1日前", "20270531"],
+  ]) {
+    await page.goto(school + "&applicant=" + category);
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText(label);
+    await expect(rows).toContainText("2026年9月1日");
+    await expect(rows).toContainText(cutoff);
+    const google = new URL(
+      await rows.locator(".calendar-menu-item").first().getAttribute("href"),
+    );
+    expect(google.searchParams.get("dates").split("/")[0]).toBe(reminder);
+    await expect(rows.locator(".calendar-menu")).toHaveCount(1);
+    await expect(rows.locator(".program-link")).toHaveAttribute(
+      "href",
+      "https://fytgs.hkust.edu.hk/apply",
+    );
+  }
+});
+
+test("a reviewed noon deadline expires before the clearing round", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const url =
+    "/?university=the-university-of-hong-kong&status=deadlines&group=deadline&q=Building+Services";
+  const rows = page.locator(
+    '[data-programme-id="hku-engineering-building-services-engineering-msc"][data-deadline-only]',
+  );
+  await page.clock.setFixedTime(new Date("2027-01-04T03:59:59Z"));
+  await page.goto(url);
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("4 Jan 2027 12:00 (UTC+8)");
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+  await page.clock.setFixedTime(new Date("2027-01-04T04:00:00Z"));
+  await page.reload();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Round 2 (Clearing)");
+  await expect(rows).toContainText("9 Apr 2027 12:00 (UTC+8)");
+});
+
 test("shared international openings retain applicant restrictions and the scholarship exception", async ({
   page,
 }) => {

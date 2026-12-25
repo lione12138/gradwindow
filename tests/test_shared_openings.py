@@ -7,12 +7,16 @@ from gradwindow import shared_openings as shared
 from gradwindow.io import write_json
 from gradwindow.programme_adapters.base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
 )
 from gradwindow.programme_discovery import _candidate_record
-from gradwindow.programme_windows import known_programme_window_candidates
+from gradwindow.programme_windows import (
+    has_official_exact_window,
+    known_programme_window_candidates,
+)
 
 TODAY = date(2026, 12, 24)
 URL = "https://college.example.edu/notice"
@@ -125,6 +129,138 @@ def test_live_notice_matches_the_reviewed_set_in_any_order(bundle):
         assert candidate["openingBasis"] == "official"
         assert URL in candidate["evidenceExcerpt"]
         assert candidate["record"]["sourceUrl"] == p.source_url
+
+
+@pytest.fixture
+def timeline(bundle):
+    catalog, rule = bundle
+    catalog.programmes.pop()
+    programme = catalog.programmes[0]
+    programme.evidence_quality = programme.evidence_document_hash = None
+    window = programme.windows[0]
+    window.intake = "September 2027"
+    window.deadline_evidence = DeadlineObservation(
+        basis="exact",
+        excerpt="September 2027 entry. Main deadline 28 February 2027.",
+        date_text="28 February 2027",
+        source_url=programme.source_url,
+    )
+    ((scope, _),) = shared._observations(records(catalog), ["example.edu"])
+    rows = [
+        ["Applications open", "10 November 2026"],
+        ["2027/28 Fall term commences", "1 September 2027"],
+    ]
+    rule.update(
+        basis="timeline",
+        titleSelector="h3",
+        scopeText="2027/28 Fall Intake",
+        dateLine=rows[0][1],
+        termDateLine=rows[-1][1],
+        termStart="2027-09-01",
+        tableHash=shared._digest(rows),
+        intake=window.intake,
+        groups=[scope],
+    )
+    title = "<h3>2027/28 Fall Intake</h3>"
+    table = (
+        "<table><thead><tr><th>Details</th><th>Timeline</th></tr></thead><tbody>"
+        + "".join(f"<tr><td>{label}</td><td>{value}</td></tr>" for label, value in rows)
+        + "</tbody></table>"
+    )
+    return bundle, title, table
+
+
+def test_exact_opening_cannot_upgrade_a_general_calendar_deadline(bundle):
+    catalog, _ = bundle
+    programme = catalog.programmes[0]
+    window = programme.windows[0]
+    window.opens_at, window.opens_at_basis = "2026-11-10", "official"
+    window.deadline_evidence = DeadlineObservation(
+        basis="general-calendar",
+        excerpt="Fall 2027. General deadline 28 February 2027",
+        date_text="28 February 2027",
+        source_url=programme.source_url,
+    )
+    candidate = _candidate_record(Adapter(), programme, None, TODAY.isoformat())
+    assert not has_official_exact_window(candidate["windows"][0])
+    assert not known_programme_window_candidates(
+        Adapter(), programme, {}, None, {}, set(), TODAY.isoformat()
+    )
+
+
+def test_timeline_joins_only_the_reviewed_term_and_course_passage(timeline):
+    bundle, title, table = timeline
+    catalog, rule = bundle
+    other = "<h3>2026/27 Fall Intake</h3>" + table.replace("2026", "2025")
+    assert apply(bundle, other + title + table) == {"applied": 1, "reviewRequired": []}
+    programme = catalog.programmes[0]
+    (candidate,) = known_programme_window_candidates(
+        Adapter(), programme, {}, None, {}, set(), TODAY.isoformat()
+    )
+    assert candidate["status"] == "pending"
+    assert candidate["openingBasis"] == "official"
+    record = candidate["record"]
+    assert record["opensAt"] == rule["opensAt"]
+    assert record["sourceUrl"] == programme.source_url
+    assert "Main deadline 28 February 2027." in record["evidence"]
+    assert "Applications open 10 November 2026" in record["evidence"]
+    assert URL in record["evidence"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "duplicate-heading",
+        "wrong-cycle",
+        "wrong-opening",
+        "wrong-term",
+        "changed-table",
+        "restricted-header",
+        "qualification",
+        "exception",
+        "different-course",
+        "missing-proof",
+        "unconfirmed-proof",
+    ],
+)
+def test_timeline_cannot_supply_an_opening_after_a_scope_change(timeline, change):
+    bundle, title, table = timeline
+    catalog, rule = bundle
+    programme = catalog.programmes[0]
+    window = programme.windows[0]
+    if change == "duplicate-heading":
+        title += title
+    elif change == "wrong-cycle":
+        title = title.replace("2027/28", "2028/29")
+    elif change == "wrong-opening":
+        rule["opensAt"] = "2026-11-09"
+    elif change == "wrong-term":
+        rule["termStart"] = "2027-09-02"
+    elif change == "changed-table":
+        table = table.replace("10 November", "11 November")
+    elif change == "restricted-header":
+        table = table.replace("Details", "Details for part-time applicants")
+    elif change == "qualification":
+        table = table.replace("<thead>", "<caption>Engineering only</caption><thead>")
+    elif change == "exception":
+        title += "<p>Except Science MS</p>"
+    elif change == "different-course":
+        programme.id = "new"
+    elif change == "missing-proof":
+        programme.evidence_quality = "official-full-text"
+        window.deadline_evidence = None
+        ((scope, _),) = shared._observations(records(catalog), ["example.edu"])
+        rule["groups"] = [scope]
+    elif change == "unconfirmed-proof":
+        window.deadline_evidence = DeadlineObservation(
+            basis="general-calendar",
+            excerpt="September 2027 entry. Main deadline 28 February 2027.",
+            date_text="28 February 2027",
+            source_url=programme.source_url,
+        )
+    check = apply(bundle, title + table)
+    assert not check["applied"] and check["reviewRequired"]
+    assert window.opens_at is None
 
 
 @pytest.mark.parametrize(
