@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import hashlib
 import json
 import math
 import re
@@ -202,12 +203,58 @@ class UQAdapter(BaseProgrammeAdapter):
             programme,
             id=_programme_id(title, programme.source_url),
             name=title,
+            policy_context={
+                "offered": sorted(
+                    f"{term} {self.target_intake_year} | {category}-students"
+                    for category, term in starts
+                ),
+                "instructions": _policy_instructions(soup),
+            }
+            if starts
+            else None,
             windows=_dedupe_windows(windows),
             deadline_text=" ".join(excerpts)[:1600]
             if excerpts
             else programme.deadline_text,
             parse_status="incomplete" if windows else "no-deadline",
         )
+
+
+def _policy_instructions(soup: BeautifulSoup) -> str:
+    """Keep study options and qualifications, ignoring changing prices and stories."""
+    facts = []
+    for tab in soup.select("a[data-tab-student-type]"):
+        href = tab.get("href", "")
+        panel = soup.find(id=href[1:]) if href.startswith("#") else None
+        if panel:
+            for label in panel.select("dt"):
+                if label.get_text(strip=True) in {
+                    "Duration",
+                    "Start Semester",
+                    "Location",
+                }:
+                    value = label.find_next_sibling("dd")
+                    if value:
+                        facts.append(
+                            (
+                                tab["data-tab-student-type"],
+                                label.get_text(strip=True),
+                                _normalise_text(value.get_text(" ", strip=True)),
+                            )
+                        )
+    for section in soup.select("section[data-student-type]"):
+        if any(
+            h.get_text(strip=True)
+            in {"Applying online", "Important dates", "Student visas"}
+            for h in section.select("h2,h3")
+        ):
+            facts.append(
+                (
+                    section["data-student-type"],
+                    _normalise_text(section.get_text(" ", strip=True)),
+                )
+            )
+    return hashlib.sha256(json.dumps(facts).encode()).hexdigest()
 
 
 def _finder_result_count(html: str) -> int:

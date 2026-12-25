@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import AnyHttpUrl, Field
 
+from .course_policy import CourseRule, course_rules
 from .discovery import same_official_domain
 from .io import read_json
 from .models import DataModel
@@ -42,6 +43,7 @@ class ProgrammeGuidance(DataModel):
 
 class GuidanceDirectory(DataModel):
     policies: list[ProgrammeGuidance]
+    course_rules: list[CourseRule] = Field(default_factory=list, alias="courseRules")
 
 
 def load_programme_guidance(
@@ -53,7 +55,7 @@ def load_programme_guidance(
     schools = {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]}
     programmes = {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]}
     directory = GuidanceDirectory.model_validate(read_json(path))
-    result = {}
+    result, _ = course_rules(directory.course_rules, schools, programmes, today)
     for policy in directory.policies:
         uid = policy.university_id
         if uid not in schools or not same_official_domain(

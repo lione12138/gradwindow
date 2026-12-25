@@ -52,6 +52,38 @@ academic year without assigning an entry month. Both kinds stay outside the
 approval queue. Use `observationId` to record a dated follow-up on unresolved
 evidence. After a refresh, check that the passage and scope still match.
 
+## Review programme rules separately from dates
+
+The `courseRules` entries in [programme-guidance.json](../data/programme-guidance.json)
+record a decision for each still-relevant intake and applicant group at review
+time. Always use the programme page for that intake. Compare its application
+instructions with the general schedule, check the applicant tab, campus, degree
+and any earlier exceptions, then record the supporting excerpt and both
+languages. Keep records with unknown scope on hold.
+
+- `guidance` covers a confirmed general rule. `exception` uses the course's
+  own instructions. Both appear only in the programme catalogue.
+- `not-offered` excludes a particular semester and audience. `check-source`
+  preserves an unresolved observation. `separate-deadline` flags a general
+  date superseded by independently reviewed round-specific dates.
+- Use `course_policy.policy_scope(window)` for each decision key and
+  `course_policy.policy_key(candidate)` to pin the full reviewed set. Only
+  renew the fingerprint after checking every affected source. The maximum
+  review period is 31 days. Discovery never renews a review.
+
+Changes to the intake flags, source passages, exception wording or route set
+suspend the affected programme's advice. The maintenance report retains the
+original source classification, adds `policyDecision` to matched observations
+and lists changed, missing, expired and soon-due checks in `courseRulesDue`.
+Rules cannot create a dated record, trigger calendar export or increase open
+counts. Independently reviewed exact dates keep their own evidence.
+
+The [catalogue review log](../data/ops/catalogue-reviews.json) distinguishes
+redirects, confirmed replacement codes, removed options and unresolved listings.
+Only a verified code replacement suppresses a projection for the named year.
+Directory redirects never copy dates between course IDs. Check
+`catalogueReviewsDue` before renewing or retiring these decisions.
+
 ## Start with official notices
 
 For a programme with one portal deadline and an official table of rounds,

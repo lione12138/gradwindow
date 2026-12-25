@@ -8,6 +8,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from .catalogue_reviews import catalogue_reviews
+from .course_policy import CourseRule, course_rules, policy_scope
 from .deadline_review import review_queue
 from .frontend import _application_status
 from .io import read_json, write_json
@@ -17,6 +19,7 @@ from .paths import (
     APPLICATIONS_PATH,
     PROGRAMME_ADAPTER_HEALTH_PATH,
     PROGRAMME_CATALOG_STATE_PATH,
+    PROGRAMS_PATH,
     REFRESH_STATUS_PATH,
     REVIEW_QUEUE_PATH,
     UNIVERSITIES_PATH,
@@ -191,12 +194,23 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     )
     items = read_json(REVIEW_QUEUE_PATH)["items"]
     groups = group_reviews(items, applications, today)
+    policies = read_json(GUIDANCE_PATH)
+    rules = [CourseRule.model_validate(r) for r in policies.get("courseRules", [])]
+    policy_checks = {}
+    if rules:
+        _, policy_checks = course_rules(
+            rules,
+            {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]},
+            {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]},
+            today,
+        )
     due = [
         entry
-        for entry in read_json(GUIDANCE_PATH)["policies"]
+        for entry in policies["policies"]
         if date.fromisoformat(entry["reviewThrough"]) <= today + timedelta(days=7)
     ]
     audit_rows = []
+    legacy = catalogue_reviews()
     observed = review_queue(
         today=today, include_reviewed=True, evidence_audit=audit_rows
     )
@@ -211,6 +225,14 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             and row["programmeId"] not in state["programmes"]
         ):
             row["status"] = "not-in-catalogue"
+            if review := legacy.get(row["programmeId"]):
+                row["catalogueDecision"] = review.kind
+                row["recheckOn"] = review.recheck_on.isoformat()
+        if row["status"] in {"general-calendar", "relative-year"}:
+            check = policy_checks.get(row["programmeId"])
+            if check and check["status"] == "current":
+                row["policyDecision"] = check["decisions"][policy_scope(row)]
+                row["reviewThrough"] = check["reviewThrough"]
         evidence_counts[row["universityId"]][row["status"]] += 1
     candidates = [row for row in observed if "reviewedId" not in row]
     batches = opening_groups(observed)
@@ -230,6 +252,21 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             "observations": audit_rows,
         },
         "guidanceDue": due,
+        "catalogueReviewsDue": [
+            r.model_dump(by_alias=True, mode="json", exclude_none=True)
+            for r in legacy.values()
+            if r.recheck_on <= today + timedelta(days=7)
+        ],
+        "courseRulesDue": [
+            {"programmeId": pid, **check}
+            for pid, check in policy_checks.items()
+            if check["status"] != "not-yet-reviewed"
+            and (
+                check["status"] != "current"
+                or date.fromisoformat(check["reviewThrough"])
+                <= today + timedelta(days=7)
+            )
+        ],
         "openingGroups": batches,
         "noticeSearches": notice_searches(
             [g for g in batches if g["scope"]["membershipHash"] not in deferred]
@@ -319,6 +356,14 @@ def render_summary(report: dict) -> str:
         observations = report["deadlineEvidence"]["observations"]
         linked = sum("reviewedId" in r for r in observations)
         waiting = [r["followUp"] for r in observations if "followUp" in r]
+        decisions = Counter(
+            r["policyDecision"] for r in observations if "policyDecision" in r
+        )
+        unreviewed = sum(
+            r["status"] in {"general-calendar", "relative-year"}
+            and "policyDecision" not in r
+            for r in observations
+        )
         lines.extend(
             [
                 "",
@@ -328,6 +373,10 @@ def render_summary(report: dict) -> str:
                 "These are observations before review and deduplication. See deadlineEvidence in maintenance.json.",
                 f"{linked} limited catalogue rows matched separately reviewed dates. "
                 f"Evidence follow-ups pending {len(waiting)}, due {sum(w['due'] for w in waiting)}.",
+                f"Course policies cover {decisions.total()} observations, including "
+                f"{decisions['guidance']} standard rules, {decisions['exception']} exceptions "
+                f"and {decisions['check-source']} on hold. {unreviewed} unreviewed. "
+                f"{len(report.get('courseRulesDue', []))} programmes to recheck in courseRulesDue.",
             ]
         )
         for uid, values in sorted(counts.items()):

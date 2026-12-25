@@ -5,6 +5,7 @@ from calendar import monthrange
 from datetime import date
 from pathlib import Path
 
+from .catalogue_reviews import catalogue_reviews
 from .intakes import intake_identity, parse_intake_details
 from .io import read_json, write_json
 from .paths import APPLICATIONS_PATH, PREDICTIONS_PATH
@@ -111,6 +112,17 @@ def generate_predictions(
             latest_by_signature[signature] = item
 
     official_keys = {official_cycle_key(item) for item in applications}
+    # A documented change of programme code blocks this specific projection.
+    # Never transfer a historical application date to the new degree.
+    replaced = (
+        {
+            (pid, r.cycle_year)
+            for pid, r in catalogue_reviews().items()
+            if r.kind == "replacement"
+        }
+        if applications_path == APPLICATIONS_PATH
+        else set()
+    )
     predictions = []
     generated_from = payload.get("meta", {}).get("updatedAt", "")
     for source in latest_by_signature.values():
@@ -119,6 +131,11 @@ def generate_predictions(
         )
         target_intake = shift_intake_one_year(source["intake"])
         target_details = parse_intake_details(target_intake)
+        if (
+            source["scopeType"] == "programme"
+            and (source["scopeId"], target_details["cycleYear"]) in replaced
+        ):
+            continue
         target_identity = (
             target_details["cycleYear"],
             target_details.get("academicYearEnd"),
