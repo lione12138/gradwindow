@@ -22,6 +22,13 @@ class DeadlineEvidence(DataModel):
     excerpt: str = Field(min_length=10)
 
 
+class DeadlineRestriction(DeadlineEvidence):
+    """Reviewed eligibility or route qualification for this specific round."""
+
+    en: str = Field(min_length=2, max_length=160)
+    zh: str = Field(min_length=2, max_length=90)
+
+
 class ReviewedDeadline(DataModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     university_id: str = Field(alias="universityId")
@@ -41,6 +48,7 @@ class ReviewedDeadline(DataModel):
     verified_at: date = Field(alias="verifiedAt")
     reviewed_by: str = Field(alias="reviewedBy", min_length=1)
     evidence: list[DeadlineEvidence] = Field(min_length=1)
+    restriction: DeadlineRestriction | None = None
 
 
 def validate_reviewed_deadlines(payload, universities, programmes, categories):
@@ -85,6 +93,10 @@ def validate_reviewed_deadlines(payload, universities, programmes, categories):
             errors.append(f"{label}: unknown or mismatched school/programme")
             continue
         urls = [str(record.source_url), *(str(e.source_url) for e in record.evidence)]
+        if limit := record.restriction:
+            urls.append(str(limit.source_url))
+            if not all(v.strip() for v in (limit.en, limit.zh, limit.excerpt)):
+                errors.append(f"{label}: incomplete eligibility restriction")
         if any(
             not same_official_domain(url, school["officialDomains"]) for url in urls
         ):
@@ -159,6 +171,9 @@ def approve_deadlines(drafts: list[dict], reviewer: str) -> list[dict]:
         for draft in drafts
     ]
     payload = load_reviewed_deadlines()
+    for record in records:
+        if record["restriction"] is None:
+            del record["restriction"]
     existing_ids = {item["id"] for item in payload["deadlines"]}
     if any(record["id"] in existing_ids for record in records):
         raise ValueError(

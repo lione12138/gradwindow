@@ -316,6 +316,9 @@ def render_summary(report: dict) -> str:
             )
     if "deadlineEvidence" in report:
         counts = report["deadlineEvidence"]["byUniversity"]
+        observations = report["deadlineEvidence"]["observations"]
+        linked = sum("reviewedId" in r for r in observations)
+        waiting = [r["followUp"] for r in observations if "followUp" in r]
         lines.extend(
             [
                 "",
@@ -323,6 +326,8 @@ def render_summary(report: dict) -> str:
                 "",
                 "Window-level evidence and older observations missing full-text proof. "
                 "These are observations before review and deduplication. See deadlineEvidence in maintenance.json.",
+                f"{linked} limited catalogue rows matched separately reviewed dates. "
+                f"Evidence follow-ups pending {len(waiting)}, due {sum(w['due'] for w in waiting)}.",
             ]
         )
         for uid, values in sorted(counts.items()):

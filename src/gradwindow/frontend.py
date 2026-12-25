@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -238,7 +238,7 @@ def build_programme_index(programmes: list[dict]) -> dict:
 
 
 def _reviewed_cutoff(deadline: dict) -> str | None:
-    """Only expose a time explicitly attached to this round on the primary page."""
+    """Expose an instant only for unambiguous, reviewed date and zone wording."""
     if deadline.get("deadlineSemantics") == "before" or not deadline.get("evidence"):
         return None
     day = date.fromisoformat(deadline["closesAt"])
@@ -251,8 +251,52 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
     # Multiple mentions can carry different cutoffs for different applicants.
     if sum(len(re.findall(target, text, re.I)) for text in passages) != 1:
         return None
+    # Restrict PT/ET conversion to winter. Never guess whether EST on
+    # a summer deadline was intended to mean Eastern daylight time.
+    if day.month in (1, 2):
+        if any(
+            re.search(r"\b3:00 p\.m\. E(?:S)?T on the deadline date\.", text, re.I)
+            for text in passages
+        ):
+            return "15:00-05:00"
+        timed = set()
+        for entry in deadline["evidence"]:
+            text = " ".join(entry["excerpt"].split())
+            if len(re.findall(target, text, re.I)) != 1:
+                continue
+            if re.search(
+                target
+                + r"(?: \([A-Za-z]+\))? (?:at )?\(?11:59 ?p\.?m\.? \(?(?:Pacific Time|PST|PT)\b",
+                text,
+                re.I,
+            ):
+                timed.add("23:59-08:00")
+            if re.search(
+                re.escape(deadline["round"])
+                + rf": {target} (?:at ){{1,2}}11:59 PM Eastern Time\b",
+                text,
+                re.I,
+            ):
+                timed.add("23:59-05:00")
+        if len(timed) == 1:
+            return timed.pop()
+    # Some programmes put the mode in a separate tab or state the time
+    # directly after the date. Match the exact round and any named audience.
     label = re.escape(deadline["round"])
-    pattern = rf"\b{label}(?: Application Deadline)?: 12:00 noon \(GMT \+8\), {target}"
+    if deadline["round"].startswith("Full-time ") and re.search(
+        r"[?&]mode=FT(?:&|$)", deadline["sourceUrl"]
+    ):
+        label = r"(?:Full-time )?" + re.escape(deadline["round"][10:])
+    audience = {
+        ("all",): "Non-local applicants and Local applicants",
+        ("hku-local",): "Local applicants",
+        ("hku-non-local",): "Non-local applicants",
+    }.get(tuple(deadline.get("applicantCategories", ())))
+    qualifier = rf"(?:{audience}: )?" if audience else ""
+    prefix = rf"(?<![\w-]){label}(?: Application Deadline)?: {qualifier}"
+    pattern = (
+        prefix + rf"(?:12:00 noon \(GMT \+8\), {target}|{target} \(12:00 noon GMT\+8\))"
+    )
     if any(re.search(pattern, text, re.I) for text in passages):
         return "12:00+08:00"
     return None
@@ -273,6 +317,13 @@ def _last_reviewed_deadlines(deadlines: list[dict], programs: dict) -> dict[str,
         if previous[:10] > day or previous == day:
             continue
         cutoff = _reviewed_cutoff(item)
+        if (
+            cutoff
+            and previous[:10] == day
+            and datetime.fromisoformat(previous)
+            >= datetime.fromisoformat(f"{day}T{cutoff}")
+        ):
+            continue
         latest[uid] = f"{day}T{cutoff}" if cutoff else day
     return latest
 

@@ -33,11 +33,14 @@ export function formatDeadlineRange(
 }
 
 export function deadlineDaysRemaining(record, calendarDaysUntilDate) {
-  if (
-    record?.cutoffTime &&
-    Date.now() >= Date.parse(`${record.closesAt}T${record.cutoffTime}`)
-  )
-    return Math.min(-1, calendarDaysUntilDate);
+  if (record?.cutoffTime) {
+    const cutoff = Date.parse(`${record.closesAt}T${record.cutoffTime}`);
+    // A US evening deadline can still be open on the following day in Asia.
+    if (Number.isFinite(cutoff))
+      return Date.now() >= cutoff
+        ? Math.min(-1, calendarDaysUntilDate)
+        : Math.max(0, calendarDaysUntilDate);
+  }
   return record?.deadlineSemantics === "before"
     ? calendarDaysUntilDate - 1
     : calendarDaysUntilDate;

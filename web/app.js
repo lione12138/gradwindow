@@ -2030,12 +2030,27 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
         "program-link date-primary",
       ),
     );
-    row.children[3].replaceChildren(
-      makeElement("span", {
-        className: "applicant-category",
-        text: applicantCategoryText(deadline.applicantCategories),
-      }),
-    );
+    const restriction = deadline.restriction;
+    const category = applicantCategoryText(deadline.applicantCategories);
+    const audiences = [];
+    if (!restriction || !deadline.applicantCategories.includes("all")) {
+      audiences.push(
+        makeElement("span", {
+          className: "applicant-category",
+          text: category,
+        }),
+      );
+    }
+    if (restriction) {
+      audiences.push(
+        makeLink(
+          state.language === "zh" ? restriction.zh : restriction.en,
+          restriction.sourceUrl,
+          "applicant-category",
+        ),
+      );
+    }
+    row.children[3].replaceChildren(...audiences);
     if (guidance) {
       row.dataset.guidance = guidance.kind;
       row.children[4].replaceChildren(

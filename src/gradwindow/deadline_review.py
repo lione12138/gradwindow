@@ -225,6 +225,53 @@ def _follow_up_key(candidate, row):
     return hashlib.sha256(identity.encode()).hexdigest()
 
 
+def _supplemental_review(candidate, window, quality, reviewed, notes, today):
+    """Relate weak catalogue rows to separate reviews without authorizing a date."""
+    if quality not in {"missing-year", "academic-year-only"}:
+        return {}
+    proof = window.get("deadlineEvidence")
+    if not proof or not window.get("round") or not window.get("applicantCategories"):
+        return {}
+    pid = candidate["programme"]["id"]
+    scope = deadline_scope(window)
+    # A yearless overview can corroborate a reviewed date but cannot supply
+    # its month of entry. Require a unique review citing this catalogue row.
+    if quality == "missing-year":
+        matches = [
+            r
+            for (program, key), r in reviewed.items()
+            if program == pid
+            and key[1:] == scope[1:]
+            and r["closesAt"] == window["closesAt"]
+            and r["universityId"] == candidate["universityId"]
+            and any(
+                e["sourceUrl"] == proof["sourceUrl"]
+                and e["excerpt"] == proof["excerpt"]
+                for e in r["evidence"]
+            )
+        ]
+    else:
+        record = reviewed.get((pid, scope))
+        matches = (
+            [record]
+            if (
+                record
+                and record["sourceUrl"] == window["sourceUrl"]
+                and record["closesAt"] == window["closesAt"]
+            )
+            else []
+        )
+    if len(matches) == 1 and matches[0].get("deadlineSemantics", "on") == window.get(
+        "deadlineSemantics", "on"
+    ):
+        return {"reviewedId": matches[0]["id"], "reviewedIntake": matches[0]["intake"]}
+    key = proof["fingerprint"]
+    details = {"observationId": _draft(candidate, window)["id"], "reviewKey": key}
+    if note := notes.get(key):
+        details["followUp"] = {**note, "due": note["recheckOn"] <= today.isoformat()}
+    return details
+
+
 def review_queue(
     *,
     today: date,
@@ -283,7 +330,11 @@ def review_queue(
                         "intake": original.get("intake"),
                         "round": original.get("round"),
                         "closesAt": original["closesAt"],
+                        "deadlineSemantics": original.get("deadlineSemantics", "on"),
                         "applicantCategories": original.get("applicantCategories", []),
+                        **_supplemental_review(
+                            candidate, original, quality, reviewed, notes, today
+                        ),
                     }
                 )
             if quality != "official-full-text":
@@ -386,7 +437,15 @@ def note_reviews(items: list[dict], reviewer: str, *, today: date) -> None:
         s["id"]: s["officialDomains"]
         for s in read_json(UNIVERSITIES_PATH)["universities"]
     }
-    queue = {row["draft"]["id"]: row for row in review_queue(today=today)}
+    audit = []
+    queue = {
+        row["draft"]["id"]: row
+        for row in review_queue(today=today, evidence_audit=audit)
+    }
+    # Notes only. Weak observations never enter the approval queue.
+    for row in audit:
+        if "observationId" in row:
+            queue[row["observationId"]] = {"draft": row, "reviewKey": row["reviewKey"]}
     notes = read_json(NOTES_PATH, {})
     for item in items:
         row = queue.pop(item["id"], None)
@@ -462,13 +521,29 @@ def _check_observation(draft, reviewer, today, queue):
     ):
         raise ValueError("Record the exact closing date from its official source")
     fields = record.model_dump(
-        mode="json", by_alias=True, exclude={"verified_at", "reviewed_by", "evidence"}
+        mode="json",
+        by_alias=True,
+        exclude={"verified_at", "reviewed_by", "evidence", "restriction"},
     )
     match = queue.get(record.id)
     if match is None or match["draft"] != fields:
         raise ValueError("No matching pending observation; review the latest queue")
     if match.get("reviewBlocker"):
         raise ValueError(match["reviewBlocker"])
+    # A second round can use the same date. A reviewer may quote a tighter
+    # span or include surrounding headings, but must use the observed text.
+    if proof := match.get("deadlineEvidence"):
+        passage = " ".join(proof["excerpt"].split())
+        quotes = [
+            " ".join(entry.excerpt.split())
+            for entry in record.evidence
+            if entry.source_url == record.source_url
+        ]
+        if not any(
+            proof["dateText"] in quote and (quote in passage or passage in quote)
+            for quote in quotes
+        ):
+            raise ValueError("Quote the observed official passage for this deadline")
     detected = match.get("detectedAt")
     if detected and record.verified_at < date.fromisoformat(detected[:10]):
         raise ValueError("Verification predates the latest observation")

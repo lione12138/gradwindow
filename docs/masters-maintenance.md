@@ -36,11 +36,29 @@ date token and its surrounding text, including the intake, from the same
 official source. Discovery binds them to the programme, URLs, applicant
 categories, round and dates. A change invalidates the old review. A later
 successful scan that no longer observes a retained passage marks it stale.
-The public deadline-only list can display an exact noon cutoff when the
-reviewed primary excerpt explicitly links that round and date to noon GMT+8.
-Other dates retain day precision. This does not supply an opening.
+The public deadline-only list can show a time for an unambiguous reviewed
+cutoff, including noon GMT+8 and supported January or February US time zones.
+Keep ambiguous dates at day precision. This does not supply an opening.
+Use the optional `restriction` field for programme-specific eligibility, mode
+and route limitations. Provide both languages and the official quote and URL.
+
+An overview with a month and day alone cannot establish the intake. Preserve
+its `missing-year` observation. For an independent review, verify the exact
+date on a programme page and the entry cohort on official sources, then cite
+the original catalogue passage alongside those sources. A unique matching
+review is reported as `reviewedId` with its verified `reviewedIntake`.
+An `academic-year-only` observation can link to a review for that same
+academic year without assigning an entry month. Both kinds stay outside the
+approval queue. Use `observationId` to record a dated follow-up on unresolved
+evidence. After a refresh, check that the passage and scope still match.
 
 ## Start with official notices
+
+For a programme with one portal deadline and an official table of rounds,
+use `round-table` only after checking the entry term, audience, programme ID,
+application form and the corresponding named round. Pin the normalized table
+hash and both date strings. A changed table or portal scope requires review.
+Do not extend the opening to any other round or course.
 
 Read `noticeSearches` in the maintenance artifact before choosing an adapter to
 edit. It ranks universities, entry cohorts and applicant categories by distinct
