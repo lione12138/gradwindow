@@ -84,7 +84,8 @@ def test_harvard_adapter_extracts_master_degree_deadlines_across_pages() -> None
     assert [
         (window.round, window.intake, window.closes_at, window.opens_at)
         for window in cse_me.windows
-    ] == [("Main deadline", "Fall 2027", "2026-12-01", None)]
+    ] == [("Main deadline", "2027–2028", "2026-12-01", None)]
+    assert cse_me.windows[0].deadline_evidence.basis == "academic-year-only"
 
     msmba = catalog.programmes[-1]
     assert msmba.name == "SM MS/MBA"
@@ -95,12 +96,9 @@ def test_harvard_adapter_extracts_master_degree_deadlines_across_pages() -> None
 
 @pytest.mark.parametrize("years", ["2027–2028", "2028-2029"])
 def test_harvard_cycle_comes_from_explicit_open_notice(years):
-    assert (
-        _official_intake(
-            f"<main>The {years} academic year application to degree programs is open.</main>"
-        )
-        == f"Fall {years[:4]}"
-    )
+    assert _official_intake(
+        f"<main>The {years} academic year application to degree programs is open.</main>"
+    ) == years.replace("-", "–")
 
 
 @pytest.mark.parametrize(

@@ -52,5 +52,10 @@ def test_reviewed_deadline_expires_at_its_recorded_instant_in_all_timezones():
         // A viewer in the Americas can still be on the preceding calendar day.
         assert.equal(deadlineDaysRemaining(row, 1), -1);
         assert.equal(deadlineDaysRemaining({closesAt: row.closesAt}, 0), 0);
+        const west = {closesAt: '2027-01-04', cutoffTime: '23:59-08:00'};
+        Date.now = () => Date.parse('2027-01-05T07:58:59Z');
+        assert.equal(deadlineDaysRemaining(west, -1), 0);
+        Date.now = () => Date.parse('2027-01-05T07:59:00Z');
+        assert.equal(deadlineDaysRemaining(west, -1), -1);
     """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True)

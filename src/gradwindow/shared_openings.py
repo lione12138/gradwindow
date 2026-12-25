@@ -180,6 +180,60 @@ def _timeline(rule, soup):
     return opening
 
 
+def _round_table(rule, scope, programme, window, html, domains):
+    """Match the portal's term and final day to one named row on the course page."""
+    soup = BeautifulSoup(html, "html.parser")
+    proof = window.deadline_evidence
+    tables = soup.find_all("table")
+    if (
+        scope["count"] != 1
+        or rule["programmeId"] != programme.id
+        or len(programme.windows) != 1
+        or not proof
+        or proof.basis != "exact"
+        or scope["deadlineSemantics"] != "on"
+        or len(tables) != 1
+        or tables[0].find("caption")
+        or not _official(rule["formUrl"], domains)
+        or rule["formUrl"]
+        not in {urljoin(rule["sourceUrl"], a["href"]) for a in soup.select("a[href]")}
+    ):
+        raise ValueError("Programme, application form or round table changed")
+    term = re.search(
+        r"\b(?:Autumn|Winter|Spring|Summer) 20\d\d-20\d\d\b", proof.excerpt
+    )
+    if (
+        not term
+        or term.group() not in rule["scopeText"]
+        or _normalise(soup.get_text(" ", strip=True)).count(rule["scopeText"]) != 1
+    ):
+        raise ValueError("Entry term must match the course and catalogue")
+    rows = [
+        [
+            _normalise(cell.get_text(" ", strip=True))
+            for cell in tr.find_all(["td", "th"], recursive=False)
+        ]
+        for tr in tables[0].select("tr")
+    ]
+    selected = [row for row in rows if row and row[0] == rule["roundLabel"]]
+    opening = date.fromisoformat(rule["opensAt"])
+    if (
+        not rows
+        or _digest(rows) != rule["tableHash"]
+        or rows[0][:3]
+        != ["Application Round", "Application Opens", "Application Deadline"]
+        or len(selected) != 1
+        or not re.fullmatch(r"Round [1-9]\d*", rule["roundLabel"])
+        or selected[0][1:3] != [rule["dateLine"], rule["closingLine"]]
+        or not _mentions_deadline(rule["dateLine"], opening)
+        or not _mentions_deadline(
+            rule["closingLine"], date.fromisoformat(scope["closesAt"])
+        )
+    ):
+        raise ValueError("Round, opening or closing row changed")
+    return opening
+
+
 def _read_notice(rule, html):
     """Require both the exact date line and the reviewed statement of its meaning."""
     soup = BeautifulSoup(html, "html.parser")
@@ -318,7 +372,10 @@ def _validate_scope(rule, scope, domains, today):
         not rule["reviewedBy"].strip()
         or date.fromisoformat(rule["reviewedAt"]) > today
         or not rule["scopeText"].strip()
-        or (rule["basis"] != "timeline" and not rule["openingStatement"].strip())
+        or (
+            rule["basis"] not in {"timeline", "round-table"}
+            and not rule["openingStatement"].strip()
+        )
         or str(parse_intake_details(intake)["cycleYear"]) not in rule["scopeText"]
         or intake != rule["intake"]
         or (rule["basis"] == "explicit" and intake not in rule["openingStatement"])
@@ -441,8 +498,13 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
             if len(entries) != 1 or key not in groups or groups[key][0] != scope:
                 raise ValueError("Programme set, source evidence or route changed")
             _validate_scope(rule, scope, domains, today)
-            opening = checked(_read_notice, rule, url)
             closing = None
+            if rule["basis"] == "round-table":
+                _, _, p, w = groups[key][1][0]
+                opening = _round_table(rule, scope, p, w, page(url), domains)
+                closing = f"{w.deadline_evidence.excerpt} ({scope['sourceUrl']})"
+            else:
+                opening = checked(_read_notice, rule, url)
             if rule["basis"] == "timeline":
                 _, _, p, w = groups[key][1][0]
                 proof_text = w.deadline_evidence
@@ -480,7 +542,7 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
                     "reason": str(exc),
                     "affectedScope": {
                         "sourceUrl": scope["sourceUrl"],
-                        "round": scope["round"],
+                        "round": rule.get("roundLabel", scope["round"]),
                         "intake": rule["intake"],
                         "opensAt": rule["opensAt"],
                         "closesAt": scope["closesAt"],
@@ -502,7 +564,14 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
             window.opens_at_basis = "official"
             if closing:
                 window.closing_evidence = closing
-            if rule["basis"] == "timeline":
+            if rule["basis"] == "round-table":
+                window.round = rule["roundLabel"]
+                programme.application_url = rule["formUrl"]
+                window.opening_evidence = (
+                    f"{rule['scopeText']} {window.round}. Application opens {rule['dateLine']}. "
+                    f"Application deadline {rule['closingLine']}. ({url})"
+                )
+            elif rule["basis"] == "timeline":
                 window.opening_evidence = (
                     f"{rule['scopeText']}. Applications open {rule['dateLine']}. "
                     f"Term commences {rule['termDateLine']}. ({url})"

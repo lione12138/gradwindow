@@ -188,6 +188,83 @@ def test_exact_opening_cannot_upgrade_a_general_calendar_deadline(bundle):
     )
 
 
+@pytest.fixture
+def rounds(timeline):
+    bundle, _, _ = timeline
+    catalog, rule = bundle
+    window = catalog.programmes[0].windows[0]
+    window.intake = "Summer 2027"
+    window.deadline_evidence = DeadlineObservation(
+        "exact",
+        "Summer 2026-2027 28 February 2027",
+        "28 February 2027",
+        catalog.programmes[0].source_url,
+    )
+    ((scope, _),) = shared._observations(records(catalog), ["example.edu"])
+    rows = [
+        [
+            "Application Round",
+            "Application Opens",
+            "Application Deadline",
+            "Decision Letters Sent",
+        ],
+        ["Round 1*", "1 September 2026", "9 November 2026", "January 2027"],
+        ["Round 2", "10 November 2026", "28 February 2027", "March 2027"],
+    ]
+    rule.update(
+        basis="round-table",
+        intake=window.intake,
+        programmeId="one",
+        scopeText="The course starts in June 2027. Select Summer 2026-2027.",
+        roundLabel="Round 2",
+        tableHash=shared._digest(rows),
+        groups=[scope],
+        closingLine="28 February 2027",
+        formUrl="https://college.example.edu/apply",
+    )
+    page = (
+        f'<p>{rule["scopeText"]}</p><a href="/apply">Apply</a><table>'
+        + "".join(
+            "<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>"
+            for row in rows
+        )
+        + "</table>"
+    )
+    return bundle, page
+
+
+def test_round_table_links_a_single_course_to_the_specific_round(rounds):
+    bundle, page = rounds
+    assert apply(bundle, page)["applied"] == 1
+    programme = bundle[0].programmes[0]
+    (window,) = programme.windows
+    assert window.round == "Round 2"
+    assert window.opens_at == "2026-11-10"
+    assert "Round 2" in window.opening_evidence
+    assert "28 February 2027" in window.closing_evidence
+    assert programme.application_url == "https://college.example.edu/apply"
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("Summer 2026-2027", "Summer 2027-2028"),
+        ("Round 2", "Round 1"),
+        ("10 November", "11 November"),
+        ("28 February", "27 February"),
+        ("Application Opens", "Decisions"),
+        ("/apply", "/apply-other"),
+        ("<table>", "<table><caption>Internal applicants only</caption>"),
+    ],
+)
+def test_round_table_change_fails_closed(rounds, old, new):
+    bundle, page = rounds
+    check = apply(bundle, page.replace(old, new))
+    assert check["applied"] == 0
+    assert check["reviewRequired"][0]["affectedScope"]["round"] == "Round 2"
+    assert bundle[0].programmes[0].windows[0].opens_at is None
+
+
 def test_timeline_joins_only_the_reviewed_term_and_course_passage(timeline):
     bundle, title, table = timeline
     catalog, rule = bundle

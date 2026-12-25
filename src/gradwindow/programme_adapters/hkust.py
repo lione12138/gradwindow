@@ -129,7 +129,8 @@ class HKUSTAdapter(BaseProgrammeAdapter):
             _extract_between(text, "Award Title", "Award Title (Chinese)")
             or programme.name
         )
-        degree_type = _degree_type(title) or programme.degree_type
+        # Existing IDs include both awards, even if one is transfer-only.
+        programme_id = _programme_id(title, programme.source_url)
         department = _extract_between(text, "Offering Unit", "Program Advisor") or ""
         website = _extract_between(text, "Website", "Enquiry")
         application_url = _normalise_url(website) or programme.application_url
@@ -147,11 +148,20 @@ class HKUSTAdapter(BaseProgrammeAdapter):
             source_url=programme.source_url,
             portal_confirmed=links == [APPLICATION_URL],
         )
+        direct = _entry_award(title, text, windows)
+        if direct is None:
+            for window in windows:
+                if window.deadline_evidence:
+                    window.deadline_evidence = replace(
+                        window.deadline_evidence, basis="scope-unconfirmed"
+                    )
+        else:
+            title = direct
         return replace(
             programme,
-            id=_programme_id(title, programme.source_url),
+            id=programme_id,
             name=title,
-            degree_type=degree_type,
+            degree_type=_degree_type(title) or programme.degree_type,
             faculty=department,
             department=department,
             application_url=application_url,
@@ -159,6 +169,45 @@ class HKUSTAdapter(BaseProgrammeAdapter):
             deadline_text=excerpt or programme.deadline_text,
             parse_status="parsed" if windows else "no-deadline",
         )
+
+
+def _entry_award(title: str, text: str, windows: list[DiscoveredWindow]) -> str | None:
+    """Identify the directly admitting master's award on a shared page."""
+    remarks = _extract_between(text, "Remarks", "INTRODUCTION") or ""
+    pair = re.fullmatch(
+        r"(Master of Science in (.+)) (Master of Engineering in \2)", title
+    )
+    if pair:
+        if remarks == "MSc program is not open for admission.":
+            return pair[3]
+        if re.fullmatch(
+            r"MEng program is only available for current MSc\([A-Z]+\) students "
+            r"and is not open for new admission\.",
+            remarks,
+        ):
+            return pair[1]
+        return None
+    diploma = re.fullmatch(
+        r"Postgraduate Diploma in (.+) (Master of (Arts|Science) in \1)", title
+    )
+    if diploma:
+        if remarks == "PGD program is not available for new admission.":
+            return diploma[2]
+        # Only consult the matched fall block, not a neighbouring intake.
+        passage = windows[0].deadline_evidence if windows else None
+        if (
+            diploma[3] == "Science"
+            and passage
+            and re.search(
+                r"\bPGD (?:Non-local|Local) Applicants.* MSc (?:Non-local|Local) Applicants",
+                passage.excerpt,
+            )
+        ):
+            return diploma[2]
+        return None
+    if title.count("Master of ") > 1 or title.startswith("Postgraduate Diploma "):
+        return None
+    return title
 
 
 def _parse_windows(
@@ -295,6 +344,8 @@ def _programme_id(title: str, source_url: str) -> str:
 
 
 def _degree_type(title: str) -> str | None:
+    if title.startswith("Master of Engineering in "):
+        return "MEng"
     if "MSc" in title or title.startswith("Master of Science"):
         return "MSc"
     if re.search(r"\bMA\b", title) or title.startswith("Master of Arts"):

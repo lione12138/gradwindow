@@ -2,17 +2,20 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from dataclasses import replace
 from datetime import datetime
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from ..http_client import FetchFailure
 from .base import (
     BaseProgrammeAdapter,
     DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
+    Fetcher,
 )
 
 CATALOG_URL = (
@@ -21,6 +24,7 @@ CATALOG_URL = (
 PUBLIC_CATALOG_URL = "https://gradadmissions.stanford.edu/explore-programs"
 APPLICATION_URL = "https://gradadmissions.stanford.edu/apply"
 UNIVERSITY_ID = "stanford-university"
+CHEMICAL_HCP_URL = "https://cheme.stanford.edu/academics-admissions/graduate-admissions/hcp-masters-admissions"
 
 MASTER_DEGREES = {"MA", "MFA", "MLA", "MPP", "MS"}
 ENTRY_TERM_RE = re.compile(
@@ -39,6 +43,43 @@ class StanfordAdapter(BaseProgrammeAdapter):
 
     def __init__(self, minimum_expected_programmes: int = 40) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
+
+    def parse_catalog_from_fetcher(self, fetcher: Fetcher) -> DiscoveredCatalog:
+        catalog = super().parse_catalog_from_fetcher(fetcher)
+        for programme in catalog.programmes:
+            if programme.id != "stanford-chemical-engineering-ms":
+                continue
+            # The central listing gives the date but the HCP department
+            # requires receipt *prior* to it. Verify both for each term.
+            try:
+                page = fetcher(CHEMICAL_HCP_URL)
+            except (FetchFailure, TimeoutError, OSError):
+                page = ""
+                catalog.warnings.append(
+                    {
+                        "sourceUrl": CHEMICAL_HCP_URL,
+                        "reason": "HCP deadline terms unavailable. Check before review.",
+                    }
+                )
+            soup = BeautifulSoup(page, "html.parser")
+            policy = "All components of a MS application must be received by the department prior to the due date."
+            text = _normalise_text(soup.get_text(" ", strip=True))
+            items = [
+                _normalise_text(li.get_text(" ", strip=True))
+                for li in soup.select("li")
+            ]
+            for window in programme.windows:
+                if window.round != "Honors Cooperative Program":
+                    continue
+                term = window.intake.split()[0]
+                prefix = f"{term} Quarter Admission Deadline"
+                dates = [item for item in items if item.startswith(prefix)]
+                proof = window.deadline_evidence
+                if text.count(policy) == 1 and dates == [f"{prefix} {proof.date_text}"]:
+                    window.deadline_semantics = "before"
+                else:
+                    window.deadline_evidence = replace(proof, basis="scope-unconfirmed")
+        return catalog
 
     def parse_catalog(self, html: str) -> DiscoveredCatalog:
         soup = BeautifulSoup(html, "html.parser")

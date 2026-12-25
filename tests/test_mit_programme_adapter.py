@@ -105,6 +105,6 @@ def test_mit_discovery_keeps_inexact_openings_for_review(tmp_path) -> None:
         for item in candidates
         if item["programme"]["id"] == "mit-sloan-mba-program-masters"
     )
-    assert {window["intake"] for window in mba["windows"]} == {"September 2027"}
+    assert {window["intake"] for window in mba["windows"]} == {"2027 (estimated cycle)"}
     assert all(window["opensAt"] is None for window in mba["windows"])
     assert "not published as an exact date" in mba["reviewReason"]

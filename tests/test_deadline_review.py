@@ -317,6 +317,110 @@ def reviewed_draft():
     return draft
 
 
+def test_reviewed_restrictions_need_official_proof_and_cannot_rewrite_scope(sources):
+    bind_passage(sources, sources["windows"][0])
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    draft = reviewed_draft()
+    draft["restriction"] = {
+        "sourceUrl": "https://example.edu/terms",
+        "excerpt": "Open only to current students.",
+        "en": "Current students only",
+        "zh": "仅限在读学生",
+    }
+    with pytest.raises(ValueError, match="observed official passage"):
+        deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    draft["evidence"][0]["excerpt"] = sources["windows"][0]["deadlineEvidence"][
+        "excerpt"
+    ]
+    with pytest.raises(ValueError, match="No matching"):
+        deadline_review.approve_review(
+            {**draft, "round": "Other"}, "reviewer", today=TODAY
+        )
+    for bad in (
+        {"sourceUrl": "https://outside.invalid/terms"},
+        {"zh": "  "},
+        {"excerpt": ""},
+    ):
+        with pytest.raises(ValueError):
+            deadline_review.approve_review(
+                {**draft, "restriction": {**draft["restriction"], **bad}},
+                "reviewer",
+                today=TODAY,
+            )
+    result = deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    assert result["restriction"] == draft["restriction"]
+    assert result["opensAt"] is None
+
+
+def test_yearless_rows_can_be_followed_up_but_never_approved(sources):
+    window = sources["windows"][0]
+    bind_passage(
+        sources,
+        window,
+        basis="missing-year",
+        excerpt="Science MS January 2",
+        date_text="January 2",
+    )
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    audit = []
+    assert deadline_review.review_queue(today=TODAY, evidence_audit=audit) == []
+    note = {
+        "id": audit[0]["observationId"],
+        "sourceUrl": window["sourceUrl"],
+        "reason": "Check cohort",
+    }
+    deadline_review.note_reviews([note], "reviewer", today=TODAY)
+    audit = []
+    assert deadline_review.review_queue(today=TODAY, evidence_audit=audit) == []
+    assert audit[0]["followUp"]["reason"] == "Check cohort"
+    draft = deadline_review._draft(sources, window)
+    draft.update(
+        verifiedAt=TODAY.isoformat(),
+        evidence=[
+            {"sourceUrl": window["sourceUrl"], "excerpt": "Science MS January 2"},
+            {
+                "sourceUrl": "https://example.edu/course",
+                "excerpt": "August 2027. January 2, 2027",
+            },
+        ],
+    )
+    with pytest.raises(ValueError, match="exact closing date"):
+        deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    # A separate official review using the specific programme page is linked
+    # only as long as the original catalogue text is still the same.
+    draft.update(intake="August 2027", sourceUrl="https://example.edu/course")
+    with pytest.raises(ValueError, match="No matching"):
+        deadline_review.approve_review(draft, "reviewer", today=TODAY)
+    reviewed_deadlines.approve_deadline(draft, "reviewer")
+    audit = []
+    assert deadline_review.review_queue(today=TODAY, evidence_audit=audit) == []
+    assert audit[0]["reviewedIntake"] == "August 2027"
+    window["deadlineSemantics"] = "before"
+    bind_passage(
+        sources,
+        window,
+        basis="missing-year",
+        excerpt="Science MS January 2",
+        date_text="January 2",
+    )
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    audit = []
+    assert deadline_review.review_queue(today=TODAY, evidence_audit=audit) == []
+    assert "reviewedId" not in audit[0]
+    window.pop("deadlineSemantics")
+    bind_passage(
+        sources,
+        window,
+        basis="missing-year",
+        excerpt="Science MS priority January 2",
+        date_text="January 2",
+    )
+    write_json(deadline_review.PROGRAMME_CANDIDATES_PATH, {"items": [sources]})
+    audit = []
+    assert deadline_review.review_queue(today=TODAY, evidence_audit=audit) == []
+    assert "reviewedId" not in audit[0] and "followUp" not in audit[0]
+
+
 def test_approval_is_one_way_and_never_creates_an_open_window(sources):
     path = reviewed_deadlines.REVIEWED_DEADLINES_PATH
     assert read_json(path)["deadlines"] == []

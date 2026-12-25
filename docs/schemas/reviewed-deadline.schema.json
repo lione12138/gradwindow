@@ -21,6 +21,43 @@
       ],
       "title": "DeadlineEvidence",
       "type": "object"
+    },
+    "DeadlineRestriction": {
+      "additionalProperties": false,
+      "description": "Reviewed eligibility or route qualification for this specific round.",
+      "properties": {
+        "sourceUrl": {
+          "format": "uri",
+          "minLength": 1,
+          "title": "Sourceurl",
+          "type": "string"
+        },
+        "excerpt": {
+          "minLength": 10,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 160,
+          "minLength": 2,
+          "title": "En",
+          "type": "string"
+        },
+        "zh": {
+          "maxLength": 90,
+          "minLength": 2,
+          "title": "Zh",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceUrl",
+        "excerpt",
+        "en",
+        "zh"
+      ],
+      "title": "DeadlineRestriction",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -107,6 +144,17 @@
       "minItems": 1,
       "title": "Evidence",
       "type": "array"
+    },
+    "restriction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DeadlineRestriction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

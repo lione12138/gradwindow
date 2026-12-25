@@ -145,6 +145,59 @@ def test_deadline_index_preserves_scope_and_only_uses_recorded_intakes():
     assert all(r["opensAt"] is None and "intakeDetails" not in r for r in deadlines)
 
 
+def test_winter_deadlines_require_an_explicit_zone_for_the_verified_day():
+    from gradwindow.frontend import _reviewed_cutoff
+
+    def cutoff(text, day="2027-01-05"):
+        return _reviewed_cutoff(
+            {
+                "round": "Round 2",
+                "sourceUrl": "https://example.edu/",
+                "closesAt": day,
+                "evidence": [{"sourceUrl": "https://example.edu/", "excerpt": text}],
+            }
+        )
+
+    assert cutoff("January 5, 2027 at 11:59pm (PT)") == "23:59-08:00"
+    assert cutoff("January 5, 2027 at 11:59pm") is None
+    assert cutoff("January 5, 2027. Decision January 7, 2027 at 11:59pm (PT)") is None
+    assert (
+        cutoff("February 5, 2027 3:00 p.m. ET on the deadline date.", "2027-02-05")
+        == "15:00-05:00"
+    )
+    assert (
+        cutoff("April 5, 2027 3:00 p.m. EST on the deadline date.", "2027-04-05")
+        is None
+    )
+    assert cutoff("Round 1: January 5, 2027 at 11:59 PM Eastern Time") is None
+    assert cutoff("Round 2: January 5, 2027 at 11:59 PM Eastern Time") == "23:59-05:00"
+
+
+def test_cutoff_checks_the_named_applicant_and_full_time_tab():
+    from gradwindow.frontend import _reviewed_cutoff
+
+    def timed(label, excerpt, category="hku-local", mode="FT"):
+        source = f"https://example.edu/course?mode={mode}"
+        return _reviewed_cutoff(
+            {
+                "round": label,
+                "closesAt": "2027-05-30",
+                "sourceUrl": source,
+                "applicantCategories": [category],
+                "evidence": [{"sourceUrl": source, "excerpt": excerpt}],
+            }
+        )
+
+    note = "Round 2 (Main): Local applicants: May 30, 2027 (12:00 noon GMT+8)"
+    assert timed("Round 2 (Main)", note) == "12:00+08:00"
+    assert timed("Round 2 (Main)", note, "hku-non-local") is None
+    assert timed("Round 2 (Main)", note.replace("GMT+8", "GMT-8")) is None
+    note = "Non-local Students: 12:00 noon (GMT +8), May 30, 2027"
+    assert timed("Local Students", note) is None
+    assert timed("Full-time Non-local Students", note, "hku-non-local") == "12:00+08:00"
+    assert timed("Full-time Non-local Students", note, "hku-non-local", "PT") is None
+
+
 def test_reviewed_cutoff_requires_one_primary_matching_round_and_date():
     program = read_json(PROGRAMS_PATH)["programs"][0]
     programs = {program["id"]: program}

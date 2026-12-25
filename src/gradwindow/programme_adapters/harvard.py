@@ -33,7 +33,7 @@ class HarvardAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "Fall 2027"
+    intake = "2027–2028"
     application_opens_at_basis = "missing"
     browser_fallback_limit = len(MASTER_FILTER_URLS) + 1
     browser_wait_for_selectors = {
@@ -109,8 +109,8 @@ class HarvardAdapter(BaseProgrammeAdapter):
                 continue
             deadline = _deadline(degree)
             if deadline and int(deadline[:4]) not in {
-                int(self.intake[-4:]) - 1,
-                int(self.intake[-4:]),
+                int(self.intake[:4]) - 1,
+                int(self.intake[:4]),
             }:
                 raise ValueError(
                     "Harvard deadline did not match the official application cycle"
@@ -169,7 +169,7 @@ def _official_intake(html: str) -> str:
     start, end = map(int, matches[0])
     if end != start + 1:
         raise ValueError("Harvard application cycle was not consecutive")
-    return f"Fall {start}"
+    return f"{start}–{end}"
 
 
 def _degree_type(degree) -> str | None:

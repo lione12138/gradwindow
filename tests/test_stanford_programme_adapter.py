@@ -2,6 +2,45 @@ from __future__ import annotations
 
 from gradwindow.programme_adapters.stanford import StanfordAdapter
 
+
+def test_hcp_deadline_excludes_listed_day_only_with_matching_term_and_policy():
+    from gradwindow.programme_adapters.stanford import CATALOG_URL
+
+    listing = CATALOG_HTML.replace("Computer Science", "Chemical Engineering")
+    page = """<p>All components of a MS application must be received by the
+    department prior to the due date.</p>
+    <ul><li>Spring Quarter Admission Deadline December 2, 2025</li>
+    <li>Autumn Quarter Admission Deadline December 3, 2025</li></ul>"""
+    adapter = StanfordAdapter(minimum_expected_programmes=1)
+    catalog = adapter.parse_catalog_from_fetcher(
+        lambda url: listing if url == CATALOG_URL else page
+    )
+    full_time, winter, spring, autumn = catalog.programmes[0].windows
+    assert full_time.deadline_semantics == "on"
+
+    def blocked(url):
+        if url == CATALOG_URL:
+            return listing
+        raise TimeoutError()
+
+    partial = adapter.parse_catalog_from_fetcher(blocked)
+    assert partial.warnings
+    assert partial.programmes[0].windows[0].deadline_evidence.basis == "exact"
+    assert (
+        partial.programmes[0].windows[2].deadline_evidence.basis == "scope-unconfirmed"
+    )
+    assert spring.deadline_semantics == "before"
+    assert spring.deadline_evidence.basis == "exact"
+    for changed in [winter, autumn]:
+        assert changed.deadline_evidence.basis == "scope-unconfirmed"
+    changed = adapter.parse_catalog_from_fetcher(
+        lambda url: listing if url == CATALOG_URL else page.replace("prior to", "on")
+    )
+    assert (
+        changed.programmes[0].windows[2].deadline_evidence.basis == "scope-unconfirmed"
+    )
+
+
 CATALOG_HTML = """
 <html><body>
   <div id="programs">
