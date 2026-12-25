@@ -34,7 +34,9 @@ class MITAdapter(BaseProgrammeAdapter):
     ) -> None:
         now = datetime.now(timezone.utc)
         self.intake_year = intake_year or now.year + (now.month >= 5)
-        self.intake = f"September {self.intake_year}"
+        # This table contains month/day cutoffs but no programme entry term.
+        # The cycle is an internal matching hint, never an official start month.
+        self.intake = f"{self.intake_year} (estimated cycle)"
         self.minimum_expected_programmes = minimum_expected_programmes
 
     def parse_catalog(self, html: str) -> DiscoveredCatalog:

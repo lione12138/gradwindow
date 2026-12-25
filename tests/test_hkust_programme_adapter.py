@@ -211,3 +211,80 @@ def test_hkust_does_not_follow_an_unverified_application_link():
     )
     assert course.application_url == "https://seng.hkust.edu.hk/msc/ai"
     assert course.windows[0].deadline_evidence.basis == "scope-unconfirmed"
+
+
+def mixed_awards(title, note, prefix=""):
+    adapter = HKUSTAdapter(minimum_expected_programmes=1)
+    (seed,) = adapter.parse_catalog(
+        CATALOG_HTML.replace("2026-27", "2027-28")
+    ).programmes
+    html = f"""
+    GENERAL INFORMATION Award Title {title} Award Title (Chinese) 例
+    Remarks {note} INTRODUCTION Program requirements
+    APPLICATION <a href="{APPLICATION_URL}">Apply online</a> before the application deadlines.
+    Application Deadline For 2027/28 Fall Term Intake (commencing in Sep 2027):
+    {prefix} Non-local Applicants* Full-time: 15 Feb 2027 (Round 2)
+    Local Applicants Full-time: 1 Apr 2027 (Round 2)
+    Admissions is on rolling basis. Back Privacy
+    """
+    return adapter._parse_detail(seed, html)
+
+
+@pytest.mark.parametrize(
+    ("awards", "note", "degree", "subject", "expected", "prefix"),
+    [
+        (
+            "Master of Science in Robotics Master of Engineering in Robotics",
+            "MSc program is not open for admission.",
+            "MEng",
+            "Master of Engineering in Robotics",
+            "hkust-robotics-master-of-engineering-in-robotics-msc",
+            "",
+        ),
+        (
+            "Master of Science in Cities Master of Engineering in Cities",
+            "MEng program is only available for current MSc(DISC) students and is not open for new admission.",
+            "MSc",
+            "Master of Science in Cities",
+            "hkust-cities-master-of-engineering-in-cities-msc",
+            "",
+        ),
+        (
+            "Postgraduate Diploma in Social Science Master of Arts in Social Science",
+            "PGD program is not available for new admission.",
+            "MA",
+            "Master of Arts in Social Science",
+            "hkust-msc-ai",
+            "",
+        ),
+        (
+            "Postgraduate Diploma in Management Master of Science in Management",
+            "",
+            "MSc",
+            "Master of Science in Management",
+            "hkust-msc-ai",
+            "PGD Non-local Applicants* Part-time: 12 Jan 2027 MSc",
+        ),
+    ],
+)
+def test_hkust_uses_direct_entry_award_without_changing_ids(
+    awards, note, degree, subject, expected, prefix
+):
+    course = mixed_awards(awards, note, prefix)
+    assert (course.id, course.name, course.degree_type) == (expected, subject, degree)
+    assert [w.closes_at for w in course.windows] == ["2027-02-15", "2027-04-01"]
+    assert all(w.deadline_evidence.basis == "exact" for w in course.windows)
+
+
+@pytest.mark.parametrize(
+    "awards",
+    [
+        "Master of Science in Robotics Master of Engineering in Robotics",
+        "Postgraduate Diploma in Management Master of Science in Management",
+    ],
+)
+def test_hkust_mixed_awards_require_current_proof_of_admission_scope(awards):
+    course = mixed_awards(awards, "New admission criteria to be confirmed.")
+    assert course.name == awards
+    assert course.windows
+    assert all(w.deadline_evidence.basis == "scope-unconfirmed" for w in course.windows)

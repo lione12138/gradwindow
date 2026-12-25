@@ -207,6 +207,13 @@ class HKUAdapter(BaseProgrammeAdapter):
         if intake is None:
             return programme
         opening = _official_opening(opening_html, intake) if opening_html else None
+        # Disambiguate deadline-only observations on the FT route. Complete
+        # windows keep the scope of their independently verified opening.
+        part_time = (
+            _part_time_schedule(soup, intake)
+            if opening is None and detail.get("id") == "FullTimeTab"
+            else None
+        )
         windows: list[DiscoveredWindow] = []
         seen: set[tuple[str, str, tuple[str, ...]]] = set()
         for match in ROUND_DATE_RE.finditer(text[deadline_pos:end]):
@@ -214,16 +221,14 @@ class HKUAdapter(BaseProgrammeAdapter):
             closes_at = _parse_date(match.group("date"))
             if closes_at[:4] not in {intake[-4:], str(int(intake[-4:]) - 1)}:
                 continue
-            audience = (match.group("restriction") or label).casefold()
-            categories = (
-                ["all"]
-                if "non-local applicants and local applicants" in audience
-                else ["hku-non-local"]
-                if "non-local" in audience
-                else ["hku-local"]
-                if re.search(r"\blocal (?:students|applicants)\b", audience)
-                else ["all"]
-            )
+            category = _round_category(match)
+            if (
+                part_time is not None
+                and not label.casefold().startswith("full-time ")
+                and part_time.get((label.casefold(), category)) != {closes_at}
+            ):
+                label = f"Full-time {label}"
+            categories = [category]
             key = (label, closes_at, tuple(categories))
             if key in seen:
                 continue
@@ -263,6 +268,37 @@ class HKUAdapter(BaseProgrammeAdapter):
             if all(window.opens_at for window in windows)
             else "incomplete",
         )
+
+
+def _round_category(match: re.Match[str]) -> str:
+    audience = (match.group("restriction") or match.group("label")).casefold()
+    if "non-local applicants and local applicants" in audience:
+        return "all"
+    if "non-local" in audience:
+        return "hku-non-local"
+    if re.search(r"\blocal (?:students|applicants)\b", audience):
+        return "hku-local"
+    return "all"
+
+
+def _part_time_schedule(
+    soup: BeautifulSoup, intake: str
+) -> dict[tuple[str, str], set[str]] | None:
+    tab = soup.select_one("#PartTimeTab")
+    if not tab or not any(
+        _normalise_text(a.get_text(" ", strip=True)).casefold() == "apply now"
+        for a in tab.select("a[href]")
+    ):
+        return None
+    text = _normalise_text(tab.get_text(" ", strip=True))
+    dates: dict[tuple[str, str], set[str]] = {}
+    if _parse_intake(text) == intake:
+        section = text.partition("Application Deadline")[2].partition(" Description")[0]
+        for match in ROUND_DATE_RE.finditer(section):
+            label = _normalise_round(match.group("label")).casefold()
+            key = (label, _round_category(match))
+            dates.setdefault(key, set()).add(_parse_date(match.group("date")))
+    return dates
 
 
 def _official_opening(html: str, intake: str) -> tuple[str, str] | None:

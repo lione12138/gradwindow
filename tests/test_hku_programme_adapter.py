@@ -170,6 +170,49 @@ def test_hku_preserves_local_and_non_local_deadlines():
     )
 
 
+def test_hku_full_time_clearing_can_differ_from_part_time_without_changing_main():
+    adapter = HKUAdapter()
+    seed = adapter._programme_from_api_item(LISTING_PAYLOAD["data"][0])
+    tabs = """
+    <div id="FullTimeTab">Expected Programme Start Date September 2027
+    Application Deadline Round 1 (Main): December 30, 2026
+    Round 2 (Clearing): February 24, 2027 Description
+    <a href="https://sweb.hku.hk/apply">Apply Now</a></div>
+    <div id="PartTimeTab">Expected Programme Start Date September 2027
+    Application Deadline Round 1 (Main): December 30, 2026
+    Round 2 (Clearing): March 24, 2027 Description
+    <a href="https://sweb.hku.hk/apply">Apply Now</a></div>
+    """
+    main, clearing = adapter._parse_detail(seed, tabs).windows
+    assert main.round == "Round 1 (Main)"
+    assert (clearing.round, clearing.closes_at) == (
+        "Full-time Round 2 (Clearing)",
+        "2027-02-24",
+    )
+    assert "March 24" not in clearing.deadline_evidence.excerpt
+    assert (
+        adapter._parse_detail(seed, tabs.replace("Apply Now", "Apply")).windows[1].round
+        == "Round 2 (Clearing)"
+    )
+
+
+def test_hku_matching_part_time_date_is_not_enough_without_the_same_audience():
+    adapter = HKUAdapter()
+    seed = adapter._programme_from_api_item(LISTING_PAYLOAD["data"][0])
+    tabs = """
+    <div id="FullTimeTab">Expected Programme Start Date September 2027
+    Application Deadline Local Students: April 30, 2027
+    Non-local Students: April 30, 2027 Description</div>
+    <div id="PartTimeTab">Expected Programme Start Date September 2027
+    Application Deadline Local Students: April 30, 2027 Description
+    <a href="https://sweb.hku.hk/apply">Apply Now</a></div>
+    """
+    local, other = adapter._parse_detail(seed, tabs).windows
+    assert local.round == "Local Students"
+    assert other.round == "Full-time Non-local Students"
+    assert other.applicant_categories == ["hku-non-local"]
+
+
 def test_hku_preserves_explicit_full_time_round():
     adapter = HKUAdapter()
     seed = adapter._programme_from_api_item(LISTING_PAYLOAD["data"][0])
