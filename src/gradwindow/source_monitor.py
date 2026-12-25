@@ -159,7 +159,10 @@ def monitor_application_sources(
                     "sourceUrl": record["sourceUrl"],
                     "finalUrl": result["url"],
                     "capturedAt": result["checkedAt"],
-                    "contentHash": result.get("contentHash"),
+                    # The excerpt is from this fetch even while confirmation
+                    # of the new monitor baseline is still pending.
+                    "contentHash": result.get("pendingContentHash")
+                    or result.get("contentHash"),
                     "contentType": result.get("contentType"),
                     "bytesRead": result.get("bytesRead"),
                     "truncated": result.get("truncated", False),

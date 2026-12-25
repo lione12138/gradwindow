@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from gradwindow.content import (
+    deadline_signal_text,
     evidence_context,
     evidence_excerpt,
     evidence_matches_target_dates,
 )
 from gradwindow.http_client import FetchedPage
 from gradwindow.monitor import (
+    check_university,
     content_fingerprint,
     evaluate_content_change,
     extract_fetched_text,
@@ -80,6 +82,59 @@ def test_evidence_matching_supports_english_ordinal_dates() -> None:
         excerpt,
         ["2025-09-03", "2025-12-23"],
     )
+
+
+def test_evidence_cannot_assemble_dates_across_rounds_or_years():
+    text = (
+        "September 15, 2026. Deadline: January 7, 2027. Interviews: 15 February 2027."
+    )
+    assert evidence_matches_target_dates(
+        text, ["2026-09-15", "2027-01-07", "2027-02-15"]
+    )
+    for missing in ["2027-09-15", "2027-01-15", "2026-01-07"]:
+        assert not evidence_matches_target_dates(text, [missing])
+    assert not evidence_matches_target_dates(
+        "2027 intake | September 15 | January 7", ["2027-01-07"]
+    )
+    assert evidence_matches_target_dates(
+        "7th Jan. 2027 / Sept. 5th, 2026", ["2027-01-07", "2026-09-05"]
+    )
+
+
+def test_yearless_application_table_preserves_row_and_column_order():
+    html = """<main><table><tr><th>Intake</th><th>Applications Open</th>
+    <th>Application Deadline - International</th><th>Application Deadline - Domestic</th></tr>
+    <tr><td>FALL</td><td>September 15</td><td>January 7</td><td>January 8</td></tr>
+    </table><table><tr><th>Social calendar</th></tr><tr><td>June 5</td></tr></table></main>"""
+    signal = deadline_signal_text(html)
+    assert "FALL | September 15 | January 7 | January 8" in signal
+    assert signal != deadline_signal_text(html.replace("January 7", "January 9"))
+    assert signal != deadline_signal_text(html.replace("FALL", "WINTER"))
+    assert "June 5" not in signal
+    assert not evidence_matches_target_dates(signal, ["2027-01-07"])
+
+
+def test_confirmed_change_compares_with_last_confirmed_calendar(monkeypatch):
+    class Page:
+        body = "<main>Application deadline: January 7, 2027</main>"
+        final_url = "https://example.edu"
+        status_code = 200
+        content_type = "text/html"
+        bytes_read = 100
+        truncated = False
+
+    monkeypatch.setattr("gradwindow.monitor.fetch_page", lambda *a, **kw: Page())
+    school = {"homepageUrl": Page.final_url}
+    initial = check_university(school, None)
+    Page.body = Page.body.replace("January 7", "January 8")
+    pending = check_university(school, initial)
+    assert pending["changed"] is False
+    confirmed = check_university(school, pending)
+    assert confirmed["changeSeverity"] == "deadline"
+    assert confirmed["deadlineSignalHash"] != initial["deadlineSignalHash"]
+    Page.body = Page.body.replace("</main>", "<p>News</p></main>")
+    second = check_university(school, check_university(school, confirmed))
+    assert second["changeSeverity"] == "application"
 
 
 def test_monitor_summary() -> None:

@@ -52,7 +52,7 @@ MONTH_TOKENS = (
 )
 
 
-def extract_main_content(raw_html: str) -> tuple[str, str]:
+def _main_node(raw_html: str):
     soup = BeautifulSoup(raw_html, "html.parser")
     for node in soup.select(NOISE_SELECTOR):
         node.decompose()
@@ -70,6 +70,11 @@ def extract_main_content(raw_html: str) -> tuple[str, str]:
     if root is None:
         root = soup
         selector = "document"
+    return root, selector
+
+
+def extract_main_content(raw_html: str) -> tuple[str, str]:
+    root, selector = _main_node(raw_html)
     lines = [
         re.sub(r"\s+", " ", line).strip()
         for line in root.get_text("\n", strip=True).splitlines()
@@ -87,25 +92,19 @@ def content_fingerprint(raw_html: str) -> str:
 
 
 def text_contains_target_date(text: str, target: date) -> bool:
-    lowered = text.lower()
-    normalized = re.sub(r"[^a-z0-9]+", " ", lowered)
-    tokens = MONTH_TOKENS[target.month - 1]
-    english_match = (
-        str(target.year) in normalized
-        and re.search(
-            rf"\b0?{target.day}(?:st|nd|rd|th)?\b",
-            normalized,
-        )
-        and any(re.search(rf"\b{token}", normalized) for token in tokens)
-    )
-    chinese_match = bool(
+    # Keep each date together. A day, month and year in three separate
+    # rounds must never replace an existing evidence snapshot.
+    month = "(?:" + "|".join(MONTH_TOKENS[target.month - 1]) + r")\.?"
+    day = rf"0?{target.day}(?:st|nd|rd|th)?"
+    return bool(
         re.search(
-            rf"{target.year}\s*年\s*0?{target.month}\s*月\s*"
-            rf"0?{target.day}\s*日",
+            rf"\b(?:{month}\s+{day}|{day}\s+{month}),?\s+{target.year}\b"
+            rf"|(?<!\d){target.year}\s*年\s*0?{target.month}\s*月\s*0?{target.day}\s*日"
+            rf"|(?<!\d){target.isoformat()}(?!\d)",
             text,
+            re.IGNORECASE,
         )
     )
-    return english_match or chinese_match or target.isoformat() in text
 
 
 def evidence_matches_target_dates(
@@ -199,7 +198,34 @@ def evidence_context(
 
 
 def deadline_signal_text(raw_html: str, max_lines: int | None = 20) -> str:
-    lines = extract_main_text(raw_html).splitlines()
+    root, _ = _main_node(raw_html)
+    # Preserve the scope and order of date cells, even for calendars with
+    # no published year. This signal is for review, never date evidence.
+    for table in root.find_all("table"):
+        if table.find("table"):
+            continue
+        rows = [
+            " | ".join(
+                " ".join(cell.stripped_strings)
+                for cell in tr.find_all(["td", "th"], recursive=False)
+            )
+            for tr in table.find_all("tr")
+        ]
+        if any(
+            re.search(
+                r"\b(?:deadlines?|applications? (?:open|close)s?)\b|申请时间|截止",
+                row,
+                re.I,
+            )
+            for row in rows[:3]
+        ):
+            table.replace_with(
+                "\n".join("Deadline table: " + row for row in rows if row.strip())
+            )
+    lines = [
+        re.sub(r"\s+", " ", line).strip()
+        for line in root.get_text("\n", strip=True).splitlines()
+    ]
     selected = [
         line
         for line in lines
