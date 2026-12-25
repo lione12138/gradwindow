@@ -9,6 +9,37 @@ The job summary includes coverage and up to ten urgent groups. The
 JSON report for 14 days. The report never writes back to the review queue or
 approves any record.
 
+## Check evidence gaps before changing a parser
+
+In `maintenance.json`, `deadlineEvidence.byUniversity` counts future closing
+dates without an opening from pending known-programme guidance. It covers
+window-specific evidence and older observations that lack full-text proof.
+`deadlineEvidence.observations` lists the original scopes before deduplication
+and before removing reviewed dates. These counts are neither publishable
+windows nor the size of the review queue.
+
+- For `general-calendar`, check the programme, applicant and semester on the
+  course page. For `relative-year`, `missing-year`, `academic-year-only` or
+  `intake-unconfirmed`, find a source that explicitly names the cycle and term.
+- For `scope-unconfirmed`, check the portal, mode, applicant category and
+  exceptions. For `not-in-catalogue` or `not-reobserved`, check the current
+  directory before trying to recover an old date.
+- For `missing-evidence`, capture the actual official page on a successful
+  refresh. Keep blocked sources pending. Avoid adding a blanket quality label.
+- For `official-full-text`, use the ordinary review queue. Check the quote,
+  restrictions and application route before approval. One programme can have
+  several rounds with different evidence. An explicit opening does not make
+  a general or yearless closing date eligible.
+
+Adapters can attach a `DeadlineObservation` to each window. Keep the literal
+date token and its surrounding text, including the intake, from the same
+official source. Discovery binds them to the programme, URLs, applicant
+categories, round and dates. A change invalidates the old review. A later
+successful scan that no longer observes a retained passage marks it stale.
+The public deadline-only list can display an exact noon cutoff when the
+reviewed primary excerpt explicitly links that round and date to noon GMT+8.
+Other dates retain day precision. This does not supply an opening.
+
 ## Start with official notices
 
 Read `noticeSearches` in the maintenance artifact before choosing an adapter to
@@ -31,7 +62,12 @@ submission. A changed observation cannot overwrite a reviewed deadline.
    wording. For an explicit opening, match the complete paragraph with the
    named term and year. For a publication-based opening, confirm the dated
    publication, the full paragraph making the notice effective on publication,
-   the title and the separate entry statement. Never derive a date from a URL.
+   the title and the separate entry statement. For a `timeline` rule, check
+   the unique fall intake heading and immediately following table, including
+   its headings, every row, the opening day and the term start. Pin the
+   normalized rows in `tableHash` and each independently verified course in
+   `courseGroups`. A change to the table requires checking the shared notice
+   again. A course change affects its own scope. Never derive a date from a URL.
 4. Run `gradwindow discover-programmes --university KEY --dry-run` and check
    `adapterDiagnostics.sharedOpenings`. Review the count and exceptions, then
    run discovery and the ordinary window-candidate approvals. A notice can

@@ -156,7 +156,9 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
         },
         "programme-adapter-health.json": {"universities": {}},
         "applications.json": {"applications": []},
-        "programme-catalog-state.json": {"universities": {}},
+        "programme-catalog-state.json": {
+            "universities": {"one": {"programmes": {"current": {}}}}
+        },
         "application-source-state.json": {"applications": {}},
         "review-queue.json": {"items": [change("missing")]},
         "refresh-status.json": {},
@@ -169,17 +171,28 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
         masters_maintenance, "load_reviewed_deadlines", lambda: {"deadlines": []}
     )
     monkeypatch.setattr("sys.argv", ["masters_maintenance", "--output", str(tmp_path)])
-    monkeypatch.setattr(
-        masters_maintenance,
-        "review_queue",
-        lambda **kw: [
+
+    def review_queue(*, evidence_audit, **kw):
+        evidence_audit.extend(
+            [
+                {"universityId": "one", "programmeId": pid, "status": status}
+                for pid, status in [
+                    ("missing", "missing-evidence"),
+                    ("current", "missing-evidence"),
+                    ("current", "relative-year"),
+                    ("current", "relative-year"),
+                ]
+            ]
+        )
+        return [
             {"draft": {"programmeId": "p"}},
             {
                 "draft": {"programmeId": "old"},
                 "reviewBlocker": "Missing intake cycle year",
             },
-        ],
-    )
+        ]
+
+    monkeypatch.setattr(masters_maintenance, "review_queue", review_queue)
     masters_maintenance.main()
     assert "::warning" in capsys.readouterr().out
     report = read_json(tmp_path / "maintenance.json")
@@ -189,6 +202,15 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert report["blockedIntakes"][0]["draft"]["programmeId"] == "old"
     assert report["guidanceDue"] == [{"reviewThrough": "2026-01-01"}]
     assert report["reviewGroups"][0]["priority"] == "unresolved"
+    evidence = report["deadlineEvidence"]
+    assert evidence["observations"][0]["status"] == "not-in-catalogue"
+    assert evidence["byUniversity"] == {
+        "one": {"not-in-catalogue": 1, "missing-evidence": 1, "relative-year": 2}
+    }
+    assert (
+        "one · missing-evidence 1, not-in-catalogue 1, relative-year 2"
+        in render_summary(report)
+    )
     assert (tmp_path / "summary.md").read_text(encoding="utf-8") == render_summary(
         report
     )

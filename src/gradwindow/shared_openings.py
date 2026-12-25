@@ -15,6 +15,7 @@ from .deadline_review import (
     _categories,
     _intake_blocker,
     _mentions_deadline,
+    evidence_status,
     source_fingerprint,
 )
 from .discovery import same_official_domain
@@ -129,9 +130,61 @@ def _normalise(text):
     return " ".join(text.split())
 
 
+def _timeline(rule, soup):
+    """Read an opening only inside the reviewed intake's table."""
+    titles = [
+        h
+        for h in soup.select(rule["titleSelector"])
+        if _normalise(h.get_text(" ", strip=True)) == rule["scopeText"]
+    ]
+    if len(titles) != 1:
+        raise ValueError("Missing or ambiguous intake heading")
+    table = titles[0].find_next_sibling()
+    if not table or table.name != "table":
+        raise ValueError("Missing intake timetable")
+    headers = [
+        _normalise(th.get_text(" ", strip=True)) for th in table.select("thead th")
+    ]
+    if (
+        headers != ["Details", "Timeline"]
+        or table.select_one("caption, tfoot, tbody th, thead td, table")
+        or len(table.select("thead tr")) != 1
+        or len(table.select("tbody")) != 1
+        or len(table.select("tr")) != len(table.select("tbody tr")) + 1
+    ):
+        raise ValueError("Timetable scope or layout changed")
+    rows = [
+        [
+            _normalise(cell.get_text(" ", strip=True))
+            for cell in row.find_all("td", recursive=False)
+        ]
+        for row in table.select("tbody tr")
+    ]
+    opening = date.fromisoformat(rule["opensAt"])
+    start = date.fromisoformat(rule["termStart"])
+    year = start.year
+    if (
+        _digest(rows) != rule["tableHash"]
+        or rule["intake"] != start.strftime("%B %Y")
+        or rule["scopeText"] != f"{year}/{str(year + 1)[-2:]} Fall Intake"
+        or not rows
+        or rows[0] != ["Applications open", rule["dateLine"]]
+        or rows[-1]
+        != [f"{year}/{str(year + 1)[-2:]} Fall term commences", rule["termDateLine"]]
+        or not _mentions_deadline(rows[-1][1], start)
+        or not _mentions_deadline(rows[0][1], opening)
+        or sum(bool(row) and row[0].casefold() == "applications open" for row in rows)
+        != 1
+    ):
+        raise ValueError("Opening timetable, entry term or date changed")
+    return opening
+
+
 def _read_notice(rule, html):
     """Require both the exact date line and the reviewed statement of its meaning."""
     soup = BeautifulSoup(html, "html.parser")
+    if rule["basis"] == "timeline":
+        return _timeline(rule, soup)
     lines = soup.select(rule["dateSelector"])
     if rule["basis"] == "explicit":
         lines = [
@@ -265,7 +318,7 @@ def _validate_scope(rule, scope, domains, today):
         not rule["reviewedBy"].strip()
         or date.fromisoformat(rule["reviewedAt"]) > today
         or not rule["scopeText"].strip()
-        or not rule["openingStatement"].strip()
+        or (rule["basis"] != "timeline" and not rule["openingStatement"].strip())
         or str(parse_intake_details(intake)["cycleYear"]) not in rule["scopeText"]
         or intake != rule["intake"]
         or (rule["basis"] == "explicit" and intake not in rule["openingStatement"])
@@ -301,18 +354,15 @@ def _check_programme(proof, scope, programme, html, notice):
         raise ValueError("Programme, term, deadline or application route changed")
 
 
-def _observations(candidates):
+def _observations(candidates, domains=()):
     buckets = defaultdict(list)
     for programme, candidate in candidates:
-        evidence = candidate.get("discoveryEvidence") or {}
-        if (
-            evidence.get("evidenceQuality") != "official-full-text"
-            or programme.admission_status == "paused"
-        ):
+        if programme.admission_status == "paused":
             continue
         for window, raw in zip(programme.windows, candidate["windows"], strict=True):
             if (
                 window.opens_at
+                or evidence_status(candidate, raw, domains) != "official-full-text"
                 or window.opens_at_basis not in (None, "missing")
                 or raw["opensAtBasis"] != "missing"
                 or raw.get("scopeType")
@@ -344,7 +394,7 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
     )
     groups = {
         scope["membershipHash"]: (scope, members)
-        for scope, members in _observations(candidates)
+        for scope, members in _observations(candidates, domains)
     }
     claims = defaultdict(list)
     deadlines = {}
@@ -393,6 +443,19 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
             _validate_scope(rule, scope, domains, today)
             opening = checked(_read_notice, rule, url)
             closing = None
+            if rule["basis"] == "timeline":
+                _, _, p, w = groups[key][1][0]
+                proof_text = w.deadline_evidence
+                if (
+                    scope["count"] != 1
+                    or not proof_text
+                    or proof_text.basis != "exact"
+                    or scope["intake"] != w.intake
+                    or scope["sourceUrl"] != p.source_url
+                    or scope["closesAt"] >= rule["termStart"]
+                ):
+                    raise ValueError("Missing matching course and entry evidence")
+                closing = f"{proof_text.excerpt} ({scope['sourceUrl']})"
             if rule["basis"] == "entry-year":
                 route = scope["applicationUrl"]
                 closing = _reviewed_closing(
@@ -439,11 +502,17 @@ def apply_shared_openings(university_id, catalog, candidates, fetcher, *, today)
             window.opens_at_basis = "official"
             if closing:
                 window.closing_evidence = closing
-            window.opening_evidence = (
-                f"{rule['dateLine']} {rule['openingStatement']} ({url})"
-                if rule["basis"] == "publication"
-                else f"{rule['dateLine']} ({url})"
-            )
+            if rule["basis"] == "timeline":
+                window.opening_evidence = (
+                    f"{rule['scopeText']}. Applications open {rule['dateLine']}. "
+                    f"Term commences {rule['termDateLine']}. ({url})"
+                )
+            else:
+                window.opening_evidence = (
+                    f"{rule['dateLine']} {rule['openingStatement']} ({url})"
+                    if rule["basis"] == "publication"
+                    else f"{rule['dateLine']} ({url})"
+                )
             if all(
                 w.opens_at and w.opens_at_basis == "official" for w in programme.windows
             ):

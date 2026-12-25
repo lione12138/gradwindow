@@ -31,6 +31,24 @@ class InconsistentCatalogueError(ParserError):
         self.urls = tuple(urls)
 
 
+@dataclass(frozen=True, slots=True)
+class DeadlineObservation:
+    """One source passage for one deadline. A computed date is not a quotation."""
+
+    basis: Literal[
+        "exact",
+        "general-calendar",
+        "relative-year",
+        "missing-year",
+        "intake-unconfirmed",
+        "academic-year-only",
+        "scope-unconfirmed",
+    ]
+    excerpt: str
+    date_text: str
+    source_url: str
+
+
 @dataclass(slots=True)
 class DiscoveredWindow:
     round: str
@@ -43,6 +61,7 @@ class DiscoveredWindow:
     deadline_semantics: Literal["on", "before"] = "on"
     opening_evidence: str | None = None
     closing_evidence: str | None = None
+    deadline_evidence: DeadlineObservation | None = None
 
 
 @dataclass(slots=True)

@@ -12,6 +12,7 @@ from openpyxl import load_workbook
 
 from .browser_rendering import browser_content_fetcher_from_environment
 from .content import DATE_PATTERN, deadline_signal_text
+from .deadline_review import bind_deadline_evidence
 from .http_client import (
     DEFAULT_BROWSER_FALLBACK_LIMIT,
     DEFAULT_USER_AGENT,
@@ -296,6 +297,7 @@ def discover_programmes(
     created_window_candidates = 0
     changed_window_candidates = 0
     discovered_window_cycles: set[tuple] = set()
+    observed_guidance = set()
     for programme in catalog.programmes:
         # Catalogue presence is not a new observation of its dates. Keep the
         # original candidate and verification/confirmation timestamps unchanged.
@@ -360,6 +362,7 @@ def discover_programmes(
                 checked_at,
             )
             if guidance is not None:
+                observed_guidance.add(guidance["id"])
                 previous = existing.get(guidance["id"])
                 if previous is None:
                     if guidance["type"] != "known-programme-recurring-policy":
@@ -371,6 +374,32 @@ def discover_programmes(
                         if key in previous:
                             guidance[key] = previous[key]
                 existing[guidance["id"]] = guidance
+            elif programme.windows and all(
+                w.opens_at
+                and w.opens_at_basis == "official"
+                and w.opening_evidence
+                and w.deadline_evidence
+                and w.deadline_evidence.basis == "exact"
+                for w in programme.windows
+            ):
+                # The same course has now produced complete, evidenced
+                # candidates. Do not leave the old unscoped guidance active.
+                key = f"known-programme-guidance:{programme.id}"
+                old = existing.get(key)
+                refreshed = {
+                    (w.intake or adapter.intake, w.source_url or programme.source_url)
+                    for w in programme.windows
+                }
+                if (
+                    old
+                    and old["status"] == "pending"
+                    and old.get("windows")
+                    and all(
+                        (w["intake"], w["sourceUrl"]) in refreshed
+                        for w in old["windows"]
+                    )
+                ):
+                    del existing[key]
             continue
         candidate_id = f"new-programme:{programme.id}"
         previous = existing.get(candidate_id)
@@ -465,6 +494,17 @@ def discover_programmes(
         }
         for programme in catalog.programmes
     }
+    # Some adapters retain unresolved observations across partial crawls. Do
+    # not let an old passage authorize a review after its page disappears.
+    for item in existing.values():
+        if (
+            item.get("universityId") == adapter.university_id
+            and item.get("type") == "known-programme-window-guidance"
+            and item.get("status") == "pending"
+            and item["id"] not in observed_guidance
+            and any("deadlineEvidence" in w for w in item.get("windows", []))
+        ):
+            item["evidenceStale"] = True
     window_snapshot_items: dict[str, dict] = {}
     for programme in catalog.programmes:
         identities: dict[str, int] = {}
@@ -1027,6 +1067,11 @@ def _candidate_record(
             "evidenceQuality": programme.evidence_quality,
             "documentHash": programme.evidence_document_hash,
         }
+    for raw, item in zip(programme.windows, windows, strict=True):
+        if raw.deadline_evidence and (
+            item["opensAtBasis"] == "missing" or raw.deadline_evidence.basis != "exact"
+        ):
+            bind_deadline_evidence(candidate, item, raw.deadline_evidence)
     return candidate
 
 
@@ -1055,7 +1100,9 @@ def _effective_opening(adapter, catalog, window) -> str | None:
 
 
 def _is_official_exact_window(adapter, catalog, window) -> bool:
-    return _has_official_exact_opening(adapter, catalog, window)
+    return _has_official_exact_opening(adapter, catalog, window) and (
+        window.deadline_evidence is None or window.deadline_evidence.basis == "exact"
+    )
 
 
 def _is_official_recurring_policy_window(adapter, catalog, window) -> bool:
