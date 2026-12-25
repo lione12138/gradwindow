@@ -39,6 +39,7 @@ import {
 } from "./tracker-table.js";
 import {
   deadlineDaysRemaining,
+  formatCutoffTime,
   formatDeadlineDate,
 } from "./deadline-semantics.js";
 import {
@@ -1696,10 +1697,15 @@ function createUniversityGroupRow(universityGroup, status) {
     ),
     makeCell(
       t("deadline"),
-      makeResponsiveDeadline(
-        nearestDeadline,
-        deadlineNote(nearestDeadline, deadlineStatus),
-      ),
+      nearestDeadline.cutoffTime
+        ? makeTextStack(
+            formatDate(nearestDeadline.closesAt),
+            formatCutoffTime(nearestDeadline.cutoffTime),
+          )
+        : makeResponsiveDeadline(
+            nearestDeadline,
+            deadlineNote(nearestDeadline, deadlineStatus),
+          ),
     ),
     makeActionsCell(makeElement("span", { text: "—" })),
     makeSourceCell(source),

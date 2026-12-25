@@ -23,6 +23,21 @@ for (const width of [390, 1440]) {
         search: await page.locator("#hero-search-form").boundingBox(),
         school: await first.boundingBox(),
       };
+      if (path === "/") {
+        const timed = page
+          .locator(".university-group-parent")
+          .filter({ hasText: /UTC[+-]/ })
+          .first();
+        if (await timed.count()) {
+          const deadline = timed.locator("td:nth-child(6)");
+          await expect(deadline.locator(".date-primary")).not.toContainText(
+            "UTC",
+          );
+          await expect(deadline.locator(".date-secondary")).toContainText(
+            "UTC",
+          );
+        }
+      }
       if (!reference) reference = layout;
       for (const key of ["search", "school"]) {
         for (const dimension of ["x", "y", "width", "height"]) {

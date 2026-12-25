@@ -7,14 +7,13 @@ export function deadlineReminderDate(record) {
   return day.toISOString().slice(0, 10);
 }
 
+export function formatCutoffTime(cutoffTime) {
+  return cutoffTime.replace(/([+-])0?(\d{1,2}):00$/, " (UTC$1$2)");
+}
+
 export function formatDeadlineDate(record, formattedDate, language = "en") {
-  if (record?.cutoffTime) {
-    const time = record.cutoffTime.replace(
-      /([+-])0?(\d{1,2}):00$/,
-      " (UTC$1$2)",
-    );
-    return `${formattedDate} ${time}`;
-  }
+  if (record?.cutoffTime)
+    return `${formattedDate} ${formatCutoffTime(record.cutoffTime)}`;
   if (record?.deadlineSemantics !== "before") return formattedDate;
   return language === "zh" ? `${formattedDate}前` : `Before ${formattedDate}`;
 }
