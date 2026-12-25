@@ -28,6 +28,7 @@ from .programme_guidance import GUIDANCE_PATH
 from .published_data_audit import audit_published_data
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 from .shared_openings import notice_searches, opening_groups
+from .window_reviews import window_reviews
 
 STALE_AFTER = timedelta(hours=48)
 
@@ -277,6 +278,11 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         "deadlineChanges": [r for r in observed if "previousValues" in r],
         "deadlineReview": [r for r in candidates if not r.get("reviewBlocker")],
         "blockedIntakes": [r for r in candidates if r.get("reviewBlocker")],
+        "windowReviewsDue": [
+            r.model_dump(mode="json", by_alias=True)
+            for r in window_reviews(applications).values()
+            if r.recheck_on <= today
+        ],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
         "coverage": coverage(
             schools,

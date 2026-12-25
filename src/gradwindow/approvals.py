@@ -7,7 +7,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .evidence_store import write_evidence_snapshot
-from .intakes import with_intake_details
+from .intakes import intake_identity, with_intake_details
 from .io import read_json, write_json
 from .paths import (
     APPLICATIONS_PATH,
@@ -125,8 +125,9 @@ def approve_official_adapter_window_candidates(
     university_ids: set[str] | None = None,
     candidates_path: Path = WINDOW_CANDIDATES_PATH,
     applications_path: Path = APPLICATIONS_PATH,
+    reviewed_corrections: list[dict] | None = None,
 ) -> dict[str, int]:
-    """Promote pending adapter windows that contain complete official dates."""
+    """Promote official windows, or only an explicit batch of reviewed corrections."""
     approved_at = datetime.now(timezone.utc)
     verified_at = approved_at.date().isoformat()
     candidates = read_json(candidates_path)
@@ -137,6 +138,23 @@ def approve_official_adapter_window_candidates(
     records_by_cycle = {
         official_cycle_key(item): item for item in records_by_id.values()
     }
+    calendar_intakes: dict[tuple, set[tuple]] = {}
+    for item in records_by_id.values():
+        calendar_intakes.setdefault(_scope_dates(item), set()).add(
+            intake_identity(item)
+        )
+    corrections = None
+    if reviewed_corrections is not None:
+        if not reviewed_corrections or not reviewer.strip():
+            raise ValueError(
+                "Intake corrections require a reviewer and explicit pairs."
+            )
+        corrections = {pair["candidateId"]: pair for pair in reviewed_corrections}
+        previous_ids = {pair["previous"]["id"] for pair in reviewed_corrections}
+        if len(corrections) != len(reviewed_corrections) or len(previous_ids) != len(
+            corrections
+        ):
+            raise ValueError("Intake corrections must be one-to-one.")
     promoted: list[tuple[dict, dict]] = []
     resolved_candidates: list[dict] = []
     candidate_records_changed = False
@@ -148,6 +166,8 @@ def approve_official_adapter_window_candidates(
     }
 
     for candidate in candidates.get("items", []):
+        if corrections is not None and candidate["id"] not in corrections:
+            continue
         if candidate.get("status", "pending") != "pending":
             continue
         if candidate.get("type") not in {
@@ -193,9 +213,46 @@ def approve_official_adapter_window_candidates(
                 candidate_records_changed = True
             continue
 
+        if corrections is not None:
+            pair = corrections[candidate["id"]]
+            old = records_by_id.get(pair["previous"]["id"])
+            if (
+                old is None
+                or old != pair["previous"]
+                or candidate["type"] != "adapter-new-window"
+                or record != pair["observed"]
+                or not candidate.get("evidenceExcerpt", "").strip()
+                or candidate["evidenceExcerpt"] != pair["evidenceExcerpt"]
+                or _scope_dates(old) != _scope_dates(record)
+                or not _same_observed_window(old, record)
+                or intake_identity(old) == intake_identity(with_intake_details(record))
+                or official_cycle_key(with_intake_details(record)) in records_by_cycle
+            ):
+                raise ValueError(
+                    f"Unmatched or outdated intake correction for {candidate['id']}"
+                )
+            # Keep saved applications and reminders attached to their stable ID.
+            record["id"] = old["id"]
+            candidate["correctedRecordId"] = old["id"]
+            candidate["reviewNotes"] = (
+                f"Reviewed intake correction from {old['intake']} to {record['intake']}; dates unchanged."
+            )
         record = with_intake_details(record)
         record["verifiedAt"] = verified_at
         cycle_key = official_cycle_key(record)
+        if (
+            corrections is None
+            and cycle_key not in records_by_cycle
+            and any(
+                other != intake_identity(record)
+                for other in calendar_intakes.get(_scope_dates(record), ())
+            )
+        ):
+            note = "Same scope and dates already published for another intake; review intake and applicant scope before promotion."
+            if candidate.get("reviewNotes") != note:
+                candidate["reviewNotes"] = note
+                candidate_records_changed = True
+            continue
         candidates_by_cycle.setdefault(cycle_key, []).append((record, candidate))
 
     conflict_note = (
@@ -242,6 +299,13 @@ def approve_official_adapter_window_candidates(
         promoted.append((record, evidence_candidate))
         resolved_candidates.extend(candidate for _record, candidate in cycle_candidates)
 
+    if corrections is not None and (
+        len(promoted) != len(corrections)
+        or len(resolved_candidates) != len(corrections)
+    ):
+        raise ValueError(
+            "Not all reviewed intake corrections match distinct pending official candidates."
+        )
     if not promoted and not resolved_candidates:
         if candidate_records_changed:
             candidates.setdefault("meta", {})["updatedAt"] = approved_at.isoformat()
@@ -295,6 +359,13 @@ def approve_official_adapter_window_candidates(
         "promotedWindows": len(promoted),
         "remainingPending": _pending_adapter_window_count(candidates, university_ids),
     }
+
+
+def _scope_dates(record: dict) -> tuple:
+    return tuple(
+        record[key]
+        for key in ("universityId", "scopeType", "scopeId", "opensAt", "closesAt")
+    )
 
 
 def _same_observed_window(existing: dict, observed: dict) -> bool:
@@ -389,7 +460,15 @@ def approve_programme_candidates(
             record = with_intake_details(record_payload)
             applications_payload.setdefault("applications", []).append(record)
             if applications_path == APPLICATIONS_PATH:
-                evidence_records.append((record, candidate))
+                evidence_records.append(
+                    (
+                        record,
+                        {"evidenceExcerpt": record["evidence"]}
+                        if window.get("openingEvidence")
+                        and window.get("closingEvidence")
+                        else candidate,
+                    )
+                )
             known_application_ids.add(record_id)
             promoted_windows += 1
         if len(exact_windows) == len(windows):
@@ -494,6 +573,8 @@ def _validate_programme_promotion(
 def _programme_window_evidence(
     programme_name: str, window: dict, source_url: str
 ) -> str:
+    if window.get("openingEvidence") and window.get("closingEvidence"):
+        return f"{window['openingEvidence']} {window['closingEvidence']}"
     round_label = window.get("round") or "the application window"
     opens_at_basis = window.get("opensAtBasis", "official")
     if str(opens_at_basis).startswith("inferred"):

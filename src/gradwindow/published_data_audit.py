@@ -14,6 +14,7 @@ from .paths import (
     PUBLISHED_DATA_AUDIT_PATH,
     PUBLISHED_DATA_AUDIT_REPORT_PATH,
 )
+from .window_reviews import window_reviews
 
 DEADLINE_AFTER_INTAKE_TOLERANCE = timedelta(days=45)
 FLEXIBLE_ENTRY_MARKERS = (
@@ -60,6 +61,7 @@ def audit_published_data(
     source_state = source_state or {}
     issues = []
     trust_statuses = {item["id"]: "current" for item in applications}
+    reviews = window_reviews(applications)
     for item in applications:
         if source_state.get(item["id"], {}).get("status") in (
             UNAVAILABLE_SOURCE_STATUSES
@@ -67,6 +69,24 @@ def audit_published_data(
             trust_statuses[item["id"]] = "source-unavailable"
 
     for item in applications:
+        review = reviews.get(item["id"])
+        if review and review.action == "hold":
+            _set_trust_status(trust_statuses, item["id"], "needs-review")
+            issues.append(
+                {
+                    "type": "reviewed-window-hold",
+                    "severity": "high",
+                    "universityId": review.university_id,
+                    "recordId": item["id"],
+                    "intake": item["intake"],
+                    "closesAt": item["closesAt"],
+                    "sourceUrl": str(review.source_url),
+                    "recommendedAction": "verify-intake-and-opening",
+                    "seoDisposition": "quarantine",
+                    "recheckOn": review.recheck_on.isoformat(),
+                }
+            )
+            continue
         if issue := _suspicious_intake_issue(item):
             issues.append(issue)
             _set_trust_status(trust_statuses, item["id"], "needs-review")

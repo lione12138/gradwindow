@@ -138,6 +138,7 @@ def test_fetch_catalog_extracts_xlsx_rows(monkeypatch) -> None:
 
 CUHK_HTML = """
 <html><body>
+  <p>Applications for the September 2026 intake</p>
   <p>Application Commencement Date*: 1 September 2025 at 09:00 a.m.</p>
   <div class="view-grouping">
     <div class="view-grouping-header">Faculty of Engineering</div>

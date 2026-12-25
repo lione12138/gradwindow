@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import json
 
+from gradwindow.catalogue_reviews import catalogue_reviews
 from gradwindow.intakes import intake_identity
 from gradwindow.paths import APPLICATIONS_PATH
 from gradwindow.predictions import (
@@ -12,6 +13,7 @@ from gradwindow.predictions import (
     shift_intake_one_year,
     window_signature,
 )
+from gradwindow.window_reviews import window_reviews
 
 
 def test_shift_helpers_handle_years_and_leap_days() -> None:
@@ -53,14 +55,28 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
         )
         not in official_keys
     }
+    reviewed = {
+        r.record_id
+        for r in window_reviews(applications["applications"]).values()
+        if r.action in {"hold", "no-prediction"}
+    }
+    replaced = {
+        (r.programme_id, r.cycle_year)
+        for r in catalogue_reviews().values()
+        if r.kind == "replacement"
+    }
     old_code = {
+        item["id"]
+        for item in applications["applications"]
+        if (item["scopeId"], intake_identity(item)[0] + 1) in replaced
+    }
+    assert {
         "uq-cyber-security-master-5257-2026-semester-1",
         "uq-cyber-security-master-5257-2026-semester-2",
-    }
-    assert old_code <= {x["id"] for x in applications["applications"]}
+    } <= old_code
     assert {
         item["basedOnRecordId"] for item in payload["predictions"]
-    } == expected_sources - old_code
+    } == expected_sources - old_code - reviewed
     cambridge = next(
         item
         for item in payload["predictions"]

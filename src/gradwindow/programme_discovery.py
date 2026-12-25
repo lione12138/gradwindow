@@ -981,6 +981,14 @@ def _candidate_record(
         }
         if window.deadline_semantics != "on":
             window_record["deadlineSemantics"] = window.deadline_semantics
+        if (
+            opens_at
+            and opens_at_basis == "official"
+            and window.opening_evidence
+            and window.closing_evidence
+        ):
+            window_record["openingEvidence"] = window.opening_evidence
+            window_record["closingEvidence"] = window.closing_evidence
         if scope_type != "programme" or scope_id != programme.id:
             window_record.update({"scopeType": scope_type, "scopeId": scope_id})
         windows.append(window_record)

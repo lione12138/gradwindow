@@ -1,7 +1,8 @@
 import { canonicalIntake } from "./intake-filter.js";
 
 export function equivalentWindowKey(record) {
-  if (record.scopeType !== "programme") return null;
+  // A programme-specific condition must stay visible on its own row.
+  if (record.scopeType !== "programme" || record.prerequisite) return null;
   if (!record.universityId || !record.opensAt || !record.closesAt) return null;
 
   const applicantCategories = [...(record.applicantCategories || [])]
@@ -13,6 +14,7 @@ export function equivalentWindowKey(record) {
     applicantCategories,
     record.opensAt,
     record.closesAt,
+    record.cutoffTime || "",
     record.round || "",
     record.dataStatus || "official",
   ]);

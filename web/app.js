@@ -604,6 +604,19 @@ async function openWindowDetail(record, status = getStatus(record)) {
     makeElement("strong", { text: formatRecordDeadline(record) }),
     makeElement("small", { text: deadlineNote(record, status) }),
   );
+  if (record.prerequisite) {
+    deadline.append(
+      makeElement("p", {
+        className: "window-prerequisite",
+        text: guidanceText(record.prerequisite),
+      }),
+      makeLink(
+        t("schoolInstructions"),
+        record.prerequisite.sourceUrl,
+        "source-link",
+      ),
+    );
+  }
 
   const info = makeElement("section", { className: "window-detail-section" });
   info.append(
@@ -1471,6 +1484,15 @@ function createRow(record, status, windowGroup = null) {
       text: provenanceLabel(recordProvenance(record)),
     }),
   );
+  if (record.prerequisite) {
+    const { shortText, shortTextZh } = record.prerequisite;
+    programme.append(
+      makeElement("span", {
+        className: "date-secondary window-prerequisite",
+        text: state.language === "zh" ? shortTextZh || shortText : shortText,
+      }),
+    );
+  }
   if (windowGroup?.collapsible) {
     row.classList.add("window-group-parent");
     const expanded = state.expandedWindowGroups.has(windowGroup.key);

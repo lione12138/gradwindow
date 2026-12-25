@@ -30,6 +30,7 @@ from .paths import (
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import explicit_hk_cutoff
+from .window_reviews import window_reviews
 
 LIVE_RANKINGS = {"the", "arwu"}
 UPCOMING_WINDOW_DAYS = 30
@@ -131,6 +132,29 @@ def _trim_rankings(payload: dict) -> dict:
     return {"rankings": rankings}
 
 
+def _official_cutoff(record: dict) -> str | None:
+    """Read the exact local time from the reviewed column for this applicant."""
+    if (
+        record.get("dataStatus") != "official"
+        or record.get("universityId") != "city-university-of-hong-kong"
+        or record.get("deadlineSemantics", "on") != "on"
+    ):
+        return None
+    column = {
+        ("cityu-local",): ("Local", "app_deadline"),
+        ("cityu-non-local",): ("Non-Local", "app_deadline_nl"),
+    }.get(tuple(record.get("applicantCategories", [])))
+    if not column:
+        return None
+    label, field = column
+    day = record["closesAt"].replace("-", "/")
+    times = re.findall(
+        rf"(?:^|\s){label} application deadline {re.escape(day)} ((?:[01]\d|2[0-3]):[0-5]\d):00 HKT \({field}\)\.",
+        record.get("evidence") or "",
+    )
+    return f"{times[0]}+08:00" if len(times) == 1 else None
+
+
 def _compact_records(records: list[dict], university_indexes: dict[str, int]) -> dict:
     id_parts = _Dictionary()
     scopes = _Dictionary()
@@ -183,9 +207,16 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
                 trust_statuses.add(record.get("trustStatus") or "current"),
             ]
         )
+        if cutoff := _official_cutoff(record):
+            rows[-1].append(cutoff)
 
     return {
         "version": 4,
+        "prerequisites": {
+            r["id"]: r["prerequisite"]
+            for r in records
+            if r.get("prerequisite") and r["dataStatus"] == "official"
+        },
         "dictionaries": {
             # Existing clients use this key for every numeric ID.
             "predictionIds": id_parts.values,
@@ -452,6 +483,7 @@ def build_frontend_payloads(
     university_indexes = {item["id"]: index for index, item in enumerate(universities)}
 
     enriched_records: list[dict] = []
+    reviews = window_reviews(applications_payload.get("applications", []))
     detail_records: dict[str, list[dict]] = defaultdict(list)
     collections = (
         (applications_payload.get("applications", []), "official"),
@@ -469,6 +501,11 @@ def build_frontend_payloads(
                     else "current"
                 ),
             }
+            review = reviews.get(item["id"])
+            if data_status == "official" and review and review.prerequisite:
+                record["prerequisite"] = review.prerequisite.model_dump(
+                    mode="json", by_alias=True
+                )
             if item["scopeType"] == "programme":
                 program = programs.get(item["scopeId"], {}).get("name")
             elif item["scopeType"] == "programme-group":
@@ -477,7 +514,13 @@ def build_frontend_payloads(
                 program = "Institution-level default window"
             record["program"] = program or item["scopeId"]
             monitor_id = item.get("basedOnRecordId") or item["id"]
-            record["sourceMonitor"] = _trim_monitor(source_monitors.get(monitor_id))
+            monitor = source_monitors.get(monitor_id) or {}
+            record["sourceMonitor"] = _trim_monitor(
+                monitor
+                if monitor.get("url", record.get("sourceUrl"))
+                == record.get("sourceUrl")
+                else None
+            )
             enriched_records.append(record)
             details = {
                 key: record[key]

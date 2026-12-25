@@ -5,6 +5,16 @@ import json
 from gradwindow import source_monitor
 
 
+def test_changed_source_does_not_reuse_old_content_baseline():
+    entries = {
+        "original": {"url": "https://university.edu/old", "checkedAt": "2026-12-01"}
+    }
+    records = [{"id": "original", "sourceUrl": "https://university.edu/new"}]
+    assert source_monitor._previous_result(records, entries) is None
+    entries["original"]["url"] = records[0]["sourceUrl"]
+    assert source_monitor._previous_result(records, entries) == entries["original"]
+
+
 def test_source_monitor_fetches_duplicate_urls_once(tmp_path, monkeypatch) -> None:
     applications_path = tmp_path / "applications.json"
     state_path = tmp_path / "state.json"

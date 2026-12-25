@@ -21,6 +21,7 @@ ISSUE_ACTIONS = {
     "published-record-missing-from-snapshot": "retire-review",
     "published-record-source-url-changed": "safe-source-url-update",
     "suspicious-intake-window": "intake-mismatch-review",
+    "reviewed-window-hold": "intake-mismatch-review",
 }
 ACTION_PRIORITY = {
     "safe-source-url-update": 0,

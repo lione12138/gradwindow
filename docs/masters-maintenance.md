@@ -248,7 +248,30 @@ produces a complete application window.
 
 ## Reviewing a programme with several official sources
 
-Check intake, eligibility and submission dates together. The following cases
+Check intake, eligibility and submission dates together. When an official
+candidate matches a published programme and both dates but disagrees on the
+intake, batch promotion stops for that candidate. Verify both calendars,
+intake, route, round, mode and applicant group on the official pages. For a
+one-to-one correction run `gradwindow approve-adapter-windows --reviewer NAME
+--intake-corrections FILE`. The JSON file must contain a nonempty `pairs`
+array. Each entry includes the candidate ID in `candidateId`, the complete
+previous application in `previous`, the candidate record in `observed` and
+the reviewed `evidenceExcerpt`. Stale pairs, duplicate targets, incomplete
+opening evidence and changes to dates or programme scope fail the entire
+batch. A correction retains the published ID for reminders and saved entries.
+Never infer an intake from the year embedded in a record ID.
+
+`data/ops/window-reviews.json` binds exceptions to the reviewed observation.
+A hold keeps the old record for audit and excludes it from trusted results
+and forecasts. A no-prediction decision suppresses only that projection.
+Prerequisites are shown only on the matching official record. The maintenance
+report lists due checks in `windowReviewsDue`. A review date never clears
+a hold automatically. When evidence changes, review the new observation.
+The source review receipt for 25 December 2026 groups resolved alerts by
+URL and original hash prefix. Its record IDs reconstruct the exact alert IDs.
+Other versions and unresolved cases remain in the queue.
+
+The following cases
 were reviewed on 24 December 2026.
 
 - Berkeley's Graduate Division directory often names a season without an
