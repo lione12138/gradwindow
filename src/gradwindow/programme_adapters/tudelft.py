@@ -9,12 +9,14 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
+from ..http_client import FetchFailure, fetch_page
 from .base import (
     BaseProgrammeAdapter,
     DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
+    InconsistentCatalogueError,
 )
 
 UNIVERSITY_ID = "delft-university-of-technology"
@@ -68,6 +70,28 @@ class TUDelftAdapter(BaseProgrammeAdapter):
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
     window_watch_urls = (DATES_URL,)
+    browser_wait_for_selectors = {
+        CATALOG_URL: f'a[href*="{_PROGRAMME_PATH}"] .label-keywords',
+        DATES_URL: "table tr td",
+    }
+
+    @staticmethod
+    def direct_catalog_fetcher(url: str) -> str:
+        # These public HTML pages can reject the default desktop browser headers.
+        page = fetch_page(
+            url,
+            user_agent="GradWindow/1.0 (+https://gradwindow.com)",
+            timeout=30,
+            max_bytes=1_500_000,
+            accept="text/html,application/xhtml+xml",
+        )
+        if page.final_url.rstrip("/") != url or page.truncated:
+            raise FetchFailure(
+                "TU Delft redirected or truncated the page", kind="blocked"
+            )
+        if url == CATALOG_URL and _PROGRAMME_PATH not in page.body:
+            raise FetchFailure("TU Delft returned no programme links", kind="blocked")
+        return page.body
 
     def __init__(
         self,
@@ -87,9 +111,10 @@ class TUDelftAdapter(BaseProgrammeAdapter):
         date_rules = _parse_date_rules(fetcher(DATES_URL), self.intake_year)
         programmes = _parse_programmes(fetcher(self.catalog_url), date_rules)
         if len(programmes) < self.minimum_expected_programmes:
-            raise ValueError(
+            raise InconsistentCatalogueError(
                 f"TU Delft master catalogue only contained {len(programmes)} "
-                f"programmes; expected at least {self.minimum_expected_programmes}"
+                f"programmes; expected at least {self.minimum_expected_programmes}",
+                urls=[self.catalog_url],
             )
         return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
 
