@@ -36,3 +36,21 @@ def test_deadline_semantics_preserve_before_wording_in_both_languages() -> None:
         "range": "1 Oct 2026 – Before 1 Jul 2027",
         "daysRemaining": 9,
     }
+
+
+def test_reviewed_deadline_expires_at_its_recorded_instant_in_all_timezones():
+    script = """
+        import {deadlineDaysRemaining, formatDeadlineDate} from './web/deadline-semantics.js';
+        import {strict as assert} from 'node:assert';
+        const row = {closesAt: '2027-01-04', cutoffTime: '12:00+08:00'};
+        assert.equal(formatDeadlineDate(row, '4 Jan 2027', 'en'), '4 Jan 2027 12:00 (UTC+8)');
+        assert.equal(formatDeadlineDate(row, '2027年1月4日', 'zh'), '2027年1月4日 12:00 (UTC+8)');
+        Date.now = () => Date.parse('2027-01-04T03:59:59.999Z');
+        assert.equal(deadlineDaysRemaining(row, 0), 0);
+        Date.now = () => Date.parse('2027-01-04T04:00:00Z');
+        assert.equal(deadlineDaysRemaining(row, 0), -1);
+        // A viewer in the Americas can still be on the preceding calendar day.
+        assert.equal(deadlineDaysRemaining(row, 1), -1);
+        assert.equal(deadlineDaysRemaining({closesAt: row.closesAt}, 0), 0);
+    """
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -236,6 +237,46 @@ def build_programme_index(programmes: list[dict]) -> dict:
     }
 
 
+def _reviewed_cutoff(deadline: dict) -> str | None:
+    """Only expose a time explicitly attached to this round on the primary page."""
+    if deadline.get("deadlineSemantics") == "before" or not deadline.get("evidence"):
+        return None
+    day = date.fromisoformat(deadline["closesAt"])
+    target = rf"\b{day:%B} 0?{day.day}, {day.year}\b"
+    passages = [
+        " ".join(entry["excerpt"].split())
+        for entry in deadline["evidence"]
+        if entry["sourceUrl"] == deadline["sourceUrl"]
+    ]
+    # Multiple mentions can carry different cutoffs for different applicants.
+    if sum(len(re.findall(target, text, re.I)) for text in passages) != 1:
+        return None
+    label = re.escape(deadline["round"])
+    pattern = rf"\b{label}(?: Application Deadline)?: 12:00 noon \(GMT \+8\), {target}"
+    if any(re.search(pattern, text, re.I) for text in passages):
+        return "12:00+08:00"
+    return None
+
+
+def _last_reviewed_deadlines(deadlines: list[dict], programs: dict) -> dict[str, str]:
+    latest = {}
+    for item in deadlines:
+        if programs[item["programmeId"]].get("admissionStatus") == "paused":
+            continue
+        uid = item["universityId"]
+        last = date.fromisoformat(item["closesAt"])
+        if item.get("deadlineSemantics") == "before":
+            last -= timedelta(days=1)
+        day = last.isoformat()
+        # An untimed deadline keeps the school visible for the entire day.
+        previous = latest.get(uid, "")
+        if previous[:10] > day or previous == day:
+            continue
+        cutoff = _reviewed_cutoff(item)
+        latest[uid] = f"{day}T{cutoff}" if cutoff else day
+    return latest
+
+
 def build_deadline_index(deadlines: list[dict], programs: dict, guidance: dict) -> dict:
     """Keep the deadline-only view independent of the much larger catalogue."""
     ids = {record["programmeId"] for record in deadlines}
@@ -245,7 +286,10 @@ def build_deadline_index(deadlines: list[dict], programs: dict, guidance: dict) 
     for deadline in deadlines:
         label = deadline["intake"]
         details = parse_intake_details(label.replace("–", "-"))
-        rows.append({**deadline, "intakeDetails": {**details, "label": label}})
+        row = {**deadline, "intakeDetails": {**details, "label": label}}
+        if cutoff := _reviewed_cutoff(deadline):
+            row["cutoffTime"] = cutoff
+        rows.append(row)
     return {"deadlines": rows, "programmeIndex": index}
 
 
@@ -428,16 +472,9 @@ def build_frontend_payloads(
     # A few last submission dates let the unopened tab count schools without
     # downloading the course directory or evidence on first paint.
     if reviewed_deadlines is not None:
-        latest: dict[str, str] = {}
-        for item in reviewed_deadlines:
-            if programs[item["programmeId"]].get("admissionStatus") == "paused":
-                continue
-            uid = item["universityId"]
-            last = date.fromisoformat(item["closesAt"])
-            if item.get("deadlineSemantics") == "before":
-                last -= timedelta(days=1)
-            latest[uid] = max(latest.get(uid, ""), last.isoformat())
-        meta["lastReviewedDeadlineBySchool"] = latest
+        meta["lastReviewedDeadlineBySchool"] = _last_reviewed_deadlines(
+            reviewed_deadlines, programs
+        )
 
     index_payload = {
         "meta": meta,

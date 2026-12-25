@@ -2769,8 +2769,13 @@ function render() {
   } else if (!windowFilters && !state.search.trim()) {
     const latest = state.meta.lastReviewedDeadlineBySchool;
     deadlineCount.textContent = latest
-      ? directory.filter(({ id }) => latest[id] && daysUntil(latest[id]) >= 0)
-          .length
+      ? directory.filter(({ id }) => {
+          const end = latest[id];
+          if (!end) return false;
+          return end.includes("T")
+            ? Date.now() < Date.parse(end)
+            : daysUntil(end) >= 0;
+        }).length
       : "";
   } else if (reviewedDeadlinePromise) {
     const schoolIds = new Set(directory.map(({ id }) => id));
