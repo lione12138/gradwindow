@@ -10,6 +10,7 @@ from pydantic import AnyHttpUrl, Field
 
 from .course_policy import CourseRule, course_rules
 from .discovery import same_official_domain
+from .intakes import parse_intake_details
 from .io import read_json
 from .models import DataModel
 from .paths import PROGRAMS_PATH, ROOT, UNIVERSITIES_PATH
@@ -26,6 +27,7 @@ class ProgrammeGuidance(DataModel):
         "open-confirmed",
         "approximate",
         "conflicting-sources",
+        "intake-unavailable",
     ]
     intake: str = Field(min_length=1)
     text: str = Field(min_length=1)
@@ -90,6 +92,14 @@ def load_programme_guidance(
                 )
         elif policy.portal_url or policy.portal_excerpt:
             raise ValueError(f"{uid}: unexpected conflicting source")
+        if policy.kind == "intake-unavailable":
+            parse_intake_details(policy.intake)
+            if len(
+                policy.programme_ids
+            ) != 1 or policy.review_through > policy.verified_at + timedelta(days=90):
+                raise ValueError(
+                    f"{uid}: an unavailable intake needs one programme and a review within 90 days"
+                )
         for pid in policy.programme_ids:
             programme = programmes.get(pid)
             if not programme or programme["universityId"] != uid:

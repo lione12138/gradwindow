@@ -101,7 +101,7 @@ def check_university(
         page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT)
         fetched_text = extract_fetched_text(page)
         digest = content_fingerprint(fetched_text)
-        signal_text = deadline_signal_text(fetched_text)
+        signal_text = deadline_signal_text(fetched_text, max_lines=None)
         signal_hash = (
             hashlib.sha256(signal_text.encode("utf-8")).hexdigest()
             if signal_text
@@ -132,7 +132,13 @@ def check_university(
             "bytesRead": page.bytes_read,
             "truncated": page.truncated,
             **change,
-            "deadlineSignalHash": signal_hash,
+            # Compare the second observation with the last *confirmed*
+            # calendar, never with its identical first observation.
+            "deadlineSignalHash": (
+                (previous or {}).get("deadlineSignalHash")
+                if change.get("pendingContentHash")
+                else signal_hash
+            ),
             "changeSeverity": severity,
             "firstSeenAt": first_seen,
             "lastSuccessfulAt": checked_at,

@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import pytest
+
+from gradwindow.io import read_json, write_json
 from gradwindow.programme_adapters.tudelft import (
+    APPLICATION_URL,
     CATALOG_URL,
     DATES_URL,
     TUDelftAdapter,
 )
+from gradwindow.programme_discovery import discover_programmes
 
 
 def test_tudelft_adapter_extracts_msc_windows() -> None:
@@ -47,7 +52,12 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
           <td>15 January (23:59 CET)</td>
           <td>
             Application deadline for Non-EU/EFTA applicants for the MSc programmes
-            Aerospace Engineering Applied Mathematics Computer Science Design for Interaction
+            <ul>
+              <li>Aerospace Engineering</li>
+              <li>Applied Mathematics</li>
+              <li>Computer Science</li>
+              <li>Design for Interaction</li>
+            </ul>
           </td>
         </tr>
         <tr>
@@ -65,9 +75,8 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
         DATES_URL: dates_html,
     }
 
-    catalog = TUDelftAdapter(minimum_expected_programmes=2).parse_catalog_from_fetcher(
-        lambda url: pages[url]
-    )
+    adapter = TUDelftAdapter(minimum_expected_programmes=2, intake_year=2027)
+    catalog = adapter.parse_catalog_from_fetcher(pages.__getitem__)
 
     assert [programme.name for programme in catalog.programmes] == [
         "MSc Aerospace Engineering",
@@ -86,14 +95,14 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
     ] == [
         (
             "Non-EU/EFTA early MSc deadline",
-            ["non-eu-efta"],
+            ["international-diploma-non-eu-efta"],
             "2026-10-15",
             "2027-01-15",
             DATES_URL,
         ),
         (
             "EU/EFTA MSc deadline",
-            ["eu-efta"],
+            ["international-diploma-eu-efta"],
             "2026-10-15",
             "2027-04-01",
             DATES_URL,
@@ -111,7 +120,7 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
     ] == [
         (
             "Main MSc deadline",
-            ["all"],
+            ["international-diploma"],
             "2026-10-15",
             "2027-04-01",
             DATES_URL,
@@ -120,9 +129,17 @@ def test_tudelft_adapter_extracts_msc_windows() -> None:
     design = catalog.programmes[2]
     assert design.id == "tu-delft-design-for-interaction-msc"
     assert [(item.applicant_categories, item.closes_at) for item in design.windows] == [
-        (["non-eu-efta"], "2027-01-15"),
-        (["eu-efta"], "2027-04-01"),
+        (["international-diploma-non-eu-efta"], "2027-01-15"),
+        (["international-diploma-eu-efta"], "2027-04-01"),
     ]
+    assert design.parse_status == "incomplete"
+    assert design.application_url == APPLICATION_URL
+    assert "2027" not in design.deadline_text
+    early, main = design.windows
+    assert early.deadline_evidence.date_text == "15 January"
+    assert "Design for Interaction" in early.deadline_evidence.excerpt
+    assert main.deadline_evidence.date_text == "1 April"
+    assert "Application deadline EU/EFTA" in main.deadline_evidence.excerpt
 
 
 def test_tudelft_keeps_stable_ids_for_catalogue_title_variants() -> None:
@@ -140,7 +157,8 @@ def test_tudelft_keeps_stable_ids_for_catalogue_title_variants() -> None:
     dates = """
       <table>
         <tr><td>15 October</td><td>Intake of applications for MSc programmes</td></tr>
-        <tr><td>15 January</td><td>Application deadline for Non-EU/EFTA applicants</td></tr>
+        <tr><td>15 January</td><td>Application deadline for Non-EU/EFTA applicants
+          <ul><li>Computer Science</li></ul></td></tr>
         <tr><td>1 April</td><td>Application deadline EU/EFTA applicants</td></tr>
       </table>
     """
@@ -155,3 +173,103 @@ def test_tudelft_keeps_stable_ids_for_catalogue_title_variants() -> None:
         "tu-delft-geomatics-for-the-built-environment-msc",
         "tu-delft-transport-infrastructure-and-logistics-msc",
     ]
+    assert catalog.programmes[0].windows[0].applicant_categories == ["all"]
+
+
+def test_tudelft_partners_and_dutch_teacher_route_skip_general_calendar():
+    routes = {
+        "sgim/msc-geographical-information-management-and-applications": (
+            "Geographical Information Management and Applications",
+            "Utrecht",
+        ),
+        "ie/msc-industrial-ecology": ("Industrial Ecology", "Leiden"),
+        "made/msc-metropolitan-analysis-design-and-engineering": (
+            "Metropolitan Analysis, Design and Engineering",
+            "Wageningen",
+        ),
+        "lo/msc-science-education": ("Science Education", "Dutch"),
+    }
+    pages = {
+        CATALOG_URL: "".join(
+            f'<a href="{CATALOG_URL}/{path}">English | 2 years | Full-time MSc {title}</a>'
+            for path, (title, _) in routes.items()
+        ),
+        DATES_URL: CALENDAR,
+    }
+    catalog = TUDelftAdapter(minimum_expected_programmes=4).parse_catalog_from_fetcher(
+        pages.__getitem__
+    )
+    for programme in catalog.programmes:
+        path = programme.source_url.removeprefix(CATALOG_URL + "/")
+        assert programme.application_url == programme.source_url
+        assert programme.windows == []
+        assert programme.parse_status == "no-deadline"
+        assert routes[path][1] in programme.deadline_text
+
+
+CALENDAR = """
+    <table>
+      <tr><td>16 October</td><td>Intake of applications for MSc programmes</td></tr>
+      <tr><td>14 January (23:59 CET)</td>
+          <td>Application deadline for Non-EU/EFTA applicants
+              <ul><li>Civil Engineering</li></ul></td></tr>
+      <tr><td>2 April</td><td>Application deadline non-EU/EFTA all other MSc programmes
+          Application deadline EU/EFTA applicants all MSc programmes</td></tr>
+    </table>
+"""
+
+
+def test_tudelft_yearless_observations_are_not_publishable(tmp_path):
+    pages = {
+        CATALOG_URL: f"""
+          <a href="{CATALOG_URL}/cie/msc-civil-engineering">
+            English | 2 years | Full-time MSc Civil Engineering
+          </a>
+          <a href="{CATALOG_URL}/cs/msc-computer-science">
+            English | 2 years | Full-time MSc Computer Science
+          </a>
+        """,
+        DATES_URL: CALENDAR,
+    }
+    programmes = tmp_path / "programs.json"
+    candidates = tmp_path / "candidates.json"
+    write_json(programmes, {"programs": []})
+    report = discover_programmes(
+        TUDelftAdapter(minimum_expected_programmes=2, intake_year=2028),
+        programs_path=programmes,
+        candidates_path=candidates,
+        state_path=tmp_path / "state.json",
+        fetcher=pages.__getitem__,
+    )
+    assert report["exactWindowCount"] == 0
+    assert report["programmesNeedingReview"] == 2
+    observed = {
+        c["programme"]["id"]: c["windows"] for c in read_json(candidates)["items"]
+    }
+    early, main = observed["tu-delft-civil-engineering-msc"]
+    (other,) = observed["tu-delft-computer-science-msc"]
+    assert early["closesAt"] == "2028-01-14"
+    assert main["closesAt"] == other["closesAt"] == "2028-04-02"
+    assert other["applicantCategories"] == ["international-diploma"]
+    for window in [early, main, other]:
+        assert window["intake"] == "2028 (estimated cycle)"
+        assert window["opensAt"] == "2027-10-16"
+        assert window["opensAtBasis"] == "inferred-cycle-year"
+        proof = window["deadlineEvidence"]
+        assert proof["basis"] == "missing-year"
+        assert proof["sourceUrl"] == DATES_URL
+        assert proof["dateText"] in proof["excerpt"]
+        assert "2028" not in proof["excerpt"]
+
+
+@pytest.mark.parametrize(
+    "dates, error",
+    [
+        (CALENDAR.replace("<li>Civil Engineering</li>", ""), "list is missing"),
+        (CALENDAR.replace("14 January", "14 January 2028"), "day/month"),
+        (CALENDAR + CALENDAR, "Expected one"),
+    ],
+)
+def test_tudelft_does_not_assume_the_calendar_layout(dates, error):
+    with pytest.raises(ValueError, match=error):
+        TUDelftAdapter().parse_catalog_from_fetcher(lambda url: dates)

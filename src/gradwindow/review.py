@@ -11,6 +11,41 @@ from .paths import (
     REVIEW_QUEUE_PATH,
     UNIVERSITIES_PATH,
 )
+from .window_reviews import observation_fingerprint
+
+
+def _reviewed_deferred_checks(directory: Path, deferred: dict) -> set[str]:
+    """Do not recreate a closed task by replaying the same old monitor result.
+
+    A new fetch, a new record version or an unreviewed deferred item must
+    still reach the queue. Older archives without fingerprints cannot match.
+    """
+    resolved = set()
+    if not deferred:
+        return resolved
+    for path in directory.glob("source-reviews-*.json"):
+        receipt = read_json(path)
+        proofs = receipt.get("observations", {})
+        if not proofs or not receipt.get("reviewedBy"):
+            continue
+        reviewed = datetime.fromisoformat(receipt["reviewedAt"].replace("Z", "+00:00"))
+        for group in receipt["groups"]:
+            for key in group["recordIds"]:
+                if key not in deferred:
+                    continue
+                record, state = deferred[key]
+                if (
+                    group["sourceUrl"] == state["url"] == record.get("sourceUrl")
+                    and group["contentHashPrefix"] == state["contentHash"][:12]
+                    and datetime.fromisoformat(
+                        state["checkedAt"].replace("Z", "+00:00")
+                    )
+                    <= reviewed
+                    and proofs.get(key, {}).get("observation")
+                    == observation_fingerprint(record)
+                ):
+                    resolved.add(key)
+    return resolved
 
 
 def generate_review_outputs(
@@ -83,13 +118,27 @@ def generate_review_outputs(
             item["id"]: item
             for item in read_json(applications_path).get("applications", [])
         }
-        for record_id, result in source_state.get("applications", {}).items():
+        states = source_state.get("applications", {})
+        resolved = _reviewed_deferred_checks(
+            review_queue_path.parent,
+            {
+                key: (application_map[key], state)
+                for key, state in states.items()
+                if key in application_map
+                and state.get("changed")
+                and state.get("runStatus") == "deferred"
+                and state.get("status") == "ok"
+                and state.get("checkedAt")
+                and state.get("contentHash")
+            },
+        )
+        for record_id, result in states.items():
             record = application_map.get(record_id)
             if not record:
                 continue
             university = university_map[record["universityId"]]
             error_id = f"window-source-error:{record_id}"
-            if result.get("changed"):
+            if result.get("changed") and record_id not in resolved:
                 item_id = (
                     f"window-source-change:{record_id}:"
                     f"{result.get('contentHash', '')[:12]}"

@@ -3,13 +3,15 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Callable
-from datetime import date, datetime
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -25,8 +27,6 @@ APPLICATION_URL = (
     "https://www.tudelft.nl/en/education/admission-and-application/"
     "msc-international-diploma/application-procedure"
 )
-INTAKE_YEAR = 2027
-INTAKE = f"September {INTAKE_YEAR}"
 _PROGRAMME_PATH = "/en/education/programmes/masters/"
 
 # These official routes have used multiple headings for the same degree.
@@ -38,35 +38,53 @@ _CANONICAL_TITLES = {
     ),
 }
 
-EARLY_NON_EU_DEADLINE_PROGRAMMES = {
-    "Aerospace Engineering",
-    "Applied Mathematics",
-    "Architecture, Urbanism and Building Sciences",
-    "Computer Science",
-    "Computer & Embedded Systems Engineering",
-    "Data Science and Artificial Intelligence Technology",
-    "Design for Interaction",
-    "Electrical Engineering",
-    "Integrated Product Design",
-    "Management of Technology",
-    "Strategic Product Design",
+# Use the programme page for the current partner link and eligibility rules.
+_SEPARATE_ROUTES = {
+    "sgim": "Utrecht University handles GIMA applications.",
+    "ie": "Leiden University handles Industrial Ecology applications.",
+    "made": "Wageningen University & Research handles MADE applications.",
+    "lo": "Check the Dutch-language teacher training route for Science Education.",
+    "sec": "Check the renamed Dutch-language Science Education programme.",
 }
+
+
+@dataclass(frozen=True)
+class _CalendarDate:
+    estimated_date: str
+    date_text: str
+    excerpt: str
+
+
+@dataclass(frozen=True)
+class _Calendar:
+    opening: _CalendarDate
+    early: _CalendarDate
+    main: _CalendarDate
+    early_programmes: frozenset[str]
 
 
 class TUDelftAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = INTAKE
+    window_watch_urls = (DATES_URL,)
 
-    def __init__(self, minimum_expected_programmes: int = 30) -> None:
+    def __init__(
+        self,
+        minimum_expected_programmes: int = 30,
+        intake_year: int | None = None,
+    ) -> None:
+        # The calendar does not state a year. Use this only to align observations.
+        now = datetime.now(timezone.utc)
+        self.intake_year = intake_year or now.year + (now.month >= 5)
+        self.intake = f"{self.intake_year} (estimated cycle)"
         self.minimum_expected_programmes = minimum_expected_programmes
 
     def parse_catalog_from_fetcher(
         self,
         fetcher: Callable[[str], str],
     ) -> DiscoveredCatalog:
-        date_rules = _parse_date_rules(fetcher(DATES_URL), INTAKE_YEAR)
+        date_rules = _parse_date_rules(fetcher(DATES_URL), self.intake_year)
         programmes = _parse_programmes(fetcher(self.catalog_url), date_rules)
         if len(programmes) < self.minimum_expected_programmes:
             raise ValueError(
@@ -78,23 +96,31 @@ class TUDelftAdapter(BaseProgrammeAdapter):
 
 def _parse_programmes(
     html: str,
-    date_rules: dict[str, str],
+    date_rules: _Calendar,
 ) -> list[DiscoveredProgramme]:
     soup = BeautifulSoup(html, "html.parser")
     programmes: dict[str, DiscoveredProgramme] = {}
     for link in soup.find_all("a", href=True):
         href = urljoin(CATALOG_URL, link["href"]).split("#", 1)[0]
-        path = urlparse(href).path
-        if not path.startswith(_PROGRAMME_PATH):
+        url = urlparse(href)
+        if url.scheme != "https" or url.netloc != urlparse(CATALOG_URL).netloc:
             continue
+        if not url.path.startswith(_PROGRAMME_PATH):
+            continue
+        route = url.path.removeprefix(_PROGRAMME_PATH).strip("/")
+        code = route.partition("/")[0]
         name = _programme_name(link)
         if not name.startswith("MSc "):
             continue
-        name = _CANONICAL_TITLES.get(
-            path.removeprefix(_PROGRAMME_PATH).rstrip("/"), name
-        )
+        name = _CANONICAL_TITLES.get(route, name)
         title = name.removeprefix("MSc ")
         programme_id = f"tu-delft-{_slug(title)}-msc"
+        separate_route = _SEPARATE_ROUTES.get(code)
+        windows = [] if separate_route else _programme_windows(title, code, date_rules)
+        deadline_text = separate_route or " ".join(
+            [date_rules.opening.excerpt]
+            + [w.deadline_evidence.excerpt for w in windows if w.deadline_evidence]
+        )
         programmes[programme_id] = DiscoveredProgramme(
             id=programme_id,
             name=name,
@@ -102,10 +128,10 @@ def _parse_programmes(
             faculty="",
             department="",
             source_url=href,
-            application_url=APPLICATION_URL,
-            windows=_programme_windows(title, date_rules),
-            deadline_text=_deadline_text(title, date_rules),
-            parse_status="parsed",
+            application_url=href if separate_route else APPLICATION_URL,
+            windows=windows,
+            deadline_text=deadline_text,
+            parse_status="incomplete" if windows else "no-deadline",
         )
     return sorted(programmes.values(), key=lambda item: item.id)
 
@@ -129,104 +155,90 @@ def _programme_name(link: Tag) -> str:
     return re.sub(r"\s+\|\s+TU Delft$", "", name, flags=re.I)
 
 
-def _parse_date_rules(html: str, intake_year: int) -> dict[str, str]:
+def _parse_date_rules(html: str, intake_year: int) -> _Calendar:
     soup = BeautifulSoup(html, "html.parser")
-    rows = [
-        [_normalise_text(cell.get_text(" ", strip=True)) for cell in row.find_all("td")]
-        for row in soup.find_all("tr")
-    ]
+    rows = [row.find_all("td", recursive=False) for row in soup.select("tr")]
     rows = [row for row in rows if len(row) >= 2]
-    intake_row = _find_row(rows, "Intake of applications for MSc programmes")
-    early_non_eu_row = _find_row(
-        rows,
-        "Application deadline for Non-EU/EFTA applicants",
+
+    def find_row(label: str) -> list[Tag]:
+        matches = [
+            row
+            for row in rows
+            if label in _normalise_text(row[1].get_text(" ", strip=True))
+        ]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one TU Delft calendar row for {label!r}")
+        return matches[0]
+
+    opening = find_row("Intake of applications for MSc programmes")
+    early = find_row("Application deadline for Non-EU/EFTA applicants")
+    main = find_row("Application deadline EU/EFTA applicants")
+    # A changed or missing list must not silently move early applicants into April.
+    early_titles = frozenset(
+        _normalise_text(li.get_text(" ", strip=True)).removeprefix("MSc ")
+        for li in early[1].select("li")
     )
-    main_deadline_row = _find_row(rows, "Application deadline EU/EFTA applicants")
-    if intake_row is None:
-        raise ValueError("TU Delft dates page did not list MSc application intake")
-    if early_non_eu_row is None:
-        raise ValueError("TU Delft dates page did not list Non-EU/EFTA early deadline")
-    if main_deadline_row is None:
-        raise ValueError("TU Delft dates page did not list EU/EFTA deadline")
-    opens_month, opens_day = _parse_day_month(intake_row[0])
-    early_month, early_day = _parse_day_month(early_non_eu_row[0])
-    main_month, main_day = _parse_day_month(main_deadline_row[0])
-    return {
-        "opens_at": date(intake_year - 1, opens_month, opens_day).isoformat(),
-        "early_non_eu_closes_at": date(
-            intake_year,
-            early_month,
-            early_day,
-        ).isoformat(),
-        "main_closes_at": date(intake_year, main_month, main_day).isoformat(),
-    }
+    if not early_titles or "" in early_titles:
+        raise ValueError("TU Delft early deadline programme list is missing")
+    return _Calendar(
+        opening=_calendar_date(opening, intake_year - 1),
+        early=_calendar_date(early, intake_year),
+        main=_calendar_date(main, intake_year),
+        early_programmes=early_titles,
+    )
 
 
-def _find_row(rows: list[list[str]], needle: str) -> list[str] | None:
-    return next((row for row in rows if needle in row[1]), None)
-
-
-def _parse_day_month(value: str) -> tuple[int, int]:
-    match = re.search(r"\b(\d{1,2})\s+([A-Z][a-z]+)\b", value)
-    if match is None:
-        raise ValueError(f"Could not parse day/month from TU Delft date: {value}")
-    parsed = datetime.strptime(f"{match.group(1)} {match.group(2)}", "%d %B")
-    return parsed.month, parsed.day
+def _calendar_date(row: list[Tag], year: int) -> _CalendarDate:
+    cell = _normalise_text(row[0].get_text(" ", strip=True))
+    # A newly published year requires a fresh review of the cycle and intake.
+    match = re.fullmatch(r"(\d{1,2} [A-Za-z]+)(?: \(\d{2}:\d{2} CES?T\))?", cell)
+    if not match:
+        raise ValueError(f"Unexpected TU Delft day/month cell: {cell}")
+    day = datetime.strptime(match.group(1), "%d %B")
+    return _CalendarDate(
+        estimated_date=date(year, day.month, day.day).isoformat(),
+        date_text=match.group(1),
+        excerpt=_normalise_text(" ".join(c.get_text(" ", strip=True) for c in row)),
+    )
 
 
 def _programme_windows(
     title: str,
-    date_rules: dict[str, str],
+    code: str,
+    rules: _Calendar,
 ) -> list[DiscoveredWindow]:
-    opens_at = date_rules["opens_at"]
-    main_closes_at = date_rules["main_closes_at"]
-    if title in EARLY_NON_EU_DEADLINE_PROGRAMMES:
-        return [
-            DiscoveredWindow(
-                round="Non-EU/EFTA early MSc deadline",
-                applicant_categories=["non-eu-efta"],
-                opens_at=opens_at,
-                closes_at=date_rules["early_non_eu_closes_at"],
-                intake=INTAKE,
+    def observed(
+        label: str, category: str, deadline: _CalendarDate
+    ) -> DiscoveredWindow:
+        return DiscoveredWindow(
+            round=label,
+            applicant_categories=[category],
+            opens_at=rules.opening.estimated_date,
+            opens_at_basis="inferred-cycle-year",
+            closes_at=deadline.estimated_date,
+            source_url=DATES_URL,
+            deadline_evidence=DeadlineObservation(
+                basis="missing-year",
+                excerpt=deadline.excerpt,
+                date_text=deadline.date_text,
                 source_url=DATES_URL,
             ),
-            DiscoveredWindow(
-                round="EU/EFTA MSc deadline",
-                applicant_categories=["eu-efta"],
-                opens_at=opens_at,
-                closes_at=main_closes_at,
-                intake=INTAKE,
-                source_url=DATES_URL,
+        )
+
+    if title in rules.early_programmes:
+        return [
+            observed(
+                "Non-EU/EFTA early MSc deadline",
+                "international-diploma-non-eu-efta",
+                rules.early,
+            ),
+            observed(
+                "EU/EFTA MSc deadline", "international-diploma-eu-efta", rules.main
             ),
         ]
-    return [
-        DiscoveredWindow(
-            round="Main MSc deadline",
-            applicant_categories=["all"],
-            opens_at=opens_at,
-            closes_at=main_closes_at,
-            intake=INTAKE,
-            source_url=DATES_URL,
-        )
-    ]
-
-
-def _deadline_text(title: str, date_rules: dict[str, str]) -> str:
-    if title in EARLY_NON_EU_DEADLINE_PROGRAMMES:
-        return (
-            "TU Delft's official Dates & Deadlines page lists MSc applications "
-            f"opening on 15 October. For {title}, it lists a 15 January "
-            "Non-EU/EFTA application deadline and a 1 April EU/EFTA application "
-            f"deadline. Recorded for {INTAKE}: {date_rules['opens_at']} to "
-            f"{date_rules['early_non_eu_closes_at']} / {date_rules['main_closes_at']}."
-        )
-    return (
-        "TU Delft's official Dates & Deadlines page lists MSc applications "
-        "opening on 15 October and 1 April as the application deadline for "
-        f"EU/EFTA applicants to all MSc programmes and Non-EU/EFTA applicants "
-        f"to all other MSc programmes. Recorded for {INTAKE}: "
-        f"{date_rules['opens_at']} to {date_rules['main_closes_at']}."
-    )
+    # Applied Geophysics explicitly directs Dutch applicants to the same route.
+    category = "all" if code == "agp" else "international-diploma"
+    return [observed("Main MSc deadline", category, rules.main)]
 
 
 def _slug(value: str) -> str:
