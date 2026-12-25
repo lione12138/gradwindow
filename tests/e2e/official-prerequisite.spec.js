@@ -26,7 +26,7 @@ function bundle(schoolIndex) {
       ],
     ],
     intakes: [["Fall 2027", { cycleYear: 2027, term: "fall", startMonth: 9 }]],
-    rounds: ["Fall international deadline"],
+    rounds: ["1st round (Part-time)"],
     categorySets: [["international-students"]],
     statuses: ["official", "predicted", "recurring"],
     urls: [
@@ -132,6 +132,9 @@ for (const language of ["en", "zh"]) {
       );
       const rows = section.locator(".window-card-row");
       await expect(rows).toHaveCount(2);
+      await expect(rows.first()).toContainText(
+        chinese ? "第 1 轮（非全日制）" : "1st round (Part-time)",
+      );
       const note = section.locator(".window-prerequisite");
       await expect(note).toBeVisible();
       await expect(note).toHaveText(
@@ -171,3 +174,26 @@ for (const language of ["en", "zh"]) {
     },
   );
 }
+
+test("all-day reminders retain the study mode, exact time and prerequisite", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const body = await page.evaluate(async (note) => {
+    const { icsFileBody } = await import("/calendar-export.js");
+    return icsFileBody({
+      id: "reviewed",
+      school: "Example",
+      program: "MSc",
+      round: "First round (Full-time)",
+      closesAt: "2027-01-01",
+      cutoffTime: "11:59+08:00",
+      dataStatus: "official",
+      prerequisite: note,
+    });
+  }, prerequisite);
+  expect(body).toContain("First round (Full-time)");
+  expect(body).toContain("2027-01-01T11:59+08:00");
+  expect(body).toContain(prerequisite.sourceUrl);
+  expect(body).toContain("DTSTART;VALUE=DATE:20270101");
+});

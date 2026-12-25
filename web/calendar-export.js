@@ -12,9 +12,16 @@ export function numberedRound(record) {
 }
 
 export function applicationRound(record) {
-  return record.round?.includes("(excluding scholarships)")
-    ? record.round
-    : numberedRound(record);
+  const round = record.round || "";
+  if (
+    round.includes("(excluding scholarships)") ||
+    /\((?:Full-time|Part-time)\)$/i.test(round) ||
+    /^(?:\d+(?:st|nd|rd|th)|First|Second|Third|Priority|Final|Clearing) round$/i.test(
+      round,
+    )
+  )
+    return round;
+  return numberedRound(record);
 }
 
 export function deadlineEventTitle(record) {
@@ -35,6 +42,10 @@ function calendarText(record, { title, notes = [] } = {}) {
     title: `${calendarTitlePrefix(record)}${eventTitle}`,
     details: [
       calendarWarning(record),
+      record.cutoffTime &&
+        `Submission cutoff ${record.closesAt}T${record.cutoffTime}`,
+      record.prerequisite?.text,
+      record.prerequisite?.sourceUrl,
       record.deadlineSemantics === "before" &&
         `Submit before ${record.closesAt}. This reminder is on the preceding day.`,
       ...notes,
