@@ -23,17 +23,41 @@ def test_uestc_uses_only_visually_verified_masters_and_exact_shared_window() -> 
         guide_hash_fetcher=lambda _url: EXPECTED_GUIDE_SHA256,
     )
 
-    rows = adapter.parse_catalog_from_fetcher(lambda _url: "").programmes
+    catalog = adapter.parse_catalog_from_fetcher(lambda _url: "")
+    rows = catalog.programmes
 
     catalogue_rows = [row for row in rows if not row.windows]
     assert len(catalogue_rows) == 15
     assert "Electronic Science and Technology" in {row.name for row in catalogue_rows}
-    group = next(row for row in rows if row.windows)
-    assert (group.windows[0].opens_at, group.windows[0].closes_at) == (
-        "2025-12-01",
-        "2026-03-01",
+    assert {"Business Administration", "Management Science and Engineering"}.isdisjoint(
+        row.name for row in catalogue_rows
     )
-    assert group.evidence_document_hash == EXPECTED_GUIDE_SHA256
+    assert EXPECTED_GUIDE_SHA256 == (
+        "4fe8ce509735555097d7d9caeb8972fe4c2652bbbd9b764fe16b5a53644c2cd1"
+    )
+    assert all(row.evidence_document_hash == EXPECTED_GUIDE_SHA256 for row in rows)
+    [group] = [row for row in rows if row.windows]
+    assert adapter.known_programme_window_scope_type == "programme-group"
+    assert group.id == adapter.known_programme_window_scope_id
+    [window] = group.windows
+    assert window.intake == adapter.intake == "Autumn 2027"
+    assert window.applicant_categories == ["international-students"]
+    assert window.opens_at_basis == "official"
+    assert window.opens_at == catalog.application_opens_at == "2026-12-01"
+    assert window.closes_at == "2027-03-01"
+    assert window.source_url == adapter.catalog_url
+    assert "December 1st, 2026" in window.opening_evidence
+    assert "March 1st, 2027" in window.closing_evidence
+
+
+@pytest.mark.parametrize(
+    "guide_hash",
+    ["cd4ea8f64f11474c569dcd6dd9a38960ccbc8fe9ae4a606ec59d066396418d70", "0" * 64],
+)
+def test_uestc_rejects_previous_and_unreviewed_brochures(guide_hash: str) -> None:
+    adapter = UESTCAdapter(guide_hash_fetcher=lambda _url: guide_hash)
+    with pytest.raises(ValueError, match="fresh review"):
+        adapter.parse_catalog_from_fetcher(lambda _url: "")
 
 
 def test_mainz_reads_master_api_records_and_exact_summer_routes() -> None:

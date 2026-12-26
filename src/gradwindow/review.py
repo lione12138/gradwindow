@@ -7,10 +7,12 @@ from .io import read_json, write_json
 from .paths import (
     APPLICATIONS_PATH,
     MONITOR_STATE_PATH,
+    PREDICTIONS_PATH,
     REPORTS_DIR,
     REVIEW_QUEUE_PATH,
     UNIVERSITIES_PATH,
 )
+from .review_cycle import forecast_watches, reconcile, workload
 from .window_reviews import observation_fingerprint
 
 
@@ -55,18 +57,23 @@ def generate_review_outputs(
     reports_dir: Path = REPORTS_DIR,
     source_state_path: Path | None = None,
     applications_path: Path = APPLICATIONS_PATH,
+    predictions_path: Path | None = None,
 ) -> tuple[Path, dict[str, int]]:
     monitor = read_json(monitor_path)
     universities = read_json(universities_path)["universities"]
     university_map = {item["id"]: item for item in universities}
     existing = read_json(review_queue_path, {"items": []})
     existing_by_id = {
-        item["id"]: item
+        item["id"]: item.copy()
         for item in existing.get("items", [])
         if item.get("status") in {"pending", "investigating"}
     }
     entries = monitor.get("universities", {})
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
+    history_path = review_queue_path.with_name("review-history.json")
+    history = read_json(history_path, {})
+    states = {}
+    application_map = {}
 
     for university_id, result in entries.items():
         university = university_map[university_id]
@@ -95,21 +102,31 @@ def generate_review_outputs(
                 review_item.get("severity", "generic"),
             )
         elif result.get("status") in {"error", "http-error"}:
-            existing_by_id[monitor_error_id] = {
-                "id": monitor_error_id,
-                "type": "monitor-error",
-                "universityId": university_id,
-                "school": university["school"],
-                "qsRank": university.get("qsRank"),
-                "url": result["url"],
-                "reason": result.get("message")
-                or f"HTTP status {result.get('httpStatus', 'unknown')}",
-                "detectedAt": result["checkedAt"],
-                "status": existing_by_id.get(monitor_error_id, {}).get(
-                    "status", "pending"
-                ),
-            }
-        else:
+            existing_by_id.setdefault(
+                monitor_error_id,
+                {
+                    "id": monitor_error_id,
+                    "type": "monitor-error",
+                    "universityId": university_id,
+                    "school": university["school"],
+                    "qsRank": university.get("qsRank"),
+                    "url": result["url"],
+                    "reason": result.get("message")
+                    or f"HTTP status {result.get('httpStatus', 'unknown')}",
+                    "detectedAt": result["checkedAt"],
+                    "status": existing_by_id.get(monitor_error_id, {}).get(
+                        "status", "pending"
+                    ),
+                },
+            )
+        elif (
+            result.get("status") == "ok"
+            and (old := existing_by_id.get(monitor_error_id))
+            and old["status"] == "pending"
+            and not old.get("url")
+            and not old.get("detectedAt")
+        ):
+            # Legacy directory errors predate source URLs and event timestamps.
             existing_by_id.pop(monitor_error_id, None)
 
     if source_state_path is not None:
@@ -164,24 +181,47 @@ def generate_review_outputs(
                 )
                 review_item["severity"] = "deadline"
             if result.get("status") in {"error", "http-error"}:
-                existing_by_id[error_id] = {
-                    "id": error_id,
-                    "type": "window-source-error",
-                    "universityId": record["universityId"],
-                    "recordId": record_id,
-                    "school": university["school"],
-                    "qsRank": university.get("qsRank"),
-                    "url": result["url"],
-                    "reason": result.get("message")
-                    or f"HTTP status {result.get('httpStatus', 'unknown')}",
-                    "detectedAt": result["checkedAt"],
-                    "status": existing_by_id.get(error_id, {}).get("status", "pending"),
-                }
-            else:
-                existing_by_id.pop(error_id, None)
+                existing_by_id.setdefault(
+                    error_id,
+                    {
+                        "id": error_id,
+                        "type": "window-source-error",
+                        "universityId": record["universityId"],
+                        "recordId": record_id,
+                        "school": university["school"],
+                        "qsRank": university.get("qsRank"),
+                        "url": result["url"],
+                        "reason": result.get("message")
+                        or f"HTTP status {result.get('httpStatus', 'unknown')}",
+                        "detectedAt": result["checkedAt"],
+                        "status": existing_by_id.get(error_id, {}).get(
+                            "status", "pending"
+                        ),
+                    },
+                )
 
-    items = sorted(
+    pending = reconcile(
         existing_by_id.values(),
+        application_map,
+        university_map,
+        states,
+        entries,
+        history,
+        now.date(),
+    )
+    watches = existing.get("forecastWatches", [])
+    if source_state_path is not None:
+        if predictions_path is None and applications_path == APPLICATIONS_PATH:
+            predictions_path = PREDICTIONS_PATH
+        if predictions_path:
+            watches = forecast_watches(
+                read_json(predictions_path)["predictions"],
+                states,
+                application_map,
+                now.date(),
+            )
+    items = sorted(
+        pending,
         key=lambda item: (
             item["type"] != "content-change",
             item.get("qsRank") is None,
@@ -190,14 +230,18 @@ def generate_review_outputs(
     )
     queue_payload = {
         "meta": {
-            "generatedAt": now,
+            "generatedAt": now.isoformat(),
             "description": (
                 "Automatic findings require maintainer review before publication."
             ),
         },
         "items": items,
+        "forecastWatches": watches,
     }
-    write_json(review_queue_path, queue_payload)
+    if history.get("archived") or history.get("reviews"):
+        write_json(history_path, history)
+    if existing.get("items") != items or existing.get("forecastWatches") != watches:
+        write_json(review_queue_path, queue_payload)
 
     summary = {
         "confirmedChanges": sum(item["type"] == "content-change" for item in items),
@@ -209,6 +253,7 @@ def generate_review_outputs(
             item["type"] == "window-source-error" for item in items
         ),
         "pendingReview": len(items),
+        **workload(items, watches, now.date()),
     }
     reports_dir.mkdir(parents=True, exist_ok=True)
     report_path = reports_dir / f"{date.today().isoformat()}.md"

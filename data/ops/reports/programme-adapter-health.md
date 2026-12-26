@@ -1,13 +1,13 @@
 # Dedicated adapter health
 
-- Checked adapters: 302
-- Healthy: 190
-- Schools needing maintenance: 112
+- Partial check of 1 adapter at 2026-12-26T14:27:25.535748+00:00. Totals cover all 302 adapters using the most recent result for each.
+- Healthy: 192
+- Schools needing maintenance: 110
 - Schools monitoring without exact windows: 201
-- Schools that gained exact windows: Université PSL, Stanford University, The Hong Kong University of Science and Technology, UCL, University of Birmingham, University of California, Berkeley (UCB), Zhejiang University
-- Published-data risks: 75
-- Unavailable adapters: 43
-- Non-blocking catalogue count warnings: 85
+- Schools that gained exact windows: None
+- Published-data risks: 74
+- Unavailable adapters: 42
+- Non-blocking catalogue count warnings: 84
 
 ## Maintenance required
 
@@ -48,7 +48,6 @@
 | Nankai University | data integrity | blocked | exact | Nankai requires interactive verification to download its 2027 master's workbook. Only the shared application period was checked. The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Verify the official attachment before refreshing the programme list. | 2026-10-05T12:16:53.674188+00:00 |
 | Nanyang Technological University, Singapore (NTU Singapore) | data integrity | error | partial | NTU's official application table contains 11 rows that could not be matched to the official coursework catalogue. Adapter failed 3 consecutive checks: NTU official application page produced zero windows without an explicit no-programmes-open notice. | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:41:40.976678+00:00 |
 | National Cheng Kung University (NCKU) | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-26T11:35:34.920312+00:00 |
-| National Tsing Hua University - NTHU | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-26T11:36:39.424844+00:00 |
 | National University of Singapore (NUS) | data integrity | ok | partial | Exact window count fell from baseline 14 to 13. Observed window count fell from baseline 43 to 23. | Compare the official cycle with parsed windows before publication. | 2026-12-26T11:36:48.493544+00:00 |
 | National Yang Ming Chiao Tung University (NYCU Taiwan) | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-26T11:37:52.062146+00:00 |
 | Northwestern Polytechnical University | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-26T11:36:00.514617+00:00 |
@@ -99,7 +98,6 @@
 | University of California, Santa Barbara (UCSB) | data integrity | ok | needs-opening-date | Observed window count fell from baseline 110 to 109. | Check source access; update the endpoint or official-domain fallback. | 2026-12-26T12:23:43.567881+00:00 |
 | University of Cape Town | availability | error | monitoring | Adapter failed 3 consecutive checks: UCT handbook page did not expose all six faculty PDFs | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:14:25.905739+00:00 |
 | University of Cologne | data integrity | error | monitoring | No successful adapter check has completed in the last 48 hours. The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:41:14.444380+00:00 |
-| University of Electronic Science and Technology of China | availability | error | partial | Adapter failed 12 consecutive checks: UESTC's 2026 brochure changed; its visually verified master's programme column requires fresh review | Check source access; update the endpoint or official-domain fallback. | 2026-11-22T13:42:38.760114+00:00 |
 | University of Freiburg | availability | error | monitoring | Adapter failed 3 consecutive checks: HTTP 404 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:21:48.228171+00:00 |
 | University of Geneva | availability | error | monitoring | Adapter failed 18 consecutive checks: Geneva blocked access with a TSPD JavaScript challenge at https://www.unige.ch/bachelor-master/api/unige_filter_cards/get_page_categories/74/en_GB/btUnigeFilterCards | Check source access; update the endpoint or official-domain fallback. | 2026-11-02T12:51:56.505161+00:00 |
 | University of Gothenburg | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-26T11:11:48.116908+00:00 |
@@ -150,7 +148,6 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 - Lund University: catalogue count changed from 155 to 138; the adapter remains healthy while the cumulative change is monitored.
 - Maastricht University: catalogue count changed from 105 to 103; the adapter remains healthy while the cumulative change is monitored.
 - Michigan State University: catalogue count changed from 182 to 181; the adapter remains healthy while the cumulative change is monitored.
-- National Tsing Hua University - NTHU: catalogue count changed from 64 to 62; the adapter remains healthy while the cumulative change is monitored.
 - National University of Singapore (NUS): catalogue count changed from 171 to 167; the adapter remains healthy while the cumulative change is monitored.
 - New York University (NYU): catalogue count changed from 234 to 228; the adapter remains healthy while the cumulative change is monitored.
 - Newcastle University: catalogue count changed from 188 to 177; the adapter remains healthy while the cumulative change is monitored.

@@ -4,6 +4,7 @@ import concurrent.futures
 import hashlib
 from collections.abc import Callable
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 from .content import evidence_matches_target_dates
@@ -14,9 +15,35 @@ from .paths import (
     APPLICATION_SOURCE_STATE_PATH,
     APPLICATIONS_PATH,
     EVIDENCE_DIR,
+    REVIEW_QUEUE_PATH,
 )
+from .ubc_source_monitor import is_ubc_programme_source, ubc_source_change
 
 DEFAULT_MAX_SOURCE_URLS = 400
+
+
+def _select_urls(ordered, limit, watches, today):
+    """Give due retries up to a quarter of the budget. Keep oldest-first rotation."""
+    if limit is None:
+        return set(ordered)
+    due = {w["url"] for w in watches if w["recheckOn"] <= today}
+    priority = [url for url in ordered if url in due][: max(0, limit // 4)]
+    return set(list(dict.fromkeys(priority + ordered))[: max(0, limit)])
+
+
+def _rechecks(queue, applications, previous):
+    watches = list(queue.get("forecastWatches", []))
+    urls = {record["id"]: record["sourceUrl"] for record in applications}
+    for alert in queue.get("items", []):
+        url = urls.get(alert.get("recordId"))
+        due = alert.get("followUp", {}).get("recheckOn")
+        if (
+            url
+            and due
+            and ((previous.get(url) or {}).get("checkedAt") or "")[:10] < due
+        ):
+            watches.append({"url": url, "recheckOn": due})
+    return watches
 
 
 def monitor_application_sources(
@@ -52,10 +79,16 @@ def monitor_application_sources(
             url,
         ),
     )
-    selected_urls = set(
-        ordered_urls if max_urls is None else ordered_urls[: max(0, max_urls)]
-    )
     deferred_at = datetime.now(timezone.utc).isoformat()
+    watches = []
+    if (
+        applications_path == APPLICATIONS_PATH
+        and state_path == APPLICATION_SOURCE_STATE_PATH
+    ):
+        watches = _rechecks(
+            read_json(REVIEW_QUEUE_PATH, {}), applications, previous_by_url
+        )
+    selected_urls = _select_urls(ordered_urls, max_urls, watches, deferred_at[:10])
 
     results_by_url: dict[str, dict] = {
         url: _deferred_result(url, previous_by_url[url], deferred_at)
@@ -69,8 +102,11 @@ def monitor_application_sources(
                 continue
             records = records_by_url[url]
             previous = previous_by_url[url]
+            check = check_university
+            if is_ubc_programme_source(url, records):
+                check = partial(check_university, source_change=ubc_source_change)
             future = executor.submit(
-                check_university,
+                check,
                 {
                     "homepageUrl": url,
                     "evidenceRecords": records,
@@ -126,6 +162,10 @@ def monitor_application_sources(
         )
         if scoped is not None:
             context = scoped.get(record["id"])
+        if result.get("url") != record["sourceUrl"]:
+            result["requestedUrl"] = record["sourceUrl"]
+        else:
+            result.pop("requestedUrl", None)
         result["recordId"] = record["id"]
         result["universityId"] = record["universityId"]
         entries[record["id"]] = result
@@ -215,7 +255,9 @@ def _previous_result(records: list[dict], old_entries: dict[str, dict]) -> dict 
         old_entries[record["id"]]
         for record in records
         if record["id"] in old_entries
-        and old_entries[record["id"]].get("url", record["sourceUrl"])
+        and old_entries[record["id"]].get(
+            "requestedUrl", old_entries[record["id"]].get("url", record["sourceUrl"])
+        )
         == record["sourceUrl"]
     ]
     return max(previous, key=lambda item: item.get("checkedAt", ""), default=None)

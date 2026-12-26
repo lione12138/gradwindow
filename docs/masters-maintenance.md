@@ -9,6 +9,34 @@ The job summary includes coverage and up to ten urgent groups. The
 JSON report for 14 days. The report never writes back to the review queue or
 approves any record.
 
+## Daily source review
+
+The daily pipeline and the monitoring publication job both reconcile the
+monitor results. Run `python -m gradwindow.review_cycle` to repeat this locally
+after monitoring. One pass processes every independent event. A second pass
+over the same observations on the same UTC date leaves the queue unchanged.
+The job never promotes deadlines or publishes changes from a review receipt.
+
+- `data/ops/review-history.json` records original event IDs and detection times.
+  Each expired group includes the source, record fingerprint and last submission
+  day. A one-day buffer protects local cutoffs. Expiry says nothing about the
+  accuracy of last year's dates or their applicability to a future cycle.
+- A reviewed event matches only its observed URL, current configured source,
+  original event ID, observation fingerprint and review time. Keep the reason,
+  evidence links, reviewer, check time and next check with each receipt.
+  A later event or a different observation needs fresh review. An investigation
+  stays open. A successful read can settle a transport failure, never a date conflict.
+- `review-queue.json` retains pending versions. Use `reviewWorkload` and
+  `followUps` in the maintenance report to distinguish unscreened work from
+  holds or missing evidence. Use `reviewBatches` to visit a shared source once.
+  A due date requests another check. It never releases a hold automatically.
+- `forecastWatches` tracks changes and access failures affecting live estimates,
+  including those based on expired records. Recheck changed sources and transport
+  errors after two days, blocks and HTTP failures after seven. Due checks across
+  both lists receive up to a quarter of the existing rotation budget. The rest
+  proceeds oldest first. The monitor stores the requested and final URLs for
+  redirects so the same pages cannot consume every day's fresh-source slots.
+
 ## Check evidence gaps before changing a parser
 
 In `maintenance.json`, `deadlineEvidence.byUniversity` counts future closing

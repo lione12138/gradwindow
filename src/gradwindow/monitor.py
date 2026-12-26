@@ -4,9 +4,11 @@ import concurrent.futures
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from .content import (
     content_fingerprint,
@@ -17,22 +19,28 @@ from .content import (
 from .http_client import DEFAULT_USER_AGENT, FetchFailure, fetch_page
 from .io import read_json, write_json
 from .paths import MONITOR_STATE_PATH, UNIVERSITIES_PATH
-from .programme_adapters import tsinghua
+from .programme_adapters import tsinghua, uestc
 from .programme_adapters.tudelft import fetch_tudelft_html, is_tudelft_masters_page
 
 try:
     from pypdf import PdfReader
+    from pypdf.errors import PdfReadError
 except ImportError:  # Compatibility for older local environments.
     from PyPDF2 import PdfReader
+    from PyPDF2.errors import PdfReadError
 
 USER_AGENT = DEFAULT_USER_AGENT
 TIMEOUT = 20
 FINGERPRINT_VERSION = 3
+MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
+EMPTY_FINGERPRINT = hashlib.sha256(b"").hexdigest()
 
 
 def extract_fetched_text(page) -> str:
     if "application/pdf" not in page.content_type.lower():
         return page.body
+    if page.truncated:
+        raise ValueError("Incomplete PDF. No usable application calendar.")
     reader = PdfReader(BytesIO(page.raw_bytes))
     return "\n".join(
         text
@@ -94,6 +102,8 @@ def check_university(
     university: dict,
     previous: dict | None,
     capture_evidence: bool = False,
+    *,
+    source_change: Callable[[dict | None, dict, str, str | None], dict] | None = None,
 ) -> dict:
     url = university.get("admissionsUrl") or university["homepageUrl"]
     checked_at = datetime.now(timezone.utc).isoformat()
@@ -128,10 +138,34 @@ def check_university(
                     status_code=page.status_code,
                 )
         else:
-            page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT)
-        if not identity:
+            target = urlparse(url)
+            document = target.path.lower().endswith(".pdf") or parse_qs(
+                target.query
+            ).get("act") == ["procFileDownload"]
+            options = {"max_bytes": MAX_DOCUMENT_BYTES} if document else {}
+            page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT, **options)
+        if url == uestc.GUIDE_URL:
+            # Image-only brochure. The transcript is bound to the exact
+            # reviewed bytes, even if a future guide reuses the same URL.
+            if (
+                page.final_url != url
+                or page.truncated
+                or hashlib.sha256(page.raw_bytes).hexdigest()
+                != uestc.EXPECTED_GUIDE_SHA256
+            ):
+                raise ValueError(
+                    "UESTC brochure changed or incomplete. Review the graduate table visually."
+                )
+            fetched_text = (
+                "UESTC Admission Guidebook for International Students. "
+                "Graduate Program (printed page 03, PDF page 5). "
+                f"Application Time. {uestc.GUIDE_PERIOD}"
+            )
+        elif not identity:
             fetched_text = extract_fetched_text(page)
         digest = content_fingerprint(fetched_text)
+        if digest == EMPTY_FINGERPRINT:
+            raise ValueError("No readable content in the official source")
         signal_text = deadline_signal_text(fetched_text, max_lines=None)
         signal_hash = (
             hashlib.sha256(signal_text.encode("utf-8")).hexdigest()
@@ -139,6 +173,14 @@ def check_university(
             else None
         )
         change = evaluate_content_change(previous, digest, FINGERPRINT_VERSION)
+        if (
+            source_change is not None
+            and page.final_url == url
+            and page.status_code == 200
+            and not page.truncated
+            and page.content_type.split(";", 1)[0].strip().lower() == "text/html"
+        ):
+            change = source_change(previous, change, fetched_text, signal_hash)
         severity = None
         if change["changed"]:
             if capture_evidence or (
@@ -174,6 +216,8 @@ def check_university(
             "firstSeenAt": first_seen,
             "lastSuccessfulAt": checked_at,
         }
+        if url == uestc.GUIDE_URL:
+            result["documentHash"] = uestc.EXPECTED_GUIDE_SHA256
         if capture_evidence and identity:
             result["evidenceByRecord"] = contexts
         elif capture_evidence:
@@ -200,7 +244,7 @@ def check_university(
             "message": str(exc)[:240],
             **previous_success,
         }
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, PdfReadError) as exc:
         return {
             "url": url,
             "checkedAt": checked_at,
