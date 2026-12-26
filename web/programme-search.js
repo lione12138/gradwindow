@@ -129,12 +129,17 @@ export function additionalProgrammes(
               "general-calendar",
               "intake-unavailable",
               "conflicting-sources",
+              "eligibility",
             ].includes(programme.guidance?.kind)
           )) ||
           (!shared && !allowUndated))
       )
         continue;
-      additional.push({ programme, deadlines: partial, shared });
+      const visible =
+        programme.guidance?.deadlineId && !partial.length
+          ? { ...programme, guidance: null }
+          : programme;
+      additional.push({ programme: visible, deadlines: partial, shared });
     }
     if (additional.length) catalogue.set(id, removeEmptyAliases(additional));
   }

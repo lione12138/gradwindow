@@ -274,7 +274,11 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
         build_date,
         published_audit=published_audit,
         tracker_dir=data_dir,
-        reviewed_deadlines=deadline_only_records(reviewed["deadlines"], applications),
+        reviewed_deadlines=deadline_only_records(
+            reviewed["deadlines"],
+            applications,
+            trust_statuses=published_audit["recordTrustStatuses"],
+        ),
     )
     write_compact_json(
         data_dir / REFRESH_STATUS_PATH.name, frontend_index["meta"]["refreshStatus"]

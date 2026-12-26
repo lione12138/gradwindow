@@ -14,6 +14,7 @@ from .intakes import parse_intake_details
 from .io import read_json
 from .models import DataModel
 from .paths import PROGRAMS_PATH, ROOT, UNIVERSITIES_PATH
+from .reviewed_deadlines import REVIEWED_DEADLINES_PATH
 
 GUIDANCE_PATH = ROOT / "data" / "programme-guidance.json"
 
@@ -28,7 +29,10 @@ class ProgrammeGuidance(DataModel):
         "approximate",
         "conflicting-sources",
         "intake-unavailable",
+        "eligibility",
     ]
+    deadline_id: str | None = Field(default=None, alias="deadlineId", min_length=1)
+    watch_excerpts: bool = Field(default=False, alias="watchExcerpts", exclude=True)
     intake: str = Field(min_length=1)
     text: str = Field(min_length=1)
     text_zh: str = Field(alias="textZh", min_length=1)
@@ -58,6 +62,7 @@ def load_programme_guidance(
     programmes = {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]}
     directory = GuidanceDirectory.model_validate(read_json(path))
     result, _ = course_rules(directory.course_rules, schools, programmes, today)
+    deadlines = None
     for policy in directory.policies:
         uid = policy.university_id
         if uid not in schools or not same_official_domain(
@@ -69,13 +74,36 @@ def load_programme_guidance(
             or policy.review_through < policy.verified_at
         ):
             raise ValueError(f"{uid}: invalid guidance review dates")
-        if policy.kind == "open-confirmed" and (
+        if policy.kind in {"open-confirmed", "eligibility"} and (
             len(policy.programme_ids) != 1
             or policy.review_through > policy.verified_at + timedelta(days=7)
         ):
             raise ValueError(
-                f"{uid}: open status requires a recent single-programme check"
+                f"{uid}: guidance requires a recent single-programme check"
             )
+        if policy.deadline_id is not None:
+            # A school can label one round open without stating an opening day.
+            # Such a notice cannot apply to any other round, route or cycle.
+            if deadlines is None:
+                deadlines = {
+                    r["id"]: r for r in read_json(REVIEWED_DEADLINES_PATH)["deadlines"]
+                }
+            row = deadlines.get(policy.deadline_id)
+            if (
+                policy.kind != "open-confirmed"
+                or not row
+                or row["programmeId"] != policy.programme_ids[0]
+                or row["universityId"] != uid
+                or row["intake"] != policy.intake
+                or row["sourceUrl"] != str(policy.source_url)
+                or policy.review_through >= date.fromisoformat(row["closesAt"])
+                or not any(
+                    e["sourceUrl"] == row["sourceUrl"]
+                    and e["excerpt"] == policy.excerpt
+                    for e in row["evidence"]
+                )
+            ):
+                raise ValueError(f"{uid}: open status must match its reviewed deadline")
         if policy.kind == "conflicting-sources":
             if (
                 len(policy.programme_ids) != 1

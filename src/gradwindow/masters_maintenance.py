@@ -13,7 +13,7 @@ from .course_policy import CourseRule, course_rules, policy_scope
 from .deadline_review import review_queue
 from .frontend import _application_status
 from .io import read_json, write_json
-from .opening_watches import check_watches
+from .opening_watches import check_reviewed_passages, check_watches
 from .paths import (
     APPLICATION_SOURCE_STATE_PATH,
     APPLICATIONS_PATH,
@@ -241,6 +241,16 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         check_watches(batches, today, watch_fetcher) if watch_fetcher else ([], [])
     )
     deferred = set(waiting)
+    reviewed = deadline_only_records(
+        load_reviewed_deadlines()["deadlines"],
+        applications,
+        trust_statuses=audit["recordTrustStatuses"],
+    )
+    passages = (
+        check_reviewed_passages(policies["policies"], reviewed, today, watch_fetcher)
+        if watch_fetcher
+        else []
+    )
     checks = {
         uid: data["adapterDiagnostics"]["sharedOpenings"]
         for uid, data in catalog_state.items()
@@ -253,6 +263,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             "observations": audit_rows,
         },
         "guidanceDue": due,
+        "passageChecks": passages,
         "catalogueReviewsDue": [
             r.model_dump(by_alias=True, mode="json", exclude_none=True)
             for r in legacy.values()
@@ -289,7 +300,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             health,
             applications,
             audit["recordTrustStatuses"],
-            deadline_only_records(load_reviewed_deadlines()["deadlines"], applications),
+            reviewed,
             today,
         ),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
@@ -420,6 +431,13 @@ def render_summary(report: dict) -> str:
                 f"- {task['lastSubmissionDay']} · {school} · {version} · "
                 f"{task['unexpiredRecords']} unexpired windows"
             )
+    if passages := report.get("passageChecks"):
+        pages = {p["sourceUrl"] for p in passages}
+        affected = {p["programmeId"] for p in passages if p["status"] != "matched"}
+        lines.append(
+            f"Checked {len(passages)} reviewed passages on {len(pages)} pages. "
+            f"{len(affected)} programmes need review. See passageChecks in maintenance.json."
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -435,6 +453,13 @@ def main() -> None:
 
         fetcher = fetch_catalog
     report = snapshot(datetime.now(timezone.utc), watch_fetcher=fetcher)
+    for pid in sorted(
+        {p["programmeId"] for p in report["passageChecks"] if p["status"] != "matched"}
+    ):
+        label = re.sub(r"[^a-zA-Z0-9-]", "", pid)[:110]
+        print(
+            f"::warning title=Recheck official admissions evidence::{label} has changed or unavailable evidence. See passageChecks."
+        )
     for watch in report["openingWatches"]:
         if watch["reasons"]:
             school = re.sub(r"[^a-zA-Z0-9-]", "", watch["universityId"])[:90]

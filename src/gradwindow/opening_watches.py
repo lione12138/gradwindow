@@ -20,6 +20,84 @@ def watch_text(html, selector):
     return _normalise(matches[0].get_text(" ", strip=True))
 
 
+def check_reviewed_passages(policies, deadlines, today, fetcher):
+    """Compare exact, opted-in passages without ever refreshing a review or date."""
+    domains = {
+        s["id"]: s["officialDomains"]
+        for s in read_json(UNIVERSITIES_PATH)["universities"]
+    }
+    pages = {}
+    checks = []
+
+    def compare(uid, url, excerpt, programme_id, field, deadline_id=None):
+        if not _official(url, domains.get(uid, [])):
+            status = "untrusted"
+        else:
+            if url not in pages:
+                try:
+                    soup = BeautifulSoup(fetcher(url), "html.parser")
+                    pages[url] = _normalise(soup.get_text(" ", strip=True))
+                except Exception:
+                    pages[url] = ""
+            text = pages[url]
+            status = "unavailable" if not text else "changed"
+            if _normalise(excerpt) and _normalise(excerpt) in text:
+                status = "matched"
+        checks.append(
+            {
+                "universityId": uid,
+                "programmeId": programme_id,
+                "deadlineId": deadline_id,
+                "sourceUrl": url,
+                "field": field,
+                "status": status,
+            }
+        )
+
+    for policy in policies:
+        if not policy.get("watchExcerpts") or policy["verifiedAt"] > today.isoformat():
+            continue
+        uid = policy["universityId"]
+        for pid in policy["programmeIds"]:
+            if policy.get("deadlineId"):
+                # Keep watching the later submission dates and restrictions on
+                # the same page after a short-lived "open" badge has expired.
+                for row in deadlines:
+                    if (
+                        row["programmeId"] != pid
+                        or row["universityId"] != uid
+                        or row["sourceUrl"] != policy["sourceUrl"]
+                        or row["intake"] != policy["intake"]
+                        or row["closesAt"] < today.isoformat()
+                    ):
+                        continue
+                    for proof in row["evidence"]:
+                        compare(
+                            uid,
+                            proof["sourceUrl"],
+                            proof["excerpt"],
+                            pid,
+                            "deadline",
+                            row["id"],
+                        )
+                    if limit := row.get("restriction"):
+                        compare(
+                            uid,
+                            limit["sourceUrl"],
+                            limit["excerpt"],
+                            pid,
+                            "restriction",
+                            row["id"],
+                        )
+            elif policy["reviewThrough"] >= today.isoformat():
+                compare(uid, policy["sourceUrl"], policy["excerpt"], pid, "guidance")
+                if policy.get("portalUrl"):
+                    compare(
+                        uid, policy["portalUrl"], policy["portalExcerpt"], pid, "portal"
+                    )
+    return checks
+
+
 def watch_scope(groups, uid, intake):
     return sorted(
         g["scope"]["membershipHash"]

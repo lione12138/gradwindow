@@ -55,6 +55,29 @@ def test_complete_window_supersedes_only_the_same_programme_cycle_and_route():
     assert rows == [valid_record()]
 
 
+def test_only_a_newer_review_can_restore_a_deadline_after_a_window_is_quarantined():
+    row = valid_record()
+    full = {
+        **row,
+        "id": "full",
+        "scopeType": "programme",
+        "scopeId": row["programmeId"],
+        "verifiedAt": "2025-12-31",
+        "opensAt": "2026-09-01",
+    }
+    for status in ("needs-review", "stale", "source-unavailable"):
+        trust = {"full": status}
+        assert deadline_only_records([row], [full], trust_statuses=trust) == [row]
+        for day in (row["verifiedAt"], "2026-02-02", None):
+            assert not deadline_only_records(
+                [row], [{**full, "verifiedAt": day}], trust_statuses=trust
+            )
+        assert not deadline_only_records(
+            [row], [full, {**full, "id": "trusted"}], trust_statuses=trust
+        )
+    assert not deadline_only_records([row], [full], trust_statuses={"full": "current"})
+
+
 def errors(record):
     return validate_reviewed_deadlines(
         {"deadlines": [record]},

@@ -273,6 +273,66 @@ def test_winter_deadlines_require_an_explicit_zone_for_the_verified_day():
     assert cutoff("Round 2: January 5, 2027 at 11:59 PM Eastern Time") == "23:59-05:00"
 
 
+def test_uk_clock_matches_only_the_reviewed_intake_submission_and_round():
+    url = "https://www.imperial.ac.uk/business-school/study/masters/finance/"
+    clock = "You should submit your application by 23.59 UK time on the day of the application deadline."
+    submission = (
+        "Admissions round 4 for August 2027 entry Application submission 28 April 2027"
+    )
+    item = dict(
+        universityId="imperial-college-london",
+        sourceUrl=url,
+        intake="August 2027",
+        round="Round 4",
+        closesAt="2027-04-28",
+        evidence=[dict(sourceUrl=url, excerpt=s) for s in (clock, submission)],
+    )
+    assert _reviewed_cutoff(item) == "23:59+01:00"
+    for change in (
+        {"intake": "August 2028"},
+        {"round": "Round 3"},
+        {"closesAt": "2027-04-27"},
+        {"deadlineSemantics": "before"},
+        {"evidence": [item["evidence"][1]]},
+        {
+            "evidence": [
+                item["evidence"][0],
+                dict(
+                    sourceUrl=url, excerpt=submission.replace("submission", "decision")
+                ),
+            ]
+        },
+        {
+            "evidence": [
+                {**item["evidence"][0], "sourceUrl": url + "other"},
+                item["evidence"][1],
+            ]
+        },
+    ):
+        assert _reviewed_cutoff(item | change) is None
+    ox = dict(
+        universityId="university-of-oxford",
+        programmeId="a-full-time",
+        round="Final application deadline",
+        sourceUrl="https://www.ox.ac.uk/course",
+        intake="October 2027",
+        closesAt="2027-01-06",
+        evidence=[
+            dict(
+                sourceUrl="https://www.ox.ac.uk/course",
+                excerpt="Full time. 12:00 midday UK time on 6 January 2027. Final application deadline for entry in 2027-28.",
+            )
+        ],
+    )
+    assert _reviewed_cutoff(ox) == "12:00+00:00"
+    for change in (
+        {"programmeId": "a-part-time"},
+        {"intake": "October 2026"},
+        {"round": "Early"},
+    ):
+        assert _reviewed_cutoff(ox | change) is None
+
+
 def test_uk_local_cutoff_follows_daylight_saving_and_requires_the_correct_round():
     from gradwindow.frontend import _reviewed_cutoff
 

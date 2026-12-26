@@ -21,15 +21,14 @@ CATALOG_URL = "https://www.imperial.ac.uk/study/courses/postgraduate-taught/"
 APPLICATION_URL = "https://myimperial.powerappsportals.com/"
 UNIVERSITY_ID = "imperial-college-london"
 
-ROUND_HEADING_RE = re.compile(r"^Round\s+(?P<round>\d+)$", flags=re.IGNORECASE)
+ROUND_HEADING_RE = re.compile(r"Round (?P<round>[1-9]\d*)", flags=re.IGNORECASE)
+DAY = r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) \d{1,2} [A-Za-z]+ 20\d{2}"
 OPEN_CLOSE_RE = re.compile(
-    r"Applications open on (?P<opens>(?:Monday|Tuesday|Wednesday|Thursday|Friday|"
-    r"Saturday|Sunday)\s+\d{1,2}\s+[A-Za-z]+\s+20\d{2})\s+"
-    r"Applications close on (?P<closes>(?:Monday|Tuesday|Wednesday|Thursday|Friday|"
-    r"Saturday|Sunday)\s+\d{1,2}\s+[A-Za-z]+\s+20\d{2})",
+    rf"Applications open on (?P<opens>{DAY}) Applications close on (?P<closes>{DAY})"
+    rf"(?: Decision by {DAY})?",
     flags=re.IGNORECASE,
 )
-COURSE_YEAR_RE = re.compile(r"/postgraduate-taught/(?P<year>20\d{2})/")
+SUMMARY_RE = re.compile(rf"Application deadlines [–-] (Round \d+) closes on ({DAY})\.?")
 
 
 class ImperialAdapter(BaseProgrammeAdapter):
@@ -44,7 +43,6 @@ class ImperialAdapter(BaseProgrammeAdapter):
     ) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
         self.detail_workers = detail_workers
-        self.intake = "September 2026"
 
     def parse_catalog_from_fetcher(
         self,
@@ -146,16 +144,19 @@ class ImperialAdapter(BaseProgrammeAdapter):
         soup = BeautifulSoup(html, "html.parser")
         facts = _course_facts(soup)
         department = facts.get("Delivered by", "")
-        intake = facts.get("Start date") or _intake_from_url(programme.source_url)
         application_url = _apply_url(soup) or programme.application_url
-        rounds_text, windows = _application_rounds(soup, intake or self.intake)
+        rounds_text, windows = _application_rounds(soup, facts.get("Start date", ""))
         if not windows:
             return replace(
                 programme,
                 faculty="",
                 department=department,
                 application_url=application_url,
-                deadline_text=_how_to_apply_excerpt(soup) or programme.deadline_text,
+                windows=[],
+                parse_status="incomplete" if rounds_text else "no-deadline",
+                deadline_text=rounds_text
+                or _how_to_apply_excerpt(soup)
+                or programme.deadline_text,
             )
         return replace(
             programme,
@@ -182,77 +183,146 @@ def _pagination_pages(html: str) -> list[int]:
 
 def _course_facts(soup: BeautifulSoup) -> dict[str, str]:
     facts: dict[str, str] = {}
-    for item in soup.select(".course-key-facts__items > li"):
-        heading = item.find("h3")
-        if heading is None:
-            continue
-        key = _normalise_text(heading.get_text(" ", strip=True))
-        values = [
-            _normalise_text(node.get_text(" ", strip=True))
-            for node in item.find_all("h4")
-        ]
-        values = [value for value in values if value]
-        if key and values:
-            facts[key] = " | ".join(values)
+    # A shared page may list multiple awards. Do not copy the intake of
+    # the last award onto a different one or fill in a missing start date.
+    starts = set()
+    for block in soup.select(".course-key-facts__items"):
+        dates = []
+        for item in block.find_all("li", recursive=False):
+            heading = item.find("h3")
+            if heading is None:
+                continue
+            key = _normalise_text(heading.get_text(" ", strip=True))
+            values = [
+                _normalise_text(node.get_text(" ", strip=True))
+                for node in item.find_all("h4")
+            ]
+            if key == "Start date":
+                dates.extend(values)
+            elif key and values:
+                facts[key] = " | ".join(filter(None, values))
+        starts.add(dates[0] if len(dates) == 1 else "")
+    if len(starts) == 1 and "" not in starts:
+        facts["Start date"] = starts.pop()
     return facts
+
+
+def _round_calendar(panel, entry: datetime, notes: list[str]) -> list[DiscoveredWindow]:
+    windows = []
+    previous = None
+    conditions = list(notes)
+    for node in panel.find_all("p"):
+        line = _normalise_text(node.get_text(" ", strip=True))
+        if line.startswith(
+            (
+                "Apply by ",
+                "We recommend applying ",
+                "Students who require a student visa ",
+            )
+        ):
+            conditions.append(line)
+    for heading in panel.find_all("h4"):
+        label = _normalise_text(heading.get_text(" ", strip=True))
+        match = ROUND_HEADING_RE.fullmatch(label)
+        # Searching ahead for a list could pair this heading with the next round.
+        sibling = heading.find_next_sibling()
+        if not match or sibling is None or sibling.name not in {"p", "ul", "div"}:
+            return []
+        number = int(match["round"])
+        if previous is not None and number != previous + 1:
+            return []
+        previous = number
+        details = _normalise_text(sibling.get_text(" ", strip=True))
+        if number == 1 and details == "Business School courses only.":
+            continue
+        dates = OPEN_CLOSE_RE.fullmatch(details)
+        if not dates:
+            return []
+        start = _parse_imperial_date(dates["opens"])
+        end = _parse_imperial_date(dates["closes"])
+        if (
+            not start
+            or not end
+            or start.year < entry.year - 1
+            or not start <= end < entry
+            or (number > 1 and end.year != entry.year)
+            or (windows and start.date().isoformat() <= windows[-1].closes_at)
+        ):
+            return []
+        windows.append(
+            DiscoveredWindow(
+                round=f"Round {number}",
+                opens_at=start.date().isoformat(),
+                closes_at=end.date().isoformat(),
+                intake=entry.strftime("%B %Y"),
+                opens_at_basis="official",
+                opening_evidence=f"Start date {entry:%B %Y} {label} Applications open on {dates['opens']}",
+                closing_evidence=" ".join(
+                    [f"Applications close on {dates['closes']}", *conditions]
+                ),
+            )
+        )
+    return windows
 
 
 def _application_rounds(
     soup: BeautifulSoup,
     intake: str,
 ) -> tuple[str, list[DiscoveredWindow]]:
-    heading = next(
-        (
-            node
-            for node in soup.find_all(["h2", "h3"])
-            if _normalise_text(node.get_text(" ", strip=True)).lower()
-            == "application rounds"
-        ),
-        None,
-    )
-    if heading is None:
-        return "", []
-
-    windows: list[DiscoveredWindow] = []
-    containers = []
-    current = heading
-    while current := current.find_next_sibling():
-        if current.name in {"h2", "h3"}:
-            break
-        containers.append(current)
-    excerpt_parts = [
-        _normalise_text(container.get_text(" ", strip=True))
-        for container in containers
-        if _normalise_text(container.get_text(" ", strip=True))
+    headings = [
+        n
+        for n in soup.find_all(["h2", "h3"])
+        if _normalise_text(n.get_text(" ", strip=True)).lower() == "application rounds"
     ]
-
-    for container in containers:
-        for current in container.find_all("h4"):
-            text = _normalise_text(current.get_text(" ", strip=True))
-            if not text:
-                continue
-            round_match = ROUND_HEADING_RE.match(text)
-            if round_match is None:
-                continue
-            details_node = current.find_next_sibling(["p", "ul", "div"])
-            details = (
-                _normalise_text(details_node.get_text(" ", strip=True))
-                if details_node is not None
-                else ""
-            )
-            dates = OPEN_CLOSE_RE.search(details)
-            if dates is None:
-                continue
-            windows.append(
-                DiscoveredWindow(
-                    round=f"Round {round_match.group('round')}",
-                    opens_at=_parse_imperial_date(dates.group("opens")),
-                    closes_at=_parse_imperial_date(dates.group("closes")),
-                    intake=intake,
+    if not headings:
+        return "", []
+    panels = []
+    for heading in headings:
+        panel = heading.find_next_sibling()
+        trigger = heading.select_one("[aria-controls]")
+        if (
+            panel is None
+            or panel.name != "div"
+            or (trigger and trigger["aria-controls"] != panel.get("id"))
+        ):
+            return "", []
+        panels.append(panel)
+    excerpt = _normalise_text(panels[0].get_text(" ", strip=True))[:1600]
+    try:
+        entry = datetime.strptime(intake, "%B %Y")
+    except ValueError:
+        return excerpt, []
+    paragraphs = [
+        _normalise_text(p.get_text(" ", strip=True)) for p in soup.find_all("p")
+    ]
+    notes = list(
+        dict.fromkeys(
+            text
+            for text in paragraphs
+            if text.startswith(
+                (
+                    "You can submit one application form per year of entry.",
+                    "Unless you are from an exempt nationality, you will need an ATAS certificate",
                 )
             )
-
-    return _normalise_text(" ".join(excerpt_parts)[:1600]), windows
+        )
+    )
+    calendars = [_round_calendar(panel, entry, notes) for panel in panels]
+    windows = calendars[0]
+    if any(calendar != windows for calendar in calendars[1:]):
+        return excerpt, []
+    by_round = {w.round: w for w in windows}
+    for text in paragraphs:
+        if summary := SUMMARY_RE.fullmatch(text):
+            deadline = _parse_imperial_date(summary[2])
+            window = by_round.get(summary[1])
+            if (
+                not window
+                or not deadline
+                or window.closes_at != deadline.date().isoformat()
+            ):
+                return excerpt, []
+    return excerpt, windows
 
 
 def _how_to_apply_excerpt(soup: BeautifulSoup) -> str:
@@ -284,15 +354,15 @@ def _apply_url(soup: BeautifulSoup) -> str | None:
     return None
 
 
-def _parse_imperial_date(value: str) -> str:
-    return datetime.strptime(_normalise_text(value), "%A %d %B %Y").date().isoformat()
-
-
-def _intake_from_url(url: str) -> str | None:
-    match = COURSE_YEAR_RE.search(url)
-    if match is None:
+def _parse_imperial_date(value: str) -> datetime | None:
+    try:
+        parsed = datetime.strptime(value, "%A %d %B %Y")
+    except ValueError:
         return None
-    return f"September {match.group('year')}"
+    # strptime accepts a valid weekday name even if the numeric date disagrees.
+    if parsed.strftime("%A").casefold() != value.split()[0].casefold():
+        return None
+    return parsed
 
 
 def _programme_id(title: str, degree_type: str) -> str:

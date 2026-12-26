@@ -15,6 +15,44 @@ test("earlier windows do not hide intake warnings in catalogue searches", () => 
   }
 });
 
+test("only the reviewed Imperial round carries an open notice", async ({
+  page,
+}) => {
+  const id = "imperial-finance-msc";
+  const { policies } = JSON.parse(
+    await readFile("data/programme-guidance.json", "utf8"),
+  );
+  const notice = policies.find((p) => p.programmeIds.includes(id));
+  await page.clock.setFixedTime(new Date(notice.verifiedAt + "T12:00:00Z"));
+  await page.route("**/data/reviewed-deadlines.json", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.programmeIndex.guidance[id] = notice;
+    await route.fulfill({ response, json });
+  });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto(
+    "/?university=imperial-college-london&status=deadlines&q=Finance&group=deadline",
+  );
+  const rows = page.locator(
+    '[data-programme-id="imperial-finance-msc"][data-deadline-only]',
+  );
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("第二轮正在接受申请");
+  await expect(rows.first()).toContainText("23:59 (UTC+0)");
+  await expect(rows.last()).toContainText("23:59 (UTC+1)");
+  await expect(rows.filter({ hasText: "正在接受申请" })).toHaveCount(1);
+  await expect(rows.locator(".calendar-menu")).toHaveCount(0);
+});
+
+test("Malaya dental study modes are localised", () => {
+  expect(roundLabel("Coursework", "zh")).toBe("授课型");
+  expect(roundLabel("Clinical", "zh")).toBe("临床型");
+  expect(roundLabel("Clinical", "en")).toBe("Clinical");
+});
+
 test("Glasgow rounds and applicant labels are localised", () => {
   expect(roundLabel("International and EU round 3", "zh")).toBe("第 3 轮");
   expect(roundLabel("All applicants round 6", "zh")).toBe("第 6 轮");

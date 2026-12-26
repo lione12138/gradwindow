@@ -2040,7 +2040,9 @@ function createSchoolWithoutWindowsRow(university) {
 function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
   deadlines.forEach((deadline) => {
     const guidance =
-      programme.guidance?.intake === deadline.intake
+      programme.guidance?.intake === deadline.intake &&
+      (!programme.guidance.deadlineId ||
+        programme.guidance.deadlineId === deadline.id)
         ? programme.guidance
         : null;
     const row = createSchoolWithoutWindowsRow(university);

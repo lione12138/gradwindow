@@ -42,6 +42,28 @@ def _checked_policy(pid):
     )
 
 
+def test_open_round_is_bound_to_the_reviewed_record_and_does_not_leak_watch_metadata(
+    tmp_path,
+):
+    pid = "imperial-finance-msc"
+    policy = _checked_policy(pid)
+    path = tmp_path / "policies.json"
+    checked = date.fromisoformat(policy["verifiedAt"])
+    write_json(path, {"policies": [policy]})
+    notice = load_programme_guidance(path, today=checked)[pid]
+    assert notice["deadlineId"] == policy["deadlineId"]
+    assert "watchExcerpts" not in notice and "opensAt" not in notice
+    for change in (
+        {"deadlineId": "unknown-deadline"},
+        {"intake": "September 2027"},
+        {"kind": "eligibility"},
+        {"excerpt": "Different admission cycle"},
+    ):
+        write_json(path, {"policies": [policy | change]})
+        with pytest.raises(ValueError, match="must match"):
+            load_programme_guidance(path, today=checked)
+
+
 def test_guidance_is_scoped_not_inherited_by_other_courses_or_windows():
     guidance = load_programme_guidance(today=date(2026, 12, 23))
     cs = guidance["jhu-engineering-professionals-computer-science-ms"]

@@ -142,24 +142,43 @@ def deadline_scope(record: dict) -> tuple:
     )
 
 
-def deadline_only_records(reviewed: list[dict], applications: list[dict]) -> list[dict]:
+def deadline_only_records(
+    reviewed: list[dict],
+    applications: list[dict],
+    *,
+    trust_statuses: dict[str, str] | None = None,
+) -> list[dict]:
     """Keep reviewed evidence on disk, but retire it from the board and counts
     when a full official window covers the same programme, cycle and route.
     A broader group or institution rule cannot replace a course-specific date.
     """
-    complete = {
-        (row["universityId"], row["scopeId"], deadline_scope(row))
-        for row in applications
-        if row.get("scopeType") == "programme"
-        and row.get("opensAt")
-        and row.get("closesAt")
-    }
-    return [
-        row
-        for row in reviewed
-        if (row["universityId"], row["programmeId"], deadline_scope(row))
-        not in complete
-    ]
+    # A quarantined window cannot corroborate its opening. A *newer*
+    # independent deadline review may still establish the closing date.
+    # Never resurrect an older deadline when a later full window goes stale.
+    complete = set()
+    quarantined = {}
+    for row in applications:
+        if (
+            row.get("scopeType") != "programme"
+            or not row.get("opensAt")
+            or not row.get("closesAt")
+        ):
+            continue
+        key = (row["universityId"], row["scopeId"], deadline_scope(row))
+        if (
+            trust_statuses is None
+            or not row.get("verifiedAt")
+            or trust_statuses.get(row["id"], "current") == "current"
+        ):
+            complete.add(key)
+        else:
+            quarantined[key] = max(quarantined.get(key, ""), row["verifiedAt"])
+    visible = []
+    for row in reviewed:
+        key = (row["universityId"], row["programmeId"], deadline_scope(row))
+        if key not in complete and row["verifiedAt"] > quarantined.get(key, ""):
+            visible.append(row)
+    return visible
 
 
 def load_reviewed_deadlines(path: Path | None = None):
