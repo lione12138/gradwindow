@@ -16,6 +16,84 @@ from gradwindow.io import read_json, write_json
 from gradwindow.paths import APPLICATIONS_PATH, PROGRAMS_PATH
 
 
+def test_metadata_revisions_require_an_explicit_review_and_keep_dates(
+    tmp_path, monkeypatch
+):
+    applications = tmp_path / "applications.json"
+    candidates = tmp_path / "candidates.json"
+    old = next(
+        r
+        for r in read_json(APPLICATIONS_PATH)["applications"]
+        if r["id"].startswith("polyu-accountancy-")
+    )
+    observed = {
+        **old,
+        "applicantCategories": ["polyu-local"],
+        "evidence": "Reviewed local application dates",
+    }
+    item = {
+        "id": "revision",
+        "type": "reviewed-window-metadata",
+        "status": "pending",
+        "record": observed,
+        "openingBasis": "official",
+        "evidenceExcerpt": observed["evidence"],
+    }
+    pair = {
+        "candidateId": item["id"],
+        "previous": old,
+        "observed": observed,
+        "evidenceExcerpt": item["evidenceExcerpt"],
+    }
+    kwargs = dict(
+        reviewer="reviewer", applications_path=applications, candidates_path=candidates
+    )
+    write_json(applications, {"applications": [old]})
+    write_json(candidates, {"items": [item]})
+    monkeypatch.setattr(approvals, "_validate_programme_promotion", Mock())
+    monkeypatch.setattr(approvals, "generate_predictions", Mock())
+    assert approve_official_adapter_window_candidates(**kwargs)["promotedWindows"] == 0
+    for change in [
+        {"opensAt": "2025-09-30"},
+        {"closesAt": "2028-02-05"},
+        {"id": "another"},
+        {"intake": "Autumn 2028"},
+        {"round": "Other"},
+        {"scopeId": "other-programme"},
+        {"deadlineSemantics": "before"},
+    ]:
+        bad = {**observed, **change}
+        write_json(candidates, {"items": [{**item, "record": bad}]})
+        with pytest.raises(ValueError):
+            approve_official_adapter_window_candidates(
+                **kwargs, reviewed_corrections=[{**pair, "observed": bad}]
+            )
+    write_json(candidates, {"items": [item]})
+    for change in [
+        {"previous": observed},
+        {"observed": old},
+        {"evidenceExcerpt": "mismatch"},
+    ]:
+        with pytest.raises(ValueError):
+            approve_official_adapter_window_candidates(
+                **kwargs, reviewed_corrections=[{**pair, **change}]
+            )
+    write_json(applications, {"applications": [old, {**observed, "id": "other"}]})
+    with pytest.raises(ValueError):
+        approve_official_adapter_window_candidates(
+            **kwargs, reviewed_corrections=[pair]
+        )
+    write_json(applications, {"applications": [old]})
+    result = approve_official_adapter_window_candidates(
+        **kwargs, reviewed_corrections=[pair]
+    )
+    assert result["promotedWindows"] == 1
+    (updated,) = read_json(applications)["applications"]
+    assert updated["id"] == old["id"]
+    assert updated["applicantCategories"] == ["polyu-local"]
+    assert read_json(candidates)["items"][0]["status"] == "approved"
+
+
 def test_relabel_intake_requires_exact_review_and_preserves_record_id(tmp_path):
     applications_path = tmp_path / "applications.json"
     candidates_path = tmp_path / "window-candidates.json"

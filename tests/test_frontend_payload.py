@@ -26,6 +26,48 @@ from gradwindow.paths import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_official_helsinki_and_delft_cutoffs_require_specific_evidence():
+    period = "Application period Begins: 05 Jan 2027 at 08:00 (UTC+02:00) Ends: 19 Jan 2027 at 23:59 (UTC+02:00)"
+    helsinki = {
+        "dataStatus": "official",
+        "universityId": "university-of-helsinki",
+        "applicantCategories": ["all"],
+        "round": "International Master's application period",
+        "sourceUrl": "https://www.helsinki.fi/en/degree-programmes/computer-science-masters-programme",
+        "opensAt": "2027-01-05",
+        "closesAt": "2027-01-19",
+        "intake": "Autumn 2027",
+        "evidence": period,
+    }
+    delft = {
+        "dataStatus": "official",
+        "universityId": "delft-university-of-technology",
+        "applicantCategories": ["international-diploma-eu-efta"],
+        "round": "EU/EFTA MSc deadline",
+        "sourceUrl": "https://www.tudelft.nl/en/education/programmes/masters/aubs/msc-architecture-urbanism-and-building-sciences/admission-and-application/non-dutch-bsc-degree",
+        "opensAt": "2026-10-15",
+        "closesAt": "2027-04-01",
+        "intake": "September 2027",
+        "evidence": "Non-Dutch BSc degree. EU/EFTA nationals. Deadline is 1 April 2027 (23:59 CEST).",
+    }
+    for record in (helsinki, delft):
+        assert _official_cutoff(record) == "23:59+02:00"
+        for change in (
+            {"closesAt": "2027-04-02"},
+            {"intake": "Autumn 2028"},
+            {"applicantCategories": ["international-students"]},
+            {"deadlineSemantics": "before"},
+            {"dataStatus": "predicted"},
+            {"evidence": record["evidence"] * 2},
+            {"sourceUrl": "https://other.edu/"},
+        ):
+            assert _official_cutoff(record | change) is None
+    assert (
+        _official_cutoff(helsinki | {"evidence": period.replace("23:59", "15:00")})
+        == "15:00+02:00"
+    )
+
+
 def test_glasgow_conditions_require_matching_official_evidence():
     item = {
         "dataStatus": "official",

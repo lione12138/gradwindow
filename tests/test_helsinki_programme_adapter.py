@@ -18,6 +18,28 @@ FINNISH_URL = (
     "finnish-and-finno-ugrian-languages-and-cultures-masters-programme"
 )
 ESCAPED_DATA_SCIENCE_URL = DATA_SCIENCE_URL.replace("/", "\\/")
+GREEN_URL = (
+    "https://www.helsinki.fi/en/degree-programmes/green-business-dual-masters-programme"
+)
+PROOF = (
+    "Application period Begins: 05 Jan 2027 at 08:00 (UTC+02:00) "
+    "Ends: 19 Jan 2027 at 23:59 (UTC+02:00)"
+)
+DETAIL = f"""
+<link rel="canonical" href="{DATA_SCIENCE_URL}">
+<div class="degree-programme__factbox--date__item">
+  <span class="degree-programme__factbox--item__label"> Application period </span>
+  <span class="degree-programme__factbox--item__value">
+    <span>Begins: 05 Jan 2027 at 08:00 (UTC+02:00)</span>
+    <span>Ends: 19 Jan 2027 at 23:59 (UTC+02:00)</span>
+  </span>
+</div>
+"""
+ADMISSIONS = (
+    "For applicants applying through the University of Helsinki*, "
+    "the application period for studies starting in autumn 2027 is from "
+    "5 January 2027 to 19 January 2027."
+)
 
 SITEMAP_INDEX = f"""
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -59,11 +81,12 @@ def _fetcher(url: str) -> str:
         SITEMAP_URL: PROGRAMME_SITEMAP,
         INTERNATIONAL_PROGRAMMES_URL: INTERNATIONAL_LIST,
         APPLICATION_URL: APPLICATION_PAGE,
+        DATA_SCIENCE_URL: DETAIL,
     }
     return documents[url]
 
 
-def test_helsinki_attaches_central_window_only_to_international_masters() -> None:
+def test_helsinki_confirms_each_international_programme_on_its_own_page() -> None:
     catalog = _adapter().parse_catalog_from_fetcher(_fetcher)
 
     assert len(catalog.programmes) == 2
@@ -78,10 +101,101 @@ def test_helsinki_attaches_central_window_only_to_international_masters() -> Non
     assert data_science.windows[0].opens_at == "2027-01-05"
     assert data_science.windows[0].closes_at == "2027-01-19"
     assert data_science.windows[0].intake == "Autumn 2027"
-    assert data_science.windows[0].source_url == APPLICATION_URL
+    assert data_science.application_url == APPLICATION_URL
+    assert data_science.windows[0].source_url == DATA_SCIENCE_URL
+    assert data_science.deadline_text == PROOF
+    window = data_science.windows[0]
+    assert f"{window.opening_evidence} {window.closing_evidence}" == PROOF
     assert data_science.windows[0].opens_at_basis == "official"
     assert finnish.windows == []
     assert finnish.parse_status == "no-deadline"
+
+
+@pytest.mark.parametrize(
+    "detail",
+    [
+        DETAIL.replace("05 Jan", "06 Jan"),
+        DETAIL.replace("19 Jan", "20 Jan"),
+        DETAIL.replace("19 Jan", "32 Jan"),
+        DETAIL.replace("23:59", "24:00"),
+        DETAIL.replace("UTC+02:00", "UTC+03:00"),
+        DETAIL.replace(" (UTC+02:00)", ""),
+        DETAIL.replace("2027", "2026"),
+        DETAIL.replace(DATA_SCIENCE_URL, FINNISH_URL),
+        DETAIL.replace("Application period", "Attachment deadline"),
+        DETAIL + DETAIL.replace("19 Jan", "20 Jan"),
+        "<p>Dates to be announced</p>",
+        None,
+    ],
+)
+def test_helsinki_never_uses_central_dates_alone(detail) -> None:
+    def fetcher(url: str) -> str:
+        if url == DATA_SCIENCE_URL:
+            if detail is None:
+                raise TimeoutError
+            return detail
+        return _fetcher(url)
+
+    catalog = _adapter().parse_catalog_from_fetcher(fetcher)
+    assert all(not p.windows for p in catalog.programmes)
+    assert catalog.warnings[0]["sourceUrl"] == DATA_SCIENCE_URL
+    assert len(catalog.diagnostics["detailFailedProgrammeIds"]) == 1
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        ADMISSIONS,
+        ADMISSIONS.replace("19 Jan", "18 Jan"),
+        ADMISSIONS.replace("University of Helsinki", "University of British Columbia"),
+        "",
+    ],
+)
+def test_helsinki_checks_a_separately_routed_programme(route: str) -> None:
+    def fetcher(url: str) -> str:
+        if url == SITEMAP_URL:
+            return PROGRAMME_SITEMAP.replace(
+                "</urlset>", f"<url><loc>{GREEN_URL}</loc></url></urlset>"
+            )
+        if url == INTERNATIONAL_PROGRAMMES_URL:
+            return f"""
+            <script>var unrelated = "{FINNISH_URL}";</script>
+            <footer><ds-link-with-arrow ds-href="{FINNISH_URL}"></ds-link-with-arrow></footer>
+            <ds-link-with-arrow ds-href="{FINNISH_URL}/news"></ds-link-with-arrow>
+            <ds-link-with-arrow ds-href="{DATA_SCIENCE_URL}"></ds-link-with-arrow>
+            <ds-link-with-arrow ds-href="{GREEN_URL}/admissions"></ds-link-with-arrow>
+            """
+        if url == GREEN_URL:
+            return DETAIL.replace(DATA_SCIENCE_URL, GREEN_URL)
+        if url == GREEN_URL + "/admissions":
+            return route
+        return _fetcher(url)
+
+    catalog = _adapter().parse_catalog_from_fetcher(fetcher)
+    by_url = {p.source_url: p for p in catalog.programmes}
+    assert not by_url[FINNISH_URL].windows
+    assert by_url[DATA_SCIENCE_URL].windows
+    assert bool(by_url[GREEN_URL].windows) is (route == ADMISSIONS)
+    assert len(catalog.warnings) == int(route != ADMISSIONS)
+
+
+def test_helsinki_allows_an_explicit_change_of_time() -> None:
+    def fetcher(url: str) -> str:
+        return _fetcher(url).replace("23:59", "15:00")
+
+    catalog = _adapter().parse_catalog_from_fetcher(fetcher)
+    item = next(p for p in catalog.programmes if p.windows)
+    assert item.deadline_text == PROOF.replace("23:59", "15:00")
+
+
+def test_helsinki_rejects_conflicting_intake_calendars() -> None:
+    def fetcher(url: str) -> str:
+        if url == INTERNATIONAL_PROGRAMMES_URL:
+            return INTERNATIONAL_LIST + APPLICATION_PAGE.replace("19 Jan", "20 Jan")
+        return _fetcher(url)
+
+    with pytest.raises(ValueError, match="inconsistent"):
+        _adapter().parse_catalog_from_fetcher(fetcher)
 
 
 def test_helsinki_rejects_a_truncated_international_programme_list() -> None:

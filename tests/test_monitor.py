@@ -6,7 +6,7 @@ from gradwindow.content import (
     evidence_excerpt,
     evidence_matches_target_dates,
 )
-from gradwindow.http_client import FetchedPage
+from gradwindow.http_client import DEFAULT_USER_AGENT, FetchedPage, FetchFailure
 from gradwindow.monitor import (
     check_university,
     content_fingerprint,
@@ -135,6 +135,74 @@ def test_confirmed_change_compares_with_last_confirmed_calendar(monkeypatch):
     Page.body = Page.body.replace("</main>", "<p>News</p></main>")
     second = check_university(school, check_university(school, confirmed))
     assert second["changeSeverity"] == "application"
+
+
+def test_tudelft_monitor_uses_public_masters_html_only_on_official_routes(monkeypatch):
+    calls = []
+    root = "https://www.tudelft.nl/en/education/"
+    url = (
+        root
+        + "programmes/masters/gm/msc-geomatics/admission-and-application/non-dutch-bsc-degree"
+    )
+    html = "<main>Deadline is 1 April 2027 (23:59 CEST).</main>"
+
+    def fetch(address, **options):
+        calls.append(options)
+        return FetchedPage(
+            html, html.encode(), address, 200, "text/html", "utf-8", len(html), False
+        )
+
+    monkeypatch.setattr("gradwindow.monitor.fetch_page", fetch)
+    for address in (
+        url,
+        root + "admission-and-application/msc-international-diploma/dates-deadlines",
+    ):
+        result = check_university(
+            {"homepageUrl": address, "evidenceDates": ["2027-04-01"]}, None, True
+        )
+        assert result["status"] == "ok"
+        assert result["bytesRead"] == len(html) and not result["truncated"]
+        assert "1 April 2027" in result["evidenceContext"]["excerpt"]
+        assert calls[-1]["user_agent"].startswith("GradWindow/")
+        assert calls[-1]["accept"] == "text/html,application/xhtml+xml"
+    for address in (
+        url.replace("tudelft.nl", "tudelft.nl.example.org"),
+        url.replace("tudelft.nl", "tudelft.nl@example.org"),
+        url.replace("https:", "http:"),
+        root + "programmes/bachelors",
+        url + ".pdf",
+    ):
+        check_university({"homepageUrl": address}, None)
+        assert calls[-1]["user_agent"] == DEFAULT_USER_AGENT
+
+
+def test_tudelft_monitor_rejects_unusable_html_and_preserves_baseline(monkeypatch):
+    url = "https://www.tudelft.nl/en/education/programmes/masters"
+    school = {"homepageUrl": url}
+    page = FetchedPage("partial", b"partial", url, 200, "text/html", "utf-8", 7, True)
+    monkeypatch.setattr("gradwindow.monitor.fetch_page", lambda *a, **kw: page)
+    previous = {"contentHash": "known"}
+    for target, truncated in ((url, True), ("https://example.org", False)):
+        page.final_url = target
+        page.truncated = truncated
+        result = check_university(school, previous, True)
+        assert result["status"] == "blocked" and not result["changed"]
+        assert result["contentHash"] == "known" and "evidenceContext" not in result
+
+    page.final_url = url
+    for media, body in (("application/json", "{}"), ("text/html", " ")):
+        page.content_type, page.body = media, body
+        result = check_university(school, previous, True)
+        assert result["status"] == "blocked" and result["httpStatus"] == 200
+        assert result["contentHash"] == "known" and "evidenceContext" not in result
+
+    def blocked(*args, **kwargs):
+        raise FetchFailure("Permission denied", kind="blocked", status_code=403)
+
+    monkeypatch.setattr("gradwindow.monitor.fetch_page", blocked)
+    result = check_university(school, previous, True)
+    assert result["status"] == "blocked" and result["httpStatus"] == 403
+    assert result["contentHash"] == "known" and "evidenceContext" not in result
 
 
 def test_monitor_summary() -> None:

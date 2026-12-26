@@ -1,9 +1,43 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
+from gradwindow.predictions import official_cycle_key
+from gradwindow.programme_adapters.base import DiscoveredWindow
 from gradwindow.programme_windows import (
     has_official_exact_window,
+    known_programme_window_candidates,
     programme_window_record_id,
 )
+
+
+def test_implicit_on_matches_explicit_on_but_not_before():
+    adapter = SimpleNamespace(university_id="example", intake="September 2027")
+    window = DiscoveredWindow(
+        round="Main", opens_at="2026-10-15", closes_at="2027-04-01"
+    )
+    programme = SimpleNamespace(
+        id="example-msc",
+        name="Example",
+        windows=[window],
+        deadline_text="Main",
+        source_url="https://example.edu/course",
+        application_url="https://example.edu/apply",
+    )
+
+    def discover(by_cycle):
+        return known_programme_window_candidates(
+            adapter, programme, {}, None, by_cycle, set(), "2026-12-26"
+        )
+
+    record = {**discover({})[0]["record"], "deadlineSemantics": "on"}
+    published = {official_cycle_key(record): record}
+    assert not discover(published)
+    window.deadline_semantics = "before"
+    (change,) = discover(published)
+    assert change["changes"] == {
+        "deadlineSemantics": {"previous": "on", "observed": "before"}
+    }
 
 
 def test_programme_window_record_ids_include_applicant_scope() -> None:
