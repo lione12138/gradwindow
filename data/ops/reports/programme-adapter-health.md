@@ -1,11 +1,11 @@
 # Dedicated adapter health
 
-- Checked adapters: 302
-- Healthy: 194
-- Schools needing maintenance: 108
-- Schools monitoring without exact windows: 203
-- Schools that gained exact windows: Beijing Institute of Technology, UCL, University of California, Berkeley (UCB)
-- Published-data risks: 78
+- Partial check of 1 adapter at 2026-12-26T02:48:18.977176+00:00. Totals cover all 302 adapters using the most recent result for each.
+- Healthy: 195
+- Schools needing maintenance: 107
+- Schools monitoring without exact windows: 202
+- Schools that gained exact windows: University of Glasgow
+- Published-data risks: 77
 - Unavailable adapters: 35
 - Non-blocking catalogue count warnings: 84
 
@@ -97,7 +97,6 @@
 | University of Electronic Science and Technology of China | availability | error | partial | Adapter failed 11 consecutive checks: UESTC's 2026 brochure changed; its visually verified master's programme column requires fresh review | Check source access; update the endpoint or official-domain fallback. | 2026-11-22T13:42:38.760114+00:00 |
 | University of Freiburg | availability | error | monitoring | Adapter failed 2 consecutive checks: HTTP 404 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:21:48.228171+00:00 |
 | University of Geneva | availability | error | monitoring | Adapter failed 17 consecutive checks: Geneva blocked access with a TSPD JavaScript challenge at https://www.unige.ch/bachelor-master/api/unige_filter_cards/get_page_categories/74/en_GB/btUnigeFilterCards | Check source access; update the endpoint or official-domain fallback. | 2026-11-02T12:51:56.505161+00:00 |
-| University of Glasgow | data integrity | ok | monitoring | Exact window count fell from baseline 1 to 0. Observed window count fell from baseline 185 to 0. | Compare the official cycle with parsed windows before publication. | 2026-12-24T11:47:07.264648+00:00 |
 | University of Gothenburg | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:47:55.169295+00:00 |
 | University of Hamburg | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:48:25.960618+00:00 |
 | University of Helsinki | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:48:37.927061+00:00 |
