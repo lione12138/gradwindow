@@ -20,6 +20,7 @@ from .paths import (
 from .predictions import generate_predictions, official_cycle_key
 from .programme_windows import has_official_exact_window, programme_window_record_id
 from .validation import validate_data, window_scope_issue
+from .window_reviews import window_reviews
 
 
 def approve_window(
@@ -141,6 +142,11 @@ def approve_official_adapter_window_candidates(
     records_by_cycle = {
         official_cycle_key(item): item for item in records_by_id.values()
     }
+    active_reviews = (
+        window_reviews(list(records_by_id.values()))
+        if reviewed_corrections is None
+        else {}
+    )
     calendar_intakes: dict[tuple, set[tuple]] = {}
     for item in records_by_id.values():
         calendar_intakes.setdefault(_scope_dates(item), set()).add(
@@ -295,6 +301,8 @@ def approve_official_adapter_window_candidates(
         "with a published window; manual review is required."
     )
     for cycle_key, cycle_candidates in candidates_by_cycle.items():
+        if any(c.get("requiresManualReview") for _, c in cycle_candidates):
+            continue
         signatures = {
             _observed_window_signature(record) for record, _ in cycle_candidates
         }
@@ -329,6 +337,19 @@ def approve_official_adapter_window_candidates(
                         candidate_records_changed = True
                 continue
             record, evidence_candidate = approved_change
+        # An automatic replacement would invalidate the observation fingerprint
+        # and silently discard a hold, exception or applicant requirement.
+        review = active_reviews.get(record["id"])
+        if review:
+            note = (
+                f"The published record has an active {review.action} review. "
+                "Reconcile its evidence and review before replacing the dates."
+            )
+            for _, candidate in cycle_candidates:
+                if candidate.get("reviewNotes") != note:
+                    candidate["reviewNotes"] = note
+                    candidate_records_changed = True
+            continue
         records_by_id[record["id"]] = record
         records_by_cycle[cycle_key] = record
         promoted.append((record, evidence_candidate))
