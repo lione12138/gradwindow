@@ -5,7 +5,7 @@ import json
 import re
 from collections.abc import Callable
 from datetime import date
-from urllib.parse import urlencode, urljoin, urlparse
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -162,6 +162,81 @@ def catalog_query_url(catalog_id: str, school_code: str) -> str:
     return f"{QUERY_ENDPOINT}?{urlencode(params)}"
 
 
+def catalog_query_identity(url: str) -> tuple[str, str] | None:
+    if not url.startswith(QUERY_ENDPOINT + "?"):
+        return None
+    params = parse_qs(urlparse(url).query)
+    catalog = params.get("xxbm", [""])[0]
+    school = params.get("yxsdm", [""])[0]
+    if (
+        re.fullmatch(r"[a-zA-Z0-9-]+", catalog)
+        and re.fullmatch(r"[0-9]{3}", school)
+        and url == catalog_query_url(catalog, school)
+    ):
+        return catalog, school
+    return None
+
+
+def reviewed_cutoff(record: dict) -> str | None:
+    """Only use a reviewed, single-round quotation for this international track."""
+    identity = catalog_query_identity(record.get("sourceUrl", ""))
+    pid = record.get("scopeId", "")
+    day = date.fromisoformat(record["closesAt"])
+    opening = date.fromisoformat(record["opensAt"])
+    if (
+        not identity
+        or record.get("scopeType") != "programme"
+        or record.get("intake") != f"Autumn {day.year}"
+        or record.get("applicantCategories") != ["international-students"]
+        or not (
+            pid.startswith(f"tsinghua-{identity[1]}-")
+            or (pid == ADVANCED_COMPUTING_ID and identity[1] == "024")
+        )
+    ):
+        return None
+    labels = (
+        {"Second application round": "二"}
+        if pid == ADVANCED_COMPUTING_ID
+        else {"Round 2": "二", "Round 3": "三"}
+    )
+    number = labels.get(record.get("round"))
+    prefix = f"{pid} | "
+    evidence = record.get("evidence") or ""
+    if not number or not evidence.startswith(prefix):
+        return None
+    quote = evidence[len(prefix) :]
+
+    def local_date(value: date) -> str:
+        return rf"{value.year}\s*年\s*0?{value.month}\s*月\s*0?{value.day}\s*日"
+
+    time = r"(?:[01]?\d|2[0-3]):[0-5]\d"
+    match = re.fullmatch(
+        rf"第{number}批次[：:]\s*{local_date(opening)}\s*{time}\s*"
+        rf"[至—–一-]\s*{local_date(day)}\s*({time})\s*[（(]北京时间[）)]",
+        quote,
+    )
+    if match:
+        return match[1].zfill(5) + "+08:00"
+    # Where the Chinese closing year is abbreviated, use the full English round.
+    ordinal = "2nd" if number == "二" else "3rd"
+    english = re.fullmatch(
+        rf"{ordinal} Round: (?:[1-9]|1[0-2]):[0-5]\d [AP]M {opening:%B} {opening.day}, {opening.year}-"
+        rf"([1-9]|1[0-2]):([0-5]\d) ([AP]M) {day:%B} {day.day}, {day.year}\s*\(Beijing Time\)",
+        quote,
+    )
+    if english:
+        hour = int(english[1]) % 12 + (12 if english[3] == "PM" else 0)
+        return f"{hour:02d}:{english[2]}+08:00"
+    if number == "二":
+        combined = re.fullmatch(
+            rf"报名截止时间Application Deadline:{day} ({time}):00\(北京时间\) \| 第二轮:{local_date(opening)}-{local_date(day)}",
+            quote,
+        )
+        if combined:
+            return combined[1].zfill(5) + "+08:00"
+    return None
+
+
 def _latest_catalog(landing_html: str) -> tuple[int, str, str]:
     soup = BeautifulSoup(landing_html, "html.parser")
     candidates = []
@@ -199,9 +274,106 @@ def _catalog_payload(value: str) -> dict:
     except json.JSONDecodeError as exc:
         raise ValueError("Tsinghua catalogue endpoint did not return JSON") from exc
     data = payload.get("datas") if isinstance(payload, dict) else None
-    if payload.get("code") != 200 or not isinstance(data, dict):
+    if not isinstance(data, dict) or payload.get("code") != 200:
         raise ValueError("Tsinghua catalogue endpoint returned an invalid payload")
     return data
+
+
+def _programme_id(school: str, major: str, field: dict) -> str:
+    if "advanced computing" in _programme_name(field).lower():
+        return ADVANCED_COMPUTING_ID
+    return f"tsinghua-{school}-{major}-{_normalise(field.get('yjfxdm'))}-master"
+
+
+def monitored_schedules(
+    body: str, identity: tuple[str, str], records: list[dict]
+) -> tuple[str, dict]:
+    """Ignore the directory navigation and keep each track's own evidence."""
+    catalog, school = identity
+    data = _catalog_payload(body)
+    year = str(data.get("zsnd"))
+    schools = data.get("zsmlYxs")
+    if (
+        data.get("xxbm") != catalog
+        or data.get("yxsdm") != school
+        or data.get("zslx") != "1"
+        or not re.fullmatch(r"20\d\d", year)
+        or not isinstance(schools, list)
+        or len(schools) != 1
+        or not isinstance(schools[0], dict)
+        or schools[0].get("zsyxsdm") != school
+    ):
+        raise ValueError("Unexpected Tsinghua master's catalogue or school")
+    tracks = {}
+    majors = schools[0].get("exportZsmlYxZys")
+    if not isinstance(majors, list) or not majors:
+        raise ValueError("Empty Tsinghua school")
+    for major in majors:
+        fields = major.get("exportZsmlYxZyYjfxs") if isinstance(major, dict) else None
+        if not isinstance(fields, list) or not fields or not major.get("zszydm"):
+            raise ValueError("Invalid Tsinghua major")
+        for field in fields:
+            if not isinstance(field, dict) or not field.get("yjfxdm"):
+                raise ValueError("Invalid Tsinghua track")
+            pid = _programme_id(school, _normalise(major.get("zszydm")), field)
+            name = _normalise(field.get("yjfxywmc"))
+            if not name or pid in tracks:
+                raise ValueError("Missing name or duplicate Tsinghua track")
+            tracks[pid] = (name, field)
+    contexts = {}
+    for r in records:
+        pid = r["scopeId"]
+        if pid not in tracks or r.get("intake") != f"Autumn {year}":
+            raise ValueError(f"Tsinghua track or intake no longer present: {pid}")
+        name, field = tracks[pid]
+        schedule = _normalise(field.get("bmsjms"))
+        if not schedule:
+            raise ValueError(f"No Tsinghua schedule for {pid}")
+        # Never substitute an identical date from another track or round.
+        if any(
+            (w.round, w.opens_at, w.closes_at)
+            == (r["round"], r["opensAt"], r["closesAt"])
+            for w in _windows(
+                field,
+                int(year),
+                r["sourceUrl"],
+                advanced_computing=pid == ADVANCED_COMPUTING_ID,
+            )
+        ):
+            excerpt = f"{pid} | {name} | {schedule}"
+            contexts[r["id"]] = dict(
+                excerpt=excerpt,
+                contentSelector=f"datas.zsmlYxs/{pid}/bmsjms",
+                matchedText=excerpt,
+                matchedTextBefore="",
+                matchedTextAfter="",
+            )
+    lines = [year, school]
+    for pid, (name, field) in sorted(tracks.items()):
+        lines.append(
+            " | ".join(
+                [
+                    pid,
+                    name,
+                    *(
+                        _normalise(field.get(key))
+                        for key in (
+                            "xxfsywmc",
+                            "bmsjms",
+                            "bmjssjyw",
+                            "bmjssjzw",
+                            "yjfxbz",
+                            "yjfxywbz",
+                            "zwhyyq",
+                            "ywhyyq",
+                            "zwyyyq",
+                            "ywyyyq",
+                        )
+                    ),
+                ]
+            )
+        )
+    return html.escape("\n".join(lines)), contexts
 
 
 def _school_programmes(
@@ -216,13 +388,8 @@ def _school_programmes(
     for major in school.get("exportZsmlYxZys") or []:
         major_code = _normalise(major.get("zszydm"))
         for field in major.get("exportZsmlYxZyYjfxs") or []:
-            field_code = _normalise(field.get("yjfxdm"))
             name = _programme_name(field)
-            programme_id = (
-                ADVANCED_COMPUTING_ID
-                if "advanced computing" in name.lower()
-                else f"tsinghua-{school_code}-{major_code}-{field_code}-master"
-            )
+            programme_id = _programme_id(school_code, major_code, field)
             source_url = (
                 ADVANCED_COMPUTING_SOURCE_URL
                 if programme_id == ADVANCED_COMPUTING_ID

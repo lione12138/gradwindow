@@ -73,6 +73,7 @@ def monitor_application_sources(
                 check_university,
                 {
                     "homepageUrl": url,
+                    "evidenceRecords": records,
                     "evidenceDates": sorted(
                         {
                             value
@@ -112,6 +113,7 @@ def monitor_application_sources(
     evidence_snapshots = []
     for record in applications:
         result = dict(results_by_url[record["sourceUrl"]])
+        scoped = result.pop("evidenceByRecord", None)
         context = result.pop(
             "evidenceContext",
             {
@@ -122,10 +124,14 @@ def monitor_application_sources(
                 "matchedTextAfter": "",
             },
         )
-        excerpt = context["excerpt"]
+        if scoped is not None:
+            context = scoped.get(record["id"])
         result["recordId"] = record["id"]
         result["universityId"] = record["universityId"]
         entries[record["id"]] = result
+        if context is None:
+            continue
+        excerpt = context["excerpt"]
         if result.get("runStatus") == "checked" and result["status"] == "ok":
             target_dates = [value for value in _evidence_target_dates(record) if value]
             if target_dates and not evidence_matches_target_dates(

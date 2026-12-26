@@ -27,7 +27,7 @@ from .paths import (
     UNIVERSITIES_PATH,
     WINDOW_POLICIES_PATH,
 )
-from .programme_adapters import glasgow
+from .programme_adapters import glasgow, tsinghua
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import explicit_hk_cutoff
@@ -168,6 +168,8 @@ def _official_cutoff(record: dict) -> str | None:
         or record.get("deadlineSemantics", "on") != "on"
     ):
         return None
+    if record.get("universityId") == tsinghua.UNIVERSITY_ID:
+        return tsinghua.reviewed_cutoff(record)
     if record.get("universityId") == "university-of-helsinki":
         day = date.fromisoformat(record["closesAt"])
         opening = date.fromisoformat(record["opensAt"])
