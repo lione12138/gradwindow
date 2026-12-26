@@ -330,6 +330,15 @@ def build_programme_index(programmes: list[dict]) -> dict:
     }
 
 
+def _uk_submission_time(day: date, hour: int, minute: int) -> str | None:
+    try:
+        zone = ZoneInfo("Europe/London")
+    except ZoneInfoNotFoundError:
+        return None
+    instant = datetime(day.year, day.month, day.day, hour, minute, tzinfo=zone)
+    return instant.isoformat(timespec="minutes").split("T")[1]
+
+
 def _reviewed_cutoff(deadline: dict) -> str | None:
     """Expose an instant only for unambiguous, reviewed date and zone wording."""
     if deadline.get("deadlineSemantics") == "before" or not deadline.get("evidence"):
@@ -345,6 +354,38 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
     if explicit_hk_cutoff(deadline):
         return "23:59+08:00"
     uk_date = rf"\b0?{day.day} {day:%B} {day.year}\b"
+    if (
+        deadline.get("universityId") == "imperial-college-london"
+        and deadline["sourceUrl"].startswith(
+            "https://www.imperial.ac.uk/business-school/study/masters/"
+        )
+        and re.fullmatch(r"Round [1-9]\d*", deadline["round"])
+        and len(passages) == 2
+        and "You should submit your application by 23.59 UK time on the day of the application deadline."
+        in passages
+        and any(
+            re.fullmatch(
+                rf"Admissions {deadline['round'].lower()} for {re.escape(deadline['intake'])} "
+                rf"entry (?:Open )?Application submission {uk_date}",
+                p,
+            )
+            for p in passages
+        )
+    ):
+        return _uk_submission_time(day, 23, 59)
+    if (
+        deadline.get("universityId") == "university-of-oxford"
+        and deadline["round"] == "Final application deadline"
+        and deadline.get("programmeId", "").endswith("-full-time")
+        and deadline.get("intake") == f"October {day.year}"
+        and len(passages) == 1
+        and re.fullmatch(
+            rf"Full time\. 12:00 midday UK time on {uk_date}\. "
+            rf"Final application deadline for entry in {day.year}-{(day.year + 1) % 100:02}\.?",
+            passages[0],
+        )
+    ):
+        return _uk_submission_time(day, 12, 0)
     if (
         deadline.get("universityId") == "delft-university-of-technology"
         and day.month == 4
@@ -366,13 +407,7 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
             for p in passages
         )
     ):
-        try:
-            instant = datetime(
-                day.year, day.month, day.day, 23, 59, tzinfo=ZoneInfo("Europe/London")
-            )
-        except ZoneInfoNotFoundError:
-            return None
-        return instant.isoformat(timespec="minutes").split("T")[1]
+        return _uk_submission_time(day, 23, 59)
     if sum(len(re.findall(target, text, re.I)) for text in passages) != 1:
         return None
     # Restrict PT/ET conversion to winter. Never guess whether EST on

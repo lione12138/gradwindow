@@ -10,6 +10,69 @@ URL = "https://admit.example.edu/apply"
 TEXT = "Apply from early October."
 
 
+def test_passages_compare_each_official_source_once_without_renewing_guidance(watch):
+    policy = {
+        "universityId": "one",
+        "programmeIds": ["course"],
+        "intake": "October 2027",
+        "verifiedAt": "2026-12-20",
+        "reviewThrough": "2026-12-25",
+        "watchExcerpts": True,
+        "sourceUrl": URL,
+        "excerpt": TEXT,
+        "portalUrl": URL + "/portal",
+        "portalExcerpt": "A different deadline",
+    }
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if url.endswith("portal"):
+            raise OSError("offline")
+        return "<p>Apply from <strong>early</strong> October.</p>"
+
+    def statuses(policies, deadlines=(), day=TODAY):
+        checks = watches.check_reviewed_passages(policies, deadlines, day, fetch)
+        return [x["status"] for x in checks]
+
+    assert statuses([policy, {**policy, "sourceUrl": "https://outside.test/"}]) == [
+        "matched",
+        "unavailable",
+        "untrusted",
+        "unavailable",
+    ]
+    assert calls == [URL, URL + "/portal"]
+    assert statuses([{**policy, "watchExcerpts": False}]) == []
+    assert statuses([policy], day=date(2026, 12, 30)) == []
+    early = {
+        "id": "one",
+        "programmeId": "course",
+        "universityId": "one",
+        "intake": "October 2027",
+        "sourceUrl": URL,
+        "closesAt": "2026-12-29",
+        "evidence": [{"sourceUrl": URL, "excerpt": TEXT}],
+    }
+    later = {
+        **early,
+        "id": "two",
+        "closesAt": "2027-01-15",
+        "restriction": {"sourceUrl": URL, "excerpt": "Permission required"},
+    }
+    assert statuses(
+        [{**policy, "deadlineId": "one"}],
+        [
+            early,
+            later,
+            {**later, "programmeId": "other"},
+            {**later, "intake": "October 2028"},
+        ],
+        day=date(2026, 12, 30),
+    ) == ["matched", "changed"]
+    assert calls == [URL, URL + "/portal", URL]
+    assert policy["reviewThrough"] == "2026-12-25"
+
+
 @pytest.fixture
 def watch(monkeypatch, tmp_path):
     monkeypatch.setattr(watches, "UNIVERSITIES_PATH", tmp_path / "directory.json")

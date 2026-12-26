@@ -155,6 +155,8 @@ const ROUND_ZH = {
   "Overseas applicants": "海外申请人",
   "August entrance examination": "8 月入学考试",
   "Coursework and mixed mode": "授课型及混合模式",
+  Coursework: "授课型",
+  Clinical: "临床型",
   "Extended deadline": "延期截止",
   "Extended round": "延长轮次",
   "Final deadline": "最终截止",
