@@ -180,8 +180,12 @@ def _parse_detail(
     minimum_intake_year: int,
 ) -> DiscoveredProgramme:
     soup = BeautifulSoup(html, "html.parser")
-    deadline_block = soup.select_one(".view-gps-sits-ipo")
-    if deadline_block is None:
+    blocks = [
+        _normalise(block.get_text(" ", strip=True))
+        for block in soup.select(".view-gps-sits-ipo")
+        if not block.select_one(".view-gps-sits-ipo")
+    ]
+    if not blocks:
         return replace(
             programme,
             deadline_text=(
@@ -189,20 +193,17 @@ def _parse_detail(
                 "deadline block. No exact opening and closing date pair is inferred."
             ),
         )
-    deadline_text = _normalise(deadline_block.get_text(" ", strip=True))
-    windows = _parse_windows(
-        deadline_text,
+    windows, evidence = _parse_windows(
+        blocks,
         source_url=programme.source_url,
         minimum_intake_year=minimum_intake_year,
     )
-    if windows:
-        evidence = deadline_text
-    elif "have not yet been configured" in deadline_text:
+    if not evidence and any("have not yet been configured" in text for text in blocks):
         evidence = (
             "UBC's official programme page says application open dates and deadlines "
             "for an upcoming intake have not yet been configured."
         )
-    else:
+    elif not evidence:
         evidence = (
             "UBC's official programme page does not publish an exact application "
             f"opening and closing date pair for a {minimum_intake_year} or later intake."
@@ -216,31 +217,52 @@ def _parse_detail(
 
 
 def _parse_windows(
-    text: str,
+    blocks: list[str],
     *,
     source_url: str,
     minimum_intake_year: int,
-) -> list[DiscoveredWindow]:
-    intake_matches = list(_INTAKE_RE.finditer(text))
+) -> tuple[list[DiscoveredWindow], str]:
+    # UBC uses the same view class for Apply Now, detailed schedules and summaries.
+    # Require one complete row. Even a partial second row may contradict its dates.
+    observed: dict[str, dict[str, str]] = {}
+    complete: dict[str, str] = {}
+    conflicts: set[str] = set()
+    fields = {
+        "open": _OPEN_RE,
+        "canadian": _CANADIAN_RE,
+        "international": _INTERNATIONAL_RE,
+    }
+    for text in blocks:
+        matches = list(_INTAKE_RE.finditer(text))
+        for index, match in enumerate(matches):
+            intake = match.group("intake")
+            if int(intake.rsplit(" ", 1)[1]) < minimum_intake_year:
+                continue
+            end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+            row = text[match.start() : end].strip()
+            dates = observed.setdefault(intake, {})
+            present = set()
+            for key, pattern in fields.items():
+                for value in pattern.findall(row):
+                    date = _iso_date(value)
+                    if dates.setdefault(key, date) != date:
+                        conflicts.add(intake)
+                    present.add(key)
+            if len(present) == len(fields):
+                complete.setdefault(intake, row)
+
     windows = []
-    for index, intake_match in enumerate(intake_matches):
-        intake = intake_match.group("intake")
-        if int(intake.rsplit(" ", 1)[1]) < minimum_intake_year:
+    evidence = []
+    for intake, dates in observed.items():
+        if intake in conflicts:
+            evidence.append(f"UBC's application dates conflict for {intake}.")
             continue
-        end = (
-            intake_matches[index + 1].start()
-            if index + 1 < len(intake_matches)
-            else len(text)
-        )
-        section = text[intake_match.end() : end]
-        open_match = _OPEN_RE.search(section)
-        canadian_match = _CANADIAN_RE.search(section)
-        international_match = _INTERNATIONAL_RE.search(section)
-        if not open_match or not canadian_match or not international_match:
+        if intake not in complete:
             continue
-        opens_at = _iso_date(open_match.group("date"))
-        canadian_close = _iso_date(canadian_match.group("date"))
-        international_close = _iso_date(international_match.group("date"))
+        evidence.append(complete[intake])
+        opens_at = dates["open"]
+        canadian_close = dates["canadian"]
+        international_close = dates["international"]
         if canadian_close == international_close:
             windows.append(
                 DiscoveredWindow(
@@ -273,7 +295,9 @@ def _parse_windows(
                 ),
             ]
         )
-    return windows
+    if windows and not conflicts and all(row in blocks[0] for row in evidence):
+        return windows, blocks[0]
+    return windows, " ".join(evidence)
 
 
 def _catalogue_page_url(page: int) -> str:
