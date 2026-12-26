@@ -59,7 +59,7 @@ def _success(checked_at: datetime, **overrides) -> dict:
     return report
 
 
-def _update(tmp_path, reports, now):
+def _update(tmp_path, reports, now, *, partial=False):
     health_path, report_path, catalog_path, universities_path = _paths(tmp_path)
     return update_adapter_health(
         reports,
@@ -68,7 +68,124 @@ def _update(tmp_path, reports, now):
         catalog_state_path=catalog_path,
         universities_path=universities_path,
         now=now,
+        partial=partial,
     )
+
+
+def test_partial_health_keeps_unchecked_schools_and_full_check_time(tmp_path):
+    start = datetime(2026, 7, 24, tzinfo=timezone.utc)
+    _update(
+        tmp_path,
+        [_success(start, universityId=uid) for uid in ("a", "b", "c")],
+        start,
+    )
+    last_full = start + timedelta(hours=1)
+    previous = _update(
+        tmp_path,
+        [
+            _success(last_full, universityId="a"),
+            _success(last_full, universityId="b", status="error"),
+            _success(last_full, universityId="c", catalogProgrammes=40),
+        ],
+        last_full,
+    )
+    now = start + timedelta(days=3)
+    result = _update(
+        tmp_path,
+        [_success(now, universityId="a", exactWindowCount=1)],
+        now,
+        partial=True,
+    )
+    assert result["universities"]["a"]["lastAttemptAt"] == now.isoformat()
+    for uid in ("b", "c"):
+        assert result["universities"][uid] == previous["universities"][uid]
+    # Recomputing b at the later time would create a stale-success alert.
+    assert result["universities"]["b"]["alerts"] == []
+    meta = result["meta"]
+    assert meta["updatedAt"] == last_full.isoformat()
+    assert meta["summary"]["totalAdapters"] == 3
+    assert meta["summary"]["healthyAdapters"] == 2
+    assert meta["summary"]["activeAlerts"] == 1
+    assert meta["summary"]["catalogueErrors"] == 1
+    assert meta["summary"]["newExactWindowSchools"] == 1
+    assert meta["activeAlertHash"] == previous["meta"]["activeAlertHash"]
+    assert meta["notificationDue"] is False
+    report = (tmp_path / "programme-adapter-health.md").read_text(encoding="utf-8")
+    assert "Partial check" in report and "| c |" in report
+    assert "Checked adapters: 3" not in report
+
+
+def test_partial_checks_do_not_consume_open_or_clear_notifications(tmp_path):
+    start = datetime(2026, 7, 24, tzinfo=timezone.utc)
+    initial = _update(tmp_path, [_success(start)], start)
+    for hour in (1, 2):
+        now = start + timedelta(hours=hour)
+        partial = _update(
+            tmp_path, [_success(now, catalogProgrammes=40)], now, partial=True
+        )
+        meta = partial["meta"]
+        assert meta["activeAlertHash"] != initial["meta"]["activeAlertHash"]
+        assert meta["notificationDue"] is False
+        assert meta["notificationReason"] is None
+        assert meta["lastNotificationAt"] is None
+    full = start + timedelta(hours=3)
+    opened = _update(tmp_path, [_success(full, catalogProgrammes=40)], full)
+    assert opened["meta"]["notificationChanged"] is True
+    assert opened["meta"]["notificationReason"] == "alerts-opened"
+    assert opened["meta"]["lastNotificationAt"] == full.isoformat()
+    assert opened["meta"].keys() == initial["meta"].keys()
+
+    recovery = full + timedelta(hours=1)
+    result = _update(tmp_path, [_success(recovery)], recovery, partial=True)
+    assert result["meta"]["summary"]["activeAlerts"] == 0
+    assert result["meta"]["notificationDue"] is False
+    assert result["meta"]["lastNotificationAt"] == full.isoformat()
+    next_full = recovery + timedelta(hours=1)
+    cleared = _update(tmp_path, [_success(next_full)], next_full)
+    assert cleared["meta"]["notificationChanged"] is True
+    assert cleared["meta"]["notificationReason"] == "alerts-cleared"
+    assert cleared["meta"]["lastNotificationAt"] == next_full.isoformat()
+
+
+def test_first_partial_check_cannot_establish_full_health_or_send_reminder(tmp_path):
+    now = datetime(2026, 7, 24, tzinfo=timezone.utc)
+    first = _update(tmp_path, [_success(now, status="error")], now, partial=True)
+    assert first["meta"]["updatedAt"] is None
+    assert first["meta"]["notificationChanged"] is False
+    assert first["meta"]["notificationDue"] is False
+    assert first["meta"]["lastNotificationAt"] is None
+    assert first["meta"]["summary"]["activeAlerts"] == 1
+    assert _update(tmp_path, [], now, partial=True) == first
+    later = now + timedelta(hours=1)
+    full = _update(tmp_path, [_success(later, status="error")], later)
+    assert full["meta"]["updatedAt"] == later.isoformat()
+    assert full["meta"]["notificationReason"] == "alerts-opened"
+
+
+def test_partial_refresh_preserves_weekly_reminder_and_legacy_timestamp(tmp_path):
+    start = datetime(2026, 7, 24, tzinfo=timezone.utc)
+    _update(tmp_path, [_success(start)], start)
+    opened_at = start + timedelta(hours=1)
+    opened = _update(tmp_path, [_success(opened_at, catalogProgrammes=40)], opened_at)
+    # Legacy snapshots only recorded a change on the last full check.
+    del opened["meta"]["lastNotificationAt"]
+    (tmp_path / "programme-adapter-health.json").write_text(
+        json.dumps(opened), encoding="utf-8"
+    )
+    early = opened_at + timedelta(days=1)
+    _update(tmp_path, [_success(early, catalogProgrammes=40)], early, partial=True)
+    daily = _update(tmp_path, [_success(early, catalogProgrammes=40)], early)
+    assert daily["meta"]["notificationDue"] is False
+    assert daily["meta"]["lastNotificationAt"] == opened_at.isoformat()
+    due = opened_at + timedelta(days=7)
+    partial = _update(
+        tmp_path, [_success(due, catalogProgrammes=40)], due, partial=True
+    )
+    assert partial["meta"]["lastNotificationAt"] == opened_at.isoformat()
+    assert partial["meta"]["notificationDue"] is False
+    weekly = _update(tmp_path, [_success(due, catalogProgrammes=40)], due)
+    assert weekly["meta"]["notificationReason"] == "weekly-reminder"
+    assert weekly["meta"]["notificationChanged"] is False
 
 
 def test_monitoring_without_exact_windows_is_healthy(tmp_path) -> None:

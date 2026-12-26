@@ -124,9 +124,12 @@ export function additionalProgrammes(
         ((scopes?.has(programme.id) &&
           !(
             allowUndated &&
-            ["relative-year", "general-calendar"].includes(
-              programme.guidance?.kind,
-            )
+            [
+              "relative-year",
+              "general-calendar",
+              "intake-unavailable",
+              "conflicting-sources",
+            ].includes(programme.guidance?.kind)
           )) ||
           (!shared && !allowUndated))
       )

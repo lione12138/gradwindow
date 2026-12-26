@@ -2050,16 +2050,22 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
     row.dataset.programmeId = programme.id;
     row.dataset.deadlineOnly = deadline.id;
     row.dataset.closesAt = deadline.closesAt;
+    const category = applicantCategoryText(deadline.applicantCategories);
+    const round = roundLabel(deadline.round, state.language);
     row.children[2].replaceChildren(
       makeLinkedTextStack(
         programmeLabel(programme.id, programme.name, state.language),
         programme.applicationUrl || deadline.sourceUrl,
-        `${deadlineIntakeLabel(deadline, state.language)} · ${roundLabel(deadline.round, state.language)}`,
+        [
+          deadlineIntakeLabel(deadline, state.language),
+          round !== category && round,
+        ]
+          .filter(Boolean)
+          .join(" · "),
         "program-link date-primary",
       ),
     );
     const restriction = deadline.restriction;
-    const category = applicantCategoryText(deadline.applicantCategories);
     const audiences = [];
     if (!restriction || !deadline.applicantCategories.includes("all")) {
       audiences.push(

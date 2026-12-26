@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import hashlib
 import json
+from unittest.mock import Mock
 
 import pytest
 
+from gradwindow import approvals, evidence_store
 from gradwindow.approvals import (
     approve_official_adapter_window_candidates,
     approve_programme_candidates,
     approve_window,
 )
+from gradwindow.io import read_json, write_json
 from gradwindow.paths import APPLICATIONS_PATH, PROGRAMS_PATH
 
 
@@ -501,6 +505,67 @@ def test_approve_window_rejects_non_official_opening_basis(tmp_path) -> None:
             candidates_path,
             APPLICATIONS_PATH,
         )
+
+
+def test_batch_approval_writes_each_evidence_bundle_once(tmp_path, monkeypatch):
+    applications = tmp_path / "applications.json"
+    candidates = tmp_path / "window-candidates.json"
+    monkeypatch.setattr(approvals, "APPLICATIONS_PATH", applications)
+    monkeypatch.setattr(approvals, "PREDICTIONS_PATH", tmp_path / "predictions.json")
+    monkeypatch.setattr(approvals, "_validate_programme_promotion", lambda *_: None)
+    write_json(applications, {"applications": []})
+    items = [
+        {
+            "id": f"candidate-{key}",
+            "type": "adapter-new-window",
+            "openingBasis": "official",
+            "record": {
+                "id": key,
+                "universityId": school,
+                "scopeType": "institution",
+                "scopeId": school,
+                "intake": "Fall 2032",
+                "round": key,
+                "applicantCategories": ["all"],
+                "opensAt": "2031-09-01",
+                "closesAt": "2031-12-01",
+                "applicationUrl": f"https://{school}.example/apply",
+                "sourceUrl": f"https://{school}.example/{key}",
+                "evidence": f"Published dates for {key}",
+            },
+        }
+        for school, key in [("a", "first"), ("b", "other"), ("a", "second")]
+    ]
+    items[0]["evidenceExcerpt"] = "  Délai confirmé  "
+    write_json(candidates, {"items": items})
+    evidence = tmp_path / "evidence"
+    previous = {"recordId": "old", "universityId": "a", "excerpt": "Retain me"}
+    evidence_store.write_evidence_snapshot(evidence, previous)
+    writes = Mock(wraps=evidence_store.write_json)
+    monkeypatch.setattr(evidence_store, "write_json", writes)
+
+    result = approve_official_adapter_window_candidates(
+        reviewer="reviewer", candidates_path=candidates, applications_path=applications
+    )
+
+    assert result == {"promotedWindows": 3, "remainingPending": 0}
+    assert sorted(call.args[0] for call in writes.call_args_list) == [
+        evidence / "a.json",
+        evidence / "b.json",
+    ]
+    first = read_json(evidence / "a.json")["snapshots"]
+    assert set(first) == {"old", "first", "second"}
+    assert first["old"] == previous
+    assert first["second"]["excerpt"] == "Published dates for second"
+    assert set(read_json(evidence / "b.json")["snapshots"]) == {"other"}
+    snapshot = first["first"]
+    excerpt = "Délai confirmé"
+    assert snapshot["excerpt"] == snapshot["matchedText"] == excerpt
+    assert snapshot["bytesRead"] == len(excerpt.encode())
+    digest = hashlib.sha256(excerpt.encode()).hexdigest()
+    assert snapshot["contentHash"] == snapshot["excerptHash"] == digest
+    assert snapshot["contentSelector"] == "window-approval-candidate"
+    assert snapshot["capturedAt"] == read_json(candidates)["items"][0]["reviewedAt"]
 
 
 def test_batch_approval_only_promotes_official_adapter_windows(tmp_path) -> None:

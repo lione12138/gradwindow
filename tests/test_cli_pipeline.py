@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 
 import pytest
 
@@ -12,6 +13,24 @@ from gradwindow.io import read_json
 class FakeAdapter:
     university_id = "example-university"
     catalog_url = "https://example.edu/programmes"
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_single_school_only_refreshes_partial_health_on_write(monkeypatch, dry_run):
+    calls = []
+    report = {"status": "ok", "universityId": FakeAdapter.university_id}
+    argv = ["gradwindow", "discover-programmes", "--university", "glasgow"]
+    monkeypatch.setattr(sys, "argv", argv + (["--dry-run"] if dry_run else []))
+    monkeypatch.setitem(cli.PROGRAMME_ADAPTERS, "glasgow", FakeAdapter)
+    monkeypatch.setattr(cli, "discover_programmes", lambda adapter, **kw: report)
+    monkeypatch.setattr(cli, "generate_recurring_windows", lambda: None)
+    monkeypatch.setattr(
+        cli,
+        "update_adapter_health",
+        lambda reports, partial: calls.append((reports, partial)),
+    )
+    cli.main()
+    assert calls == ([] if dry_run else [([{**report, "adapter": "glasgow"}], True)])
 
 
 def test_pipeline_discovery_report_returns_success_payload(monkeypatch) -> None:

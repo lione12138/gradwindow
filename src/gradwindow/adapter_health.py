@@ -49,8 +49,9 @@ def update_adapter_health(
     catalog_state_path: Path = PROGRAMME_CATALOG_STATE_PATH,
     universities_path: Path = UNIVERSITIES_PATH,
     now: datetime | None = None,
+    partial: bool = False,
 ) -> dict:
-    """Persist adapter health and render one school-level maintenance digest."""
+    """Update health, reserving freshness and notification decisions for full runs."""
     checked_at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     previous_payload = read_json(
         health_path,
@@ -88,44 +89,54 @@ def update_adapter_health(
             entry = _failed_entry(report, previous, catalog_entry, checked_at)
         entries[university_id] = entry
 
-    alerts = []
+    if partial and not entries:
+        return previous_payload
+
     for university_id, entry in sorted(entries.items()):
         entry_alerts = _entry_alerts(university_id, entry, checked_at)
         entry["healthStatus"] = "needs-maintenance" if entry_alerts else "ok"
         entry["alerts"] = entry_alerts
-        alerts.extend(entry_alerts)
+
+    checked_count = len(entries)
+    if partial:
+        # Re-evaluating an unvisited school could generate a stale alert solely
+        # because time passed while another school was being checked.
+        entries = {**previous_entries, **entries}
+    alerts = [a for entry in entries.values() for a in entry.get("alerts", [])]
 
     active_alert_hash = _alert_hash(alerts)
-    previous_alert_hash = previous_meta.get("activeAlertHash")
-    notification_changed = (
-        previous_alert_hash is not None and active_alert_hash != previous_alert_hash
+    # Retain the last full run's comparison point across any number of partial
+    # checks. The live hash and summary still describe the merged snapshot.
+    baseline = previous_meta.get("notificationBaseline") or {
+        "activeAlertHash": previous_meta.get("activeAlertHash"),
+        "hadAlerts": any(entry.get("alerts") for entry in previous_entries.values()),
+        "notificationChanged": previous_meta.get("notificationChanged", False),
+    }
+    previous_alert_hash = baseline["activeAlertHash"]
+    notification_changed = not partial and (
+        active_alert_hash != previous_alert_hash
+        if previous_alert_hash is not None
+        else bool(alerts)
     )
-    if previous_alert_hash is None and alerts:
-        notification_changed = True
 
-    previous_had_alerts = any(
-        entry.get("alerts") for entry in previous_entries.values()
-    )
+    previous_had_alerts = baseline["hadAlerts"]
     last_notification_at = _parse_datetime(previous_meta.get("lastNotificationAt"))
-    if last_notification_at is None and previous_meta.get("notificationChanged"):
+    if not partial and last_notification_at is None and baseline["notificationChanged"]:
         # Legacy health snapshots did not store a reminder timestamp. Their
         # update time corresponds to the issue comment emitted by that run.
         last_notification_at = _parse_datetime(previous_meta.get("updatedAt"))
-    notification_due = False
     notification_reason = None
-    if alerts:
-        if not previous_had_alerts:
-            notification_due = True
+    if not partial:
+        if alerts and not previous_had_alerts:
             notification_reason = "alerts-opened"
-        elif (
+        elif alerts and (
             last_notification_at is None
             or checked_at - last_notification_at >= REMINDER_AFTER
         ):
-            notification_due = True
             notification_reason = "weekly-reminder"
-    elif previous_had_alerts:
-        notification_due = True
-        notification_reason = "alerts-cleared"
+        elif not alerts and previous_had_alerts:
+            notification_reason = "alerts-cleared"
+    notification_due = notification_reason is not None
     if notification_due:
         last_notification_at = checked_at
 
@@ -165,7 +176,9 @@ def update_adapter_health(
     }
     payload = {
         "meta": {
-            "updatedAt": checked_at.isoformat(),
+            "updatedAt": previous_meta.get("updatedAt")
+            if partial
+            else checked_at.isoformat(),
             "description": (
                 "Machine-readable dedicated-adapter health and maintenance state. "
                 "A lack of published exact dates is monitoring, not an error."
@@ -181,6 +194,15 @@ def update_adapter_health(
         },
         "universities": entries,
     }
+    if partial:
+        payload["meta"].update(
+            notificationBaseline=baseline,
+            lastNotificationAt=previous_meta.get("lastNotificationAt"),
+            partialRefresh={
+                "updatedAt": checked_at.isoformat(),
+                "count": checked_count,
+            },
+        )
     write_json(health_path, payload)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
@@ -978,9 +1000,17 @@ def render_health_report(
         if changed_schools
         else "None"
     )
+    scope = f"Checked adapters: {summary['totalAdapters']}"
+    if partial := payload["meta"].get("partialRefresh"):
+        noun = "adapter" if partial["count"] == 1 else "adapters"
+        scope = (
+            f"Partial check of {partial['count']} {noun} at {partial['updatedAt']}. "
+            f"Totals cover all {summary['totalAdapters']} adapters using the most "
+            "recent result for each."
+        )
     return f"""# Dedicated adapter health
 
-- Checked adapters: {summary["totalAdapters"]}
+- {scope}
 - Healthy: {summary["healthyAdapters"]}
 - Schools needing maintenance: {summary["needsMaintenance"]}
 - Schools monitoring without exact windows: {summary["monitoringWithoutExactWindows"]}

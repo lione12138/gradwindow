@@ -4,10 +4,10 @@
     "policy": "One low-frequency request per institution per day. Changes require review and do not automatically create deadlines.",
     "summary": {
       "total": 580,
-      "ok": 492,
+      "ok": 493,
       "changed": 0,
       "blocked": 47,
-      "errors": 41
+      "errors": 40
     }
   },
   "universities": {
@@ -1388,15 +1388,23 @@
       "contentHash": "33c3734b0ee33008976c4bdb38e3eb6b4b4e324dfb24b174c83284a55133aa89"
     },
     "university-of-glasgow": {
-      "url": "https://www.gla.ac.uk/postgraduate/howtoapplyforataughtdegree/",
-      "checkedAt": "2026-12-25T14:01:54.013924+00:00",
-      "status": "http-error",
-      "errorKind": "http",
-      "httpStatus": 404,
+      "url": "https://www.gla.ac.uk/postgraduate/how-to-apply-for-a-postgraduate-taught-degree/",
+      "checkedAt": "2026-12-26T03:47:49.756690+00:00",
+      "status": "ok",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytesRead": 38058,
+      "truncated": false,
+      "contentHash": "cff97a640493c1885cbc33c8ea55ea2e491b7b617dfa5a48c4467e3402831003",
       "changed": false,
+      "changeDetected": false,
+      "pendingContentHash": null,
+      "pendingChangeCount": 0,
+      "fingerprintVersion": 3,
+      "deadlineSignalHash": null,
+      "changeSeverity": null,
       "firstSeenAt": "2026-06-13T22:26:30.716104+00:00",
-      "message": "HTTP 404",
-      "contentHash": "1366ff4b303f557259b70cd348393852bd353733b63e1dc563894ba8ed1ea4ad"
+      "lastSuccessfulAt": "2026-12-26T03:47:49.756690+00:00"
     },
     "university-of-california-san-diego-ucsd": {
       "url": "https://grad.ucsd.edu/admissions/",

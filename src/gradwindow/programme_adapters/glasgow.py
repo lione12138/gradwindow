@@ -6,12 +6,13 @@ import unicodedata
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
 from .base import (
     BaseProgrammeAdapter,
+    DeadlineObservation,
     DiscoveredCatalog,
     DiscoveredProgramme,
     DiscoveredWindow,
@@ -34,6 +35,14 @@ ROUND_RE = re.compile(
     rf"(?P<closes>\d{{1,2}}\s+(?:{MONTHS})\s+20\d{{2}})",
     flags=re.IGNORECASE,
 )
+ENTRY_RE = re.compile(r"For entry in (September (20\d{2}))")
+FULL_DATE = rf"\d{{1,2}}(?:st|nd|rd|th)? (?:{MONTHS}) 20\d{{2}}"
+HEADING_ROUND = re.compile(rf"Round (\d+): ({FULL_DATE}) to ({FULL_DATE})")
+ONCE_PER_YEAR = (
+    "prospective students are only allowed to apply to each programme once per year."
+)
+ATAS_OFFER = "apply for an ATAS certificate immediately, unless exempt"
+ATAS_VISA = "apply for an ATAS certificate before commencing your programme of study and applying for your visa or extension of stay."
 HOME_RE = re.compile(
     rf"Home applicants\s+(?P<closes>\d{{1,2}}\s+(?:{MONTHS})\s+20\d{{2}})",
     flags=re.IGNORECASE,
@@ -44,7 +53,6 @@ class GlasgowAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "September 2026"
 
     def __init__(
         self,
@@ -104,6 +112,8 @@ class GlasgowAdapter(BaseProgrammeAdapter):
         if degree_type is None:
             return None
         source_url = urljoin(self.catalog_url, link["href"])
+        if not source_url.startswith(CATALOG_URL):
+            return None
         return DiscoveredProgramme(
             id=_programme_id(title, degree_type),
             name=f"{degree_type} {title}",
@@ -132,41 +142,231 @@ class GlasgowAdapter(BaseProgrammeAdapter):
         html: str,
     ) -> DiscoveredProgramme:
         soup = BeautifulSoup(html, "html.parser")
-        text = _normalise_text(soup.get_text(" ", strip=True))
-        section_start = text.lower().find("application deadlines")
-        if section_start >= 0:
-            text = text[section_start:]
-        windows: list[DiscoveredWindow] = []
-        for match in ROUND_RE.finditer(text):
-            windows.append(
-                DiscoveredWindow(
-                    round=f"International and EU round {match.group('round')}",
-                    applicant_categories=["international-and-eu"],
-                    opens_at=_parse_glasgow_date(match.group("opens")),
-                    closes_at=_parse_glasgow_date(match.group("closes")),
-                    intake=self.intake,
+        headings = [
+            h for h in soup.select("h2") if _label(h) == "Application deadlines"
+        ]
+        if len(headings) != 1:
+            return programme
+        nodes = []
+        for node in headings[0].find_next_siblings():
+            if node.name == "h2":
+                break
+            nodes.append(node)
+        text = " ".join(_label(node) for node in nodes)
+        # A different intake may introduce its own rounds or UK cut-off.
+        # Leave mixed or unsupported calendars for a source review.
+        if any(
+            n.name in ("h3", "h4", "h5", "h6")
+            and _label(n).lower().startswith("for entry")
+            and not (n.name in ("h3", "h4") and ENTRY_RE.fullmatch(_label(n)))
+            for n in nodes
+        ):
+            return replace(programme, deadline_text=text[:1600])
+        entries = [
+            i
+            for i, n in enumerate(nodes)
+            if n.name in ("h3", "h4") and ENTRY_RE.fullmatch(_label(n))
+        ]
+        if not entries:
+            windows = _legacy_observations(text)
+        else:
+            page = _label(soup).lower()
+            if "will not be running" in page or any(
+                re.search(
+                    rf"applications (?:are |have )?(?:now )?closed for {intake.lower()}\b",
+                    page,
                 )
-            )
-        home_match = HOME_RE.search(text)
-        if home_match is not None:
-            windows.append(
-                DiscoveredWindow(
-                    round="Home applicants",
-                    applicant_categories=["domestic-students"],
-                    closes_at=_parse_glasgow_date(home_match.group("closes")),
-                    intake=self.intake,
+                for intake in (
+                    _label(nodes[i]).removeprefix("For entry in ") for i in entries
                 )
+            ):
+                return programme
+            calendars = [
+                _calendar(nodes[start:end], programme.source_url)
+                for start, end in zip(entries, [*entries[1:], len(nodes)], strict=True)
+            ]
+            # Repeated identical calendars are harmless. Two different schedules
+            # on one page need a scope review before either can be published.
+            if any(c != calendars[0] for c in calendars[1:]):
+                return replace(programme, deadline_text=text[:1600])
+            windows = calendars[0]
+            # Some pages also show the general pre-visa instruction above
+            # a stricter programme-specific requirement in the deadline tab.
+            statements = [_label(p) for p in soup.select("p") if "ATAS" in p.get_text()]
+            atas = next(
+                (
+                    s
+                    for marker in (ATAS_OFFER, ATAS_VISA)
+                    for s in statements
+                    if marker in s
+                ),
+                None,
             )
+            if atas:
+                for window in windows:
+                    if window.closing_evidence:
+                        window.closing_evidence += " " + atas
         if not windows:
             return programme
+        links = {
+            a["href"].strip()
+            for a in nodes
+            if a.name == "a"
+            and _label(a) == "Apply now"
+            and _official_portal(a.get("href", "").strip())
+        }
         return replace(
             programme,
+            application_url=next(iter(links))
+            if len(links) == 1
+            else self.application_url,
             windows=windows,
-            deadline_text=_normalise_text(text[:1200]),
+            deadline_text=text[:1600],
             parse_status="incomplete"
-            if any(window.opens_at is None for window in windows)
+            if any(window.opens_at is None or not window.intake for window in windows)
             else "parsed",
         )
+
+
+def _label(node) -> str:
+    return _normalise_text(node.get_text(" ", strip=True))
+
+
+def _official_portal(url: str) -> bool:
+    parsed = urlsplit(url)
+    return parsed.scheme == "https" and parsed.netloc in {
+        "uogapply.mycampus.gla.ac.uk",
+        "uogapply.mycampus.gla.ac.uk:443",
+    }
+
+
+def _calendar(nodes, source_url: str) -> list[DiscoveredWindow]:
+    entry = _label(nodes[0])
+    intake, year_text = ENTRY_RE.fullmatch(entry).groups()
+    year = int(year_text)
+    # The deadline tab can include a separate language test section before
+    # its Apply now link. It is not part of the admissions calendar.
+    for i, node in enumerate(nodes):
+        if node.name == "h3" and _label(node) in {
+            "More information about this programme",
+            "Accepted English Language Tests",
+        }:
+            if any(_label(n).startswith("Round ") for n in nodes[i:]):
+                return []
+            nodes = nodes[:i]
+            break
+    headings = [_label(n) for n in nodes[1:] if n.name in ("h3", "h4", "h5", "h6")]
+    scope = ["International & EU applicants", "International application rounds"]
+    if headings[:2] == scope:
+        category, label = "international-and-eu", "International and EU"
+    elif headings[:1] == ["All applicant round dates"]:
+        scope = headings[:1]
+        category, label = "all", "All applicants"
+    elif headings == ["All applicants"]:
+        scope = []
+        category, label = "all", "All applicants"
+    else:
+        return []
+
+    windows = []
+    condition = next(
+        (_label(n) for n in nodes if n.name == "p" and ONCE_PER_YEAR in _label(n)), ""
+    )
+    for line in headings[len(scope) :]:
+        if not line.startswith("Round "):
+            break
+        match = HEADING_ROUND.fullmatch(line)
+        if not match or int(match[1]) != len(windows) + 1:
+            return []
+        start = _parse_glasgow_date(match[2])
+        end = _parse_glasgow_date(match[3])
+        if (
+            not start
+            or not end
+            or not (f"{year - 1}-09-01" <= start <= end < f"{year}-09-01")
+        ):
+            return []
+        if windows and start <= windows[-1].closes_at:
+            return []
+        windows.append(
+            DiscoveredWindow(
+                round=f"{label} round {match[1]}",
+                intake=intake,
+                applicant_categories=[category],
+                opens_at=start,
+                closes_at=end,
+                opens_at_basis="official",
+                opening_evidence=" ".join([entry, *scope]),
+                closing_evidence=f"{line} {condition}".strip(),
+            )
+        )
+    remaining = headings[len(scope) + len(windows) :]
+    if scope and not windows:
+        return []
+    # A standalone UK/all-applicant deadline supplies no opening date.
+    audience = (
+        "UK applicants" if category == "international-and-eu" else "All applicants"
+    )
+    if remaining and (remaining != [audience] or (windows and category == "all")):
+        return []
+    for i, node in enumerate(nodes[:-1]):
+        if node.name != "h4" or _label(node) != audience:
+            continue
+        day = _label(nodes[i + 1])
+        if re.fullmatch(FULL_DATE, day) and day.endswith(year_text):
+            closes_at = _parse_glasgow_date(day)
+            if not closes_at or closes_at >= f"{year}-09-01":
+                return []
+            windows.append(
+                DiscoveredWindow(
+                    round=audience,
+                    intake=intake,
+                    closes_at=closes_at,
+                    deadline_evidence=DeadlineObservation(
+                        basis="exact",
+                        excerpt=f"{entry} | {audience} | {day}",
+                        date_text=day,
+                        source_url=source_url,
+                    ),
+                    applicant_categories=[
+                        "domestic-students" if audience == "UK applicants" else "all"
+                    ],
+                )
+            )
+    return windows
+
+
+def _legacy_observations(text: str) -> list[DiscoveredWindow]:
+    """Retain undated-entry observations without inventing their intake year."""
+    if "International & EU applicants" not in text:
+        return []
+    windows = []
+    for match in ROUND_RE.finditer(text):
+        start = _parse_glasgow_date(match["opens"])
+        end = _parse_glasgow_date(match["closes"])
+        if not start or not end or start > end:
+            return []
+        windows.append(
+            DiscoveredWindow(
+                round=f"International and EU round {match['round']}",
+                applicant_categories=["international-and-eu"],
+                opens_at=start,
+                closes_at=end,
+                opens_at_basis="intake-unconfirmed",
+            )
+        )
+    if match := HOME_RE.search(text):
+        end = _parse_glasgow_date(match["closes"])
+        if not end:
+            return []
+        windows.append(
+            DiscoveredWindow(
+                round="Home applicants",
+                applicant_categories=["domestic-students"],
+                closes_at=end,
+            )
+        )
+    return windows
 
 
 def _degree_type(award: str) -> str | None:
@@ -174,8 +374,12 @@ def _degree_type(award: str) -> str | None:
     return match.group(1) if match else None
 
 
-def _parse_glasgow_date(value: str) -> str:
-    return datetime.strptime(_normalise_text(value), "%d %B %Y").date().isoformat()
+def _parse_glasgow_date(value: str) -> str | None:
+    value = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", value)
+    try:
+        return datetime.strptime(_normalise_text(value), "%d %B %Y").date().isoformat()
+    except ValueError:
+        return None
 
 
 def _programme_id(title: str, degree_type: str) -> str:
