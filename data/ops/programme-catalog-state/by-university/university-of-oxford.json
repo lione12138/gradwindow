@@ -2,40 +2,41 @@
   "universities": {
     "university-of-oxford": {
       "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
-      "checkedAt": "2026-12-24T13:00:15.528081+00:00",
+      "checkedAt": "2026-12-26T12:52:45.212735+00:00",
       "itemCount": 3,
       "applicationOpensAt": null,
-      "catalogHash": "9137c0e33a8d922fc171ea316e76ab5cbeb4467b136367fbe85c82d6b1fcaa68",
+      "catalogHash": "5b3a0ced24ee5891d682cc2f12f916b293e955e903b43d88ac85cf044bc9d96f",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "needs-opening-date",
-      "observedWindowCount": 1,
+      "windowStatus": "monitoring",
+      "observedWindowCount": 0,
       "exactWindowCount": 0,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {
-        "2027-2028:other:00": {
-          "intakes": [
-            "2027-28"
-          ],
-          "observedWindowCount": 1,
-          "exactWindowCount": 0,
-          "recurringPolicyWindowCount": 0
-        }
-      },
-      "missingOpeningDateCount": 1,
-      "programmesWithoutDeadlines": 2,
+      "windowCountsByCycle": {},
+      "missingOpeningDateCount": 0,
+      "programmesWithoutDeadlines": 3,
       "programmesNeedingReview": 3,
-      "limitationReason": "1 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-24T13:00:15.528081+00:00",
-      "windowFingerprint": "7d9bb13f12242bf84daf6d4d2bc283dc2596e0ed21998096331ac742a3b82c57",
+      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
+      "lastSuccessfulAt": "2026-12-26T12:52:45.212735+00:00",
+      "windowFingerprint": "2ac19d63fbe97eb25a714130e1bff936b948d5043f62f5429fe66cbaf4f19081",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
+        "oxford-msc-in-education-higher-education": {
+          "name": "MSc in Education (Higher Education)",
+          "degreeType": "MSc",
+          "faculty": "",
+          "department": "",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
         "oxford-msc-in-law-governance-and-ai": {
           "name": "MSc in Law, Governance and AI",
           "degreeType": "MSc",
           "faculty": "",
-          "department": "Department of Politics and International Relations (DPIR), developed with Oxford's Faculty of Law",
+          "department": "Department of Politics and International Relations",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
@@ -45,43 +46,15 @@
           "name": "MSc in Politics of Global Challenges",
           "degreeType": "MSc",
           "faculty": "",
-          "department": "Department of Politics and International Relations (DPIR)",
+          "department": "Department of Politics and International Relations",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
-        },
-        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics": {
-          "name": "Oxford Master Course in Mathematical and Theoretical Physics",
-          "degreeType": "MMathPhys (MSc)",
-          "faculty": "",
-          "department": "",
-          "parseStatus": "incomplete",
-          "deadlineHash": "b1519e46b0c5b8ecee5385d7c8e0cb5e558a395c298ce8b3d40e66f0e9002188",
-          "windowCount": 1,
-          "latestClosesAt": "2027-01-27"
         }
       },
-      "windows": {
-        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all": {
-          "programmeId": "oxford-oxford-master-course-in-mathematical-and-theoretical-physics",
-          "intake": "2027-28",
-          "opensAt": null,
-          "closesAt": "2027-01-27",
-          "sourceUrl": "https://mmathphys.physics.ox.ac.uk/apply",
-          "opensAtBasis": null
-        }
-      },
-      "windowBaseline": {
-        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all": {
-          "programmeId": "oxford-oxford-master-course-in-mathematical-and-theoretical-physics",
-          "intake": "2027-28",
-          "opensAt": null,
-          "closesAt": "2027-01-27",
-          "sourceUrl": "https://mmathphys.physics.ox.ac.uk/apply",
-          "opensAtBasis": null
-        }
-      },
+      "windows": {},
+      "windowBaseline": {},
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
