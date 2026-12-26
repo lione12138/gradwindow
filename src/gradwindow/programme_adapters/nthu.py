@@ -18,6 +18,16 @@ from .official_catalog import normalise, slug
 CATALOG_URL = "https://dgaa.site.nthu.edu.tw/var/file/209/1209/img/499800825.pdf"
 ADMISSIONS_INDEX_URL = "https://apply.nthu.edu.tw/en/"
 
+# The overseas student hub also carries undergraduate, regional and results
+# notices. Only match the admission heading, never a teaser or a related link.
+_NOTICE_DATE = r"[A-Za-z]{3,9}\.?\s*\d{1,2}\.20\d{2}"
+_DEGREE_NOTICE = re.compile(
+    r"(?:【Admission】\s*)?(?P<season>Spring|Fall)\s+(?P<year>20\d{2})\s+"
+    r"(?:Graduate Admission|Admission for (?:International Degree|Graduate) Programs)"
+    rf"(?::\s*{_NOTICE_DATE}\s*~\s*{_NOTICE_DATE})?",
+    re.IGNORECASE,
+)
+
 _DEGREES = (
     "Master of Business Administration in Technology Management",
     "Master of Fine Arts in Science and Technology",
@@ -57,6 +67,8 @@ class NTHUAdapter(BaseProgrammeAdapter):
     application_url = ADMISSIONS_INDEX_URL
     intake = "Varies by programme"
     application_opens_at_basis = "official"
+    known_programme_window_scope_type = "programme-group"
+    known_programme_window_scope_id = "nthu-master-admissions"
     replace_pending_candidates = True
     window_watch_urls = (ADMISSIONS_INDEX_URL,)
     minimum_expected_programmes = 60
@@ -151,6 +163,9 @@ def _degree_entries(text: str) -> list[tuple[str, str]]:
             continue
         if line.startswith("Research College of Semiconductor Research Master Program"):
             line = line.removeprefix("Research ")
+        # Some PDF text extractors drop the space at the wrapped degree names
+        # "in Technology Management" and "and Technology", merging two rows.
+        line = re.sub(r"\b(in|and)(?=Technology\b)", r"\1 ", line)
         pending = normalise(f"{pending} {line}")
         match = _split_degree(pending)
         if match is None:
@@ -179,48 +194,61 @@ def _split_degree(value: str) -> tuple[str, str] | None:
 def _latest_admission_url(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
     choices = []
-    for link in soup.select('a[href*="/en/article/"]'):
-        card = link.find_parent("div", class_="card-body")
-        text = normalise(card.get_text(" ", strip=True)) if card is not None else ""
-        match = re.search(
-            r"(?P<season>Spring|Fall)\s+(?P<year>20\d{2})\s+Admission.*?"
-            r"(?:International Degree Programs|Graduate Programs)",
-            text,
-            re.IGNORECASE,
-        )
-        if match is None or "Application Period:" not in text:
+    for card in soup.select(".card-body"):
+        heading = card.select_one(".card-title") or card.find(["div", "h2", "h3"])
+        link = card.select_one('a[href*="/en/article/"]')
+        if not heading or not link:
+            continue
+        match = _DEGREE_NOTICE.fullmatch(normalise(heading.get_text(" ", strip=True)))
+        if not match or "Application Period:" not in card.get_text(" ", strip=True):
+            continue
+        url = urljoin(ADMISSIONS_INDEX_URL, str(link["href"]))
+        if not url.startswith(ADMISSIONS_INDEX_URL + "article/"):
             continue
         season_order = 1 if match.group("season").lower() == "fall" else 0
-        choices.append(
-            (
-                int(match.group("year")),
-                season_order,
-                urljoin(ADMISSIONS_INDEX_URL, str(link.get("href", ""))),
-            )
-        )
+        choices.append((int(match.group("year")), season_order, url))
     if not choices:
         raise ValueError("NTHU's admissions index has no current exact degree window")
     return max(choices)[2]
 
 
 def _application_window(html: str, source_url: str) -> DiscoveredWindow:
-    text = normalise(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
-    intake_match = re.search(r"(Spring|Fall)\s+(20\d{2})\s+Admission", text)
+    soup = BeautifulSoup(html, "html.parser")
+    heading = soup.select_one(".l-article-item__title h2") or soup.find(["h1", "h2"])
+    title = normalise(heading.get_text(" ", strip=True)) if heading else ""
+    intake_match = _DEGREE_NOTICE.fullmatch(title)
+    body = soup.select_one(".c-editor-content") or soup
+    text = normalise(body.get_text(" ", strip=True))
     period_match = re.search(
         r"Application Period:\s*"
         r"(?P<opens>[A-Z][a-z]+\s+\d{1,2},\s+20\d{2})\s*[–—-]\s*"
-        r"(?P<closes>[A-Z][a-z]+\s+\d{1,2},\s+20\d{2})",
+        r"(?P<closes>[A-Z][a-z]+\s+\d{1,2},\s+20\d{2})(?: \(Taiwan Time\))?",
         text,
     )
     if intake_match is None or period_match is None:
         raise ValueError("NTHU's current admissions article lacks an exact period")
     opens_at = datetime.strptime(period_match.group("opens"), "%B %d, %Y").date()
     closes_at = datetime.strptime(period_match.group("closes"), "%B %d, %Y").date()
+    if opens_at > closes_at:
+        raise ValueError("NTHU's admissions article has a reversed application period")
+    deadline = re.search(
+        r"Application Deadline:\s*(?:\d{1,2}:\d{2}\s*[ap]\.?m\.?,?\s*)?"
+        r"(?P<date>[A-Z][a-z]+\s+\d{1,2},\s+20\d{2})",
+        text,
+        re.IGNORECASE,
+    )
+    if (
+        deadline
+        and datetime.strptime(deadline["date"], "%B %d, %Y").date() != closes_at
+    ):
+        raise ValueError("NTHU's deadline conflicts with the application period")
     return DiscoveredWindow(
         round="International degree application",
-        intake=f"{intake_match.group(1).title()} {intake_match.group(2)}",
+        intake=f"{intake_match['season'].title()} {intake_match['year']}",
         applicant_categories=["international-students"],
         opens_at=opens_at.isoformat(),
         closes_at=closes_at.isoformat(),
         source_url=source_url,
+        opening_evidence=f"{title} {period_match.group()}" if deadline else title,
+        closing_evidence=deadline.group() if deadline else period_match.group(),
     )

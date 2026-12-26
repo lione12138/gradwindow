@@ -2,22 +2,31 @@
   "meta": {
     "updatedAt": "2026-12-26T12:49:29.571357+00:00",
     "description": "Machine-readable dedicated-adapter health and maintenance state. A lack of published exact dates is monitoring, not an error.",
-    "activeAlertHash": "9e8fc7a5a1387e5fc8d0e30d50f3e422c5e6f9f79b1b368e522a9cf8b5ad95a8",
-    "notificationChanged": true,
+    "activeAlertHash": "110f0dc054974dcde65b157fe00ae5c3108e0c58eb859e743ac99589322761fc",
+    "notificationChanged": false,
     "notificationDue": false,
     "notificationReason": null,
     "lastNotificationAt": "2026-12-24T08:47:43.620006+00:00",
     "summary": {
       "totalAdapters": 302,
-      "healthyAdapters": 190,
-      "needsMaintenance": 112,
-      "activeAlerts": 121,
-      "catalogueErrors": 42,
+      "healthyAdapters": 192,
+      "needsMaintenance": 110,
+      "activeAlerts": 119,
+      "catalogueErrors": 41,
       "monitoringWithoutExactWindows": 201,
-      "newExactWindowSchools": 7,
-      "dataIntegrityRisks": 75,
-      "unavailableAdapters": 43,
-      "catalogueDropWarnings": 85
+      "newExactWindowSchools": 0,
+      "dataIntegrityRisks": 74,
+      "unavailableAdapters": 42,
+      "catalogueDropWarnings": 84
+    },
+    "notificationBaseline": {
+      "activeAlertHash": "9e8fc7a5a1387e5fc8d0e30d50f3e422c5e6f9f79b1b368e522a9cf8b5ad95a8",
+      "hadAlerts": true,
+      "notificationChanged": true
+    },
+    "partialRefresh": {
+      "updatedAt": "2026-12-26T14:27:25.535748+00:00",
+      "count": 1
     }
   },
   "universities": {
@@ -17325,13 +17334,13 @@
     "national-tsing-hua-university": {
       "adapter": "nthu",
       "sourceUrl": "https://dgaa.site.nthu.edu.tw/var/file/209/1209/img/499800825.pdf",
-      "lastAttemptAt": "2026-12-26T11:36:39.424844+00:00",
-      "lastSuccessfulAt": "2026-12-26T11:36:39.424844+00:00",
+      "lastAttemptAt": "2026-12-26T14:02:20.140142+00:00",
+      "lastSuccessfulAt": "2026-12-26T14:02:20.140142+00:00",
       "consecutiveFailures": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
-      "catalogProgrammes": 62,
+      "catalogProgrammes": 64,
       "baselineCatalogProgrammes": 64,
       "historicalMaxCatalogProgrammes": 64,
       "observedWindowCount": 1,
@@ -17342,9 +17351,9 @@
       "baselineExactWindowCount": 1,
       "historicalMaxExactWindowCount": 1,
       "windowCountsByCycle": {
-        "2027:spring:01": {
+        "2027:fall:09": {
           "intakes": [
-            "Spring 2027"
+            "Fall 2027"
           ],
           "observedWindowCount": 1,
           "exactWindowCount": 1,
@@ -17352,9 +17361,9 @@
         }
       },
       "baselineWindowCountsByCycle": {
-        "2027:spring:01": {
+        "2027:fall:09": {
           "intakes": [
-            "Spring 2027"
+            "Fall 2027"
           ],
           "observedWindowCount": 1,
           "exactWindowCount": 1,
@@ -17362,6 +17371,14 @@
         }
       },
       "historicalMaxWindowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "Fall 2027"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 1,
+          "recurringPolicyWindowCount": 0
+        },
         "2027:spring:01": {
           "intakes": [
             "Spring 2027"
@@ -17372,16 +17389,16 @@
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 61,
-      "programmesNeedingReview": 61,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 61 programme(s) expose no parsed deadline.",
+      "programmesWithoutDeadlines": 63,
+      "programmesNeedingReview": 63,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 63 programme(s) expose no parsed deadline.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
           "requests": 3,
           "directSuccesses": 3,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
@@ -17393,11 +17410,11 @@
       "reasonCategories": [],
       "recordDiff": {
         "previous": {
-          "programmes": 62,
+          "programmes": 64,
           "windows": 1
         },
         "current": {
-          "programmes": 62,
+          "programmes": 64,
           "windows": 1
         },
         "disappearedProgrammeIds": [],
@@ -17415,38 +17432,20 @@
       "expiredDisappearedProgrammeIds": [],
       "futureDisappearedProgrammeIds": [],
       "unknownDisappearedProgrammeIds": [],
-      "windowFingerprint": "f7aec42a042fc49e717971ab6b0382de140f97b1ed4f9e5e2ef14ec6b01c3a3e",
+      "windowFingerprint": "53b8cb9d5d4fa8269296f6e75dede5db8a7698fb7f5d69aaeb3a3f5c7dc095d9",
       "stableWatchedWindowSourceHash": "b959a049d352a707e3710206dbab7bdae9201915e513be973744cd7eedc8ca46",
       "watchedWindowSourceFingerprintVersion": 3,
       "pendingWatchedWindowSourceHash": null,
       "pendingWatchedWindowSourceChecks": 0,
-      "unparsedSourceChange": {
-        "detectedAt": "2026-12-06T14:39:18.374056+00:00",
-        "sourceHash": "b959a049d352a707e3710206dbab7bdae9201915e513be973744cd7eedc8ca46",
-        "windowFingerprint": "f7aec42a042fc49e717971ab6b0382de140f97b1ed4f9e5e2ef14ec6b01c3a3e"
-      },
+      "unparsedSourceChange": null,
       "activeIncidentBaseline": null,
       "incidentOpenedAt": null,
       "lastKnownGoodWindowCount": 1,
       "lastIncidentResolution": null,
       "lastError": null,
-      "catalogueCountWarning": {
-        "type": "minor-catalogue-drop",
-        "baseline": 64,
-        "current": 62
-      },
-      "healthStatus": "needs-maintenance",
-      "alerts": [
-        {
-          "id": "unparsed-source-change:national-tsing-hua-university",
-          "universityId": "national-tsing-hua-university",
-          "type": "unparsed-source-change",
-          "severity": "maintenance",
-          "category": "data-integrity",
-          "message": "The official window-watch source changed in two consecutive checks, but the parsed window result did not change.",
-          "sourceUrl": "https://dgaa.site.nthu.edu.tw/var/file/209/1209/img/499800825.pdf"
-        }
-      ]
+      "catalogueCountWarning": null,
+      "healthStatus": "ok",
+      "alerts": []
     },
     "norwegian-university-of-science-and-technology": {
       "adapter": "ntnu",
@@ -31718,10 +31717,10 @@
     "university-of-electronic-science-and-technology-of-china": {
       "adapter": "uestc",
       "sourceUrl": "https://en.uestc.edu.cn/UESTC_Admission_Brochure-EN.pdf",
-      "lastAttemptAt": "2026-12-26T12:37:05.522517+00:00",
-      "lastSuccessfulAt": "2026-11-22T13:42:38.760114+00:00",
-      "consecutiveFailures": 12,
-      "catalogueStatus": "error",
+      "lastAttemptAt": "2026-12-26T14:27:18.582425+00:00",
+      "lastSuccessfulAt": "2026-12-26T14:27:18.582425+00:00",
+      "consecutiveFailures": 0,
+      "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
       "catalogProgrammes": 16,
@@ -31735,9 +31734,9 @@
       "baselineExactWindowCount": 1,
       "historicalMaxExactWindowCount": 1,
       "windowCountsByCycle": {
-        "2026:fall:09": {
+        "2027:fall:09": {
           "intakes": [
-            "Autumn 2026"
+            "Autumn 2027"
           ],
           "observedWindowCount": 1,
           "exactWindowCount": 1,
@@ -31745,9 +31744,9 @@
         }
       },
       "baselineWindowCountsByCycle": {
-        "2026:fall:09": {
+        "2027:fall:09": {
           "intakes": [
-            "Autumn 2026"
+            "Autumn 2027"
           ],
           "observedWindowCount": 1,
           "exactWindowCount": 1,
@@ -31758,6 +31757,14 @@
         "2026:fall:09": {
           "intakes": [
             "Autumn 2026"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 1,
+          "recurringPolicyWindowCount": 0
+        },
+        "2027:fall:09": {
+          "intakes": [
+            "Autumn 2027"
           ],
           "observedWindowCount": 1,
           "exactWindowCount": 1,
@@ -31774,7 +31781,7 @@
           "requests": 0,
           "directSuccesses": 0,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
@@ -31795,20 +31802,37 @@
         },
         "disappearedProgrammeIds": [],
         "addedProgrammeIds": [],
-        "changedProgrammeIds": [],
-        "disappearedWindowIds": [],
-        "addedWindowIds": [],
+        "changedProgrammeIds": [
+          "uestc-international-graduate-admissions"
+        ],
+        "disappearedWindowIds": [
+          "uestc-international-graduate-admissions::Autumn 2026::Autumn international graduate admissions::international-students"
+        ],
+        "addedWindowIds": [
+          "uestc-international-graduate-admissions::Autumn 2027::Autumn international graduate admissions::international-students"
+        ],
         "changedWindowIds": []
       },
       "windowRemovalAssessmentAvailable": true,
-      "disappearedWindowDetails": {},
-      "expiredDisappearedWindowIds": [],
+      "disappearedWindowDetails": {
+        "uestc-international-graduate-admissions::Autumn 2026::Autumn international graduate admissions::international-students": {
+          "programmeId": "uestc-international-graduate-admissions",
+          "intake": "Autumn 2026",
+          "opensAt": "2025-12-01",
+          "closesAt": "2026-03-01",
+          "sourceUrl": "https://en.uestc.edu.cn/UESTC_Admission_Brochure-EN.pdf",
+          "opensAtBasis": "official"
+        }
+      },
+      "expiredDisappearedWindowIds": [
+        "uestc-international-graduate-admissions::Autumn 2026::Autumn international graduate admissions::international-students"
+      ],
       "futureDisappearedWindowIds": [],
       "disappearedProgrammeDetails": {},
       "expiredDisappearedProgrammeIds": [],
       "futureDisappearedProgrammeIds": [],
       "unknownDisappearedProgrammeIds": [],
-      "windowFingerprint": "94362ccb16d8d4df9aae6c45b2a2a9b8c3d288841d3f0449b555366d3bb8670a",
+      "windowFingerprint": "ed5305ef735410f1991cd4d6a3ebb839769224e961ae3817d53ca9255ee561f1",
       "stableWatchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "pendingWatchedWindowSourceHash": null,
@@ -31818,25 +31842,10 @@
       "incidentOpenedAt": null,
       "lastKnownGoodWindowCount": 1,
       "lastIncidentResolution": null,
-      "lastError": {
-        "errorType": "ValueError",
-        "reason": null,
-        "message": "UESTC's 2026 brochure changed; its visually verified master's programme column requires fresh review",
-        "detectedAt": "2026-12-26T12:37:05.522517+00:00"
-      },
+      "lastError": null,
       "catalogueCountWarning": null,
-      "healthStatus": "needs-maintenance",
-      "alerts": [
-        {
-          "id": "consecutive-failures:university-of-electronic-science-and-technology-of-china",
-          "universityId": "university-of-electronic-science-and-technology-of-china",
-          "type": "consecutive-failures",
-          "severity": "maintenance",
-          "category": "availability",
-          "message": "Adapter failed 12 consecutive checks: UESTC's 2026 brochure changed; its visually verified master's programme column requires fresh review",
-          "sourceUrl": "https://en.uestc.edu.cn/UESTC_Admission_Brochure-EN.pdf"
-        }
-      ]
+      "healthStatus": "ok",
+      "alerts": []
     },
     "the-university-of-amsterdam": {
       "adapter": "uva",

@@ -10,13 +10,17 @@ from .official_catalog import slug
 GUIDE_URL = "https://en.uestc.edu.cn/UESTC_Admission_Brochure-EN.pdf"
 APPLICATION_URL = "http://admission.uestc.edu.cn/"
 EXPECTED_GUIDE_SHA256 = (
-    "cd4ea8f64f11474c569dcd6dd9a38960ccbc8fe9ae4a606ec59d066396418d70"
+    "4fe8ce509735555097d7d9caeb8972fe4c2652bbbd9b764fe16b5a53644c2cd1"
 )
+OPENING_EVIDENCE = "Autumn Semester Intake: December 1st, 2026"
+CLOSING_EVIDENCE = "to March 1st, 2027"
+GUIDE_PERIOD = f"{OPENING_EVIDENCE} {CLOSING_EVIDENCE}"
 
 GuideHashFetcher = Callable[[str], str]
 
-# The star-marked master's column on page 5 was visually reviewed on 2026-08-12.
-# The PDF hash below prevents this transcription from surviving a changed brochure.
+# Reviewed 2026-12-26. PDF page 5 (printed page 03) gives both the starred
+# master's column and the period. PDF page 10 gives the application portal.
+# A different PDF must be reviewed before its dates can be used.
 MASTER_PROGRAMMES = (
     "Electronic Science and Technology",
     "Information and Communication Engineering",
@@ -40,7 +44,7 @@ class UESTCAdapter:
     university_id = "university-of-electronic-science-and-technology-of-china"
     catalog_url = GUIDE_URL
     application_url = APPLICATION_URL
-    intake = "Autumn 2026"
+    intake = "Autumn 2027"
     application_opens_at_basis = "official"
     replace_pending_candidates = True
     window_watch_urls = (GUIDE_URL,)
@@ -61,8 +65,8 @@ class UESTCAdapter:
         guide_hash = self.guide_hash_fetcher(GUIDE_URL)
         if guide_hash != EXPECTED_GUIDE_SHA256:
             raise ValueError(
-                "UESTC's 2026 brochure changed; its visually verified master's "
-                "programme column requires fresh review"
+                "UESTC's 2027 brochure changed. Its programme list and application "
+                "period require fresh review"
             )
         programmes = [_programme(name, guide_hash) for name in MASTER_PROGRAMMES]
         if not (
@@ -76,9 +80,10 @@ class UESTCAdapter:
                 f"{self.minimum_expected_programmes}-"
                 f"{self.maximum_expected_programmes}"
             )
-        programmes.append(_admission_group(guide_hash))
+        group = _admission_group(guide_hash)
+        programmes.append(group)
         return DiscoveredCatalog(
-            application_opens_at="2025-12-01",
+            application_opens_at=group.windows[0].opens_at,
             programmes=programmes,
         )
 
@@ -95,11 +100,11 @@ def _programme(name: str, guide_hash: str) -> DiscoveredProgramme:
         windows=[],
         deadline_text=(
             "Programme is marked as an English-taught master's programme in "
-            "UESTC's official 2026 admissions brochure. The common exact "
+            "UESTC's official 2027 admissions brochure. The common exact "
             "application period is represented once at programme-group scope."
         ),
         parse_status="no-deadline",
-        retrieval_method="official-2026-brochure-visually-verified",
+        retrieval_method="official-2027-brochure-visually-verified",
         evidence_quality="official-full-text",
         evidence_document_hash=guide_hash,
     )
@@ -107,7 +112,7 @@ def _programme(name: str, guide_hash: str) -> DiscoveredProgramme:
 
 def _admission_group(guide_hash: str) -> DiscoveredProgramme:
     return DiscoveredProgramme(
-        id="uestc-international-graduate-admissions",
+        id=UESTCAdapter.known_programme_window_scope_id,
         name="International graduate admissions",
         degree_type="Master/Doctoral",
         faculty="School of International Education",
@@ -118,19 +123,21 @@ def _admission_group(guide_hash: str) -> DiscoveredProgramme:
             DiscoveredWindow(
                 round="Autumn international graduate admissions",
                 applicant_categories=["international-students"],
-                opens_at="2025-12-01",
-                closes_at="2026-03-01",
-                intake="Autumn 2026",
+                opens_at="2026-12-01",
+                closes_at="2027-03-01",
+                intake=UESTCAdapter.intake,
                 source_url=GUIDE_URL,
                 opens_at_basis="official",
+                opening_evidence=OPENING_EVIDENCE,
+                closing_evidence=CLOSING_EVIDENCE,
             )
         ],
         deadline_text=(
-            "UESTC's official 2026 brochure publishes the exact autumn "
-            "graduate application period December 1, 2025 to March 1, 2026."
+            "UESTC 2027 Admission Guidebook for International Students, "
+            f"PDF page 5 (printed page 03), Graduate Program. {GUIDE_PERIOD}."
         ),
         parse_status="parsed",
-        retrieval_method="official-2026-brochure-visually-verified",
+        retrieval_method="official-2027-brochure-visually-verified",
         evidence_quality="official-full-text",
         evidence_document_hash=guide_hash,
     )
