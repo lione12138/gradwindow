@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from .evidence_store import write_evidence_snapshot
+from .evidence_store import write_evidence_snapshot, write_evidence_snapshots
 from .intakes import intake_identity, with_intake_details
 from .io import read_json, write_json
 from .paths import (
@@ -111,7 +111,10 @@ def approve_window(
         applications_path=applications_path,
     )
     if applications_path == APPLICATIONS_PATH:
-        _write_window_candidate_evidence(record, candidate, approved_at)
+        write_evidence_snapshot(
+            APPLICATIONS_PATH.parent / "evidence",
+            _window_candidate_snapshot(record, candidate, approved_at),
+        )
     candidate["status"] = "approved"
     candidate["reviewedBy"] = reviewer
     candidate["reviewedAt"] = approved_at.isoformat()
@@ -337,8 +340,13 @@ def approve_official_adapter_window_candidates(
 
         write_json(applications_path, proposed_payload)
         if applications_path == APPLICATIONS_PATH:
-            for record, candidate in promoted:
-                _write_window_candidate_evidence(record, candidate, approved_at)
+            write_evidence_snapshots(
+                APPLICATIONS_PATH.parent / "evidence",
+                [
+                    _window_candidate_snapshot(record, candidate, approved_at)
+                    for record, candidate in promoted
+                ],
+            )
     for candidate in resolved_candidates:
         candidate["status"] = "approved"
         candidate["reviewedBy"] = reviewer
@@ -624,11 +632,11 @@ def _write_programme_candidate_evidence(
     )
 
 
-def _write_window_candidate_evidence(
+def _window_candidate_snapshot(
     record: dict,
     candidate: dict,
     captured_at: datetime,
-) -> None:
+) -> dict:
     excerpt = (
         candidate.get("evidenceExcerpt")
         or record.get("evidence")
@@ -638,26 +646,23 @@ def _write_window_candidate_evidence(
         )
     ).strip()
     excerpt_hash = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
-    write_evidence_snapshot(
-        APPLICATIONS_PATH.parent / "evidence",
-        {
-            "recordId": record["id"],
-            "universityId": record["universityId"],
-            "sourceUrl": record["sourceUrl"],
-            "finalUrl": record["sourceUrl"],
-            "capturedAt": captured_at.isoformat(),
-            "contentHash": excerpt_hash,
-            "contentType": "text/plain; charset=utf-8",
-            "bytesRead": len(excerpt.encode("utf-8")),
-            "truncated": False,
-            "excerpt": excerpt,
-            "excerptHash": excerpt_hash,
-            "contentSelector": "window-approval-candidate",
-            "matchedTextBefore": "",
-            "matchedText": excerpt,
-            "matchedTextAfter": "",
-        },
-    )
+    return {
+        "recordId": record["id"],
+        "universityId": record["universityId"],
+        "sourceUrl": record["sourceUrl"],
+        "finalUrl": record["sourceUrl"],
+        "capturedAt": captured_at.isoformat(),
+        "contentHash": excerpt_hash,
+        "contentType": "text/plain; charset=utf-8",
+        "bytesRead": len(excerpt.encode("utf-8")),
+        "truncated": False,
+        "excerpt": excerpt,
+        "excerptHash": excerpt_hash,
+        "contentSelector": "window-approval-candidate",
+        "matchedTextBefore": "",
+        "matchedText": excerpt,
+        "matchedTextAfter": "",
+    }
 
 
 def _dedupe_faculty(value: str) -> str:

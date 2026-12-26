@@ -261,6 +261,10 @@ def main() -> None:
                 PROGRAMME_ADAPTERS[args.university](),
                 dry_run=args.dry_run,
             )
+            if not args.dry_run:
+                update_adapter_health(
+                    [{**report, "adapter": args.university}], partial=True
+                )
         if not args.dry_run:
             generate_recurring_windows()
         print(json.dumps(report, ensure_ascii=False))
