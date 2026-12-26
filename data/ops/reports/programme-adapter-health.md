@@ -1,12 +1,12 @@
 # Dedicated adapter health
 
-- Partial check of 1 adapter at 2026-12-26T05:44:06.757422+00:00. Totals cover all 302 adapters using the most recent result for each.
-- Healthy: 195
-- Schools needing maintenance: 107
+- Partial check of 3 adapters at 2026-12-26T08:31:18.991191+00:00. Totals cover all 302 adapters using the most recent result for each.
+- Healthy: 196
+- Schools needing maintenance: 106
 - Schools monitoring without exact windows: 202
-- Schools that gained exact windows: None
-- Published-data risks: 77
-- Unavailable adapters: 35
+- Schools that gained exact windows: The Hong Kong Polytechnic University
+- Published-data risks: 76
+- Unavailable adapters: 34
 - Non-blocking catalogue count warnings: 84
 
 ## Maintenance required
@@ -24,7 +24,7 @@
 | Dalian University of Technology | data integrity | blocked | exact | DUT requires interactive verification to download the master's PDF catalogue. Only shared application windows were checked. The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Verify the official attachment before refreshing the programme list. | 2026-10-05T11:57:41.411556+00:00 |
 | Dartmouth College | availability | error | monitoring | Adapter failed 21 consecutive checks: dartmouth-college catalogue contained 5 master's programmes; expected at least 14 | Check source access; update the endpoint or official-domain fallback. | 2026-10-05T11:57:30.350471+00:00 |
 | Deakin University | availability | error | monitoring | Adapter failed 2 consecutive checks: deakin-university catalogue contained 78 master's programmes; expected at least 85 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:19:21.346506+00:00 |
-| Delft University of Technology | data integrity | error | exact | Adapter failed 11 consecutive checks: TU Delft master catalogue only contained 0 programmes; expected at least 30 Exact window count fell from baseline 48 to 47. Observed window count fell from baseline 48 to 47. | Compare the official cycle with parsed windows before publication. | 2026-11-22T13:26:21.490152+00:00 |
+| Delft University of Technology | data integrity | ok | partial | Exact window count fell from baseline 48 to 2. Observed window count fell from baseline 48 to 44. 1 programme record(s) disappeared before their lifecycle could be treated as expired. | Compare the official cycle with parsed windows before publication. | 2026-12-26T08:29:48.476301+00:00 |
 | The Education University of Hong Kong | availability | error | partial | Adapter failed 2 consecutive checks: EdUHK catalogue contained 74 master's programmes; expected 48-65 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:20:58.501280+00:00 |
 | Ghent University | availability | error | monitoring | Adapter failed 2 consecutive checks: ghent-university catalogue contained 39 master's programmes; expected at least 40 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:22:47.759835+00:00 |
 | Harbin Institute of Technology | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:48:46.952210+00:00 |
@@ -99,7 +99,6 @@
 | University of Geneva | availability | error | monitoring | Adapter failed 17 consecutive checks: Geneva blocked access with a TSPD JavaScript challenge at https://www.unige.ch/bachelor-master/api/unige_filter_cards/get_page_categories/74/en_GB/btUnigeFilterCards | Check source access; update the endpoint or official-domain fallback. | 2026-11-02T12:51:56.505161+00:00 |
 | University of Gothenburg | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:47:55.169295+00:00 |
 | University of Hamburg | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:48:25.960618+00:00 |
-| University of Helsinki | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:48:37.927061+00:00 |
 | University of Lausanne | availability | error | needs-opening-date | Adapter failed 11 consecutive checks: UNIL portal did not expose a single current semester intake | Check source access; update the endpoint or official-domain fallback. | 2026-11-22T12:59:37.512508+00:00 |
 | University of Leicester | availability | error | monitoring | Adapter failed 68 consecutive checks: HTTP 403 | Check source access; update the endpoint or official-domain fallback. | 2026-08-11T08:04:44.041800+00:00 |
 | University of Maryland, College Park | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T12:52:40.383937+00:00 |
