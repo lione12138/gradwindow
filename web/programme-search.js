@@ -1,12 +1,8 @@
 import { acronym } from "./dom.js";
-import { programmeSearchTerms } from "./localization.js";
-
-function searchable(value) {
-  return value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
-}
+import { programmeSearchTerms, programmeSearchText } from "./localization.js";
 
 function schoolText(university) {
-  return searchable(
+  return programmeSearchText(
     [
       university.school,
       university.schoolZh,
@@ -36,7 +32,7 @@ function sharedScope(programme) {
 }
 
 export function findProgrammes(schools, index, search, textCache) {
-  const query = searchable(search);
+  const query = programmeSearchText(search);
   const programmes = new Map();
   const schoolMatches = new Set();
   const scopes = new Map();
@@ -65,7 +61,7 @@ export function findProgrammes(schools, index, search, textCache) {
       if (!textCache.has(programme)) {
         textCache.set(
           programme,
-          searchable(
+          programmeSearchText(
             programmeSearchTerms(programme.id, programme.name).join(" "),
           ),
         );

@@ -1,7 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { additionalProgrammes } from "../../web/programme-search.js";
-import { roundLabel } from "../../web/localization.js";
+import { programmeSearchText, roundLabel } from "../../web/localization.js";
+
+test("course headings match catalogue subtitles in order", () => {
+  const heading = programmeSearchText("Bioscience: Research & Development MSc");
+  expect(heading).toBe(
+    programmeSearchText("Bioscience (Research and Development) MSc"),
+  );
+  expect(heading).not.toContain(
+    programmeSearchText("Development and Research"),
+  );
+  expect(programmeSearchText("M&A and C++")).toBe("m&a and c++");
+});
 
 test("earlier windows do not hide intake warnings in catalogue searches", () => {
   const history = [{ universityId: "school", scopeId: "course" }];

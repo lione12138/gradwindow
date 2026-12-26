@@ -52,6 +52,7 @@ import {
   countryLabel,
   programmeLabel,
   programmeSearchTerms,
+  programmeSearchText,
   regionLabel,
   roundLabel,
   schoolLabels,
@@ -1002,27 +1003,27 @@ function recordSearchText(record) {
   if (!recordSearchTextCache.has(record)) {
     recordSearchTextCache.set(
       record,
-      [
-        record.school,
-        record.schoolZh,
-        ...(record.schoolAliasesZh || []),
-        acronym(record.school),
-        record.program,
-        ...programmeSearchTerms(record.scopeId, record.program),
-        record.universityId,
-        record.scopeId,
-        record.country,
-        record.region,
-      ]
-        .join(" ")
-        .toLocaleLowerCase("zh-CN"),
+      programmeSearchText(
+        [
+          record.school,
+          record.schoolZh,
+          ...(record.schoolAliasesZh || []),
+          acronym(record.school),
+          record.program,
+          ...programmeSearchTerms(record.scopeId, record.program),
+          record.universityId,
+          record.scopeId,
+          record.country,
+          record.region,
+        ].join(" "),
+      ),
     );
   }
   return recordSearchTextCache.get(record);
 }
 
 function filteredRecords(matches) {
-  const query = state.search.trim().toLocaleLowerCase("zh-CN");
+  const query = programmeSearchText(state.search);
   return recordsInSelectedRanking().filter((record) => {
     return (
       (!state.selectedUniversityId ||
