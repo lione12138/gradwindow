@@ -2,7 +2,7 @@
   "universities": {
     "the-university-of-sydney": {
       "sourceUrl": "https://www.sydney.edu.au/courses/sitemap.xml",
-      "checkedAt": "2026-12-24T12:23:20.908888+00:00",
+      "checkedAt": "2026-12-26T12:08:03.142130+00:00",
       "itemCount": 165,
       "applicationOpensAt": null,
       "catalogHash": "0bcb6e254cf8fc40941f502e9205ec950fc70327b5cb230364d6726b6367d8f2",
@@ -27,7 +27,7 @@
       "programmesWithoutDeadlines": 0,
       "programmesNeedingReview": 165,
       "limitationReason": "660 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-24T12:23:20.908888+00:00",
+      "lastSuccessfulAt": "2026-12-26T12:08:03.142130+00:00",
       "windowFingerprint": "a72542d7bef07d6ad956ee9146bf1ddafa0ff6a0578094d0324f731c12cbeb1a",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
@@ -12250,16 +12250,18 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 167,
-          "directSuccesses": 167,
-          "directFailures": 0,
+          "requests": 497,
+          "directSuccesses": 496,
+          "directFailures": 1,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "failureKinds": {
+            "server": 1
+          }
         }
       }
     }

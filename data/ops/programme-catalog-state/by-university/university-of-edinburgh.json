@@ -2,23 +2,48 @@
   "universities": {
     "university-of-edinburgh": {
       "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught-a-z",
-      "checkedAt": "2026-12-24T11:45:57.649693+00:00",
+      "checkedAt": "2026-12-26T11:09:23.697826+00:00",
       "itemCount": 224,
       "applicationOpensAt": null,
-      "catalogHash": "e5f429a6ed3b7a0996d483f1bd543986537e0c248e9a55466d8fa8b714899fc6",
+      "catalogHash": "38417002d50e36a734dda4aa41576473ab94e4c6e77fe7d574ff58c39bb6861f",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "monitoring",
-      "observedWindowCount": 0,
+      "windowStatus": "needs-opening-date",
+      "observedWindowCount": 27,
       "exactWindowCount": 0,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {},
-      "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 224,
+      "windowCountsByCycle": {
+        "2027:fall:09": {
+          "intakes": [
+            "September 2027"
+          ],
+          "observedWindowCount": 25,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        },
+        "2027:other:03": {
+          "intakes": [
+            "March 2027"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        },
+        "2028:other:01": {
+          "intakes": [
+            "January 2028"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        }
+      },
+      "missingOpeningDateCount": 27,
+      "programmesWithoutDeadlines": 206,
       "programmesNeedingReview": 224,
-      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
-      "lastSuccessfulAt": "2026-12-24T11:45:57.649693+00:00",
-      "windowFingerprint": "65dab9309d2b641ae41a3022a5c08a929de58e3b0fca2eaf1230679195af1081",
+      "limitationReason": "27 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-26T11:09:23.697826+00:00",
+      "windowFingerprint": "592d4c0a504f4a8db1a9c52c2a62c8bae3c7f8aa0646c111e6f08cd8c651b027",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -107,10 +132,10 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Chemistry",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "a570ddb8aac4cf9c4614e678fbded629b61210653d5aab2bacf16155dd34dbe3",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-30"
         },
         "edinburgh-ancient-history-msc": {
           "name": "MSc Ancient History",
@@ -217,10 +242,10 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Informatics",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "bcb70152059ce7d832e0221630e9821f4c09697224a535509316fd6025b8c722",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-31"
         },
         "edinburgh-astrobiology-and-planetary-sciences-msc": {
           "name": "MSc Astrobiology and Planetary Sciences",
@@ -257,10 +282,10 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Biological Sciences",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "807fc1d3b5a0e32aad7b8547fcfe62456590ee5aebdd957d52dc2013536ccc90",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-30"
         },
         "edinburgh-biodiversity-wildlife-and-ecosystem-health-online-learning-pgcert-pgdip-msc": {
           "name": "MSc Biodiversity, Wildlife and Ecosystem Health (Online Learning) PgCert, PgDip,",
@@ -317,10 +342,10 @@
           "degreeType": "Master",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Business School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "bdbf1bf48d351b60be9f4299b03c955278adedce68b431d314b1e2dd21183243",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "edinburgh-business-analytics-msc": {
           "name": "MSc Business Analytics",
@@ -337,10 +362,10 @@
           "degreeType": "MSc",
           "faculty": "College of Medicine and Veterinary Medicine",
           "department": "Edinburgh Medical School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "79241e775adbee1edb5a50fae3d5447cd50e0c58ddd5f1bdf5913399f3ead501",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-20"
         },
         "edinburgh-circular-economy-msc": {
           "name": "MSc Circular Economy",
@@ -407,10 +432,10 @@
           "degreeType": "MSc",
           "faculty": "College of Medicine and Veterinary Medicine",
           "department": "Edinburgh Medical School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "dc72e43b5efd7e853d5a4bc9024081619498ecc4602fd87700170f1bdfcf45bb",
+          "windowCount": 1,
+          "latestClosesAt": "2027-07-23"
         },
         "edinburgh-clinical-animal-behaviour-online-learning-msc": {
           "name": "MSc Clinical Animal Behaviour (Online Learning)",
@@ -457,10 +482,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Moray House School of Education and Sport",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "454b90aa257a2e2df1c6e5b311c4e395de732ab61954db3eac9895104207cfbb",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-comparative-literature-msc": {
           "name": "MSc Comparative Literature",
@@ -617,10 +642,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "af82e905c31a5afefa605c9f15633fb48dee64ff758e1350b97aa905084ca3cd",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-creative-writing-msc": {
           "name": "MSc Creative Writing",
@@ -717,10 +742,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "dbbc300e9878e21d208626dd8f5a34456214f81c5bd5e928d8805a49fea019ee",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-data-science-for-biology-msc": {
           "name": "MSc Data Science for Biology",
@@ -737,10 +762,10 @@
           "degreeType": "MSc",
           "faculty": "College of Medicine and Veterinary Medicine",
           "department": "Edinburgh Medical School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "eb94ef21728e49ec3d3ee6947e0d98bbcd27b65eb6fc5283e8c99657d6e6a5d2",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-20"
         },
         "edinburgh-data-science-msc": {
           "name": "MSc Data Science",
@@ -817,7 +842,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Philosophy, Psychology and Language Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -827,20 +852,20 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Engineering",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "bdec43f12d914c937a19fdbbd2566784e24e1833e106c6940b261b27ea137e8c",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-30"
         },
         "edinburgh-digital-education-online-learning-msc": {
           "name": "MSc Digital Education (Online Learning)",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Moray House School of Education and Sport",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "19bea4df7181eb2dac9945f378d38f89f2182730b348d0a818af744748b482f7",
+          "windowCount": 2,
+          "latestClosesAt": "2027-12-07"
         },
         "edinburgh-digital-sociology-msc": {
           "name": "MSc Digital Sociology",
@@ -1237,20 +1262,20 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh College of Art",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "ada8de95248b64fcbeae544c5e853847fc3635d60b3faeaf810898514d536b49",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-global-strategy-and-sustainability-msc": {
           "name": "MSc Global Strategy and Sustainability",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Business School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "8e3be94b3bc4c871099b8f0043910e492ea0989bd465446d9da2be913691a794",
+          "windowCount": 5,
+          "latestClosesAt": "2027-06-09"
         },
         "edinburgh-graphic-design-ma": {
           "name": "MA Graphic Design",
@@ -1347,7 +1372,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Philosophy, Psychology and Language Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1597,10 +1622,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Moray House School of Education and Sport",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "0468be28f576216d45f9696a9f29179fe6b71e7215324820374e28b259192674",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-language-education-msc": {
           "name": "MSc Language Education",
@@ -1697,10 +1722,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Economics",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "03e2bf11e9f619048927e2e594a8b65ee4e22d6e91d6ec920db1256ad2fdde7c",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-mathematical-physics-msc": {
           "name": "MSc Mathematical Physics",
@@ -1807,10 +1832,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "9eec563e78ecedec91a6476e7fefefaae59953034bd231cbb4066308eb10e0a9",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-one-health-online-learning-msc": {
           "name": "MSc One Health (Online Learning)",
@@ -1907,7 +1932,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Philosophy, Psychology and Language Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1927,7 +1952,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Philosophy, Psychology and Language Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1937,7 +1962,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Philosophy, Psychology and Language Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -2007,10 +2032,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "fc1bcc6b7ee0c38dc502d6bdc2a19e8451925ab4aa8c76912b82e04594738e66",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-signal-processing-and-communications-msc": {
           "name": "MSc Signal Processing and Communications",
@@ -2047,7 +2072,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Philosophy, Psychology and Language Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -2263,8 +2288,441 @@
           "latestClosesAt": null
         }
       },
-      "windows": {},
+      "windows": {
+        "edinburgh-analytical-chemistry-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-analytical-chemistry-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1004-analytical-chemistry",
+          "opensAtBasis": null
+        },
+        "edinburgh-artificial-intelligence-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-artificial-intelligence-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-03-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/107-artificial-intelligence",
+          "opensAtBasis": null
+        },
+        "edinburgh-biodiversity-and-taxonomy-of-plants-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-biodiversity-and-taxonomy-of-plants-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1-biodiversity-and-taxonomy-of-plants",
+          "opensAtBasis": null
+        },
+        "edinburgh-business-administration-online-learning-master::March 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-business-administration-online-learning-master",
+          "intake": "March 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1076-business-administration-master-of-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-20",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1073-cancer-biology-and-precision-oncology-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-clinical-anatomy-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-clinical-anatomy-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-07-23",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1000-clinical-anatomy",
+          "opensAtBasis": null
+        },
+        "edinburgh-comparative-education-and-international-development-ceid-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-comparative-education-and-international-development-ceid-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid",
+          "opensAtBasis": null
+        },
+        "edinburgh-creative-industries-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-creative-industries-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries",
+          "opensAtBasis": null
+        },
+        "edinburgh-creative-industries-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-creative-industries-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries",
+          "opensAtBasis": null
+        },
+        "edinburgh-data-inequality-and-society-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-data-inequality-and-society-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1059-data-inequality-and-society",
+          "opensAtBasis": null
+        },
+        "edinburgh-data-science-for-health-and-social-care-online-learning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-data-science-for-health-and-social-care-online-learning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-20",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1041-data-science-for-health-and-social-care-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-digital-design-and-manufacture-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-digital-design-and-manufacture-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1040-digital-design-and-manufacture",
+          "opensAtBasis": null
+        },
+        "edinburgh-digital-education-online-learning-msc::January 2028::Main application deadline::all": {
+          "programmeId": "edinburgh-digital-education-online-learning-msc",
+          "intake": "January 2028",
+          "opensAt": null,
+          "closesAt": "2027-12-07",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-digital-education-online-learning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-digital-education-online-learning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-29",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-premodern-art-history-heritage-and-curation-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-global-premodern-art-history-heritage-and-curation-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1037-global-premodern-art-history-heritage-and-curation",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-10-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-09",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 3::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-10",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 4::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-21",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 5::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-09",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-language-and-intercultural-communication-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-language-and-intercultural-communication-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1006-language-and-intercultural-communication",
+          "opensAtBasis": null
+        },
+        "edinburgh-mathematical-economics-and-econometrics-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-mathematical-economics-and-econometrics-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics",
+          "opensAtBasis": null
+        },
+        "edinburgh-mathematical-economics-and-econometrics-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-mathematical-economics-and-econometrics-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics",
+          "opensAtBasis": null
+        },
+        "edinburgh-narrative-futures-art-data-society-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-narrative-futures-art-data-society-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society",
+          "opensAtBasis": null
+        },
+        "edinburgh-narrative-futures-art-data-society-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-narrative-futures-art-data-society-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society",
+          "opensAtBasis": null
+        },
+        "edinburgh-service-management-and-design-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-service-management-and-design-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design",
+          "opensAtBasis": null
+        },
+        "edinburgh-service-management-and-design-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-service-management-and-design-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design",
+          "opensAtBasis": null
+        }
+      },
       "windowBaseline": {
+        "edinburgh-analytical-chemistry-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-analytical-chemistry-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1004-analytical-chemistry",
+          "opensAtBasis": null
+        },
+        "edinburgh-artificial-intelligence-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-artificial-intelligence-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-03-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/107-artificial-intelligence",
+          "opensAtBasis": null
+        },
+        "edinburgh-biodiversity-and-taxonomy-of-plants-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-biodiversity-and-taxonomy-of-plants-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1-biodiversity-and-taxonomy-of-plants",
+          "opensAtBasis": null
+        },
+        "edinburgh-business-administration-online-learning-master::March 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-business-administration-online-learning-master",
+          "intake": "March 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1076-business-administration-master-of-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-20",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1073-cancer-biology-and-precision-oncology-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-clinical-anatomy-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-clinical-anatomy-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-07-23",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1000-clinical-anatomy",
+          "opensAtBasis": null
+        },
+        "edinburgh-comparative-education-and-international-development-ceid-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-comparative-education-and-international-development-ceid-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid",
+          "opensAtBasis": null
+        },
+        "edinburgh-creative-industries-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-creative-industries-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries",
+          "opensAtBasis": null
+        },
+        "edinburgh-creative-industries-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-creative-industries-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries",
+          "opensAtBasis": null
+        },
+        "edinburgh-data-inequality-and-society-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-data-inequality-and-society-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1059-data-inequality-and-society",
+          "opensAtBasis": null
+        },
+        "edinburgh-data-science-for-health-and-social-care-online-learning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-data-science-for-health-and-social-care-online-learning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-20",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1041-data-science-for-health-and-social-care-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-digital-design-and-manufacture-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-digital-design-and-manufacture-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1040-digital-design-and-manufacture",
+          "opensAtBasis": null
+        },
+        "edinburgh-digital-education-online-learning-msc::January 2028::Main application deadline::all": {
+          "programmeId": "edinburgh-digital-education-online-learning-msc",
+          "intake": "January 2028",
+          "opensAt": null,
+          "closesAt": "2027-12-07",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-digital-education-online-learning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-digital-education-online-learning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-29",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-premodern-art-history-heritage-and-curation-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-global-premodern-art-history-heritage-and-curation-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1037-global-premodern-art-history-heritage-and-curation",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-10-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-09",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 3::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-10",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 4::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-21",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 5::all": {
+          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-09",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
+          "opensAtBasis": null
+        },
+        "edinburgh-language-and-intercultural-communication-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-language-and-intercultural-communication-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1006-language-and-intercultural-communication",
+          "opensAtBasis": null
+        },
+        "edinburgh-mathematical-economics-and-econometrics-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-mathematical-economics-and-econometrics-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics",
+          "opensAtBasis": null
+        },
+        "edinburgh-mathematical-economics-and-econometrics-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-mathematical-economics-and-econometrics-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics",
+          "opensAtBasis": null
+        },
+        "edinburgh-narrative-futures-art-data-society-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-narrative-futures-art-data-society-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society",
+          "opensAtBasis": null
+        },
+        "edinburgh-narrative-futures-art-data-society-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-narrative-futures-art-data-society-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society",
+          "opensAtBasis": null
+        },
+        "edinburgh-service-management-and-design-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-service-management-and-design-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design",
+          "opensAtBasis": null
+        },
+        "edinburgh-service-management-and-design-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-service-management-and-design-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design",
+          "opensAtBasis": null
+        },
         "edinburgh-accounting-and-financial-management-msc::September 2027::Round 1::all": {
           "programmeId": "edinburgh-accounting-and-financial-management-msc",
           "intake": "September 2027",
@@ -2393,14 +2851,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
           "opensAtBasis": null
         },
-        "edinburgh-analytical-chemistry-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-analytical-chemistry-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1004-analytical-chemistry",
-          "opensAtBasis": null
-        },
         "edinburgh-ancient-history-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-ancient-history-msc",
           "intake": "September 2027",
@@ -2489,14 +2939,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/420-architecture-master-of",
           "opensAtBasis": null
         },
-        "edinburgh-artificial-intelligence-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-artificial-intelligence-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-03-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/107-artificial-intelligence",
-          "opensAtBasis": null
-        },
         "edinburgh-banking-innovation-and-risk-analytics-msc::September 2027::Round 1::all": {
           "programmeId": "edinburgh-banking-innovation-and-risk-analytics-msc",
           "intake": "September 2027",
@@ -2537,28 +2979,12 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/756-banking-innovation-and-risk-analytics",
           "opensAtBasis": null
         },
-        "edinburgh-biodiversity-and-taxonomy-of-plants-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-biodiversity-and-taxonomy-of-plants-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1-biodiversity-and-taxonomy-of-plants",
-          "opensAtBasis": null
-        },
         "edinburgh-biodiversity-wildlife-and-ecosystem-health-online-learning-pgcert-pgdip-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-biodiversity-wildlife-and-ecosystem-health-online-learning-pgcert-pgdip-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-08-20",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/646-biodiversity-wildlife-and-ecosystem-health-online-learning",
-          "opensAtBasis": null
-        },
-        "edinburgh-business-administration-online-learning-master::March 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-business-administration-online-learning-master",
-          "intake": "March 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-24",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1076-business-administration-master-of-online-learning",
           "opensAtBasis": null
         },
         "edinburgh-business-analytics-msc::September 2027::Round 1::all": {
@@ -2599,14 +3025,6 @@
           "opensAt": null,
           "closesAt": "2027-06-09",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/929-business-analytics",
-          "opensAtBasis": null
-        },
-        "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-20",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1073-cancer-biology-and-precision-oncology-online-learning",
           "opensAtBasis": null
         },
         "edinburgh-circular-economy-msc::September 2027::Round 1::all": {
@@ -2689,14 +3107,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/412-climate-change-management",
           "opensAtBasis": null
         },
-        "edinburgh-clinical-anatomy-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-clinical-anatomy-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-07-23",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1000-clinical-anatomy",
-          "opensAtBasis": null
-        },
         "edinburgh-clinical-education-online-learning-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-clinical-education-online-learning-msc",
           "intake": "September 2027",
@@ -2711,14 +3121,6 @@
           "opensAt": null,
           "closesAt": "2027-06-30",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/161-commercial-law",
-          "opensAtBasis": null
-        },
-        "edinburgh-comparative-education-and-international-development-ceid-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-comparative-education-and-international-development-ceid-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid",
           "opensAtBasis": null
         },
         "edinburgh-comparative-literature-msc::September 2027::Main application deadline::all": {
@@ -2833,22 +3235,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1131-craft",
           "opensAtBasis": null
         },
-        "edinburgh-creative-industries-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-creative-industries-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries",
-          "opensAtBasis": null
-        },
-        "edinburgh-creative-industries-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-creative-industries-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries",
-          "opensAtBasis": null
-        },
         "edinburgh-creative-writing-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-creative-writing-msc",
           "intake": "September 2027",
@@ -2921,22 +3307,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1134-data-driven-breeding-and-genetics-online-learning",
           "opensAtBasis": null
         },
-        "edinburgh-data-inequality-and-society-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-data-inequality-and-society-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1059-data-inequality-and-society",
-          "opensAtBasis": null
-        },
-        "edinburgh-data-science-for-health-and-social-care-online-learning-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-data-science-for-health-and-social-care-online-learning-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-20",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1041-data-science-for-health-and-social-care-online-learning",
-          "opensAtBasis": null
-        },
         "edinburgh-design-and-digital-media-msc::September 2027::Round 1::all": {
           "programmeId": "edinburgh-design-and-digital-media-msc",
           "intake": "September 2027",
@@ -2975,30 +3345,6 @@
           "opensAt": null,
           "closesAt": "2027-05-31",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/821-design-informatics",
-          "opensAtBasis": null
-        },
-        "edinburgh-digital-design-and-manufacture-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-digital-design-and-manufacture-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1040-digital-design-and-manufacture",
-          "opensAtBasis": null
-        },
-        "edinburgh-digital-education-online-learning-msc::January 2028::Main application deadline::all": {
-          "programmeId": "edinburgh-digital-education-online-learning-msc",
-          "intake": "January 2028",
-          "opensAt": null,
-          "closesAt": "2027-12-07",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning",
-          "opensAtBasis": null
-        },
-        "edinburgh-digital-education-online-learning-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-digital-education-online-learning-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-29",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning",
           "opensAtBasis": null
         },
         "edinburgh-digital-sociology-msc::September 2027::Round 1::all": {
@@ -3377,54 +3723,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/991-global-mental-health-and-society",
           "opensAtBasis": null
         },
-        "edinburgh-global-premodern-art-history-heritage-and-curation-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-global-premodern-art-history-heritage-and-curation-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1037-global-premodern-art-history-heritage-and-curation",
-          "opensAtBasis": null
-        },
-        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-10-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
-          "opensAtBasis": null
-        },
-        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
-          "opensAtBasis": null
-        },
-        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 3::all": {
-          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-10",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
-          "opensAtBasis": null
-        },
-        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 4::all": {
-          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-21",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
-          "opensAtBasis": null
-        },
-        "edinburgh-global-strategy-and-sustainability-msc::September 2027::Round 5::all": {
-          "programmeId": "edinburgh-global-strategy-and-sustainability-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability",
-          "opensAtBasis": null
-        },
         "edinburgh-graphic-design-ma::September 2027::Round 1::all": {
           "programmeId": "edinburgh-graphic-design-ma",
           "intake": "September 2027",
@@ -3777,14 +4075,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/920-landscape-and-wellbeing",
           "opensAtBasis": null
         },
-        "edinburgh-language-and-intercultural-communication-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-language-and-intercultural-communication-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1006-language-and-intercultural-communication",
-          "opensAtBasis": null
-        },
         "edinburgh-language-education-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-language-education-msc",
           "intake": "September 2027",
@@ -3929,22 +4219,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/448-materials-chemistry",
           "opensAtBasis": null
         },
-        "edinburgh-mathematical-economics-and-econometrics-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-mathematical-economics-and-econometrics-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics",
-          "opensAtBasis": null
-        },
-        "edinburgh-mathematical-economics-and-econometrics-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-mathematical-economics-and-econometrics-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics",
-          "opensAtBasis": null
-        },
         "edinburgh-medical-anthropology-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-medical-anthropology-msc",
           "intake": "September 2027",
@@ -4031,22 +4305,6 @@
           "opensAt": null,
           "closesAt": "2027-08-02",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/47-musicology",
-          "opensAtBasis": null
-        },
-        "edinburgh-narrative-futures-art-data-society-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-narrative-futures-art-data-society-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society",
-          "opensAtBasis": null
-        },
-        "edinburgh-narrative-futures-art-data-society-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-narrative-futures-art-data-society-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society",
           "opensAtBasis": null
         },
         "edinburgh-one-health-online-learning-msc::September 2027::Main application deadline::all": {
@@ -4143,22 +4401,6 @@
           "opensAt": null,
           "closesAt": "2027-08-02",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/796-science-and-technology-in-society",
-          "opensAtBasis": null
-        },
-        "edinburgh-service-management-and-design-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-service-management-and-design-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design",
-          "opensAtBasis": null
-        },
-        "edinburgh-service-management-and-design-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-service-management-and-design-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design",
           "opensAtBasis": null
         },
         "edinburgh-signal-processing-and-communications-msc::September 2027::Main application deadline::all": {
@@ -4341,7 +4583,7 @@
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "catalogueRequests": 0,
-        "detailPagesFetched": 0,
+        "detailPagesFetched": 24,
         "detailCacheHits": 224,
         "detailFailures": 0,
         "detailFailureRatio": 0.0,
@@ -4352,16 +4594,41 @@
         },
         "detailQueue": {
           "eligibleTasks": 224,
-          "attemptedThisRun": 0,
-          "checkedThisRun": 0,
+          "attemptedThisRun": 24,
+          "checkedThisRun": 24,
           "failedThisRun": 0,
-          "deferredThisRun": 224,
+          "deferredThisRun": 200,
           "neverChecked": 0,
           "lastOutcomeCounts": {
             "checked": 224
           }
         },
-        "detailSucceededProgrammeIds": [],
+        "detailSucceededProgrammeIds": [
+          "edinburgh-analytical-chemistry-msc",
+          "edinburgh-artificial-intelligence-msc",
+          "edinburgh-biodiversity-and-taxonomy-of-plants-msc",
+          "edinburgh-business-administration-online-learning-master",
+          "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc",
+          "edinburgh-clinical-anatomy-msc",
+          "edinburgh-comparative-education-and-international-development-ceid-msc",
+          "edinburgh-creative-industries-msc",
+          "edinburgh-data-inequality-and-society-msc",
+          "edinburgh-data-science-for-health-and-social-care-online-learning-msc",
+          "edinburgh-developmental-science-msc",
+          "edinburgh-digital-design-and-manufacture-msc",
+          "edinburgh-digital-education-online-learning-msc",
+          "edinburgh-global-premodern-art-history-heritage-and-curation-msc",
+          "edinburgh-global-strategy-and-sustainability-msc",
+          "edinburgh-human-cognitive-neuropsychology-msc",
+          "edinburgh-language-and-intercultural-communication-msc",
+          "edinburgh-mathematical-economics-and-econometrics-msc",
+          "edinburgh-narrative-futures-art-data-society-msc",
+          "edinburgh-psychological-research-msc",
+          "edinburgh-psychology-of-individual-differences-msc",
+          "edinburgh-psychology-of-language-msc",
+          "edinburgh-service-management-and-design-msc",
+          "edinburgh-social-psychology-msc"
+        ],
         "detailFailedProgrammeIds": [],
         "detailUnvisitedProgrammeIds": [
           "edinburgh-accounting-and-financial-management-msc",
@@ -4372,7 +4639,6 @@
           "edinburgh-advanced-power-engineering-msc",
           "edinburgh-advanced-sustainable-design-msc",
           "edinburgh-ai-for-business-msc",
-          "edinburgh-analytical-chemistry-msc",
           "edinburgh-ancient-history-msc",
           "edinburgh-ancient-worlds-archaeology-and-classics-online-learning-msc",
           "edinburgh-applied-animal-behaviour-and-animal-welfare-msc",
@@ -4383,31 +4649,25 @@
           "edinburgh-architectural-and-urban-design-msc",
           "edinburgh-architectural-conservation-msc",
           "edinburgh-architecture-master",
-          "edinburgh-artificial-intelligence-msc",
           "edinburgh-astrobiology-and-planetary-sciences-msc",
           "edinburgh-banking-innovation-and-risk-analytics-msc",
           "edinburgh-biochemistry-msc",
-          "edinburgh-biodiversity-and-taxonomy-of-plants-msc",
           "edinburgh-biodiversity-wildlife-and-ecosystem-health-online-learning-pgcert-pgdip-msc",
           "edinburgh-bioinformatics-msc",
           "edinburgh-biomedical-engineering-msc",
           "edinburgh-biotechnology-msc",
           "edinburgh-business-administration-master",
-          "edinburgh-business-administration-online-learning-master",
           "edinburgh-business-analytics-msc",
-          "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc",
           "edinburgh-circular-economy-msc",
           "edinburgh-classical-art-and-archaeology-msc",
           "edinburgh-classics-msc",
           "edinburgh-climate-change-finance-and-investment-msc",
           "edinburgh-climate-change-management-msc",
           "edinburgh-climate-change-management-online-learning-msc",
-          "edinburgh-clinical-anatomy-msc",
           "edinburgh-clinical-animal-behaviour-online-learning-msc",
           "edinburgh-clinical-education-online-learning-msc",
           "edinburgh-cognitive-science-msc",
           "edinburgh-commercial-law-llm",
-          "edinburgh-comparative-education-and-international-development-ceid-msc",
           "edinburgh-comparative-literature-msc",
           "edinburgh-comparative-private-law-llm",
           "edinburgh-comparative-public-policy-msc",
@@ -4423,7 +4683,6 @@
           "edinburgh-counselling-mcouns",
           "edinburgh-counselling-studies-msc",
           "edinburgh-craft-ma",
-          "edinburgh-creative-industries-msc",
           "edinburgh-creative-writing-msc",
           "edinburgh-criminal-law-and-criminal-justice-llm",
           "edinburgh-criminology-and-criminal-justice-msc",
@@ -4433,9 +4692,7 @@
           "edinburgh-dance-science-and-education-msc",
           "edinburgh-data-and-artificial-intelligence-ethics-msc",
           "edinburgh-data-driven-breeding-and-genetics-online-learning-msc",
-          "edinburgh-data-inequality-and-society-msc",
           "edinburgh-data-science-for-biology-msc",
-          "edinburgh-data-science-for-health-and-social-care-online-learning-msc",
           "edinburgh-data-science-msc",
           "edinburgh-data-science-technologies-online-learning-msc",
           "edinburgh-design-and-digital-media-msc",
@@ -4443,9 +4700,6 @@
           "edinburgh-design-informatics-ma",
           "edinburgh-design-informatics-msc",
           "edinburgh-developmental-linguistics-msc",
-          "edinburgh-developmental-science-msc",
-          "edinburgh-digital-design-and-manufacture-msc",
-          "edinburgh-digital-education-online-learning-msc",
           "edinburgh-digital-sociology-msc",
           "edinburgh-drug-discovery-and-translational-biology-msc",
           "edinburgh-east-asian-studies-msc",
@@ -4485,8 +4739,6 @@
           "edinburgh-global-health-and-infectious-diseases-online-learning-msc",
           "edinburgh-global-health-policy-msc",
           "edinburgh-global-mental-health-and-society-msc",
-          "edinburgh-global-premodern-art-history-heritage-and-curation-msc",
-          "edinburgh-global-strategy-and-sustainability-msc",
           "edinburgh-graphic-design-ma",
           "edinburgh-high-performance-computing-msc",
           "edinburgh-high-performance-computing-online-learning-msc",
@@ -4496,7 +4748,6 @@
           "edinburgh-history-of-art-theory-and-display-msc",
           "edinburgh-history-online-learning-msc",
           "edinburgh-human-anatomy-msc",
-          "edinburgh-human-cognitive-neuropsychology-msc",
           "edinburgh-human-osteoarchaeology-msc",
           "edinburgh-human-resource-management-msc",
           "edinburgh-human-rights-llm",
@@ -4521,7 +4772,6 @@
           "edinburgh-international-relations-msc",
           "edinburgh-islamic-and-middle-eastern-studies-msc",
           "edinburgh-landscape-and-wellbeing-msc",
-          "edinburgh-language-and-intercultural-communication-msc",
           "edinburgh-language-education-msc",
           "edinburgh-law-llm",
           "edinburgh-law-online-learning-llm",
@@ -4531,7 +4781,6 @@
           "edinburgh-marine-systems-and-policies-msc",
           "edinburgh-marketing-msc",
           "edinburgh-materials-chemistry-msc",
-          "edinburgh-mathematical-economics-and-econometrics-msc",
           "edinburgh-mathematical-physics-msc",
           "edinburgh-medical-anthropology-msc",
           "edinburgh-medical-law-and-ethics-llm",
@@ -4542,7 +4791,6 @@
           "edinburgh-mind-language-and-embodied-cognition-msc",
           "edinburgh-modern-and-contemporary-art-history-curating-and-criticism-msc",
           "edinburgh-musicology-mmus",
-          "edinburgh-narrative-futures-art-data-society-msc",
           "edinburgh-one-health-online-learning-msc",
           "edinburgh-operational-research-msc",
           "edinburgh-operational-research-with-computational-optimization-msc",
@@ -4552,21 +4800,16 @@
           "edinburgh-philosophy-msc",
           "edinburgh-philosophy-science-and-religion-online-learning-msc",
           "edinburgh-physical-activity-for-health-msc",
-          "edinburgh-psychological-research-msc",
           "edinburgh-psychological-therapies-msc",
-          "edinburgh-psychology-of-individual-differences-msc",
-          "edinburgh-psychology-of-language-msc",
           "edinburgh-psychology-of-mental-health-conversion-msc",
           "edinburgh-public-health-master",
           "edinburgh-public-health-part-time-online-learning-mph",
           "edinburgh-public-policy-msc",
           "edinburgh-science-and-technology-in-society-msc",
           "edinburgh-sensor-and-imaging-systems-msc",
-          "edinburgh-service-management-and-design-msc",
           "edinburgh-signal-processing-and-communications-msc",
           "edinburgh-social-anthropology-msc",
           "edinburgh-social-justice-and-community-action-online-learning-msc",
-          "edinburgh-social-psychology-msc",
           "edinburgh-social-research-msc",
           "edinburgh-social-work-master",
           "edinburgh-sociology-and-global-change-msc",
@@ -4590,8 +4833,8 @@
           "edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc"
         ],
         "transport": {
-          "requests": 0,
-          "directSuccesses": 0,
+          "requests": 24,
+          "directSuccesses": 24,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 6,
@@ -4909,7 +5152,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1004-analytical-chemistry": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Chemistry",
@@ -5204,7 +5447,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/107-artificial-intelligence": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Informatics",
@@ -5212,7 +5455,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "0e60b7526d2a8b31deff2a7db6d02a3e437b0c9326a8d8341c019ea9272422f3",
+              "evidenceDocumentHash": "bc392f8e7c30c8c4c07a413e18e4fb47984fb10fb0511299adb6957bfbf0d233",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -5330,7 +5573,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1-biodiversity-and-taxonomy-of-plants": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Biological Sciences",
@@ -5338,7 +5581,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "efac91a84aeb282d8a643a9ff1c3d4cdaaf1a8e282945737c70522d146576d03",
+              "evidenceDocumentHash": "add71702bf28452d13bc66db50a7492241ea987144e606182d304ff2852105a6",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -5434,7 +5677,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1076-business-administration-master-of-online-learning": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Business School",
@@ -5534,7 +5777,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1073-cancer-biology-and-precision-oncology-online-learning": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Medicine and Veterinary Medicine",
               "department": "Edinburgh Medical School",
@@ -5542,7 +5785,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "2c2ee9b4d9474870c5a73046352e372112e219cb5470e50b17b3df657800f0e6",
+              "evidenceDocumentHash": "fe12ee776f9ff6a4b0328b686f4164171fd254d1af49f7ce37c0095d5c8e5c44",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -5763,7 +6006,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1000-clinical-anatomy": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Medicine and Veterinary Medicine",
               "department": "Edinburgh Medical School",
@@ -5771,7 +6014,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "27804bb2ff7873243c8e84a6b7dd7d01ac8fe18ef3d1128fb2e684de9af1262d",
+              "evidenceDocumentHash": "77a052c376fb42027aa3125035fbece0e94491589d1c66d3f00f8098cfa532c4",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -5867,7 +6110,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Moray House School of Education and Sport",
@@ -5875,7 +6118,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "20682035cc0cf7c08ed123884b41108f9b42e5e39c6df91e725245955943e148",
+              "evidenceDocumentHash": "9e8cc27c121b4f6e4399c1447b2a3cb689f786bf24932043dc822aea48ab5318",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -6268,7 +6511,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Futures Institute",
@@ -6539,7 +6782,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1059-data-inequality-and-society": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Futures Institute",
@@ -6578,7 +6821,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1041-data-science-for-health-and-social-care-online-learning": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Medicine and Veterinary Medicine",
               "department": "Edinburgh Medical School",
@@ -6586,7 +6829,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "c7018ad754aae1e64f589910f5b3af18669ba0e968a9246a710ee14e6ac7e3c3",
+              "evidenceDocumentHash": "cd360eee8563de7dcfc3d1c9ba88f91498ee0900665932a5443be0a99f64da0e",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -6758,7 +7001,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1053-developmental-science": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Philosophy, Psychology and Language Sciences",
@@ -6766,12 +7009,12 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "9352eb2b048920b95885dc4ded3719d25a83420f8860c35b1474d6e13c174bae",
+              "evidenceDocumentHash": "5d2ee79435669f4418292eeac1bc84cf781864b2e70c8406b4f6758bc366d6d8",
               "windows": []
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1040-digital-design-and-manufacture": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Engineering",
@@ -6779,7 +7022,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "c3254294426511352d86603d672e3fb6d108e14b3d08835176730ad13ffeecf5",
+              "evidenceDocumentHash": "66cbcf500fb9c44d8dd1aa1c73ef5bd99b5e4e17a1a4e0429529ae172e729b26",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -6797,7 +7040,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Moray House School of Education and Sport",
@@ -6805,7 +7048,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "f480c91a5f6dbe28c7c7504ea8bd283a76aed1587cc4dbdd0faee10de07eb95f",
+              "evidenceDocumentHash": "808319f847c60ba3a182d81014d2c203a0cd5a112d3055da079ea559039875a9",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -7939,7 +8182,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1037-global-premodern-art-history-heritage-and-curation": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh College of Art",
@@ -7947,7 +8190,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "cb4c038037f48143443295a56089c053c5a85be162247705e52beea454ec4cdd",
+              "evidenceDocumentHash": "d08e5625b1fd54029bf51ae5aa0e31ee728d939a2fd2fa4ddc72c3f83a6852a5",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -7965,7 +8208,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Business School",
@@ -8285,7 +8528,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1054-human-cognitive-neuropsychology": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Philosophy, Psychology and Language Sciences",
@@ -8293,7 +8536,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "ab034b9cb8ce9e4e303ae47c621ce739a3368ff989f404407fde7f2d99fe8740",
+              "evidenceDocumentHash": "2a2f3eae58750e0a79d71b63fd501b7174899325083772920f4d7655883bf42b",
               "windows": []
             }
           },
@@ -9039,7 +9282,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1006-language-and-intercultural-communication": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Moray House School of Education and Sport",
@@ -9047,7 +9290,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "0f566aa928e24b813c31313086121e44d8870d181dda386b1240d3914656e603",
+              "evidenceDocumentHash": "a62b75f4306a77b2ad2c430b3b67f534e47a55cdc21fa7e4a7082f40015d6952",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -9406,7 +9649,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Economics",
@@ -9715,7 +9958,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Futures Institute",
@@ -9896,7 +10139,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1035-psychological-research": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Philosophy, Psychology and Language Sciences",
@@ -9904,7 +10147,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "e7246d25703175f21b3799f70f5469e4d314f065866b02a39d0cbcf2121b30e9",
+              "evidenceDocumentHash": "8d4e43700cb3f45487d47236baaf69c098ec2dacaca4c49ceec4b22d380d7c3a",
               "windows": []
             }
           },
@@ -9922,7 +10165,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1055-psychology-of-individual-differences": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Philosophy, Psychology and Language Sciences",
@@ -9930,12 +10173,12 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "4d2f95ad1aeada94cfb880587387f3a7f994e08bc68a3ed573c9745cd720dcc7",
+              "evidenceDocumentHash": "5f0520646a51e36368f755167ebeb7fc94c7968a30ef0da76921b033b51d029e",
               "windows": []
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1056-psychology-of-language": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Philosophy, Psychology and Language Sciences",
@@ -9943,7 +10186,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "0eb10a679382d3834790e8e7d321ab9e3374e21402e52030583412e7b0bd0e84",
+              "evidenceDocumentHash": "ac5ee1bfcb5667105d3d2ab6ac5417ef511426278a43cffd3b689e28fef9948b",
               "windows": []
             }
           },
@@ -10151,7 +10394,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Futures Institute",
@@ -10279,7 +10522,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1057-social-psychology": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-26T11:09:55.349916+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Philosophy, Psychology and Language Sciences",
@@ -10287,7 +10530,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "672fedf606be460ec06153684f16db7f650b8aff4e225ef518c4b1a986cb7e21",
+              "evidenceDocumentHash": "a0b1901c83bd5da72e829b481e460ea719472ea88a71ed674197f8df445a4f54",
               "windows": []
             }
           },
@@ -15576,11 +15819,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1004-analytical-chemistry": {
             "fingerprint": "94febb42a5fe4f3254b039dceadfac340a29721329e6f6b588740cc7f808ceb0",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/917-ancient-history": {
             "fingerprint": "39acc9cdd2efcd6e5cc91ab45f4c9327a701ab364e2a0f7ae0af829a0612ecb0",
@@ -15664,11 +15907,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/107-artificial-intelligence": {
             "fingerprint": "49e3667edec89e6ad13b4438189837e8b95ea9f7667b815afa1cbe0cbb5d1942",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1097-astrobiology-and-planetary-sciences": {
             "fingerprint": "50b8cf1ab59dbf63622e1c468b4e5017a927cd40b1c3ebee4164bde2a126fdc9",
@@ -15696,11 +15939,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1-biodiversity-and-taxonomy-of-plants": {
             "fingerprint": "c7742d9314fff4a08ace538ff789961122b14eb53c8ce24533a7867aba216389",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/646-biodiversity-wildlife-and-ecosystem-health-online-learning": {
             "fingerprint": "1d34d87e908695de44ed2764320e8975ead0e5a650c0ae09b94402b4035f5ab7",
@@ -15744,11 +15987,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1076-business-administration-master-of-online-learning": {
             "fingerprint": "025a52202978baba3e3995e27b13b22a1ab2155a57b002d190e784ebc11c7894",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/929-business-analytics": {
             "fingerprint": "60c4afadde0d3aa247ee8b349f1d5651cb0f7fd27bf98bfda853f505006b63e9",
@@ -15760,11 +16003,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1073-cancer-biology-and-precision-oncology-online-learning": {
             "fingerprint": "2b0f17e912d90cefca1809bec9a8fc0b8f1d8ca2ca4806effa188750616f1753",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1091-circular-economy": {
             "fingerprint": "8a23c9c819ec5e23885f5cd3cd12e32e327dc273149d7e62e4f3711bfbb0dcd2",
@@ -15816,11 +16059,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1000-clinical-anatomy": {
             "fingerprint": "5922c18443646a3ece08b42d3042d5f6a85aa00a103c7891d832435c589c2333",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/911-clinical-animal-behaviour-online-learning": {
             "fingerprint": "b8c87d649e95efe756265f69f6ed4f5b66a6e8bc2c317470a4a1e4594535d9a0",
@@ -15856,11 +16099,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid": {
             "fingerprint": "d8682276aa0dc715382f1361507f310a70c1cf5312dfd662662d3a23a314f28d",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/173-comparative-literature": {
             "fingerprint": "3221b6972c83321fbf87130973bbf506ec7033e1adc63d87822cd1ca2a4c48f2",
@@ -15984,11 +16227,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1058-creative-industries": {
             "fingerprint": "29be011e828fb1de72a9c5268bcdb3098fefccb9397c98e6327d31a75dc161a0",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/175-creative-writing": {
             "fingerprint": "c63db8db33f9ed935dceb6c8be1b54f3214a6d0b96ba0ddeebdfb8ca390ae244",
@@ -16064,11 +16307,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1059-data-inequality-and-society": {
             "fingerprint": "1deaa34c609cdf189e9aee3701c97b4fac8ed8cdc518e65213d6b6a8e31977fb",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1099-data-science-for-biology": {
             "fingerprint": "aaa0e2f323cc85815a69fe5f2d80a1132366303067f3c72fb57011a20ed0d644",
@@ -16080,11 +16323,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1041-data-science-for-health-and-social-care-online-learning": {
             "fingerprint": "cbdbf9cb9cd254784337b252a8c3f9bab2d5a360dcb24e9eb1ae92f6271ac858",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/902-data-science": {
             "fingerprint": "4596a539857dd60f11d38bbafc832888d92c72e12afee2e6d42ac646e40143ab",
@@ -16144,27 +16387,27 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1053-developmental-science": {
             "fingerprint": "22e07bb87fae336cf5acc836d8278fdbeb7b8781f86f6a3fc9e1a9cfc81a3b86",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1040-digital-design-and-manufacture": {
             "fingerprint": "62e93b15d2e295e083a0ff247f60f2b2b0a5495aff7396cea6d02ada3722be80",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/106-digital-education-online-learning": {
             "fingerprint": "641d2379c7779afa095cd94f98e12f60acff5745c35bfca5b31612a2f0598bdc",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/936-digital-sociology": {
             "fingerprint": "c8fe8fe8b6da318c3179d052490c985ded9f6553ee66a4be894323dd9ca21019",
@@ -16480,19 +16723,19 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1037-global-premodern-art-history-heritage-and-curation": {
             "fingerprint": "1394cd805a69c2a6eda5ea7b61a1a39a8ce486508932b2331134a8044ebc020d",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1044-global-strategy-and-sustainability": {
             "fingerprint": "c98cb9cbdf7d70f39fd261acf33a767b9d9c05c98d9023a2452e5651e850e15e",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/735-graphic-design": {
             "fingerprint": "24169361bb8575ebee62cedbcfb2b427f9cd95d1be487d5471780d363848061c",
@@ -16568,11 +16811,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1054-human-cognitive-neuropsychology": {
             "fingerprint": "38180fc17e702bcec815dafaab2486ef6b6e67df8297c407d0b2c4882a6e539d",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/42-human-osteoarchaeology": {
             "fingerprint": "c386720496d4514f713ed0ec4f7becaf8812984eaf5a6361f5ffdde5b93bf162",
@@ -16768,11 +17011,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1006-language-and-intercultural-communication": {
             "fingerprint": "3711711b100a03fd1f642fa4c4485cb4dc15c5712d65404dd5a372a7375592d6",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/285-language-education": {
             "fingerprint": "edf982d7f76b872b936cdb8e71d1bda6854da7a58af3dd70f6d3666f5d463040",
@@ -16848,11 +17091,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics": {
             "fingerprint": "d58076534bc710f14bd4c4a9825bd57be791ac744a4bd2f3014ea1fe1c3e24cd",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/817-mathematical-physics": {
             "fingerprint": "f7c172c2d95a5ee6e257d057543acfabb269bb3845359ee9247bed91356eb2da",
@@ -16936,11 +17179,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1065-narrative-futures-art-data-society": {
             "fingerprint": "5cf9ec604635c02d32362f43ebe5df79bea66e47c8cb56d70c9bd40c7abfc048",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/814-one-health-online-learning": {
             "fingerprint": "5a3b27b44a8348e4b9c5537a3f2465ee1be45d2d6da4b6367aaf9fb09f4a98cd",
@@ -17016,11 +17259,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1035-psychological-research": {
             "fingerprint": "80cd1c593837ab77d2939b38842a84dd1c330d4568a7ac515d2baec1189c3943",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/931-psychological-therapies": {
             "fingerprint": "20c8fbeb78ffff55c68b89b032b013c859113166f04c3c5688503c25c9f95f7f",
@@ -17032,19 +17275,19 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1055-psychology-of-individual-differences": {
             "fingerprint": "7a019ffa94570dfcb85bb3aae13324323daadfb6fef9f2eff6ff109782f82a05",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1056-psychology-of-language": {
             "fingerprint": "090120c4eb714320346b221daca96af0c5133cf68b825689cb2860942415bdd4",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/883-psychology-of-mental-health-conversion": {
             "fingerprint": "9fc07065bf52807f412bbc53afba449d2e26ff5b4ff436a07a6aea6e0a0e6fa4",
@@ -17096,11 +17339,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1067-service-management-and-design": {
             "fingerprint": "8180b8be898f7a5ea145d086eddd9a18f2fc555fe4e4750126d3e1ecf48d5b33",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/20-signal-processing-and-communications": {
             "fingerprint": "f84fe48da624e927ad902a2d8526efd195f9e46efc5a1ba536ddf91bd3417982",
@@ -17128,11 +17371,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1057-social-psychology": {
             "fingerprint": "5e6a12bbe2905dda84b2e852ba7436c475fd73ccf7f81adc92ac01163f915869",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-26T11:09:23.824213+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-26T11:09:23.824213+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-27T11:09:23.824213+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/313-social-research": {
             "fingerprint": "881415be4d7b28d978af4990f0ed9329bd75f3c991e2dd1fd29b3bbeceb34d0c",

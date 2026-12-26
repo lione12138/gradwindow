@@ -1,50 +1,50 @@
 {
   "universities": {
     "psl-university": {
-      "sourceUrl": "https://psl.eu/formations?field_niveau%5B30%5D=30",
-      "checkedAt": "2026-11-22T13:17:00.808012+00:00",
+      "sourceUrl": "https://www.psl.eu/formation/?_training_level=master",
+      "checkedAt": "2026-12-26T11:44:20.837887+00:00",
       "itemCount": 58,
       "applicationOpensAt": null,
-      "catalogHash": "02511bf4c1cbd27fbabeb92dcc8cfe3a49698f2b67c201cde06665a6cc7fb3fc",
+      "catalogHash": "fa11bdfda42c1dacccbb44109c2c626e12b986a7b992011bba27168beedde485",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
-      "observedWindowCount": 7,
-      "exactWindowCount": 7,
+      "observedWindowCount": 55,
+      "exactWindowCount": 55,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
         "2027:fall:09": {
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 7,
-          "exactWindowCount": 7,
+          "observedWindowCount": 55,
+          "exactWindowCount": 55,
           "recurringPolicyWindowCount": 0
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 53,
-      "programmesNeedingReview": 53,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 53 programme(s) expose no parsed deadline.",
-      "lastSuccessfulAt": "2026-11-22T13:17:00.808012+00:00",
-      "windowFingerprint": "c5b5b75920faf044be135d5e8d4a8edd3adec3a29be9536eae20960ecac9ec16",
-      "watchedWindowSourceHash": null,
-      "watchedWindowSourceFingerprintVersion": null,
+      "programmesWithoutDeadlines": 11,
+      "programmesNeedingReview": 11,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 11 programme(s) expose no parsed deadline.",
+      "lastSuccessfulAt": "2026-12-26T11:44:20.837887+00:00",
+      "windowFingerprint": "4a0aec80134980112d4eebc4350de990150f9e5a70dfdc27846fdbbada9ba9c4",
+      "watchedWindowSourceHash": "cad261d43a4377dc3499e0439111aa865c81504a28fe3bfa842e24c125893e71",
+      "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "psl-computer-science-master": {
           "name": "Master Informatique",
           "degreeType": "Master",
-          "faculty": "Dauphine-PSL, ENS-PSL and MINES Paris-PSL",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-cycle-ingenieur-civil-mines-paris-psl": {
-          "name": "Cycle ingénieur civil MINES Paris - PSL",
+          "name": "Cycle ingénieur civil Mines Paris – PSL",
           "degreeType": "Grade de master",
-          "faculty": "Mines Paris PSL",
+          "faculty": "Mines Paris – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -52,9 +52,9 @@
           "latestClosesAt": null
         },
         "psl-cycle-ingenieur-ecole-nationale-superieure-de-chimie-de-paris-psl": {
-          "name": "Cycle ingénieur École nationale supérieure de Chimie de Paris - PSL",
+          "name": "Cycle ingénieur Chimie ParisTech – PSL",
           "degreeType": "Grade de master",
-          "faculty": "Chimie ParisTech PSL",
+          "faculty": "Chimie ParisTech – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -62,9 +62,9 @@
           "latestClosesAt": null
         },
         "psl-cycle-ingenieur-espci-paris": {
-          "name": "Cycle ingénieur ESPCI Paris - PSL",
+          "name": "Cycle ingénieur ESPCI Paris – PSL",
           "degreeType": "Grade de master",
-          "faculty": "EPSCI Paris member université psl",
+          "faculty": "ESPCI Paris – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -72,9 +72,9 @@
           "latestClosesAt": null
         },
         "psl-cycle-ingenieur-isupfere-specialite-energetique-mines-paris-psl": {
-          "name": "Cycle ingénieur ISUPFERE spécialité énergétique - MINES Paris - PSL",
+          "name": "Cycle ingénieur ISUPFERE spécialité énergétique – MINES Paris – PSL",
           "degreeType": "Grade de master",
-          "faculty": "Mines Paris PSL",
+          "faculty": "Mines Paris – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -82,9 +82,9 @@
           "latestClosesAt": null
         },
         "psl-diplome-de-deuxieme-cycle-de-lensad-psl": {
-          "name": "Diplôme de deuxième cycle de l'ENSAD - PSL",
+          "name": "Diplôme de deuxième cycle de l’ENSAD – PSL",
           "degreeType": "Grade de master",
-          "faculty": "Ecole des arts décoratifs - PSL",
+          "faculty": "École des arts décoratifs – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -92,19 +92,19 @@
           "latestClosesAt": null
         },
         "psl-diplome-de-lens-psl": {
-          "name": "Diplôme de l'ENS - PSL",
+          "name": "Diplôme de l’ENS – PSL",
           "degreeType": "Grade de master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "psl-diplome-detat-darchitecte-deuxi%C3%A8me-cycle": {
-          "name": "Diplôme d'Etat d'architecte (deuxième cycle)",
+        "psl-diplome-detat-darchitecte-deuxieme-cycle": {
+          "name": "Diplôme d’Etat d’architecte (deuxième cycle)",
           "degreeType": "Grade de master",
-          "faculty": "École nationale supérieure d'architecture Paris-Malaquais",
+          "faculty": "École nationale supérieure d’architecture Paris-Malaquais – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -112,19 +112,19 @@
           "latestClosesAt": null
         },
         "psl-enamoma": {
-          "name": "Mode et Matière (ENAMOMA-PSL)",
-          "degreeType": "Grade de master",
-          "faculty": "Paris-Dauphine",
+          "name": "Master Mode & Matière ENAMOMA-PSL",
+          "degreeType": "Master",
+          "faculty": "Dauphine – PSL",
           "department": "",
           "parseStatus": "parsed",
-          "deadlineHash": "f8cf6fa9530d631fd9dff4303db08f5e2e71cbc4e1cc2d0d0558c4021f6b1be2",
+          "deadlineHash": "457338760740a18bc8b5f8d2f27cea1b61725c46d6c4e598a78c5acd315daf88",
           "windowCount": 1,
           "latestClosesAt": "2027-02-24"
         },
         "psl-jouer-et-mettre-en-scene-2eme-cycle": {
           "name": "Jouer et mettre en scène (2ème cycle)",
           "degreeType": "Grade de master",
-          "faculty": "cnsad",
+          "faculty": "Conservatoire National Supérieur d’Art Dramatique – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -134,287 +134,287 @@
         "psl-master-affaires-internationales-et-developpement": {
           "name": "Master Affaires internationales et développement",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-analyse-et-politique-economiques": {
           "name": "Master Analyse et politique économiques",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "4ea062b9081e69eaf35a9170633996202a0c67fd9d757542c87640ceff7b1a40",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-05"
         },
         "psl-master-archives": {
           "name": "Master Archives (Technologies numériques appliquées à l’histoire)",
           "degreeType": "Master",
-          "faculty": "Chartes PSL",
+          "faculty": "Université PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-chimie": {
           "name": "Master Chimie",
           "degreeType": "Master",
-          "faculty": "Chimie ParisTech PSL",
+          "faculty": "Chimie ParisTech – PSL",
           "department": "",
           "parseStatus": "parsed",
-          "deadlineHash": "85b9a9d6d066b1455bc76ea567fcedfea5d16f4098ab6b13bbe6a2e14f058ef3",
+          "deadlineHash": "457338760740a18bc8b5f8d2f27cea1b61725c46d6c4e598a78c5acd315daf88",
           "windowCount": 1,
           "latestClosesAt": "2027-02-24"
         },
         "psl-master-civilisations-cultures-et-societes": {
           "name": "Master Civilisations, cultures et sociétés",
           "degreeType": "Master",
-          "faculty": "EPHE PSL",
+          "faculty": "École Pratique des Hautes Études – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-comptabilite-controle-audit-cca": {
-          "name": "Master Comptabilité - Contrôle - Audit (CCA)",
+          "name": "Master Comptabilité – Contrôle – Audit (CCA)",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-controle-audit-reporting-financier-carf": {
-          "name": "Master Contrôle - Audit - Reporting Financier (CARF)",
+          "name": "Master Contrôle – Audit – Reporting Financier (CARF)",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-droit-de-lentreprise": {
-          "name": "Master Droit de l'entreprise",
+          "name": "Master Droit de l’entreprise",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-droit-des-affaires": {
           "name": "Master Droit des affaires",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-droit-notarial": {
           "name": "Master Droit notarial",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-droit-public": {
           "name": "Master Droit public",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-economie-appliquee-ppd": {
           "name": "Master Politiques publiques et développement (Économie appliquée)",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "4ea062b9081e69eaf35a9170633996202a0c67fd9d757542c87640ceff7b1a40",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-05"
         },
         "psl-master-economie-et-finance": {
           "name": "Master Economie et finance",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-economie-et-gestion-de-la-sante": {
           "name": "Master Économie et gestion de la santé",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-economie-quantitative": {
           "name": "Master Economie quantitative",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-energie": {
           "name": "Master Énergie",
           "degreeType": "Master",
-          "faculty": "Mines Paris PSL",
+          "faculty": "Mines Paris – PSL",
           "department": "",
           "parseStatus": "parsed",
-          "deadlineHash": "74ec642ce8b197dad46b6b985c6bb7300a53f67b3113889a7b6e7578d86e9af5",
-          "windowCount": 1,
+          "deadlineHash": "b2e4ce94df1bc934b8ad7b4063c34632173d48432ac90df28051421a85d5925c",
+          "windowCount": 2,
           "latestClosesAt": "2027-02-24"
         },
         "psl-master-etudes-approfondies-en-management": {
           "name": "Master Etudes approfondies en management",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-etudes-asiatiques": {
           "name": "Master Etudes asiatiques",
           "degreeType": "Master",
-          "faculty": "EPHE PSL",
+          "faculty": "École Pratique des Hautes Études – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-finance": {
           "name": "Master Finance",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-gestion-de-patrimoine": {
           "name": "Master Gestion de Patrimoine",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-histoire": {
           "name": "Master Histoire",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-histoire-de-lart-et-archeologie": {
-          "name": "Master Histoire de l'art et archéologie",
+          "name": "Master Histoire de l’art et archéologie",
           "degreeType": "Master",
-          "faculty": "EPHE PSL",
+          "faculty": "École Pratique des Hautes Études – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-humanites-numeriques": {
           "name": "Master Humanités numériques",
           "degreeType": "Master",
-          "faculty": "Chartes PSL",
+          "faculty": "Université PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-ingenierie-de-la-sante": {
           "name": "Master Ingénierie de la santé",
           "degreeType": "Master",
-          "faculty": "EPSCI Paris member université psl",
+          "faculty": "ESPCI Paris – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "dc04f2563b990b14f2c8de51eb33c282f238b3b79b2a3247c8348f966854ccf8",
+          "windowCount": 2,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-ingenierie-nucleaire": {
           "name": "Master Ingénierie nucléaire",
           "degreeType": "Master",
-          "faculty": "Chimie ParisTech PSL",
+          "faculty": "Chimie ParisTech – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-ingenierie-quantique": {
           "name": "Master Ingénierie quantique",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "877ecedcd150b28b5cba44f0a9353b942a8e5abd398c1d1f9bc27ea0460e4bb6",
+          "windowCount": 2,
+          "latestClosesAt": "2027-04-29"
         },
         "psl-master-institutions-organisations-economie-et-societe": {
           "name": "Master Sciences économiques et sociales (IOES)",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-intelligence-artificielle-et-societe": {
           "name": "Master Intelligence artificielle et société",
           "degreeType": "Master",
-          "faculty": "psl",
+          "faculty": "Université PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "b7ab7bc100768ef1ce2344d20f61cfb44cdd27e2551c78f34a4aec937f9df698",
+          "windowCount": 2,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-journalisme": {
           "name": "Master Journalisme",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -424,17 +424,17 @@
         "psl-master-lettres-et-humanites": {
           "name": "Master Lettres et humanités",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-management-de-linnovation": {
-          "name": "Master Management de l'innovation",
+          "name": "Master Management de l’innovation",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -444,137 +444,137 @@
         "psl-master-management-des-ressources-humaines": {
           "name": "Master Management des ressources humaines",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-management-et-organisations": {
           "name": "Master Management & organisations",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-marketing-et-strategie": {
-          "name": "Master Marketing et stratégie",
+          "name": "Master Marketing & stratégie",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-mathematiques-et-applications": {
           "name": "Master Mathématiques et applications",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-miage": {
           "name": "Master MIAGE",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-philosophie": {
           "name": "Master Philosophie",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-physique": {
           "name": "Master Physique",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
           "parseStatus": "parsed",
-          "deadlineHash": "4d5546bef72cf24d3e753909e1cfb834228d17ba93c1725c5561844a350050cd",
+          "deadlineHash": "acabc6afb060c976c31d77f6ef0ff1712abdbd6f24d11402c6e1046eeeb993ab",
           "windowCount": 2,
           "latestClosesAt": "2027-04-29"
         },
         "psl-master-politiques-publiques": {
           "name": "Master Politiques publiques",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-science-de-la-durabilite": {
           "name": "Master Science de la durabilité",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "9a29f4b230412c038db1116ce9bc488d008740b13b3687ecbfdd9a28da5da65d",
+          "windowCount": 2,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-sciences-cognitives": {
           "name": "Master Sciences cognitives",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
           "parseStatus": "parsed",
-          "deadlineHash": "d46ef9edbe6cea2c9593ead2c434c786cdf266209ba8a51533bdb6b49e51668b",
-          "windowCount": 2,
+          "deadlineHash": "457338760740a18bc8b5f8d2f27cea1b61725c46d6c4e598a78c5acd315daf88",
+          "windowCount": 1,
           "latestClosesAt": "2027-02-24"
         },
         "psl-master-sciences-de-l-univers-et-technologies-spatiales": {
-          "name": "Master Sciences de l'Univers et Technologies spatiales",
+          "name": "Master Sciences de l’Univers et Technologies spatiales",
           "degreeType": "Master",
-          "faculty": "logo_observatoire-de-paris-psl",
+          "faculty": "Observatoire de Paris – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "457338760740a18bc8b5f8d2f27cea1b61725c46d6c4e598a78c5acd315daf88",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-sciences-de-la-planete": {
           "name": "Master Sciences de la terre et des planètes, environnement",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "68a14b73fa8edc31a38dededda61ccdc6694e72a41f9c347dbc2bf81583190c7",
+          "windowCount": 2,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-sciences-des-religions-et-societes-srs": {
           "name": "Master Sciences des religions et sociétés (SRS)",
           "degreeType": "Master",
-          "faculty": "EPHE PSL",
+          "faculty": "École Pratique des Hautes Études – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-sciences-du-vivant": {
           "name": "Master Sciences du vivant",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -584,57 +584,361 @@
         "psl-master-sciences-et-genie-des-materiaux": {
           "name": "Master Sciences et Génie des matériaux",
           "degreeType": "Master",
-          "faculty": "Chimie ParisTech PSL",
+          "faculty": "Chimie ParisTech – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e917c0de551ac0bd85cb5edb23abc406101bcff5cf7b949861088355c946a779",
+          "windowCount": 2,
+          "latestClosesAt": "2027-02-24"
         },
         "psl-master-sciences-sociales": {
           "name": "Master Sciences sociales",
           "degreeType": "Master",
-          "faculty": "ENS PSL",
+          "faculty": "École normale supérieure – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "0e8438a3bf9bd0f40eb3834a6f5d858febff9dcbb05ceb7eee664afc4ee80e53",
+          "windowCount": 1,
+          "latestClosesAt": "2027-03-23"
         },
         "psl-master-systemes-dinformation-reseaux-et-numerique": {
-          "name": "Master Systèmes d'information, réseaux et numérique",
+          "name": "Master Systèmes d’information, réseaux et numérique",
           "degreeType": "Master",
-          "faculty": "Paris-Dauphine",
+          "faculty": "Dauphine – PSL",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "07d9fa7a4e2376939f891168c3b3e18d3165136110d61d57ae6ea30af194a885",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-24"
         }
       },
       "windows": {
-        "psl-enamoma::Fall 2027::Fall 2027 M2::all": {
+        "psl-computer-science-master::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-computer-science-master",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-enamoma::Fall 2027::Fall 2027 M1 TALENT::all": {
           "programmeId": "psl-enamoma",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/enamoma",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
-        "psl-master-chimie::Fall 2027::Fall 2027 M2::all": {
+        "psl-master-affaires-internationales-et-developpement::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-affaires-internationales-et-developpement",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-analyse-et-politique-economiques::Fall 2027::Fall 2027 M1 PSE::all": {
+          "programmeId": "psl-master-analyse-et-politique-economiques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-03-05",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-archives::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-archives",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-chimie::Fall 2027::Fall 2027 M1 TALENT::all": {
           "programmeId": "psl-master-chimie",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-chimie",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
-        "psl-master-energie::Fall 2027::Fall 2027 m2::all": {
+        "psl-master-civilisations-cultures-et-societes::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-civilisations-cultures-et-societes",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-comptabilite-controle-audit-cca::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-comptabilite-controle-audit-cca",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-controle-audit-reporting-financier-carf::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-controle-audit-reporting-financier-carf",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-de-lentreprise::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-de-lentreprise",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-des-affaires::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-des-affaires",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-notarial::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-notarial",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-public::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-public",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-appliquee-ppd::Fall 2027::Fall 2027 M1 PSE::all": {
+          "programmeId": "psl-master-economie-appliquee-ppd",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-03-05",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-et-finance::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-economie-et-finance",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-et-gestion-de-la-sante::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-economie-et-gestion-de-la-sante",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-quantitative::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-economie-quantitative",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-energie::Fall 2027::Fall 2027 M1 session 2::all": {
           "programmeId": "psl-master-energie",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-energie",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/energie/",
+          "opensAtBasis": null
+        },
+        "psl-master-energie::Fall 2027::Fall 2027 M2 session 2::all": {
+          "programmeId": "psl-master-energie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/energie/",
+          "opensAtBasis": null
+        },
+        "psl-master-etudes-approfondies-en-management::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-etudes-approfondies-en-management",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-etudes-asiatiques::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-etudes-asiatiques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-finance::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-finance",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-gestion-de-patrimoine::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-gestion-de-patrimoine",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-histoire::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-histoire",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-histoire-de-lart-et-archeologie::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-histoire-de-lart-et-archeologie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-humanites-numeriques::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-humanites-numeriques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-de-la-sante::Fall 2027::Fall 2027 M1 session 2::all": {
+          "programmeId": "psl-master-ingenierie-de-la-sante",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-de-la-sante/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-de-la-sante::Fall 2027::Fall 2027 M2 session 2::all": {
+          "programmeId": "psl-master-ingenierie-de-la-sante",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-de-la-sante/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-nucleaire::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-ingenierie-nucleaire",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-quantique::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-ingenierie-quantique",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-quantique/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-quantique::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-ingenierie-quantique",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-01",
+          "closesAt": "2027-04-29",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-quantique/",
+          "opensAtBasis": null
+        },
+        "psl-master-institutions-organisations-economie-et-societe::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-institutions-organisations-economie-et-societe",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-intelligence-artificielle-et-societe::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-intelligence-artificielle-et-societe",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/intelligence-artificielle-et-societe/",
+          "opensAtBasis": null
+        },
+        "psl-master-intelligence-artificielle-et-societe::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-intelligence-artificielle-et-societe",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/intelligence-artificielle-et-societe/",
+          "opensAtBasis": null
+        },
+        "psl-master-lettres-et-humanites::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-lettres-et-humanites",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-management-des-ressources-humaines::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-management-des-ressources-humaines",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-management-et-organisations::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-management-et-organisations",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-marketing-et-strategie::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-marketing-et-strategie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-mathematiques-et-applications::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-mathematiques-et-applications",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-miage::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-miage",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-philosophie::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-philosophie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
         "psl-master-physique::Fall 2027::Fall 2027 M1::all": {
@@ -642,7 +946,7 @@
           "intake": "Fall 2027",
           "opensAt": "2026-11-26",
           "closesAt": "2027-01-21",
-          "sourceUrl": "https://psl.eu/formation/master-physique",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/physique/",
           "opensAtBasis": null
         },
         "psl-master-physique::Fall 2027::Fall 2027 M2::all": {
@@ -650,49 +954,433 @@
           "intake": "Fall 2027",
           "opensAt": "2027-02-01",
           "closesAt": "2027-04-29",
-          "sourceUrl": "https://psl.eu/formation/master-physique",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/physique/",
           "opensAtBasis": null
         },
-        "psl-master-sciences-cognitives::Fall 2027::Fall 2027 M1::all": {
+        "psl-master-politiques-publiques::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-politiques-publiques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-science-de-la-durabilite::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-science-de-la-durabilite",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/science-de-la-durabilite/",
+          "opensAtBasis": null
+        },
+        "psl-master-science-de-la-durabilite::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-science-de-la-durabilite",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/science-de-la-durabilite/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-cognitives::Fall 2027::Fall 2027 M1 TALENT::all": {
           "programmeId": "psl-master-sciences-cognitives",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-sciences-cognitives",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
-        "psl-master-sciences-cognitives::Fall 2027::Fall 2027 m2::all": {
-          "programmeId": "psl-master-sciences-cognitives",
+        "psl-master-sciences-de-l-univers-et-technologies-spatiales::Fall 2027::Fall 2027 M1 TALENT::all": {
+          "programmeId": "psl-master-sciences-de-l-univers-et-technologies-spatiales",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-sciences-cognitives",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-de-la-planete::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-sciences-de-la-planete",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-de-la-terre-et-des-planetes-environnement/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-de-la-planete::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-sciences-de-la-planete",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-de-la-terre-et-des-planetes-environnement/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-des-religions-et-societes-srs::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-sciences-des-religions-et-societes-srs",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-et-genie-des-materiaux::Fall 2027::Fall 2027 M1 session 2::all": {
+          "programmeId": "psl-master-sciences-et-genie-des-materiaux",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-et-genie-des-materiaux/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-et-genie-des-materiaux::Fall 2027::Fall 2027 M2 session 2::all": {
+          "programmeId": "psl-master-sciences-et-genie-des-materiaux",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-et-genie-des-materiaux/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-sociales::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-sciences-sociales",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-systemes-dinformation-reseaux-et-numerique::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-systemes-dinformation-reseaux-et-numerique",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         }
       },
       "windowBaseline": {
-        "psl-enamoma::Fall 2027::Fall 2027 M2::all": {
+        "psl-computer-science-master::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-computer-science-master",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-enamoma::Fall 2027::Fall 2027 M1 TALENT::all": {
           "programmeId": "psl-enamoma",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/enamoma",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
-        "psl-master-chimie::Fall 2027::Fall 2027 M2::all": {
+        "psl-master-affaires-internationales-et-developpement::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-affaires-internationales-et-developpement",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-analyse-et-politique-economiques::Fall 2027::Fall 2027 M1 PSE::all": {
+          "programmeId": "psl-master-analyse-et-politique-economiques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-03-05",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-archives::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-archives",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-chimie::Fall 2027::Fall 2027 M1 TALENT::all": {
           "programmeId": "psl-master-chimie",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-chimie",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
-        "psl-master-energie::Fall 2027::Fall 2027 m2::all": {
+        "psl-master-civilisations-cultures-et-societes::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-civilisations-cultures-et-societes",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-comptabilite-controle-audit-cca::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-comptabilite-controle-audit-cca",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-controle-audit-reporting-financier-carf::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-controle-audit-reporting-financier-carf",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-de-lentreprise::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-de-lentreprise",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-des-affaires::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-des-affaires",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-notarial::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-notarial",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-droit-public::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-droit-public",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-appliquee-ppd::Fall 2027::Fall 2027 M1 PSE::all": {
+          "programmeId": "psl-master-economie-appliquee-ppd",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-03-05",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-et-finance::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-economie-et-finance",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-et-gestion-de-la-sante::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-economie-et-gestion-de-la-sante",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-economie-quantitative::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-economie-quantitative",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-energie::Fall 2027::Fall 2027 M1 session 2::all": {
           "programmeId": "psl-master-energie",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-energie",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/energie/",
+          "opensAtBasis": null
+        },
+        "psl-master-energie::Fall 2027::Fall 2027 M2 session 2::all": {
+          "programmeId": "psl-master-energie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/energie/",
+          "opensAtBasis": null
+        },
+        "psl-master-etudes-approfondies-en-management::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-etudes-approfondies-en-management",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-etudes-asiatiques::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-etudes-asiatiques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-finance::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-finance",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-gestion-de-patrimoine::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-gestion-de-patrimoine",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-histoire::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-histoire",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-histoire-de-lart-et-archeologie::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-histoire-de-lart-et-archeologie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-humanites-numeriques::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-humanites-numeriques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-de-la-sante::Fall 2027::Fall 2027 M1 session 2::all": {
+          "programmeId": "psl-master-ingenierie-de-la-sante",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-de-la-sante/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-de-la-sante::Fall 2027::Fall 2027 M2 session 2::all": {
+          "programmeId": "psl-master-ingenierie-de-la-sante",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-de-la-sante/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-nucleaire::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-ingenierie-nucleaire",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-quantique::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-ingenierie-quantique",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-quantique/",
+          "opensAtBasis": null
+        },
+        "psl-master-ingenierie-quantique::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-ingenierie-quantique",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-01",
+          "closesAt": "2027-04-29",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/ingenierie-quantique/",
+          "opensAtBasis": null
+        },
+        "psl-master-institutions-organisations-economie-et-societe::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-institutions-organisations-economie-et-societe",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-intelligence-artificielle-et-societe::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-intelligence-artificielle-et-societe",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/intelligence-artificielle-et-societe/",
+          "opensAtBasis": null
+        },
+        "psl-master-intelligence-artificielle-et-societe::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-intelligence-artificielle-et-societe",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/intelligence-artificielle-et-societe/",
+          "opensAtBasis": null
+        },
+        "psl-master-lettres-et-humanites::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-lettres-et-humanites",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-management-des-ressources-humaines::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-management-des-ressources-humaines",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-management-et-organisations::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-management-et-organisations",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-marketing-et-strategie::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-marketing-et-strategie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-mathematiques-et-applications::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-mathematiques-et-applications",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-miage::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-miage",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-philosophie::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-philosophie",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
         "psl-master-physique::Fall 2027::Fall 2027 M1::all": {
@@ -700,7 +1388,7 @@
           "intake": "Fall 2027",
           "opensAt": "2026-11-26",
           "closesAt": "2027-01-21",
-          "sourceUrl": "https://psl.eu/formation/master-physique",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/physique/",
           "opensAtBasis": null
         },
         "psl-master-physique::Fall 2027::Fall 2027 M2::all": {
@@ -708,31 +1396,111 @@
           "intake": "Fall 2027",
           "opensAt": "2027-02-01",
           "closesAt": "2027-04-29",
-          "sourceUrl": "https://psl.eu/formation/master-physique",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/physique/",
           "opensAtBasis": null
         },
-        "psl-master-sciences-cognitives::Fall 2027::Fall 2027 M1::all": {
+        "psl-master-politiques-publiques::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-politiques-publiques",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-science-de-la-durabilite::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-science-de-la-durabilite",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/science-de-la-durabilite/",
+          "opensAtBasis": null
+        },
+        "psl-master-science-de-la-durabilite::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-science-de-la-durabilite",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/science-de-la-durabilite/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-cognitives::Fall 2027::Fall 2027 M1 TALENT::all": {
           "programmeId": "psl-master-sciences-cognitives",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-sciences-cognitives",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         },
-        "psl-master-sciences-cognitives::Fall 2027::Fall 2027 m2::all": {
-          "programmeId": "psl-master-sciences-cognitives",
+        "psl-master-sciences-de-l-univers-et-technologies-spatiales::Fall 2027::Fall 2027 M1 TALENT::all": {
+          "programmeId": "psl-master-sciences-de-l-univers-et-technologies-spatiales",
           "intake": "Fall 2027",
           "opensAt": "2027-01-14",
           "closesAt": "2027-02-24",
-          "sourceUrl": "https://psl.eu/formation/master-sciences-cognitives",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-de-la-planete::Fall 2027::Fall 2027 M1::all": {
+          "programmeId": "psl-master-sciences-de-la-planete",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-de-la-terre-et-des-planetes-environnement/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-de-la-planete::Fall 2027::Fall 2027 M2::all": {
+          "programmeId": "psl-master-sciences-de-la-planete",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-de-la-terre-et-des-planetes-environnement/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-des-religions-et-societes-srs::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-sciences-des-religions-et-societes-srs",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-et-genie-des-materiaux::Fall 2027::Fall 2027 M1 session 2::all": {
+          "programmeId": "psl-master-sciences-et-genie-des-materiaux",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-et-genie-des-materiaux/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-et-genie-des-materiaux::Fall 2027::Fall 2027 M2 session 2::all": {
+          "programmeId": "psl-master-sciences-et-genie-des-materiaux",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/formation/choisir-une-formation/master/sciences-et-genie-des-materiaux/",
+          "opensAtBasis": null
+        },
+        "psl-master-sciences-sociales::Fall 2027::Fall 2027 M1 Mon Master::mon-master-eligible": {
+          "programmeId": "psl-master-sciences-sociales",
+          "intake": "Fall 2027",
+          "opensAt": "2027-02-08",
+          "closesAt": "2027-03-23",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
+          "opensAtBasis": null
+        },
+        "psl-master-systemes-dinformation-reseaux-et-numerique::Fall 2027::Fall 2027 M1 MyCandidature::all": {
+          "programmeId": "psl-master-systemes-dinformation-reseaux-et-numerique",
+          "intake": "Fall 2027",
+          "opensAt": "2027-01-14",
+          "closesAt": "2027-02-24",
+          "sourceUrl": "https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/",
           "opensAtBasis": null
         }
       },
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 63,
-          "directSuccesses": 63,
+          "requests": 16,
+          "directSuccesses": 16,
           "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,

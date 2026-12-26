@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-24T12:59:22.879324+00:00",
+    "updatedAt": "2026-12-26T12:49:29.762579+00:00",
     "dryRun": false,
     "replaceExisting": false,
     "description": "Batch generic programme discovery report. Candidates stay in data/ops/programme-candidates.json until reviewed."
@@ -17,7 +17,7 @@
     "needsOpeningDate": 519,
     "needsAdapter": 418,
     "comingSoonMonitor": 0,
-    "deadlineUnavailableMonitor": 3
+    "deadlineUnavailableMonitor": 4
   },
   "results": [
     {
@@ -88,7 +88,7 @@
       "status": "ok",
       "universityId": "university-of-oxford",
       "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
-      "checkedAt": "2026-12-24T13:00:15.528081+00:00",
+      "checkedAt": "2026-12-26T12:52:45.212735+00:00",
       "catalogProgrammes": 3,
       "previousCatalogProgrammes": 3,
       "knownProgrammes": 3,
@@ -98,28 +98,19 @@
       "newWindowCandidates": 0,
       "changedWindowCandidates": 0,
       "pendingWindowCandidates": 0,
-      "pendingCandidates": 6,
+      "pendingCandidates": 7,
       "pendingGuidanceCandidates": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
-      "windowStatus": "needs-opening-date",
-      "observedWindowCount": 1,
+      "windowStatus": "monitoring",
+      "observedWindowCount": 0,
       "exactWindowCount": 0,
       "recurringPolicyWindowCount": 0,
-      "windowCountsByCycle": {
-        "2027-2028:other:00": {
-          "intakes": [
-            "2027-28"
-          ],
-          "observedWindowCount": 1,
-          "exactWindowCount": 0,
-          "recurringPolicyWindowCount": 0
-        }
-      },
-      "missingOpeningDateCount": 1,
-      "programmesWithoutDeadlines": 2,
+      "windowCountsByCycle": {},
+      "missingOpeningDateCount": 0,
+      "programmesWithoutDeadlines": 3,
       "programmesNeedingReview": 3,
-      "limitationReason": "1 parsed deadline(s) lack an official exact opening date.",
+      "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
@@ -142,30 +133,28 @@
         },
         "current": {
           "programmes": 3,
-          "windows": 1
+          "windows": 0
         },
         "disappearedProgrammeIds": [
-          "oxford-mathematical-and-theoretical-physics"
+          "oxford-oxford-master-course-in-mathematical-and-theoretical-physics"
         ],
         "addedProgrammeIds": [
-          "oxford-oxford-master-course-in-mathematical-and-theoretical-physics"
+          "oxford-msc-in-education-higher-education"
         ],
         "changedProgrammeIds": [
           "oxford-msc-in-law-governance-and-ai",
           "oxford-msc-in-politics-of-global-challenges"
         ],
         "disappearedWindowIds": [
-          "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all"
-        ],
-        "addedWindowIds": [
           "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all"
         ],
+        "addedWindowIds": [],
         "changedWindowIds": []
       },
       "windowRemovalAssessmentAvailable": true,
       "disappearedWindowDetails": {
-        "oxford-mathematical-and-theoretical-physics::2027-28::Application deadline::all": {
-          "programmeId": "oxford-mathematical-and-theoretical-physics",
+        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics::2027-28::single::all": {
+          "programmeId": "oxford-oxford-master-course-in-mathematical-and-theoretical-physics",
           "intake": "2027-28",
           "opensAt": null,
           "closesAt": "2027-01-27",
@@ -174,18 +163,18 @@
         }
       },
       "disappearedProgrammeDetails": {
-        "oxford-mathematical-and-theoretical-physics": {
-          "name": "Mathematical and Theoretical Physics",
-          "degreeType": "MSc",
+        "oxford-oxford-master-course-in-mathematical-and-theoretical-physics": {
+          "name": "Oxford Master Course in Mathematical and Theoretical Physics",
+          "degreeType": "MMathPhys (MSc)",
           "faculty": "",
           "department": "",
           "parseStatus": "incomplete",
-          "deadlineHash": "049ca128299ca7da5ba38d4d9e57113d4c37cc660b923a12cf971fa147927395",
+          "deadlineHash": "b1519e46b0c5b8ecee5385d7c8e0cb5e558a395c298ce8b3d40e66f0e9002188",
           "windowCount": 1,
           "latestClosesAt": "2027-01-27"
         }
       },
-      "windowFingerprint": "7d9bb13f12242bf84daf6d4d2bc283dc2596e0ed21998096331ac742a3b82c57",
+      "windowFingerprint": "2ac19d63fbe97eb25a714130e1bff936b948d5043f62f5429fe66cbaf4f19081",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "dryRun": false,
@@ -194,7 +183,7 @@
       "searchUsage": {
         "serper": {
           "queries": 2,
-          "results": 20,
+          "results": 18,
           "errors": 0
         },
         "brave": {
@@ -228,6 +217,20 @@
           "contentHash": "81b787bf3013a21fa819c6406976a13c38c9869e059a6972fadee6e1b68bb4f3"
         },
         {
+          "id": "doc-29af77f26d9c",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "83bcaf25ef707a396d43f93856d67d9e9e99c283cc0fc7e552dae4d457a461d2"
+        },
+        {
+          "id": "doc-e6d2a0a55cbc",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/taught-courses",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "8b7855378c90df552b5a8ac6c2ee1fff6c25674a6306a3b1be0c9ef2b15c6e03"
+        },
+        {
           "id": "doc-f6a8643162c3",
           "url": "https://www.ox.ac.uk/admissions/graduate",
           "retrievalMethod": "cloudflare-browser-rendering",
@@ -242,25 +245,25 @@
           "contentHash": "03c248271e46ad130298c2a41d6b48bddc68624b30d0c962a027798191a121b4"
         },
         {
+          "id": "doc-204c7c45122e",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-education-higher-education",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "37897b54caaacf54caf1b0909f26dfb958658ee9b4ec5f3c2c4fd5ef68d304e9"
+        },
+        {
+          "id": "doc-5968026508f5",
+          "url": "https://www.ox.ac.uk/students/new/contract/graduate-course-information-sheets/2026-27-entry",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "dc1564103b87d7295a085ea23ddf3736a340aa19fce39b96684a39c556eb2836"
+        },
+        {
           "id": "doc-ec9b1d2474e8",
           "url": "https://www.phc.ox.ac.uk/news/ndpchs-postgraduate-programmes-now-open-to-applications-for-2027-entry",
           "retrievalMethod": "direct-http",
           "evidenceQuality": "official-fulltext",
           "contentHash": "70ebd9eda02bd20f97ab7e959f6d5c6686b58d2344cb1adafb92df5ecf4345ff"
-        },
-        {
-          "id": "doc-29af77f26d9c",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "83bcaf25ef707a396d43f93856d67d9e9e99c283cc0fc7e552dae4d457a461d2"
-        },
-        {
-          "id": "doc-17186b0fa5b6",
-          "url": "https://lifelong-learning.ox.ac.uk/about/postgraduate-award-courses",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "8fcfadf558e0c66acd95bb756f8d7b0f3d8277e32742dbff4738f216da4cadbd"
         },
         {
           "id": "doc-43d1373cfe34",
@@ -270,6 +273,13 @@
           "contentHash": "6a591e8a82b76372c5ca6813928bab2ada029340cadcd4eb2d809e561615f089"
         },
         {
+          "id": "doc-17186b0fa5b6",
+          "url": "https://lifelong-learning.ox.ac.uk/about/postgraduate-award-courses",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "8fcfadf558e0c66acd95bb756f8d7b0f3d8277e32742dbff4738f216da4cadbd"
+        },
+        {
           "id": "doc-bf6a15f06007",
           "url": "https://mmathphys.physics.ox.ac.uk/apply",
           "retrievalMethod": "direct-http",
@@ -277,18 +287,18 @@
           "contentHash": "7c2b9b61dc311b3eece1b80dfff349d634339095e5bfe87841f837da69fe521c"
         },
         {
-          "id": "doc-d44fd4bb5893",
-          "url": "https://www.sbs.ox.ac.uk/programmes/degrees/msc-major-programme-management",
+          "id": "doc-8f23f23d75d8",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-mathematical-and-theoretical-physics",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "1f975e61ff8bb6491134e8da78dbeb6e14374079439d7265eb5cdc08822c1577"
+          "contentHash": "c98e4f2b570f179611d5165d4287e5acad50545eabf8376edbd896582c548158"
         },
         {
-          "id": "doc-c2ce17c19ed6",
-          "url": "https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline",
+          "id": "doc-1578396fde16",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-software-engineering",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "3e3341b414f754b8b183ad51b96224ee5288e8de4ebe28501bdabfdb5a8ff5de"
+          "contentHash": "825c95ec858c5f8291ee31b053a8d036842e0a7ea23b0d59a0a674cb1785211e"
         },
         {
           "id": "doc-174238ebf7bd",
@@ -298,53 +308,32 @@
           "contentHash": "51af5bfa5960c78e7f2d02670a1e623dffec8487a35a45e0f8abdc4e7bafde54"
         },
         {
-          "id": "doc-53b6bbc9e4fd",
-          "url": "https://www.chem.ox.ac.uk/information-for-postgraduate-applicants",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "685bd2b1da8144538e37b827f9832f1ed79a845ce6ae2135f4ad01859cbfcb71"
-        },
-        {
-          "id": "doc-eb57f310d8fd",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-research-materials",
+          "id": "doc-cd9c1dfe012b",
+          "url": "https://www.ox.ac.uk/admissions/graduate/application-guide",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "694fd6822b313b490972f28950b53d98eace250eff72e9d4ab8a9ed2685c5487"
+          "contentHash": "c38407355f605e64f936f6960f200d2ddb6417385d95e30a597aae52e87fa693"
         },
         {
-          "id": "doc-a1337a1f4e6b",
-          "url": "https://english.web.ox.ac.uk/admissions-process-graduate",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "01b833c1fd83388ea809b049ee2b69d35aa85b5db5fff54b970e7762d8e5935f"
-        },
-        {
-          "id": "doc-be953fa15716",
-          "url": "https://www.rsa.ox.ac.uk/index.php/study/mst/mst-programme",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "bcdb63784f9ed28a2ce70f896d114476bad2b8b6dfea61834ff0c1d79971a1d5"
-        },
-        {
-          "id": "doc-10bc6b7b8996",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/mst-creative-writing",
+          "id": "doc-c2ce17c19ed6",
+          "url": "https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "a45c4b882d34c5e11b136bede12a68a90484ec9d9dc3c57c02e21ed1b9a55ef2"
+          "contentHash": "3e3341b414f754b8b183ad51b96224ee5288e8de4ebe28501bdabfdb5a8ff5de"
         },
         {
-          "id": "doc-7ab77d3295a7",
-          "url": "https://bsg.ox.ac.uk/how-apply-msc",
-          "retrievalMethod": "direct-http",
+          "id": "doc-3d1dd390758e",
+          "url": "https://www.ox.ac.uk/admissions/graduate/international-applicants/guidance-for-applicants",
+          "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "601c20cb4025abde6afa7eb21259263eb98aae94324abbc419a9365567977ae9"
+          "contentHash": "85ea8967ccfed44fbdd180f2fda0e4ec759bbb3b5d1c1af855745d7610cd49bf"
         },
         {
-          "id": "doc-09c1149ce58d",
-          "url": "https://www.classics.ox.ac.uk/how-apply-graduate",
+          "id": "doc-f52e6da45024",
+          "url": "https://www.bsg.ox.ac.uk/news/applications-now-open-master-public-policy-2027-28",
           "retrievalMethod": "direct-http",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "ae0cb2262c85423d78aef18b4abe65b280d586eaa918af96f28f8d38f79b24ce"
+          "contentHash": "05ee3cc3a2eee657808c4e7406a27f32ba48e8a6df24f64202e36507263c1db8"
         }
       ],
       "documentsConsidered": 20,
@@ -353,7 +342,7 @@
         "modelProgrammes": 3,
         "acceptedProgrammes": 3,
         "rejectedProgrammes": 0,
-        "acceptedWindows": 1,
+        "acceptedWindows": 0,
         "rejectedWindows": 0
       },
       "batchStatus": "ok"
@@ -8806,6 +8795,15 @@
         "universityId": "university-of-oxford",
         "programmeName": "MPhil in English Studies (Medieval Period)",
         "sourceUrl": "https://www.english.ox.ac.uk/masters-programmes",
+        "windowCount": 0,
+        "parseStatus": "no-deadline",
+        "reviewReason": "No application deadline was parsed."
+      },
+      {
+        "id": "new-programme:oxford-msc-in-education-higher-education",
+        "universityId": "university-of-oxford",
+        "programmeName": "MSc in Education (Higher Education)",
+        "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/msc-education-higher-education",
         "windowCount": 0,
         "parseStatus": "no-deadline",
         "reviewReason": "No application deadline was parsed."
