@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { additionalProgrammes } from "../../web/programme-search.js";
+import { roundLabel } from "../../web/localization.js";
+
+test("earlier windows do not hide intake warnings in catalogue searches", () => {
+  const history = [{ universityId: "school", scopeId: "course" }];
+  for (const kind of ["intake-unavailable", "conflicting-sources"]) {
+    const programme = { id: "course", guidance: { kind } };
+    const matches = new Map([["school", [programme]]]);
+    expect(
+      additionalProgrammes(matches, history, [], true).get("school"),
+    ).toEqual([{ programme, deadlines: [], shared: undefined }]);
+    expect(additionalProgrammes(matches, history, [], false).size).toBe(0);
+  }
+});
+
+test("Glasgow rounds and applicant labels are localised", () => {
+  expect(roundLabel("International and EU round 3", "zh")).toBe("第 3 轮");
+  expect(roundLabel("All applicants round 6", "zh")).toBe("第 6 轮");
+  expect(roundLabel("All applicants", "zh")).toBe("所有申请人");
+  expect(roundLabel("UK applicants", "zh")).toBe("英国申请人");
+  expect(roundLabel("International and EU round 3", "en")).toBe(
+    "International and EU round 3",
+  );
+});
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-23T12:00:00Z"));

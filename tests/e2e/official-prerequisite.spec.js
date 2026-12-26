@@ -100,6 +100,28 @@ test("prerequisites only apply to matching official IDs and different cutoff tim
   ).toEqual([["civil"], ["timed-0", "timed-2"], ["timed-1"]]);
 });
 
+test("shared conditions bind to the official row and its own source", () => {
+  const data = bundle(0);
+  delete data.prerequisites;
+  data.dictionaries.urls = ["https://a.test", "https://b.test"];
+  data.dictionaries.sourceConditions = [{ text: "Once per year" }];
+  data.rows = [0, 0, 1, 2].map((status, index) => {
+    const row = [...data.rows[1]];
+    row[9] = index % 2;
+    row[12] = status;
+    row[19] = index ? null : "12:00+08:00";
+    row[20] = 0;
+    return row;
+  });
+  const [first, second, estimate, recurring] = decodeRecordBundle(data, []);
+  expect(first.prerequisite.sourceUrl).toBe("https://a.test");
+  expect(first.cutoffTime).toBe("12:00+08:00");
+  expect(second.prerequisite.sourceUrl).toBe("https://b.test");
+  expect(second.cutoffTime).toBeUndefined();
+  expect(estimate.prerequisite).toBeUndefined();
+  expect(recurring.prerequisite).toBeUndefined();
+});
+
 for (const language of ["en", "zh"]) {
   test(
     "official prerequisite stays on its own programme and links to the department in " +

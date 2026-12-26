@@ -109,6 +109,8 @@ const ROUND_ZH = {
   "Second round": "第二轮",
   "Third round": "第三轮",
   "Local applicants": "本地申请人",
+  "UK applicants": "英国申请人",
+  "All applicants": "所有申请人",
   "Non-local applicants": "非本地申请人",
   "ATAS required": "需 ATAS 审查",
   "ATAS exempt": "免 ATAS 审查",
@@ -240,5 +242,9 @@ export function roundLabel(round, language = "en") {
     return `${roundLabel(mode[1], language)}（${mode[2] === "Full-time" ? "全日制" : "非全日制"}）`;
   const ordinal = round.match(/^(\d+)(?:st|nd|rd|th) round$/i);
   if (ordinal) return `第 ${ordinal[1]} 轮`;
+  const scoped = round.match(
+    /^(?:International and EU|All applicants) round (\d+)$/i,
+  );
+  if (scoped) return `第 ${scoped[1]} 轮`;
   return ROUND_ZH[round] || round;
 }

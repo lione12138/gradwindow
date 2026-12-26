@@ -27,6 +27,7 @@ from .paths import (
     UNIVERSITIES_PATH,
     WINDOW_POLICIES_PATH,
 )
+from .programme_adapters import glasgow
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import explicit_hk_cutoff
@@ -132,6 +133,34 @@ def _trim_rankings(payload: dict) -> dict:
     return {"rankings": rankings}
 
 
+def _glasgow_round_condition(item: dict) -> dict | None:
+    """Only attach restrictions retained with this particular official round."""
+    proof = item.get("evidence") or ""
+    if (
+        item.get("dataStatus") != "official"
+        or item.get("universityId") != glasgow.UNIVERSITY_ID
+        or not item.get("sourceUrl", "").startswith(glasgow.CATALOG_URL)
+        or glasgow.ONCE_PER_YEAR not in proof
+    ):
+        return None
+    en = "Apply only once per programme per year, across all rounds."
+    zh = "所有轮次合计，每个项目每年限申请一次。"
+    text, text_zh = en, zh
+    if glasgow.ATAS_OFFER in proof:
+        text += " Unless exempt, apply for an ATAS certificate as soon as you receive an offer."
+        text_zh += "除非符合豁免条件，收到录取后须立即申请 ATAS 证书。"
+    elif glasgow.ATAS_VISA in proof:
+        text += " Unless exempt, apply for an ATAS certificate before starting your studies and before applying for a visa or extension of stay."
+        text_zh += "除非符合豁免条件，须在开学及申请签证或延长居留前申请 ATAS 证书。"
+    return {
+        "shortText": en,
+        "shortTextZh": zh,
+        "text": text,
+        "textZh": text_zh,
+        "sourceUrl": item["sourceUrl"],
+    }
+
+
 def _official_cutoff(record: dict) -> str | None:
     """Read the exact local time from the reviewed column for this applicant."""
     if (
@@ -185,6 +214,8 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
     monitors = _Dictionary()
     deadline_semantics = _Dictionary()
     trust_statuses = _Dictionary()
+    source_conditions = _Dictionary()
+    prerequisites = {}
     rows: list[list[Any]] = []
 
     for record in records:
@@ -226,14 +257,24 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
         )
         if cutoff := _official_cutoff(record):
             rows[-1].append(cutoff)
+        condition = record.get("prerequisite")
+        if condition and record["dataStatus"] == "official":
+            # Share repeated text across rounds. Keep the source on its own
+            # row and preserve ID-bound instructions from separate pages.
+            if condition["sourceUrl"] == record.get("sourceUrl"):
+                if not cutoff:
+                    rows[-1].append(None)
+                rows[-1].append(
+                    source_conditions.add(
+                        {k: v for k, v in condition.items() if k != "sourceUrl"}
+                    )
+                )
+            else:
+                prerequisites[record["id"]] = condition
 
     return {
         "version": 4,
-        "prerequisites": {
-            r["id"]: r["prerequisite"]
-            for r in records
-            if r.get("prerequisite") and r["dataStatus"] == "official"
-        },
+        "prerequisites": prerequisites,
         "dictionaries": {
             # Existing clients use this key for every numeric ID.
             "predictionIds": id_parts.values,
@@ -248,6 +289,7 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
             "monitors": monitors.values,
             "deadlineSemantics": deadline_semantics.values,
             "trustStatuses": trust_statuses.values,
+            "sourceConditions": source_conditions.values,
         },
         "rows": rows,
     }
@@ -536,6 +578,8 @@ def build_frontend_payloads(
                 record["prerequisite"] = review.prerequisite.model_dump(
                     mode="json", by_alias=True
                 )
+            elif condition := _glasgow_round_condition(record):
+                record["prerequisite"] = condition
             if item["scopeType"] == "programme":
                 program = programs.get(item["scopeId"], {}).get("name")
             elif item["scopeType"] == "programme-group":

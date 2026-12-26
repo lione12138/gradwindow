@@ -52,8 +52,12 @@ export function decodeRecordBundle(bundle, universities) {
       id = prefix + scopeId + suffix;
     }
     const dataStatus = valueAt(statuses, row[12], "official");
+    const sourceUrl = valueAt(urls, row[9], "");
+    const condition = dictionaries.sourceConditions?.[row[20]];
     const prerequisite =
-      dataStatus === "official" && bundle.prerequisites?.[id];
+      dataStatus === "official" &&
+      (bundle.prerequisites?.[id] ||
+        (condition && sourceUrl && { ...condition, sourceUrl }));
     return {
       id,
       universityId: university.id || "",
@@ -67,7 +71,7 @@ export function decodeRecordBundle(bundle, universities) {
       opensAt: row[6],
       closesAt: row[7],
       applicationUrl: valueAt(urls, row[8], ""),
-      sourceUrl: valueAt(urls, row[9], ""),
+      sourceUrl,
       verifiedAt: row[10] || undefined,
       policyCheckedAt: row[11] || undefined,
       dataStatus,

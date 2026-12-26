@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from gradwindow.frontend import (
+    _glasgow_round_condition,
     _last_reviewed_deadlines,
     _official_cutoff,
     _reviewed_cutoff,
@@ -23,6 +24,25 @@ from gradwindow.paths import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_glasgow_conditions_require_matching_official_evidence():
+    item = {
+        "dataStatus": "official",
+        "universityId": "university-of-glasgow",
+        "sourceUrl": "https://www.gla.ac.uk/postgraduate/taught/space-science/",
+        "evidence": "prospective students are only allowed to apply to each programme once per year.",
+    }
+    note = _glasgow_round_condition(item)
+    assert "once" in note["shortText"] and "ATAS" not in note["text"]
+    for change in (
+        {"dataStatus": "predicted"},
+        {"evidence": ""},
+        {"sourceUrl": "https://example.com/"},
+    ):
+        assert _glasgow_round_condition(item | change) is None
+    item["evidence"] += " apply for an ATAS certificate immediately, unless exempt"
+    assert "收到录取" in _glasgow_round_condition(item)["textZh"]
 
 
 def test_official_cutoff_requires_matching_date_column_and_verification():
