@@ -1,10 +1,10 @@
 # Dedicated adapter health
 
-- Partial check of 1 adapter at 2026-12-26T02:48:18.977176+00:00. Totals cover all 302 adapters using the most recent result for each.
+- Partial check of 1 adapter at 2026-12-26T05:44:06.757422+00:00. Totals cover all 302 adapters using the most recent result for each.
 - Healthy: 195
 - Schools needing maintenance: 107
 - Schools monitoring without exact windows: 202
-- Schools that gained exact windows: University of Glasgow
+- Schools that gained exact windows: None
 - Published-data risks: 77
 - Unavailable adapters: 35
 - Non-blocking catalogue count warnings: 84
