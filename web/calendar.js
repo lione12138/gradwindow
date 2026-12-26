@@ -8,6 +8,7 @@ import {
   countryLabel,
   programmeLabel,
   programmeSearchTerms,
+  programmeSearchText,
   roundLabel,
   schoolLabels,
   setProgrammeTranslations,
@@ -92,21 +93,23 @@ function calendarEvents(records) {
 }
 
 function filteredRecords() {
-  const query = state.search.trim().toLocaleLowerCase("zh-CN");
+  const query = programmeSearchText(state.search);
   return state.records.filter((record) => {
-    const searchable = [
-      record.school,
-      record.schoolZh,
-      acronym(record.school),
-      record.program,
-      ...programmeSearchTerms(record.scopeId, record.program),
-      record.universityId,
-      record.scopeId,
-      record.country,
-      record.region,
-    ]
-      .join(" ")
-      .toLocaleLowerCase("zh-CN");
+    const searchable =
+      query &&
+      programmeSearchText(
+        [
+          record.school,
+          record.schoolZh,
+          acronym(record.school),
+          record.program,
+          ...programmeSearchTerms(record.scopeId, record.program),
+          record.universityId,
+          record.scopeId,
+          record.country,
+          record.region,
+        ].join(" "),
+      );
     return (
       (record.trustStatus || "current") === "current" &&
       (!state.universityId || record.universityId === state.universityId) &&

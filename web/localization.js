@@ -226,6 +226,19 @@ export function programmeLabel(scopeId, fallback, language = "en") {
   );
 }
 
+export function programmeSearchText(value) {
+  const text = value.normalize("NFKC").trim().toLowerCase();
+  // Catalogue subtitles and course headings may use different punctuation.
+  // Preserve word order and compact terms such as M&A and C++.
+  return (
+    text
+      .replace(/[():]/g, " ")
+      .replace(/\s&(?=\s)/g, " and")
+      .replace(/\s+/g, " ")
+      .trim() || text
+  );
+}
+
 export function programmeSearchTerms(scopeId, fallback) {
   const dynamic = PROGRAMME_TRANSLATIONS[scopeId] || {};
   return [
