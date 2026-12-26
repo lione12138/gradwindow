@@ -32,6 +32,8 @@ CYCLE_URL = (
 )
 APPLICATION_URL = "https://www.mcgill.ca/gradapplicants/apply"
 EXISTING_COMPUTER_SCIENCE_ID = "mcgill-computer-science-msc-thesis"
+_SPEECH_SLUG = "communication-sciences-and-disorders-msc-non-thesis"
+_SPEECH_NOTICE = "https://www.mcgill.ca/scsd/programs/slp/how-apply/application-0"
 
 _EXCLUDED_URL_MARKERS = ("-phd", "-grad-cert", "-grad-dip")
 _MONTHS = (
@@ -154,6 +156,19 @@ class McGillAdapter(BaseProgrammeAdapter):
             )
         self.intake = f"Fall {intake_year}"
         warnings = []
+        for programme in programmes:
+            if programme.id != f"mcgill-{_SPEECH_SLUG}":
+                continue
+            _, notice, error = fetch_detail(_SPEECH_NOTICE)
+            if not _restrict_speech_route(programme, notice or "", cycle_opens_at):
+                warnings.append(
+                    {
+                        "reason": "TRANSPORT_ERROR" if error else "SCOPE_UNCONFIRMED",
+                        "message": "McGill SCSD international route needs review. "
+                        + (error or "The dates and residence restriction must agree."),
+                        "sourceUrl": _SPEECH_NOTICE,
+                    }
+                )
         if failures:
             count = len(failures)
             warnings.append(
@@ -282,6 +297,7 @@ def _programme_record(url: str, html: str) -> dict | None:
         "department": department,
         "faculty": faculty,
         "deadline_table": _deadline_table(soup),
+        "description": description,
         "document_text": _normalise(soup.get_text(" ", strip=True)),
     }
 
@@ -384,6 +400,10 @@ def _programme(
         intake_year=intake_year,
         cycle_opens_at=cycle_opens_at,
     )
+    if slug == _SPEECH_SLUG and not _speech_table_matches(record, intake_year):
+        windows = [
+            w for w in windows if w.applicant_categories == ["domestic-students"]
+        ]
     return DiscoveredProgramme(
         id=programme_id,
         name=name,
@@ -401,6 +421,94 @@ def _programme(
             record["document_text"].encode("utf-8")
         ).hexdigest(),
     )
+
+
+def _speech_table_matches(record: dict, intake_year: int) -> bool:
+    table = record["deadline_table"]
+    if (
+        table is None
+        or "(Non-Thesis): Speech-Language Pathology" not in record["description"]
+        or record["title"] != "Communication Sciences and Disorders (M.Sc.A.)"
+    ):
+        return False
+    rows = [
+        _normalise(cell.get_text(" ", strip=True)).upper()
+        for cell in table.select("tr td:first-child")
+    ]
+    fall = [value for value in rows if value.startswith(("FALL", "AUTOMNE"))]
+    return fall in (["FALL"], [f"FALL {intake_year}"])
+
+
+def _restrict_speech_route(
+    programme: DiscoveredProgramme, notice: str, cycle_opens_at: str
+) -> bool:
+    """A generic international date in the graduate table never grants eligibility."""
+    international = next(
+        (
+            w
+            for w in programme.windows
+            if w.applicant_categories == ["international-students"]
+        ),
+        None,
+    )
+    programme.windows = [w for w in programme.windows if w is not international]
+    if not programme.windows:
+        programme.parse_status = "no-deadline"
+    if international is None or international.opens_at != cycle_opens_at:
+        return False
+    soup = BeautifulSoup(notice, "html.parser")
+    headings = [_normalise(h.get_text(" ", strip=True)) for h in soup.select("h1")]
+    bodies = soup.select(".field-name-body")
+    if headings != ["MScA Admissions Cycle"] or len(bodies) != 1:
+        return False
+
+    def text(node) -> str:
+        value = _normalise(node.get_text(" ", strip=True))
+        return re.sub(r"(?<=\d)\s*(?:st|nd|rd|th)\s*(?=,)", "", value)
+
+    if re.search(
+        r"applications? (?:are |is )?(?:closed|suspended|paused|cancelled)"
+        r"|(?:no longer|not) accepting applications",
+        text(bodies[0]),
+        re.I,
+    ):
+        return False
+    items = [text(li) for li in bodies[0].select("li, p")]
+    opens = [item for item in items if "Applications for Fall" in item]
+    closes = [item for item in items if "Application deadline" in item]
+    start = datetime.fromisoformat(cycle_opens_at)
+    end = datetime.fromisoformat(international.closes_at)
+    if international.intake != f"Fall {end.year}":
+        return False
+    start_label = f"{start:%B} {start.day}, {start.year}"
+    end_label = f"{end:%B} {end.day}"
+    if opens != [f"Applications for {international.intake} will open on {start_label}"]:
+        return False
+    if closes != [f"{end_label} - Application deadline"]:
+        return False
+    paragraphs = [text(p) for p in bodies[0].select("p")]
+    restrictions = [p for p in paragraphs if "non-canadian" in p.lower()]
+    if len(restrictions) != 2 or not restrictions[0].lower().endswith(
+        "we will not be able to accept applications from non-canadians "
+        "who do not already live in canada at the time of application."
+    ):
+        return False
+    if not re.fullmatch(
+        rf"If you are a non-Canadian currently living in Canada as of {end_label}, "
+        rf"{end.year}, please contact scsd \[at\] mcgill\.ca with proof of residence"
+        r"(?: \([^()]*\))? for special permission to apply\.",
+        restrictions[1],
+    ):
+        return False
+    international.applicant_categories = ["mcgill-international-in-canada-permission"]
+    international.opens_at_basis = "official"
+    international.source_url = _SPEECH_NOTICE
+    international.opening_evidence = opens[0]
+    international.closing_evidence = " ".join([closes[0], *restrictions])
+    programme.windows.insert(0, international)
+    programme.parse_status = "parsed"
+    programme.deadline_text += f" {international.closing_evidence} {_SPEECH_NOTICE}"
+    return True
 
 
 def _fall_windows(

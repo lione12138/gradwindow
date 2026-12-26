@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pytest
+
+from gradwindow.http_client import FetchFailure
 from gradwindow.programme_adapters.upenn import (
     CATALOG_URL,
     DESIGN_ADMISSIONS_URL,
@@ -95,6 +98,22 @@ ENGINEERING_HTML = """
 </section>
 """
 
+CALENDAR_HTML = """
+<p>Applications for our master’s programs are open from September 15, 2025,
+until February 1, 2026. Applications for our doctoral programs close in December.</p>
+<section><h2>Ph.D. Admissions Timeline</h2>
+<ul class="timeline phd"><li>Application opens for Fall 2024</li></ul></section>
+<section><h2>Master’s Degree Admissions Timeline</h2>
+<ul class="timeline">
+<li><strong class="day">15</strong><strong class="month">Sep</strong>
+<span>Application opens for Fall 2026</span></li>
+<li><strong class="day">1</strong><strong class="month">Nov</strong>
+<span>Early admissions deadline 11:59 p.m. EST*</span></li>
+<li><strong class="day">1</strong><strong class="month">Feb</strong>
+<span>Regular admissions deadline 11:59 p.m. EST</span></li>
+</ul></section>
+"""
+
 DESIGN_HTML = """
 <main>
   <h1>Fall 2026 Online Application, Deadlines, and Fee</h1>
@@ -114,6 +133,8 @@ def _fetcher(url: str) -> str:
         return CATALOG_HTML
     if url == ENGINEERING_ADMISSIONS_URL:
         return ENGINEERING_HTML
+    if url == ENGINEERING_APPLICATION_URL:
+        return CALENDAR_HTML
     if url == DESIGN_ADMISSIONS_URL:
         return DESIGN_HTML
     raise AssertionError(url)
@@ -184,6 +205,57 @@ def test_upenn_adapter_parses_only_fully_explicit_engineering_windows() -> None:
     assert [
         (window.opens_at, window.closes_at) for window in architecture_ms.windows
     ] == [(None, "2025-12-10")]
+
+
+def test_penn_uses_master_timeline_and_matching_cards_instead_of_closed_mcit():
+    stale = '<article class="program"><h2>MCIT</h2>Effective Fall 2026 we no longer accept applications.</article>'
+    live = ENGINEERING_HTML.replace("2026", "2027").replace("2025", "2026")
+    live = live.replace('<section id="programs">', '<section id="programs">' + stale)
+    live = live.replace("September 15, 2026", "September 15, 2025", 1)
+    cal = CALENDAR_HTML.replace("2026", "2027").replace("2025", "2026")
+
+    def fetch(url):
+        if url == ENGINEERING_ADMISSIONS_URL:
+            return live
+        if url == ENGINEERING_APPLICATION_URL:
+            return cal
+        if url == DESIGN_ADMISSIONS_URL:
+            raise FetchFailure("403", kind="blocked", status_code=403)
+        return _fetcher(url)
+
+    catalog = UpennAdapter(7).parse_catalog_from_fetcher(fetch)
+    by_id = {p.id: p for p in catalog.programmes}
+    assert not by_id["penn-bioengineering-mse"].windows
+    assert set(catalog.diagnostics["detailFailedProgrammeIds"]) == {
+        "penn-architecture-march",
+        "penn-architecture-ms",
+        "penn-bioengineering-mse",
+    }
+    early, regular = by_id["penn-computer-information-science-mse"].windows
+    assert (early.intake, regular.intake) == ("Fall 2027", "Fall 2027")
+    assert early.closes_at == "2026-11-01" and regular.closes_at == "2027-02-01"
+    assert "Application opens for Fall 2027" in regular.opening_evidence
+    assert "February 1, 2027" in regular.closing_evidence
+    assert regular.opens_at_basis == "official"
+
+
+@pytest.mark.parametrize(
+    "before,after",
+    [
+        ("Master’s Degree Admissions Timeline", "Doctoral Admissions Timeline"),
+        ("Application opens for Fall 2026", "Application opens for Fall 2025"),
+        ('class="month">Feb', 'class="month">Mar'),
+        ("until February 1, 2026", "until February 1, 2025"),
+    ],
+)
+def test_penn_rejects_unconfirmed_masters_intake(before, after):
+    def fetch(url):
+        if url == ENGINEERING_APPLICATION_URL:
+            return CALENDAR_HTML.replace(before, after)
+        return _fetcher(url)
+
+    with pytest.raises(ValueError, match="Penn Engineering"):
+        UpennAdapter(7).parse_catalog_from_fetcher(fetch)
 
 
 def test_upenn_adapter_rejects_a_truncated_catalogue() -> None:

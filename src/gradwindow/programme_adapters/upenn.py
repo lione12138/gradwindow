@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
+from ..http_client import FetchFailure
 from .base import (
     BaseProgrammeAdapter,
     DiscoveredCatalog,
@@ -111,6 +112,12 @@ _DEADLINE = re.compile(
     re.I,
 )
 _INTAKE = re.compile(r"\bFall\s+(20\d{2})\b", re.I)
+_ENGINEERING_PERIOD = re.compile(
+    rf"Applications for our master['’]s programs are open from "
+    rf"({_MONTH_PATTERN}) (\d{{1,2}}), (20\d{{2}}),? until "
+    rf"({_MONTH_PATTERN}) (\d{{1,2}}), (20\d{{2}})\b",
+    re.I,
+)
 
 _ENGINEERING_ALIASES = {
     "artificial intelligence mse": "artificial intelligence mse ai online",
@@ -137,8 +144,14 @@ class UpennAdapter(BaseProgrammeAdapter):
         fetcher: Callable[[str], str],
     ) -> DiscoveredCatalog:
         catalogue_records = _catalogue_records(fetcher(self.catalog_url))
-        engineering = _engineering_windows(fetcher(ENGINEERING_ADMISSIONS_URL))
-        design = _design_windows(fetcher(DESIGN_ADMISSIONS_URL))
+        engineering, conflicts = _engineering_windows(
+            fetcher(ENGINEERING_ADMISSIONS_URL), fetcher(ENGINEERING_APPLICATION_URL)
+        )
+        try:
+            design = _design_windows(fetcher(DESIGN_ADMISSIONS_URL))
+        except FetchFailure:
+            # A Weitzman outage cannot refute its deadlines or mask Engineering.
+            design = {}
         programmes = [
             _programme(record, engineering=engineering, design=design)
             for record in catalogue_records
@@ -150,7 +163,32 @@ class UpennAdapter(BaseProgrammeAdapter):
                 f"{len(programmes)} unique master's programmes; expected at least "
                 f"{self.minimum_expected_programmes}"
             )
-        return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+        deferred = []
+        for p in programmes:
+            if (
+                p.faculty == DESIGN_FACULTY
+                and not design
+                and p.name in _DESIGN_DEADLINE_GROUPS
+            ):
+                p.deadline_text = "The Weitzman deadline page was unavailable. Retain previous observations for review."
+            elif (
+                p.faculty == ENGINEERING_FACULTY
+                and _engineering_key(p.name) in conflicts
+            ):
+                p.deadline_text = "The programme dates conflict with the Penn Engineering master's schedule. Review both official pages."
+            else:
+                continue
+            p.parse_status = "needs-review"
+            deferred.append(p.id)
+        catalog = DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+        if deferred:
+            catalog.diagnostics["detailFailedProgrammeIds"] = sorted(deferred)
+        return catalog
+
+
+def _engineering_key(name: str) -> str:
+    key = _normalised_key(name)
+    return _ENGINEERING_ALIASES.get(key, key)
 
 
 def _catalogue_records(value: str) -> list[dict[str, str]]:
@@ -200,8 +238,7 @@ def _programme(
 
     windows = []
     if faculty == ENGINEERING_FACULTY and programme_id != EXISTING_MASCS_ID:
-        lookup = _ENGINEERING_ALIASES.get(_normalised_key(record["name"]))
-        windows = engineering.get(lookup or _normalised_key(record["name"]), [])
+        windows = engineering.get(_engineering_key(record["name"]), [])
     elif faculty == DESIGN_FACULTY:
         windows = design.get(record["name"], [])
     if faculty == ENGINEERING_FACULTY:
@@ -261,42 +298,118 @@ def _programme(
     )
 
 
-def _engineering_windows(value: str) -> dict[str, list[DiscoveredWindow]]:
+def _engineering_calendar(value: str) -> tuple[str, str, dict[str, str]]:
+    # The first "Fall" on the programme listing is a discontinued MCIT
+    # notice. Only the master's timeline names the active admissions cycle.
     soup = BeautifulSoup(value, "html.parser")
-    page_text = _normalise(soup.get_text(" ", strip=True))
-    intake_match = _INTAKE.search(page_text)
-    if intake_match is None:
-        raise ValueError("Penn Engineering page did not identify the intake year")
-    intake = f"Fall {intake_match.group(1)}"
+    periods = _ENGINEERING_PERIOD.findall(_normalise(soup.get_text(" ", strip=True)))
+    timelines = [
+        h.find_next_sibling("ul", class_="timeline")
+        for h in soup.find_all("h2")
+        if _normalised_key(h.get_text(" ", strip=True))
+        == "master s degree admissions timeline"
+    ]
+    if len(periods) != 1 or len(timelines) != 1 or timelines[0] is None:
+        raise ValueError(
+            "Penn Engineering master's application calendar is missing or ambiguous"
+        )
+    start_month, start_day, start_year, end_month, end_day, end_year = periods[0]
+    opening = date(int(start_year), _MONTHS[start_month.lower()], int(start_day))
+    regular = date(int(end_year), _MONTHS[end_month.lower()], int(end_day))
+    rows = {}
+    for line in timelines[0].select("li"):
+        label = line.find("span")
+        month = line.select_one(".month")
+        day = line.select_one(".day")
+        if not label or not month or not day:
+            continue
+        title = _normalise(label.get_text(" ", strip=True))
+        if match := re.fullmatch(r"Application opens for Fall (20\d{2})", title, re.I):
+            key = "opening"
+            year = int(match[1])
+        elif match := re.match(r"(Early|Regular) admissions deadline\b", title, re.I):
+            key = match[1].title()
+        else:
+            continue
+        if key in rows:
+            raise ValueError("Penn Engineering master's timeline has duplicate entries")
+        rows[key] = (month.get_text(strip=True).lower(), int(day.get_text(strip=True)))
+    if "opening" not in rows or "Regular" not in rows:
+        raise ValueError("Penn Engineering master's calendar is incomplete")
+    if not (
+        opening < regular
+        and year == regular.year
+        and rows["opening"] == (start_month[:3].lower(), opening.day)
+        and rows["Regular"] == (end_month[:3].lower(), regular.day)
+    ):
+        raise ValueError("Penn Engineering master's calendar dates do not match")
+    dates = {"Regular": regular.isoformat()}
+    if "Early" in rows:
+        abbreviation, day = rows["Early"]
+        early_month = next(
+            (i for m, i in _MONTHS.items() if m[:3] == abbreviation), None
+        )
+        if (
+            early_month
+            and (early := date(opening.year, early_month, day)) > opening
+            and early < regular
+        ):
+            dates["Early"] = early.isoformat()
+    return f"Fall {year}", opening.isoformat(), dates
+
+
+def _engineering_windows(
+    value: str, calendar: str
+) -> tuple[dict[str, list[DiscoveredWindow]], set[str]]:
+    intake, school_opens, deadlines = _engineering_calendar(calendar)
+    soup = BeautifulSoup(value, "html.parser")
     results = {}
+    conflicts = set()
     for card in soup.select("#programs .program"):
         heading = card.find(["h2", "h3", "h4"])
         if heading is None:
             continue
         text = _normalise(card.get_text(" ", strip=True))
-        opening_match = _OPEN_DATE.search(text)
-        if opening_match is None:
+        name = _normalise(heading.get_text(" ", strip=True))
+        key = _normalised_key(name)
+        openings = list(_OPEN_DATE.finditer(text))
+        if not openings:
             continue
-        opens_at = _date(opening_match)
+        if len(openings) != 1 or _date(openings[0]) != school_opens or key in results:
+            conflicts.add(key)
+            continue
         windows = []
         for deadline_match in _DEADLINE.finditer(text):
             closes_at = _date(deadline_match)
-            if opens_at > closes_at:
-                continue
             label = (deadline_match.group("round") or "Regular").title()
+            if deadlines.get(label) != closes_at or any(
+                w.round == f"{label} admissions" for w in windows
+            ):
+                conflicts.add(key)
+                break
             windows.append(
                 DiscoveredWindow(
                     round=f"{label} admissions",
                     intake=intake,
-                    opens_at=opens_at,
+                    opens_at=school_opens,
+                    opens_at_basis="official",
+                    opening_evidence=(
+                        f"{ENGINEERING_APPLICATION_URL} Master's Degree Admissions Timeline: "
+                        f"Application opens for {intake}. {name}. {openings[0][0]}"
+                    ),
+                    closing_evidence=deadline_match[0],
                     closes_at=closes_at,
                     applicant_categories=["all"],
                     source_url=ENGINEERING_ADMISSIONS_URL,
                 )
             )
         if windows:
-            results[_normalised_key(heading.get_text(" ", strip=True))] = windows
-    return results
+            results[key] = windows
+    for key in conflicts:
+        results.pop(key, None)
+    if not results:
+        raise ValueError("Penn Engineering has no confirmed programme dates")
+    return results, conflicts
 
 
 _DESIGN_DEADLINE_GROUPS = {
