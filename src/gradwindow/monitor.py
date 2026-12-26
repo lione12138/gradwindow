@@ -17,6 +17,7 @@ from .content import (
 from .http_client import DEFAULT_USER_AGENT, FetchFailure, fetch_page
 from .io import read_json, write_json
 from .paths import MONITOR_STATE_PATH, UNIVERSITIES_PATH
+from .programme_adapters import tsinghua
 from .programme_adapters.tudelft import fetch_tudelft_html, is_tudelft_masters_page
 
 try:
@@ -99,7 +100,22 @@ def check_university(
     first_seen = (previous or {}).get("firstSeenAt", checked_at)
     previous_success = previous_success_fields(previous)
     try:
-        if is_tudelft_masters_page(url):
+        identity = tsinghua.catalog_query_identity(url)
+        if identity:
+            page = fetch_page(
+                url, user_agent=USER_AGENT, timeout=TIMEOUT, accept="application/json"
+            )
+            if (
+                page.truncated
+                or page.final_url != url
+                or page.content_type.split(";", 1)[0].strip().lower()
+                != "application/json"
+            ):
+                raise ValueError("Expected a complete Tsinghua catalogue JSON response")
+            fetched_text, contexts = tsinghua.monitored_schedules(
+                page.body, identity, university.get("evidenceRecords", [])
+            )
+        elif is_tudelft_masters_page(url):
             page = fetch_tudelft_html(url, fetch_page)
             media_type = page.content_type.split(";", 1)[0].strip().lower()
             if (
@@ -113,7 +129,8 @@ def check_university(
                 )
         else:
             page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT)
-        fetched_text = extract_fetched_text(page)
+        if not identity:
+            fetched_text = extract_fetched_text(page)
         digest = content_fingerprint(fetched_text)
         signal_text = deadline_signal_text(fetched_text, max_lines=None)
         signal_hash = (
@@ -157,7 +174,9 @@ def check_university(
             "firstSeenAt": first_seen,
             "lastSuccessfulAt": checked_at,
         }
-        if capture_evidence:
+        if capture_evidence and identity:
+            result["evidenceByRecord"] = contexts
+        elif capture_evidence:
             result["evidenceContext"] = evidence_context(
                 fetched_text,
                 university.get("evidenceDates", []),

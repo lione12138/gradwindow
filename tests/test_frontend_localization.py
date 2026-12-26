@@ -144,6 +144,15 @@ def test_every_published_scope_has_a_chinese_translation() -> None:
         item["programmeId"]
         for item in read_json(ROOT / "data" / "reviewed-deadlines.json")["deadlines"]
     )
+    guidance = read_json(ROOT / "data" / "programme-guidance.json")
+    displayed_scope_ids.update(
+        pid for policy in guidance["policies"] for pid in policy["programmeIds"]
+    )
+    displayed_scope_ids.update(
+        rule["programmeId"]
+        for rule in guidance.get("courseRules", [])
+        if {"guidance", "exception"}.intersection(rule["decisions"].values())
+    )
     missing = sorted(displayed_scope_ids - translations.keys())
     empty = sorted(
         scope_id

@@ -330,7 +330,12 @@ def discover_programmes(
                     candidate["record"]["verifiedAt"] = previous.get("record", {}).get(
                         "verifiedAt", candidate["record"]["verifiedAt"]
                     )
-                    for key in ("reviewedAt", "reviewedBy", "reviewNotes"):
+                    for key in (
+                        "reviewedAt",
+                        "reviewedBy",
+                        "reviewNotes",
+                        "requiresManualReview",
+                    ):
                         if key in previous:
                             candidate[key] = previous[key]
                     previous_confirmation = previous.get("confirmation", {})

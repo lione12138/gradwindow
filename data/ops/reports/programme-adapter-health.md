@@ -1,10 +1,10 @@
 # Dedicated adapter health
 
-- Partial check of 3 adapters at 2026-12-26T08:31:18.991191+00:00. Totals cover all 302 adapters using the most recent result for each.
+- Partial check of 1 adapter at 2026-12-26T09:54:01.117215+00:00. Totals cover all 302 adapters using the most recent result for each.
 - Healthy: 196
 - Schools needing maintenance: 106
 - Schools monitoring without exact windows: 202
-- Schools that gained exact windows: The Hong Kong Polytechnic University
+- Schools that gained exact windows: University of British Columbia
 - Published-data risks: 76
 - Unavailable adapters: 34
 - Non-blocking catalogue count warnings: 84
@@ -88,7 +88,7 @@
 | Universitat de Barcelona | availability | error | monitoring | Adapter failed 41 consecutive checks: UB robots policy changed unexpectedly | Check source access; update the endpoint or official-domain fallback. | 2026-09-15T09:40:45.701731+00:00 |
 | University of Birmingham | data integrity | ok | needs-opening-date | Observed window count fell from baseline 439 to 349. | Check source access; update the endpoint or official-domain fallback. | 2026-12-24T11:38:33.460464+00:00 |
 | University of Bristol | data integrity | ok | needs-opening-date | Observed window count fell from baseline 282 to 277. | Check source access; update the endpoint or official-domain fallback. | 2026-12-24T11:39:05.461794+00:00 |
-| University of British Columbia | data integrity | ok | partial | Exact window count fell from baseline 249 to 175. Observed window count fell from baseline 249 to 175. | Compare the official cycle with parsed windows before publication. | 2026-12-24T12:32:31.734846+00:00 |
+| University of British Columbia | data integrity | ok | partial | Exact window count fell from baseline 249 to 187. Observed window count fell from baseline 249 to 187. | Compare the official cycle with parsed windows before publication. | 2026-12-26T09:53:25.991469+00:00 |
 | University of Calgary | data integrity | ok | monitoring | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T11:39:37.365447+00:00 |
 | University of California, Irvine | data integrity | ok | needs-opening-date | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-24T12:42:29.997791+00:00 |
 | University of California, Santa Barbara (UCSB) | data integrity | ok | needs-opening-date | Observed window count fell from baseline 110 to 109. | Check source access; update the endpoint or official-domain fallback. | 2026-12-24T12:41:52.422148+00:00 |

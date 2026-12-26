@@ -1038,6 +1038,9 @@ def test_known_programme_window_change_becomes_review_candidate(tmp_path) -> Non
     }
     assert candidate["confirmation"]["requiredObservations"] == 2
     assert candidate["confirmation"]["observationCount"] == 1
+    pending = read_json(window_candidates_path)
+    pending["items"][0]["requiresManualReview"] = True
+    write_json(window_candidates_path, pending)
 
     discover_programmes(
         CUHKAdapter(minimum_expected_programmes=1),
@@ -1053,6 +1056,7 @@ def test_known_programme_window_change_becomes_review_candidate(tmp_path) -> Non
         0
     ]
     assert confirmed["confirmation"]["observationCount"] == 2
+    assert confirmed["requiresManualReview"] is True
     assert confirmed["confirmation"]["firstObservedAt"] == candidate["detectedAt"]
     assert confirmed["confirmation"]["lastObservedAt"] != ""
 

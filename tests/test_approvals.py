@@ -646,6 +646,41 @@ def test_batch_approval_writes_each_evidence_bundle_once(tmp_path, monkeypatch):
     assert snapshot["capturedAt"] == read_json(candidates)["items"][0]["reviewedAt"]
 
 
+def test_manual_check_cannot_be_bypassed_by_a_duplicate_or_repeat_fetch(tmp_path):
+    applications = tmp_path / "applications.json"
+    candidates = tmp_path / "window-candidates.json"
+    write_json(applications, {"applications": []})
+    row = {
+        "type": "adapter-new-window",
+        "status": "pending",
+        "openingBasis": "official",
+        "confirmation": {"observationCount": 3},
+        "record": {
+            "id": "new",
+            "universityId": "a",
+            "scopeType": "institution",
+            "scopeId": "a",
+            "intake": "Fall 2032",
+            "round": "Main",
+            "applicantCategories": ["all"],
+            "opensAt": "2031-09-01",
+            "closesAt": "2031-12-01",
+            "applicationUrl": "https://a.example/apply",
+            "sourceUrl": "https://a.example/dates",
+        },
+    }
+    items = [dict(row, id="first"), dict(row, id="second", requiresManualReview=True)]
+    write_json(candidates, {"items": items})
+    report = approve_official_adapter_window_candidates(
+        reviewer="automated-policy",
+        candidates_path=candidates,
+        applications_path=applications,
+    )
+    assert report == {"promotedWindows": 0, "remainingPending": 2}
+    assert read_json(applications)["applications"] == []
+    assert read_json(candidates)["items"] == items
+
+
 def test_batch_approval_only_promotes_official_adapter_windows(tmp_path) -> None:
     applications_path = tmp_path / "applications.json"
     candidates_path = tmp_path / "window-candidates.json"
@@ -861,7 +896,10 @@ def test_batch_approval_keeps_conflicting_semantic_candidates_pending(
     assert all("manual review" in item["reviewNotes"] for item in candidates)
 
 
-def test_batch_approval_still_promotes_an_explicit_window_change(tmp_path) -> None:
+@pytest.mark.parametrize("decision", [None, "hold", "no-prediction", "prerequisite"])
+def test_batch_approval_respects_reviewed_window_changes(
+    tmp_path, monkeypatch, decision
+) -> None:
     applications_path = tmp_path / "applications.json"
     candidates_path = tmp_path / "window-candidates.json"
     applications = json.loads(APPLICATIONS_PATH.read_text(encoding="utf-8"))
@@ -924,6 +962,12 @@ def test_batch_approval_still_promotes_an_explicit_window_change(tmp_path) -> No
     }
     candidates_path.write_text(json.dumps(pending), encoding="utf-8")
 
+    if decision:
+        monkeypatch.setattr(
+            approvals,
+            "window_reviews",
+            lambda records: {existing["id"]: Mock(action=decision)},
+        )
     report = approve_official_adapter_window_candidates(
         reviewer="automated-policy",
         university_ids={"eth-zurich-swiss-federal-institute-of-technology"},
@@ -931,6 +975,13 @@ def test_batch_approval_still_promotes_an_explicit_window_change(tmp_path) -> No
         applications_path=applications_path,
     )
 
+    if decision:
+        assert report == {"promotedWindows": 0, "remainingPending": 1}
+        assert read_json(applications_path) == applications
+        candidate = read_json(candidates_path)["items"][0]
+        assert candidate["status"] == "pending"
+        assert decision in candidate["reviewNotes"]
+        return
     assert report == {"promotedWindows": 1, "remainingPending": 0}
     updated = json.loads(applications_path.read_text(encoding="utf-8"))["applications"]
     changed = next(item for item in updated if item["id"] == "change-window")
