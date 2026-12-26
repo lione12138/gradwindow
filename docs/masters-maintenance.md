@@ -210,7 +210,13 @@ still apply. Confirm the resulting monitoring timestamp on the live site.
    deduplicated in the combined total. Estimates and recurring dates are
    excluded. The JSON includes exclusions by reason and the IDs of healthy
    schools lacking usable full dates.
-3. Review the first entries of `maintenance.json` under `reviewGroups`.
+3. Start with `reviewBatches` in `maintenance.json`. Each entry's
+   `groupIndexes` are zero-based positions in the same report's `reviewGroups`.
+   Read the page once for multiple versions only when the URL, university and
+   complete set of known application IDs match. Use each version's own hash
+   and evidence to decide each item. Batch membership never clears a change,
+   extends a review, or identifies the latest version. Indexes are valid
+   only within one snapshot. Errors and incomplete matches stay separate.
    Each source change groups pending or investigating queue items by URL and
    the observed hash prefix stored in the queue ID. Different versions remain
    separate. Unversioned changes stay separate. Errors group by URL and reason.

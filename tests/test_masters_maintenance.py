@@ -10,6 +10,7 @@ from gradwindow.masters_maintenance import (
     full_refresh_status,
     group_reviews,
     render_summary,
+    review_batches,
 )
 
 TODAY = date(2026, 12, 23)
@@ -56,6 +57,53 @@ def test_review_groups_deduplicate_source_versions_and_preserve_ids():
     assert groups[0]["reviewIds"] == sorted(i["id"] for i in items[:2])
     assert groups[0]["investigating"] == 1
     assert groups == group_reviews(items[::-1], records, TODAY)
+
+
+def test_batch_versions_only_for_the_same_page_and_all_the_same_windows():
+    records = [window("a"), window("b")]
+    items = [
+        change("a"),
+        change("b"),
+        {**change("a", "abc012abc013"), "status": "investigating"},
+        change("b", "abc012abc013"),
+        change("a", "abc012abc014"),
+        change("a", "abc012abc015", "https://school.edu/other"),
+    ]
+    groups = group_reviews(items, records, TODAY)
+    batches = review_batches(groups, records)
+    assert len(groups) == 4
+    assert [b["groupIndexes"] for b in batches] == [[0, 1], [2], [3]]
+    assert batches[0]["reviewCount"] == 4
+    assert batches[0]["investigating"] == 1
+    assert batches[0]["priority"] == "urgent"
+    assert batches[0]["lastSubmissionDay"] == "2026-12-25"
+    assert batches == review_batches(
+        group_reviews(items[::-1], records, TODAY), records
+    )
+
+
+def test_version_batches_never_hide_unmapped_mixed_or_non_window_changes():
+    records = [window("a")]
+    items = [
+        change("a"),
+        change("a", "abc012abc014"),
+        change("missing", "abc012abc015"),
+        change("missing", "abc012abc016"),
+        {**change("a", "abc012abc017"), "universityId": "other"},
+        {**change("a", "abc012abc018"), "universityId": "other"},
+        {
+            **change("a"),
+            "type": "content-change",
+            "id": "content-change:one:abc012abc014",
+        },
+        {**change("a"), "type": "window-source-error", "id": "window-source-error:a"},
+        change("a", "unknown"),
+    ]
+    groups = group_reviews(items, records, TODAY)
+    batches = review_batches(groups, records)
+    assert len(groups) == len(batches) == 8
+    assert sum(b["reviewCount"] for b in batches) == len(items)
+    assert [b["groupIndexes"] for b in batches] == [[i] for i in range(len(groups))]
 
 
 def test_review_errors_and_old_or_missing_records_do_not_hide_urgent_work():
@@ -202,6 +250,8 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert report["blockedIntakes"][0]["draft"]["programmeId"] == "old"
     assert report["guidanceDue"] == [{"reviewThrough": "2026-01-01"}]
     assert report["reviewGroups"][0]["priority"] == "unresolved"
+    assert report["reviewBatches"][0]["groupIndexes"] == [0]
+    assert "reviewBatches" in render_summary(report)
     evidence = report["deadlineEvidence"]
     assert evidence["observations"][0]["status"] == "not-in-catalogue"
     assert evidence["byUniversity"] == {
