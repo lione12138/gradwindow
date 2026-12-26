@@ -126,11 +126,13 @@ def known_programme_window_candidates(
         existing = applications_by_cycle.get(official_cycle_key(record))
         if existing is not None:
             record["id"] = existing["id"]
-            changed_fields = {
-                field: {"previous": existing.get(field), "observed": record.get(field)}
-                for field in ("opensAt", "closesAt", "deadlineSemantics")
-                if existing.get(field) != record.get(field)
-            }
+            changed_fields = {}
+            for field in ("opensAt", "closesAt", "deadlineSemantics"):
+                default = "on" if field == "deadlineSemantics" else None
+                previous = existing.get(field, default)
+                observed = record.get(field, default)
+                if previous != observed:
+                    changed_fields[field] = {"previous": previous, "observed": observed}
             if not changed_fields:
                 continue
             candidate_type = "adapter-window-change"

@@ -173,7 +173,8 @@ def approve_official_adapter_window_candidates(
             continue
         if candidate.get("status", "pending") != "pending":
             continue
-        if candidate.get("type") not in {
+        metadata = candidate.get("type") == "reviewed-window-metadata"
+        if not (metadata and corrections is not None) and candidate.get("type") not in {
             "adapter-new-window",
             "adapter-window-change",
         }:
@@ -219,6 +220,37 @@ def approve_official_adapter_window_candidates(
         if corrections is not None:
             pair = corrections[candidate["id"]]
             old = records_by_id.get(pair["previous"]["id"])
+            if metadata:
+                # A reviewed category or source correction must never create a
+                # second window or replace another applicant group's record.
+                allowed = {
+                    "applicantCategories",
+                    "sourceUrl",
+                    "applicationUrl",
+                    "evidence",
+                }
+                owner = records_by_cycle.get(official_cycle_key(record))
+                if (
+                    not old
+                    or old != pair["previous"]
+                    or record != pair["observed"]
+                    or not candidate.get("evidenceExcerpt", "").strip()
+                    or candidate["evidenceExcerpt"] != pair["evidenceExcerpt"]
+                    or any(
+                        old.get(key) != record.get(key)
+                        for key in (old.keys() | record.keys()) - allowed
+                    )
+                    or (owner is not None and owner["id"] != old["id"])
+                ):
+                    raise ValueError(
+                        f"Unmatched or outdated metadata revision for {candidate['id']}"
+                    )
+                record["verifiedAt"] = verified_at
+                records_by_id[old["id"]] = record
+                records_by_cycle[official_cycle_key(record)] = record
+                promoted.append((record, candidate))
+                resolved_candidates.append(candidate)
+                continue
             if (
                 old is None
                 or old != pair["previous"]
@@ -307,7 +339,7 @@ def approve_official_adapter_window_candidates(
         or len(resolved_candidates) != len(corrections)
     ):
         raise ValueError(
-            "Not all reviewed intake corrections match distinct pending official candidates."
+            "Not all reviewed corrections match distinct pending official candidates."
         )
     if not promoted and not resolved_candidates:
         if candidate_records_changed:
