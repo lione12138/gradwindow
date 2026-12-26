@@ -42,6 +42,7 @@ jobs:
           gradwindow validate
           gradwindow monitor --workers 16
           gradwindow monitor-sources --workers 8
+          python -m gradwindow.review_cycle
 
       - name: Publish completed-check status
         id: publish
@@ -51,6 +52,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ops/monitor-state.json data/ops/application-source-state.json
+          git add data/ops/review-queue.json data/ops/review-history.json
           if git diff --cached --quiet; then
             echo "No monitoring-status changes to publish."
             echo "published=false" >> "$GITHUB_OUTPUT"

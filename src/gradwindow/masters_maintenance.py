@@ -26,6 +26,7 @@ from .paths import (
 )
 from .programme_guidance import GUIDANCE_PATH
 from .published_data_audit import audit_published_data
+from .review_cycle import workload
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 from .shared_openings import notice_searches, opening_groups
 from .window_reviews import window_reviews
@@ -231,7 +232,9 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         source_state=read_json(APPLICATION_SOURCE_STATE_PATH)["applications"],
         today=today,
     )
-    items = read_json(REVIEW_QUEUE_PATH)["items"]
+    queue = read_json(REVIEW_QUEUE_PATH)
+    items = queue["items"]
+    watches = queue.get("forecastWatches", [])
     groups = group_reviews(items, applications, today)
     policies = read_json(GUIDANCE_PATH)
     rules = [CourseRule.model_validate(r) for r in policies.get("courseRules", [])]
@@ -342,6 +345,9 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             today,
         ),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
+        "reviewWorkload": workload(items, watches, today),
+        "followUps": {r["id"]: r["followUp"] for r in items if r.get("followUp")},
+        "forecastWatches": watches,
         "reviewGroups": groups,
         "reviewBatches": review_batches(groups, applications),
     }
@@ -371,9 +377,16 @@ def render_summary(report: dict) -> str:
         "Estimates and recurring dates are excluded. A deadline alone does not imply open status.",
         "",
         f"**{report['reviewItems']} review items** grouped into **{len(groups)} tasks**, "
-        f"including **{len(urgent)}** due within seven days. See maintenance.json for the full queue.",
+        f"including **{len(urgent)}** with applications closing within seven days. See maintenance.json for the full queue.",
     ]
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
+    if "reviewWorkload" in report:
+        counts = report["reviewWorkload"]
+        lines.append(
+            f"Unassigned **{counts['unassigned']}**, scheduled **{counts['scheduled']}** "
+            f"(due **{counts['due']}**). Estimate source watches **{counts['forecastSources']}** "
+            f"(due **{counts['forecastRechecksDue']}**)."
+        )
     if "reviewBatches" in report:
         work = report["reviewBatches"]
         lines.append(
