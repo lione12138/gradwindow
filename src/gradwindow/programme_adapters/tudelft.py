@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
-from ..http_client import FetchFailure, fetch_page
+from ..http_client import FetchedPage, FetchFailure, fetch_page
 from .base import (
     BaseProgrammeAdapter,
     DeadlineObservation,
@@ -30,6 +30,13 @@ APPLICATION_URL = (
     "msc-international-diploma/application-procedure"
 )
 _PROGRAMME_PATH = "/en/education/programmes/masters/"
+_NON_DUTCH_ROUTE = "/admission-and-application/non-dutch-bsc-degree"
+_FACULTY_ROUTES = {
+    CATALOG_URL + "/aubs/msc-architecture-urbanism-and-building-sciences": (
+        "international-diploma-eu-efta"
+    ),
+    CATALOG_URL + "/gm/msc-geomatics": "international-diploma",
+}
 
 # These official routes have used multiple headings for the same degree.
 _CANONICAL_TITLES = {
@@ -65,11 +72,41 @@ class _Calendar:
     early_programmes: frozenset[str]
 
 
+def is_tudelft_masters_page(url: str) -> bool:
+    """Only the official public HTML routes, excluding other hosts and files."""
+    return bool(
+        re.fullmatch(
+            r"https://www\.tudelft\.nl/en/education/"
+            r"(?:programmes/masters|admission-and-application/msc-international-diploma)"
+            r"(?:/[a-zA-Z0-9-]+)*/?",
+            url,
+        )
+    )
+
+
+def fetch_tudelft_html(url: str, fetcher: Callable[..., FetchedPage]) -> FetchedPage:
+    # The public HTML pages can reject the default desktop browser headers.
+    page = fetcher(
+        url,
+        user_agent="GradWindow/1.0 (+https://gradwindow.com)",
+        timeout=30,
+        max_bytes=1_500_000,
+        accept="text/html,application/xhtml+xml",
+    )
+    if page.final_url.rstrip("/") != url.rstrip("/") or page.truncated:
+        raise FetchFailure("TU Delft redirected or truncated the page", kind="blocked")
+    return page
+
+
 class TUDelftAdapter(BaseProgrammeAdapter):
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    window_watch_urls = (DATES_URL,)
+    window_watch_urls = (
+        DATES_URL,
+        *_FACULTY_ROUTES,
+        *(url + _NON_DUTCH_ROUTE for url in _FACULTY_ROUTES),
+    )
     browser_wait_for_selectors = {
         CATALOG_URL: f'a[href*="{_PROGRAMME_PATH}"] .label-keywords',
         DATES_URL: "table tr td",
@@ -77,18 +114,7 @@ class TUDelftAdapter(BaseProgrammeAdapter):
 
     @staticmethod
     def direct_catalog_fetcher(url: str) -> str:
-        # These public HTML pages can reject the default desktop browser headers.
-        page = fetch_page(
-            url,
-            user_agent="GradWindow/1.0 (+https://gradwindow.com)",
-            timeout=30,
-            max_bytes=1_500_000,
-            accept="text/html,application/xhtml+xml",
-        )
-        if page.final_url.rstrip("/") != url or page.truncated:
-            raise FetchFailure(
-                "TU Delft redirected or truncated the page", kind="blocked"
-            )
+        page = fetch_tudelft_html(url, fetch_page)
         if url == CATALOG_URL and _PROGRAMME_PATH not in page.body:
             raise FetchFailure("TU Delft returned no programme links", kind="blocked")
         return page.body
@@ -116,7 +142,134 @@ class TUDelftAdapter(BaseProgrammeAdapter):
                 f"programmes; expected at least {self.minimum_expected_programmes}",
                 urls=[self.catalog_url],
             )
-        return DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+        catalog = DiscoveredCatalog(application_opens_at=None, programmes=programmes)
+        for programme in programmes:
+            category = _FACULTY_ROUTES.get(programme.source_url)
+            if not category:
+                continue
+            source = programme.source_url + _NON_DUTCH_ROUTE
+            try:
+                course_html = fetcher(programme.source_url)
+                route_html = fetcher(source)
+            except Exception as exc:
+                reason = f"Faculty dates unavailable: {type(exc).__name__}"
+            else:
+                if _faculty_window(
+                    programme, category, source, date_rules, course_html, route_html
+                ):
+                    continue
+                reason = "Faculty dates, intake or application route require review."
+            catalog.warnings.append({"sourceUrl": source, "reason": reason})
+            catalog.diagnostics.setdefault("detailFailedProgrammeIds", []).append(
+                programme.id
+            )
+        return catalog
+
+
+def _faculty_window(
+    programme: DiscoveredProgramme,
+    category: str,
+    source: str,
+    rules: _Calendar,
+    course_html: str,
+    route_html: str,
+) -> bool:
+    """Replace only a corroborated April observation. January has conflicting zones."""
+    matches = [w for w in programme.windows if w.applicant_categories == [category]]
+    if len(matches) != 1:
+        return False
+    window = matches[0]
+    course = BeautifulSoup(course_html, "html.parser")
+    route = BeautifulSoup(route_html, "html.parser")
+
+    def text(tag: Tag) -> str:
+        return _normalise_text(tag.get_text(" ", strip=True)).replace(" .", ".")
+
+    if [text(h) for h in course.select("h1")] != [programme.name] or [
+        text(h) for h in route.select("h1")
+    ] != ["Non-Dutch BSc degree"]:
+        return False
+    starts = [text(p) for p in course.select("p") if text(p).startswith("Start:")]
+    eu = category == "international-diploma-eu-efta"
+    if len(starts) != 1 or not (
+        starts[0].endswith("New students can only enrol in September.")
+        if eu
+        else starts[0] == "Start: September"
+    ):
+        return False
+
+    # Both the year and the dates must appear in this faculty's own procedure.
+    headings = [
+        h for h in route.select("h3") if text(h).startswith("Application procedure")
+    ]
+    if len(headings) != 1:
+        return False
+    heading = headings[0]
+    year = date.fromisoformat(window.closes_at).year
+    if text(heading) != f"Application procedure ({year}–{year + 2})":
+        return False
+    paragraphs = []
+    labels = []
+    for tag in heading.find_all_next(["h1", "h2", "h3", "h4", "dt", "p"]):
+        if tag.name.startswith("h"):
+            break
+        if tag.name == "dt":
+            labels.append(tag)
+        else:
+            paragraphs.append(tag)
+    if eu:
+        if [text(label) for label in labels] != [
+            "Non-EU/EFTA nationals",
+            "EU/EFTA nationals",
+        ]:
+            return False
+        panel = labels[1].find_next_sibling()
+        if not panel or panel.name != "dd":
+            return False
+        closing = text(panel)
+    else:
+        if labels or any("EU/EFTA" in text(p) for p in paragraphs):
+            return False
+        closing = " ".join(text(p) for p in paragraphs)
+
+    deadline = f"Deadline is {rules.main.date_text} {year} (23:59 CEST)."
+    opening = f"Our online application system will be available as from {rules.opening.date_text} {year - 1}."
+    portal = [p for p in paragraphs if "online application system" in text(p)]
+    if (
+        not rules.main.excerpt.startswith(f"{rules.main.date_text} (23:59 CEST)")
+        or not closing.startswith(deadline)
+        or closing.count("Deadline is") != 1
+        or sum(text(p).count("Deadline is") for p in paragraphs) != (2 if eu else 1)
+        or len(portal) != 1
+        or portal[0].find_parent("dd")
+        or (eu and text(portal[0]) != opening)
+        or text(portal[0]).count("online application system") != 1
+        or not text(portal[0]).endswith(opening)
+        or [
+            urljoin(source, a["href"])
+            for a in portal[0].select("a[href]")
+            if text(a) == "online application system"
+        ]
+        != [APPLICATION_URL]
+    ):
+        return False
+
+    scope = " EU/EFTA nationals." if eu else ""
+    proof = f"Non-Dutch BSc degree. {text(heading)}.{scope}"
+    window.intake = f"September {year}"
+    window.opens_at_basis = "official"
+    window.source_url = source
+    window.opening_evidence = f"{proof} {opening}"
+    window.closing_evidence = deadline
+    window.deadline_evidence = DeadlineObservation(
+        basis="exact",
+        excerpt=f"{proof} {deadline}",
+        date_text=f"{rules.main.date_text} {year}",
+        source_url=source,
+    )
+    if len(programme.windows) == 1:
+        programme.parse_status = "parsed"
+    return True
 
 
 def _parse_programmes(

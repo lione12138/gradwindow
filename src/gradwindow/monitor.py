@@ -17,6 +17,7 @@ from .content import (
 from .http_client import DEFAULT_USER_AGENT, FetchFailure, fetch_page
 from .io import read_json, write_json
 from .paths import MONITOR_STATE_PATH, UNIVERSITIES_PATH
+from .programme_adapters.tudelft import fetch_tudelft_html, is_tudelft_masters_page
 
 try:
     from pypdf import PdfReader
@@ -98,7 +99,20 @@ def check_university(
     first_seen = (previous or {}).get("firstSeenAt", checked_at)
     previous_success = previous_success_fields(previous)
     try:
-        page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT)
+        if is_tudelft_masters_page(url):
+            page = fetch_tudelft_html(url, fetch_page)
+            media_type = page.content_type.split(";", 1)[0].strip().lower()
+            if (
+                media_type not in {"text/html", "application/xhtml+xml"}
+                or not page.body.strip()
+            ):
+                raise FetchFailure(
+                    "TU Delft returned no usable HTML",
+                    kind="blocked",
+                    status_code=page.status_code,
+                )
+        else:
+            page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT)
         fetched_text = extract_fetched_text(page)
         digest = content_fingerprint(fetched_text)
         signal_text = deadline_signal_text(fetched_text, max_lines=None)

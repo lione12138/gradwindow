@@ -14,6 +14,7 @@ from gradwindow.programme_adapters.tudelft import (
     TUDelftAdapter,
 )
 from gradwindow.programme_discovery import discover_programmes
+from gradwindow.programme_windows import known_programme_window_candidates
 
 
 def test_tudelft_adapter_extracts_msc_windows() -> None:
@@ -326,3 +327,117 @@ def test_tudelft_yearless_observations_are_not_publishable(tmp_path):
 def test_tudelft_does_not_assume_the_calendar_layout(dates, error):
     with pytest.raises(ValueError, match=error):
         TUDelftAdapter().parse_catalog_from_fetcher(lambda url: dates)
+
+
+ARCH = CATALOG_URL + "/aubs/msc-architecture-urbanism-and-building-sciences"
+GEO = CATALOG_URL + "/gm/msc-geomatics"
+ROUTE = "/admission-and-application/non-dutch-bsc-degree"
+ARCH_TITLE = "MSc Architecture, Urbanism and Building Sciences"
+GEO_TITLE = "MSc Geomatics for the Built Environment"
+
+
+def _faculty_pages():
+    heading = "<h1>Non-Dutch BSc degree</h1><h3>Application procedure (2027–2029)</h3>"
+    early = (
+        "<dt><button>Non-EU/EFTA nationals</button></dt>"
+        "<dd><p>Deadline is 15 January 2027 (23:59 CEST).</p></dd>"
+    )
+    main = "Deadline is <strong>1 April 2027 (23:59 CEST)</strong>."
+    opening = (
+        f'Our <a href="{APPLICATION_URL}">online application system</a> '
+        "will be available as from 15 October 2026."
+    )
+    return {
+        CATALOG_URL: "".join(
+            f'<a href="{url}">English | 2 years | Full-time {title}</a>'
+            for url, title in ((ARCH, ARCH_TITLE), (GEO, GEO_TITLE))
+        ),
+        DATES_URL: CALENDAR.replace("16 October", "15 October")
+        .replace("14 January", "15 January")
+        .replace("Civil Engineering", ARCH_TITLE.removeprefix("MSc "))
+        .replace("2 April", "1 April (23:59 CEST)"),
+        ARCH: f"<h1>{ARCH_TITLE}</h1>"
+        "<p>Start: New students can only enrol in September.</p>",
+        GEO: f"<h1>{GEO_TITLE}</h1><p>Start: September</p>",
+        ARCH + ROUTE: f"{heading}<dl>{early}<dt>EU/EFTA nationals</dt>"
+        f"<dd><p>{main} Rolling admission applies.</p></dd></dl><p>{opening}</p>",
+        GEO + ROUTE: f"{heading}<p>{main} Rolling admission applies. {opening}</p>"
+        "<h3>Scholarships</h3><p>Deadline is 1 December 2026.</p>",
+    }
+
+
+def test_faculty_calendar_supplies_only_its_international_diploma_windows():
+    adapter = TUDelftAdapter(minimum_expected_programmes=2, intake_year=2027)
+    catalog = adapter.parse_catalog_from_fetcher(_faculty_pages().__getitem__)
+    arch, geo = catalog.programmes
+    assert arch.parse_status == "incomplete" and geo.parse_status == "parsed"
+    early, arch_main = arch.windows
+    assert early.applicant_categories == ["international-diploma-non-eu-efta"]
+    assert early.opens_at_basis == "inferred-cycle-year"
+    assert early.deadline_evidence.basis == "missing-year"
+    assert early.source_url == DATES_URL
+    for programme, window, category, label in (
+        (arch, arch_main, "international-diploma-eu-efta", "EU/EFTA MSc deadline"),
+        (geo, geo.windows[0], "international-diploma", "Main MSc deadline"),
+    ):
+        assert window.intake == "September 2027"
+        assert window.round == label and window.applicant_categories == [category]
+        assert window.opens_at_basis == "official"
+        assert (window.opens_at, window.closes_at) == ("2026-10-15", "2027-04-01")
+        assert window.deadline_semantics == "on"
+        assert window.source_url == programme.source_url + ROUTE
+        assert window.deadline_evidence.basis == "exact"
+        (candidate,) = known_programme_window_candidates(
+            adapter, programme, {}, None, {}, set(), "2026-12-26T00:00:00+00:00"
+        )
+        record = candidate["record"]
+        assert record["applicationUrl"] == APPLICATION_URL
+        assert record["sourceUrl"] == window.source_url
+        assert "15 October 2026" in candidate["evidenceExcerpt"]
+        assert "Deadline is 1 April 2027 (23:59 CEST)." in record["evidence"]
+        assert (" EU/EFTA nationals." in record["evidence"]) is (programme is arch)
+        assert "15 January" not in record["evidence"]
+        assert "December" not in record["evidence"]
+
+
+@pytest.mark.parametrize(
+    "url,original,replacement",
+    [
+        (GEO, "Start: September", "Start: February"),
+        (GEO + ROUTE, "Non-Dutch BSc", "Dutch BSc"),
+        (GEO + ROUTE, "2027–2029", "2026–2028"),
+        (GEO + ROUTE, "15 October 2026", "15 October"),
+        (GEO + ROUTE, "1 April 2027", "2 April 2027"),
+        (GEO + ROUTE, "CEST", "CET"),
+        (GEO + ROUTE, APPLICATION_URL, "https://example.org"),
+        (GEO + ROUTE, "Deadline is", "For EU/EFTA nationals only. Deadline is"),
+        (GEO + ROUTE, "Rolling", "Deadline is 2 April 2027. Rolling"),
+        (GEO + ROUTE, "Our", "Our online application system is closed. Our"),
+        (ARCH + ROUTE, "<dt>EU/EFTA nationals", "<dt>Non-EU/EFTA nationals"),
+        (ARCH + ROUTE, "<p>Our", "<p>Only for non-EU/EFTA applicants. Our"),
+        (ARCH + ROUTE, "1 April 2027", "1 April 2026"),
+    ],
+)
+def test_conflicting_or_missing_faculty_scope_keeps_estimates(
+    url, original, replacement
+):
+    pages = _faculty_pages()
+    pages[url] = pages[url].replace(original, replacement)
+    adapter = TUDelftAdapter(minimum_expected_programmes=2, intake_year=2027)
+    catalog = adapter.parse_catalog_from_fetcher(pages.__getitem__)
+    programme = next(p for p in catalog.programmes if url.startswith(p.source_url))
+    assert all(w.opens_at_basis == "inferred-cycle-year" for w in programme.windows)
+    assert catalog.diagnostics["detailFailedProgrammeIds"] == [programme.id]
+    assert len(catalog.warnings) == 1
+
+
+def test_delft_faculty_outage_is_local_and_does_not_erase_estimates():
+    pages = _faculty_pages()
+    del pages[ARCH + ROUTE]
+    adapter = TUDelftAdapter(minimum_expected_programmes=2, intake_year=2027)
+    catalog = adapter.parse_catalog_from_fetcher(pages.__getitem__)
+    arch, geo = catalog.programmes
+    assert catalog.diagnostics["detailFailedProgrammeIds"] == [arch.id]
+    assert len(arch.windows) == 2
+    assert all(w.deadline_evidence.basis == "missing-year" for w in arch.windows)
+    assert geo.windows[0].opens_at_basis == "official"

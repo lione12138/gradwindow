@@ -168,6 +168,57 @@ def _official_cutoff(record: dict) -> str | None:
         or record.get("deadlineSemantics", "on") != "on"
     ):
         return None
+    if record.get("universityId") == "university-of-helsinki":
+        day = date.fromisoformat(record["closesAt"])
+        opening = date.fromisoformat(record["opensAt"])
+        period = re.fullmatch(
+            rf"Application period Begins: {opening:%d %b %Y} at (?:[01]\d|2[0-3]):[0-5]\d \(UTC\+02:00\) "
+            rf"Ends: {day:%d %b %Y} at ((?:[01]\d|2[0-3]):[0-5]\d) \(UTC\+02:00\)",
+            record.get("evidence") or "",
+        )
+        if (
+            record.get("applicantCategories") == ["all"]
+            and record.get("round") == "International Master's application period"
+            and record.get("intake") == f"Autumn {day.year}"
+            and day.month == 1
+            and period
+            and record.get("sourceUrl", "").startswith(
+                "https://www.helsinki.fi/en/degree-programmes/"
+            )
+        ):
+            return period[1] + "+02:00"
+        return None
+    if record.get("universityId") == "delft-university-of-technology":
+        day = date.fromisoformat(record["closesAt"])
+        text = record.get("evidence") or ""
+        if (
+            day.month == 4
+            and record.get("intake") == f"September {day.year}"
+            and record.get("sourceUrl", "").startswith(
+                "https://www.tudelft.nl/en/education/programmes/masters/"
+            )
+            and record["sourceUrl"].endswith(
+                "/admission-and-application/non-dutch-bsc-degree"
+            )
+            and (
+                (
+                    record.get("applicantCategories")
+                    == ["international-diploma-eu-efta"]
+                    and " EU/EFTA nationals." in text
+                    and record.get("round") == "EU/EFTA MSc deadline"
+                )
+                or (
+                    record.get("applicantCategories") == ["international-diploma"]
+                    and "EU/EFTA" not in text
+                    and record.get("round") == "Main MSc deadline"
+                )
+            )
+            and text.startswith("Non-Dutch BSc degree.")
+            and text.count("Deadline is ") == 1
+            and f"Deadline is {day.day} April {day.year} (23:59 CEST)." in text
+        ):
+            return "23:59+02:00"
+        return None
     if record.get("universityId") == "massachusetts-institute-of-technology-mit":
         day = date.fromisoformat(record["closesAt"])
         text = record.get("evidence") or ""
