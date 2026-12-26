@@ -213,12 +213,14 @@ def _follow_up_key(candidate, row):
     # Observation IDs change on every scan. Reuse context only for identical
     # facts and evidence. Approval always requires the current observation ID.
     facts = {k: v for k, v in row["draft"].items() if k != "id"}
+    evidence = candidate.get("discoveryEvidence") or {}
     identity = json.dumps(
         [
             facts,
             row["programmeUrl"],
             candidate.get("evidenceExcerpt"),
-            (candidate.get("discoveryEvidence") or {}).get("documentHash")
+            evidence.get("reviewContentHash")
+            or evidence.get("documentHash")
             or row.get("deadlineEvidence", {}).get("fingerprint"),
         ],
         sort_keys=True,

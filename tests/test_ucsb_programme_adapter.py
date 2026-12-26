@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import hashlib
+
 import pytest
 
+from gradwindow.deadline_review import _follow_up_key, source_fingerprint
 from gradwindow.programme_adapters.ucsb import (
     CATALOG_URL,
     SEARCH_URL,
     UCSBAdapter,
 )
+from gradwindow.programme_discovery import _known_programme_guidance_candidate
 
 CHEMISTRY_DEPT_URL = f"{CATALOG_URL}?cmd=dept&code=CHEM"
 COMPUTER_SCIENCE_DEPT_URL = f"{CATALOG_URL}?cmd=dept&code=CMPSC"
@@ -109,6 +113,56 @@ def test_ucsb_ignores_phd_only_routes() -> None:
 
     assert len(catalog.programmes) == 3
     assert all(programme.degree_type == "MS" for programme in catalog.programmes)
+
+
+def _review_observation(document):
+    def fetcher(url):
+        return document if url == COMPUTER_SCIENCE_URL else _fetcher(url)
+
+    adapter = _adapter()
+    programmes = adapter.parse_catalog_from_fetcher(fetcher).programmes
+    route = next(p for p in programmes if p.source_url == COMPUTER_SCIENCE_URL)
+    candidate = _known_programme_guidance_candidate(
+        adapter, route, None, "2026-12-26T11:00:00+00:00"
+    )
+    assert (
+        candidate["discoveryEvidence"]["documentHash"]
+        == hashlib.sha256(document.encode()).hexdigest()
+    )
+    window = candidate["windows"][0]
+    row = {"draft": window, "programmeUrl": route.source_url}
+    return _follow_up_key(candidate, row), source_fingerprint(candidate, window)
+
+
+def test_ucsb_slate_clock_does_not_reopen_a_review_or_replace_source_evidence():
+    page = DETAILS[COMPUTER_SCIENCE_URL] + (
+        '<script src="//cdn.technolutions.net/shared/session.js?v=1" '
+        'data-now="1000" data-expires="1050"></script>'
+    )
+    old_key, old_source = _review_observation(page)
+    updated = page.replace("1000", "1100").replace("1050", "1150")
+    new_key, new_source = _review_observation(updated)
+    assert new_key == old_key
+    assert new_source != old_source
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("January 15", "January 16"),
+        ("Final Deadline", "Domestic Deadline"),
+        ("<td>N/A", '<td colspan="2">N/A'),
+        ("Housing priority", "Admission priority"),
+        ('href="/apply"', 'href="/apply/internal"'),
+        ('action="/submit"', 'action="/submit/doctoral"'),
+    ],
+)
+def test_ucsb_meaningful_page_changes_reopen_the_review(before, after):
+    page = DETAILS[COMPUTER_SCIENCE_URL] + (
+        '<a href="/apply">Housing priority</a><form action="/submit"></form>'
+    )
+    key, _ = _review_observation(page)
+    assert _review_observation(page.replace(before, after))[0] != key
 
 
 def test_ucsb_requires_the_official_embedded_master_policy() -> None:

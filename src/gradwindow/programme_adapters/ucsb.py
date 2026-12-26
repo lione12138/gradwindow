@@ -87,7 +87,8 @@ class UCSBAdapter(BaseProgrammeAdapter):
         programmes = []
         for route in routes:
             detail_document = fetcher(route["source_url"])
-            windows = _deadline_windows(detail_document, route["source_url"])
+            detail = BeautifulSoup(detail_document, "html.parser")
+            windows = _deadline_windows(detail, route["source_url"])
             if not windows:
                 raise ValueError(
                     "UCSB's programme detail page contained no deadline table: "
@@ -129,6 +130,7 @@ class UCSBAdapter(BaseProgrammeAdapter):
                     evidence_document_hash=hashlib.sha256(
                         detail_document.encode()
                     ).hexdigest(),
+                    review_content_hash=_review_content_hash(detail),
                     admission_route=admission_route,
                 )
             )
@@ -187,8 +189,16 @@ def _department_routes(document: str, department_url: str) -> list[dict[str, str
     return routes
 
 
-def _deadline_windows(document: str, source_url: str) -> list[DiscoveredWindow]:
-    soup = BeautifulSoup(document, "html.parser")
+def _review_content_hash(soup: BeautifulSoup) -> str:
+    # Slate stamps each response with its own session clock. Keep the rest of
+    # the DOM intact, including cell boundaries, link targets and form actions.
+    for script in soup.select('script[src*="/shared/session.js"]'):
+        script.attrs.pop("data-now", None)
+        script.attrs.pop("data-expires", None)
+    return hashlib.sha256(soup.encode()).hexdigest()
+
+
+def _deadline_windows(soup: BeautifulSoup, source_url: str) -> list[DiscoveredWindow]:
     heading = soup.find(
         ["h2", "h3"], string=lambda value: bool(value and "Deadline" in value)
     )

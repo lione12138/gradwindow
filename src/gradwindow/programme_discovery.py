@@ -1086,6 +1086,10 @@ def _candidate_record(
             "evidenceQuality": programme.evidence_quality,
             "documentHash": programme.evidence_document_hash,
         }
+        if programme.review_content_hash and programme.evidence_document_hash:
+            candidate["discoveryEvidence"]["reviewContentHash"] = (
+                programme.review_content_hash
+            )
     for raw, item in zip(programme.windows, windows, strict=True):
         if raw.deadline_evidence and (
             item["opensAtBasis"] == "missing" or raw.deadline_evidence.basis != "exact"

@@ -96,6 +96,9 @@ class DiscoveredProgramme:
     # Programme-specific qualifications of a general or relative schedule.
     # Never a source of exact dates or part of an approved programme record.
     policy_context: dict | None = None
+    # Optional stable content digest for follow-up notes only. The original
+    # document digest is still required for audit and source verification.
+    review_content_hash: str | None = None
 
 
 @dataclass(slots=True)
