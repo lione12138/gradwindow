@@ -32,10 +32,39 @@ The job never promotes deadlines or publishes changes from a review receipt.
   A due date requests another check. It never releases a hold automatically.
 - `forecastWatches` tracks changes and access failures affecting live estimates,
   including those based on expired records. Recheck changed sources and transport
-  errors after two days, blocks and HTTP failures after seven. Due checks across
-  both lists receive up to a quarter of the existing rotation budget. The rest
+  errors after two days, blocks and HTTP failures after seven. Due checks and
+  scheduled holds for the same official URL share up to a quarter of the existing rotation budget. The rest
   proceeds oldest first. The monitor stores the requested and final URLs for
   redirects so the same pages cannot consume every day's fresh-source slots.
+
+## Check excluded windows and expiring evidence
+
+Start with `trustFollowUps` in the daily report. Each row is one unexpired
+excluded window, even if the source produced no new alert. Reviewed holds
+stay on their existing schedule. Other exclusions appear immediately.
+Use `sourceChecksDue` for corroborating evidence expiring within seven days.
+The dated [review ledger](../data/ops/window-trust-review-2026-12-26.json)
+links each original observation to its decision and any replacement IDs.
+It records historical decisions and has no authority to release a window.
+
+The source monitor keeps its actual HTTP result. For UCL, a generic 403
+can coexist with a recent exact course capture or a reviewed course panel.
+Recheck identity, intake, applicant category, both dates and the application
+route. The detail queue starts prioritizing these pages after seven days,
+reserving about a third of its existing budget and respecting backoff.
+Consecutive 403 responses preserve the original check time. An intervening
+conflict or removal disqualifies older evidence.
+
+Store reviewed evidence in `data/ops/window-source-checks.json` only after
+reading the official pages. Bind each observation with
+`window_reviews.observation_fingerprint`. Record the reviewer and the actual
+UTC check time. Course panels need their named intake and dates per category.
+For catalogue gaps, include the programme title, supporting excerpts and
+URLs, the reason, and the complete source monitor content hash. Check each
+supporting page again when renewing the evidence. A stale receipt, a search
+snippet, a failed request or a retained baseline cannot renew a date.
+Receipts expire after 30 days. If the dates or scope have changed, review a
+new candidate instead. Existing holds and conflicting windows still apply.
 
 ## Check evidence gaps before changing a parser
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlparse
@@ -25,6 +26,56 @@ def _date(text: str) -> date:
     if len(matches) != 1:
         raise ValueError("UCL unrecognised calendar month")
     return date(int(year), matches[0], int(day))
+
+
+def confirmed_period(record, programme, entry):
+    """Revalidate the scoped text of a previously gate-checked UCL detail."""
+    if (
+        entry.get("status") != "exact-windows"
+        or entry.get("programmeId") != record["scopeId"]
+        or entry.get("intakes") != [record["intake"]]
+        or not entry.get("applicationText")
+        or not entry.get("deadlineText")
+    ):
+        return False
+    panels = entry["deadlineText"].split(" | ")
+    text = "\n".join(
+        [
+            programme["name"],
+            *entry["intakes"] * len(panels),
+            *panels,
+            entry["applicationText"],
+        ]
+    )
+    if hashlib.sha256(text.encode()).hexdigest() != entry.get("evidenceHash"):
+        return False
+    labels = "|".join(re.escape(label) for label in _CATEGORIES)
+    pattern = re.compile(
+        rf"({labels}) ({_DATE}) [-–] ({_DATE}) Applications close at 5pm UK time"
+    )
+    previous = None
+    for panel in panels:
+        matches = list(pattern.finditer(panel))
+        if " ".join(m.group() for m in matches) != panel:
+            return False
+        try:
+            dates = {
+                _CATEGORIES[m[1]]: (_date(m[2]).isoformat(), _date(m[3]).isoformat())
+                for m in matches
+            }
+        except ValueError:
+            return False
+        if (
+            len(dates) != len(matches)
+            or len(dates) != entry.get("windowCount")
+            or ("all" in dates and len(dates) != 1)
+            or (previous is not None and dates != previous)
+            or dates.get(record["applicantCategories"][0])
+            != (record["opensAt"], record["closesAt"])
+        ):
+            return False
+        previous = dates
+    return True
 
 
 def _gate_dates(node) -> set[tuple[str, str]]:

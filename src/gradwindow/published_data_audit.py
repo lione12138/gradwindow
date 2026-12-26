@@ -14,6 +14,7 @@ from .paths import (
     PUBLISHED_DATA_AUDIT_PATH,
     PUBLISHED_DATA_AUDIT_REPORT_PATH,
 )
+from .verified_sources import corroboration, load_checks
 from .window_reviews import window_reviews
 
 DEADLINE_AFTER_INTAKE_TOLERANCE = timedelta(days=45)
@@ -53,6 +54,7 @@ def audit_published_data(
     catalog_state: dict[str, dict] | None = None,
     adapter_health: dict[str, dict] | None = None,
     source_state: dict[str, dict] | None = None,
+    source_checks: dict[str, dict] | None = None,
     today: date | None = None,
 ) -> dict:
     today = today or date.today()
@@ -62,11 +64,24 @@ def audit_published_data(
     issues = []
     trust_statuses = {item["id"]: "current" for item in applications}
     reviews = window_reviews(applications)
+    if source_checks is None:
+        source_checks = load_checks()
+    verified = {}
     for item in applications:
         if source_state.get(item["id"], {}).get("status") in (
             UNAVAILABLE_SOURCE_STATUSES
         ):
-            trust_statuses[item["id"]] = "source-unavailable"
+            proof = corroboration(
+                item,
+                catalog_state.get(item["universityId"], {}),
+                source_state[item["id"]],
+                source_checks.get(item["id"]),
+                today,
+            )
+            if proof:
+                verified[item["id"]] = proof
+            else:
+                trust_statuses[item["id"]] = "source-unavailable"
 
     for item in applications:
         review = reviews.get(item["id"])
@@ -149,6 +164,16 @@ def audit_published_data(
         identity = _published_window_identity(item)
         current = snapshot.get(identity)
         if current is None:
+            if proof := corroboration(
+                item,
+                state,
+                source_state.get(item["id"], {}),
+                source_checks.get(item["id"]),
+                today,
+                missing=True,
+            ):
+                verified[item["id"]] = proof
+                continue
             # A deadline-only catalogue with differently named rounds cannot
             # refute a reviewed full window corroborated by that same deadline.
             # Keep applicant categories scoped; a different audience is not proof.
@@ -264,6 +289,11 @@ def audit_published_data(
         },
         "quarantinedRecordIds": quarantined_ids,
         "recordTrustStatuses": dict(sorted(trust_statuses.items())),
+        "corroboratedSources": {
+            key: verified[key]
+            for key in sorted(verified)
+            if trust_statuses[key] == "current"
+        },
         "issues": issues,
     }
 

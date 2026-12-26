@@ -1,0 +1,282 @@
+from __future__ import annotations
+
+import hashlib
+from datetime import date, timedelta
+from types import SimpleNamespace
+
+import pytest
+
+from gradwindow.io import write_json
+from gradwindow.masters_maintenance import trust_followups
+from gradwindow.programme_adapters import ucl
+from gradwindow.published_data_audit import (
+    _published_window_identity,
+    audit_published_data,
+)
+from gradwindow.source_monitor import _rechecks
+from gradwindow.verified_sources import corroboration, load_checks
+from gradwindow.window_reviews import observation_fingerprint
+
+TODAY = date(2026, 12, 26)
+STAMP = "2026-12-26T12:00:00Z"
+UID = ucl.UNIVERSITY_ID
+URL = ucl.CATALOG_URL.rstrip("/") + "/fine-art-ma"
+NAME = "Fine Art MA"
+PID = "ucl-fine-art-ma"
+INTAKE = "September 2027"
+RECORD = dict(
+    id="fine",
+    universityId=UID,
+    scopeType="programme",
+    scopeId=PID,
+    opensAt="2026-10-19",
+    closesAt="2027-01-05",
+    applicantCategories=["all"],
+    intake=INTAKE,
+    round="Application period",
+    sourceUrl=URL,
+    applicationUrl=URL + "#apply",
+)
+BLOCK = dict(
+    status="blocked", httpStatus=403, url=URL, recordId="fine", universityId=UID
+)
+PROOF = dict(
+    method="official-course-panel",
+    universityId=UID,
+    sourceUrl=URL,
+    programmeId=PID,
+    title=NAME,
+    intake=INTAKE,
+    checkedAt=STAMP,
+    reviewedBy="reviewer",
+    periods={"all": ["2026-10-19", "2027-01-05"]},
+    observations={"fine": observation_fingerprint(RECORD)},
+)
+
+
+def detail():
+    label = "All applicants 19 Oct 2026 - 5 Jan 2027 Applications close at 5pm UK time"
+    text = "Apply for this course"
+    digest = hashlib.sha256("\n".join([NAME, INTAKE, label, text]).encode()).hexdigest()
+    return dict(
+        status="exact-windows",
+        programmeId=PID,
+        checkedAt=STAMP,
+        attemptedAt=STAMP,
+        intakes=[INTAKE],
+        windowCount=1,
+        deadlineText=label,
+        applicationText=text,
+        evidenceHash=digest,
+    )
+
+
+def catalog(entry=None):
+    current = dict(id=PID, source_url=URL, available_intakes=[INTAKE], name=NAME)
+    return dict(
+        programmes={PID: dict(name=NAME, availableIntakes=[INTAKE])},
+        adapterState=dict(
+            catalogueCheckpoint=dict(catalogue=dict(programmes=[current])),
+            detailMonitor={URL: entry} if entry else {},
+        ),
+    )
+
+
+def test_source_checks_validate_both_main_and_supplemental_domains(tmp_path):
+    path = tmp_path / "checks.json"
+    write_json(path, dict(checks=[PROOF]))
+    assert load_checks(path) == {"fine": PROOF}
+    for checks in (
+        [PROOF, PROOF],
+        [PROOF | dict(evidence=[dict(sourceUrl="https://example.org")])],
+        [PROOF | dict(sourceUrl="https://name@www.ucl.ac.uk/course")],
+        [PROOF | dict(observations={})],
+        [PROOF | dict(checkedAt="2026-12-26")],
+    ):
+        write_json(path, dict(checks=checks))
+        with pytest.raises(ValueError):
+            load_checks(path)
+
+
+def test_detail_or_review_survives_only_a_blocked_generic_check():
+    state = catalog(detail())
+    assert corroboration(RECORD, state, BLOCK, None, TODAY) == dict(
+        method="course-detail", checkedAt=STAMP, expiresOn="2027-01-25"
+    )
+    assert (
+        corroboration(RECORD, catalog(), BLOCK, PROOF, TODAY)["method"]
+        == "reviewed-page"
+    )
+    for change in [
+        dict(httpStatus=404),
+        dict(httpStatus=429),
+        dict(status="error"),
+        dict(changed=True),
+        dict(changeDetected=True),
+        dict(pendingContentHash="pending"),
+        dict(recordId="other"),
+        dict(url="https://example.org", requestedUrl=URL),
+        dict(requestedUrl="https://example.org"),
+    ]:
+        assert not corroboration(RECORD, state, BLOCK | change, PROOF, TODAY)
+    for change in [
+        dict(scopeId="x"),
+        dict(intake="September 2028"),
+        dict(round="Late"),
+        dict(closesAt="2027-01-06"),
+        dict(applicantCategories=["requires-uk-study-visa"]),
+        dict(applicationUrl=URL),
+        dict(deadlineSemantics="before"),
+    ]:
+        assert not corroboration(RECORD | change, state, BLOCK, PROOF, TODAY)
+    for change in [
+        dict(title="Fine Art MFA"),
+        dict(intake="September 2028"),
+        dict(checkedAt="2026-12-27T02:00:00Z"),
+        dict(checkedAt="2026-11-26T12:00:00Z"),
+        dict(observations={"fine": "wrong"}),
+        dict(periods={"all": ["2026-10-19", "2027-01-06"]}),
+    ]:
+        assert not corroboration(RECORD, catalog(), BLOCK, PROOF | change, TODAY)
+    assert corroboration(
+        RECORD, catalog(), BLOCK, PROOF | dict(checkedAt="2026-11-27T12:00:00Z"), TODAY
+    )
+    state["adapterState"]["catalogueCheckpoint"]["catalogue"]["programmes"] = []
+    assert not corroboration(RECORD, state, BLOCK, PROOF, TODAY)
+
+
+def test_blocked_retries_never_renew_or_revive_invalid_evidence():
+    earlier = "2026-12-26T12:30:00+01:00"
+    newer = "2026-12-26T11:30:00-01:00"
+    failed = dict(status="fetch-failed", httpStatus=403, attemptedAt=newer)
+    assert (
+        corroboration(
+            RECORD, catalog(failed | dict(lastExact=detail())), BLOCK, None, TODAY
+        )["checkedAt"]
+        == STAMP
+    )
+    for entry in (
+        failed | dict(httpStatus=404),
+        failed | dict(invalidatedAt=newer),
+        failed | dict(invalidatedAt="unknown"),
+        dict(status="needs-page-review", attemptedAt=newer),
+        dict(status="dates-to-be-confirmed", attemptedAt=newer),
+    ):
+        assert not corroboration(RECORD, catalog(entry), BLOCK, PROOF, TODAY)
+    assert corroboration(
+        RECORD, catalog(failed | dict(invalidatedAt=earlier)), BLOCK, PROOF, TODAY
+    )
+    for change in [
+        dict(status="needs-date-review"),
+        dict(windowCount=2),
+        dict(intakes=[]),
+        dict(evidenceHash="old"),
+        dict(checkedAt="2026-11-25T12:00:00Z"),
+        dict(applicationText="modified"),
+        dict(programmeId="other"),
+    ]:
+        assert not corroboration(RECORD, catalog(detail() | change), BLOCK, None, TODAY)
+    state = catalog()
+    state["windowBaseline"] = {_published_window_identity(RECORD): RECORD}
+    assert not corroboration(RECORD, state, BLOCK, None, TODAY)
+
+
+def test_holds_and_conflicts_take_priority(monkeypatch):
+    state = catalog(detail())
+
+    def audit():
+        return audit_published_data(
+            [RECORD],
+            catalog_state={UID: state},
+            adapter_health={UID: {"healthStatus": "ok"}},
+            source_state={"fine": BLOCK},
+            source_checks={},
+            today=TODAY,
+        )
+
+    assert audit()["recordTrustStatuses"]["fine"] == "current"
+    state["windows"] = {
+        _published_window_identity(RECORD): RECORD | dict(closesAt="2027-01-09")
+    }
+    assert audit()["recordTrustStatuses"]["fine"] == "needs-review"
+    assert audit()["corroboratedSources"] == {}
+    del state["windows"]
+    review = SimpleNamespace(
+        action="hold", university_id=UID, source_url=URL, recheck_on=TODAY
+    )
+    monkeypatch.setattr(
+        "gradwindow.published_data_audit.window_reviews", lambda _: {"fine": review}
+    )
+    assert audit()["recordTrustStatuses"]["fine"] == "needs-review"
+    assert audit()["corroboratedSources"] == {}
+
+
+def test_reviewed_schedule_requires_an_unchanged_complete_source_and_catalogue_gap():
+    proof = PROOF | dict(
+        method="reviewed-schedule",
+        reason="Checked official calendar",
+        evidence=[dict(sourceUrl=URL, excerpt="19 October 2026 to 5 January 2027")],
+        monitorHash="same",
+    )
+    monitor = BLOCK | dict(
+        status="ok", httpStatus=200, contentHash="same", checkedAt=STAMP
+    )
+    state = dict(
+        programmes={PID: dict(parseStatus="no-deadline", name=NAME)},
+        windowStatus="monitoring",
+        windows={},
+    )
+
+    def check(mon=monitor, review=proof):
+        return corroboration(RECORD, state, mon, review, TODAY, missing=True)
+
+    assert check()["method"] == "reviewed-schedule"
+    for change in [
+        dict(truncated=True),
+        dict(contentHash="changed"),
+        dict(status="blocked"),
+        dict(checkedAt="invalid"),
+    ]:
+        assert not check(monitor | change)
+    assert not check(review=proof | dict(evidence=[]))
+    state["programmes"][PID]["parseStatus"] = "parsed"
+    assert not check()
+    state["programmes"][PID]["parseStatus"] = "incomplete"
+    row = dict(programmeId=PID, closesAt=RECORD["closesAt"], intake="Fall admission")
+    state["windows"] = {"fall::all": row}
+    assert not check()
+    proof["partialIntake"] = "Fall admission"
+    assert check()
+    state["windows"] = {"fall::other": row}
+    assert not check()
+    state["windows"] = {"fall::all": row | dict(closesAt="2027-01-07")}
+    assert not check()
+
+
+def test_followup_retains_dated_holds_and_surfaces_new_exclusions():
+    review = SimpleNamespace(
+        action="hold", source_url=URL, recheck_on=TODAY + timedelta(days=1)
+    )
+    alerts = {"fine": review}
+    assert _rechecks({}, [RECORD], {}, alerts) == [
+        dict(url=URL, recheckOn="2026-12-27")
+    ]
+    assert not _rechecks(
+        {}, [RECORD], {URL: dict(checkedAt="2026-12-27T01:00:00Z")}, alerts
+    )
+    trust = {"fine": "needs-review", "second": "source-unavailable", "old": "stale"}
+    followups = trust_followups(
+        [
+            RECORD,
+            RECORD | dict(id="second"),
+            RECORD | dict(id="old", closesAt="2026-12-26", deadlineSemantics="before"),
+        ],
+        {UID},
+        trust,
+        alerts,
+        TODAY,
+    )
+    assert [(x["recordId"], x["reviewedHold"], x["recheckOn"]) for x in followups] == [
+        ("second", False, "2026-12-26"),
+        ("fine", True, "2026-12-27"),
+    ]

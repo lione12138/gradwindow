@@ -4,16 +4,22 @@ import re
 import shutil
 import subprocess
 from collections.abc import Callable
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
 from ..http_client import FetchFailure
+from ..io import read_json
+from ..paths import APPLICATIONS_PATH, OPS_DIR
 from .base import BaseProgrammeAdapter, DiscoveredCatalog, DiscoveredProgramme
 from .detail_queue import CatalogueCheckpoint
 
 UNIVERSITY_ID = "ucl-university-college-london"
 CATALOG_URL = "https://www.ucl.ac.uk/study/prospective-students/graduate/courses"
+# A same-day review of 137 pages needs about 20 runs at eight reserved
+# slots per day, with fewer slots when rebuilding the weekly directory.
+_RECHECK_AFTER = timedelta(days=7)
 
 _COURSE_PATH_PREFIX = "/prospective-students/graduate/taught-degrees/"
 _CATALOG_REFERER = "https://www.ucl.ac.uk/study/prospective-students/graduate"
@@ -141,6 +147,29 @@ def programme_name_key(name: str) -> str:
     return " ".join(tokens)
 
 
+def _recheck_priority(state: dict, today: date) -> dict[str, date]:
+    """Schedule before the 30-day expiry, using the oldest uncovered cohort."""
+    from ..verified_sources import load_checks, ucl_evidence
+
+    checks = load_checks(OPS_DIR / "window-source-checks.json")
+    priority: dict[str, date] = {}
+    for record in read_json(APPLICATIONS_PATH)["applications"]:
+        if (
+            record["universityId"] != UNIVERSITY_ID
+            or record["closesAt"] < today.isoformat()
+        ):
+            continue
+        url = record["sourceUrl"]
+        evidence = ucl_evidence(record, state, checks.get(record["id"]), today)
+        checked = date.min
+        if evidence:
+            stamp = datetime.fromisoformat(evidence[1].replace("Z", "+00:00"))
+            checked = stamp.astimezone(timezone.utc).date()
+        if checked <= today - _RECHECK_AFTER:
+            priority[url] = min(priority.get(url, checked), checked)
+    return priority
+
+
 class UCLAdapter(BaseProgrammeAdapter):
     """Discover UCL master's courses from its official taught-course finder."""
 
@@ -169,6 +198,7 @@ class UCLAdapter(BaseProgrammeAdapter):
         self.previous_ids: dict[str, str] = {}
         self.detail_refresh_budget = max(0, min(detail_refresh_budget, 24))
         self.detail_monitor: dict = {}
+        self.detail_priority: dict[str, date] = {}
         self.detail_programme_ids = detail_programme_ids
         self.catalogue_max_age_days = catalogue_max_age_days
         self.previous_adapter_state: dict = {}
@@ -177,6 +207,11 @@ class UCLAdapter(BaseProgrammeAdapter):
         self.previous_adapter_state = previous_state.get("adapterState", {})
         self.detail_monitor = previous_state.get("adapterState", {}).get(
             "detailMonitor", {}
+        )
+        self.detail_priority = (
+            _recheck_priority(previous_state, datetime.now(timezone.utc).date())
+            if self.detail_refresh_budget and self.detail_programme_ids is None
+            else {}
         )
         names: dict[str, list[str]] = {}
         for programme_id, item in previous_state.get("programmes", {}).items():
@@ -209,6 +244,7 @@ class UCLAdapter(BaseProgrammeAdapter):
                 ),
                 programme_ids=self.detail_programme_ids,
                 queue_state=self.previous_adapter_state.get("detailQueue", {}),
+                priority=self.detail_priority,
             )
         checkpoint.attach(catalog)
         return catalog

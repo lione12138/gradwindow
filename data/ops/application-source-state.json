@@ -1,18 +1,18 @@
 {
   "meta": {
-    "checkedAt": "2026-12-26T13:12:37.294548+00:00",
-    "uniqueSourcePages": 2429,
-    "uniqueSourcePagesChecked": 524,
-    "uniqueSourcePagesDeferred": 1905,
+    "checkedAt": "2026-12-26T16:58:48.895567+00:00",
+    "uniqueSourcePages": 2430,
+    "uniqueSourcePagesChecked": 528,
+    "uniqueSourcePagesDeferred": 1902,
     "runStatus": "partial",
     "summary": {
-      "total": 9857,
-      "ok": 9070,
+      "total": 9858,
+      "ok": 9072,
       "changed": 154,
-      "blocked": 365,
+      "blocked": 364,
       "errors": 422,
-      "deferred": 8140,
-      "checked": 1717
+      "deferred": 8137,
+      "checked": 1721
     }
   },
   "applications": {
@@ -42970,7 +42970,7 @@
     },
     "kth-computer-science-autumn-2027": {
       "url": "https://www.kth.se/en/studies/master/computer-science/msc-computer-science-1.419974",
-      "checkedAt": "2026-12-26T11:03:23.052399+00:00",
+      "checkedAt": "2026-12-26T16:38:30.581744+00:00",
       "status": "ok",
       "httpStatus": 200,
       "contentType": "text/html;charset=UTF-8",
@@ -42985,11 +42985,10 @@
       "deadlineSignalHash": "10af98f78786f8bcd6440b50a09539a799edb145a809f5e56d55ec7a35c8eda0",
       "changeSeverity": null,
       "firstSeenAt": "2026-06-20T08:41:29.444797+00:00",
-      "lastSuccessfulAt": "2026-12-26T11:03:23.052399+00:00",
-      "runStatus": "deferred",
+      "lastSuccessfulAt": "2026-12-26T16:38:30.581744+00:00",
+      "runStatus": "checked",
       "recordId": "kth-computer-science-autumn-2027",
-      "universityId": "kth-royal-institute-of-technology",
-      "deferredAt": "2026-12-26T13:10:19.004348+00:00"
+      "universityId": "kth-royal-institute-of-technology"
     },
     "kyoto-informatics-masters-april-2027": {
       "url": "https://www.i.kyoto-u.ac.jp/assets/pdf/admission/application/master-2027-4-en.pdf",
@@ -144365,17 +144364,25 @@
     },
     "berkeley-20400-information-management-and-systems-mims-2027-application-deadline": {
       "url": "https://www.ischool.berkeley.edu/programs/mims/admissions",
-      "checkedAt": "2026-12-24T11:35:43.413189+00:00",
-      "status": "blocked",
-      "errorKind": "blocked",
-      "httpStatus": 403,
+      "checkedAt": "2026-12-26T16:38:30.578732+00:00",
+      "status": "ok",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytesRead": 148904,
+      "truncated": false,
+      "contentHash": "27705b09b56e215d18d060ca8c8b6a8eaddc3317ad84a6edc470a98cab9c5f4c",
       "changed": false,
+      "changeDetected": false,
+      "pendingContentHash": null,
+      "pendingChangeCount": 0,
+      "fingerprintVersion": 3,
+      "deadlineSignalHash": "b6adbb3714f5d642bea9e4e7d39dbd3517ab375ae34f69239092ea7406cf825a",
+      "changeSeverity": null,
       "firstSeenAt": "2026-12-24T11:35:43.413189+00:00",
-      "message": "HTTP 403",
-      "runStatus": "deferred",
+      "lastSuccessfulAt": "2026-12-26T16:38:30.578732+00:00",
+      "runStatus": "checked",
       "recordId": "berkeley-20400-information-management-and-systems-mims-2027-application-deadline",
-      "universityId": "university-of-california-berkeley-ucb",
-      "deferredAt": "2026-12-26T13:10:19.004348+00:00"
+      "universityId": "university-of-california-berkeley-ucb"
     },
     "berkeley-29143-design-mdes-2027-application-deadline": {
       "url": "https://design.berkeley.edu/admissions/apply",
@@ -212042,7 +212049,7 @@
     },
     "uts-information-technology-autumn-2027-domestic": {
       "url": "https://www.uts.edu.au/for-students/admissions-entry/application-dates",
-      "checkedAt": "2026-12-24T13:19:29.021024+00:00",
+      "checkedAt": "2026-12-26T16:38:30.580742+00:00",
       "status": "ok",
       "httpStatus": 200,
       "contentType": "text/html; charset=utf-8",
@@ -212054,14 +212061,13 @@
       "pendingContentHash": null,
       "pendingChangeCount": 0,
       "fingerprintVersion": 3,
-      "deadlineSignalHash": "b2144273937d37fd045ead674bd2f3ded9793024e3413b854d3f5d1a19b1fa98",
+      "deadlineSignalHash": "16aabf7eca4ee5dee2787db264a3d7e8110caf438e0b53dcf3e14b179d662ee3",
       "changeSeverity": null,
       "firstSeenAt": "2026-06-20T08:41:30.105029+00:00",
-      "lastSuccessfulAt": "2026-12-24T13:19:29.021024+00:00",
-      "runStatus": "deferred",
+      "lastSuccessfulAt": "2026-12-26T16:38:30.580742+00:00",
+      "runStatus": "checked",
       "recordId": "uts-information-technology-autumn-2027-domestic",
-      "universityId": "university-of-technology-sydney",
-      "deferredAt": "2026-12-26T13:10:19.004348+00:00"
+      "universityId": "university-of-technology-sydney"
     },
     "utah-social-work-msw-master-of-social-work-2027-advanced-standing-msw": {
       "url": "https://www.socwk.utah.edu/msw/program-deadlines.php",
@@ -221277,6 +221283,28 @@
       "recordId": "uestc-international-graduate-admissions-2027-autumn-international-graduate-admissions-international-students",
       "universityId": "university-of-electronic-science-and-technology-of-china",
       "runStatus": "checked"
+    },
+    "mcgill-communication-sciences-and-disorders-msc-non-thesis-2027-fall-canada-resident-special-permission": {
+      "url": "https://www.mcgill.ca/scsd/programs/slp/how-apply/application-0",
+      "checkedAt": "2026-12-26T16:58:48.895567+00:00",
+      "status": "ok",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytesRead": 44952,
+      "truncated": false,
+      "contentHash": "2b7bde0d9b92466cbdab5f6780f848e70b059733455f437cca519b8ae9994e58",
+      "changed": false,
+      "changeDetected": false,
+      "pendingContentHash": null,
+      "pendingChangeCount": 0,
+      "fingerprintVersion": 3,
+      "deadlineSignalHash": "2ab05e853613147400bd63aebed0f36c72ca2339d40bd2679b4f409592563ebd",
+      "changeSeverity": null,
+      "firstSeenAt": "2026-12-26T16:58:48.895567+00:00",
+      "lastSuccessfulAt": "2026-12-26T16:58:48.895567+00:00",
+      "runStatus": "checked",
+      "recordId": "mcgill-communication-sciences-and-disorders-msc-non-thesis-2027-fall-canada-resident-special-permission",
+      "universityId": "mcgill-university"
     }
   }
 }

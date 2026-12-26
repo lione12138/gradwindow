@@ -491,6 +491,7 @@ function applicantCategoryText(categories = []) {
 function sourceMonitorDescription(record) {
   const monitor = record.sourceMonitor || {};
   if (monitor.changed) return [t("sourceChanged"), "candidate"];
+  if (monitor.corroborated) return [t("sourceCorroborated"), "verified"];
   if (monitor.status === "ok") return [t("sourceOk"), "verified"];
   if (monitor.status === "blocked") return [t("sourceBlocked"), "candidate"];
   if (monitor.status === "error" || monitor.status === "http-error") {

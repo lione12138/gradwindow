@@ -18,6 +18,7 @@ from .paths import (
     REVIEW_QUEUE_PATH,
 )
 from .ubc_source_monitor import is_ubc_programme_source, ubc_source_change
+from .window_reviews import window_reviews
 
 DEFAULT_MAX_SOURCE_URLS = 400
 
@@ -31,9 +32,19 @@ def _select_urls(ordered, limit, watches, today):
     return set(list(dict.fromkeys(priority + ordered))[: max(0, limit)])
 
 
-def _rechecks(queue, applications, previous):
+def _rechecks(queue, applications, previous, reviews=None):
     watches = list(queue.get("forecastWatches", []))
     urls = {record["id"]: record["sourceUrl"] for record in applications}
+    for key, review in (reviews or {}).items():
+        url = urls.get(key)
+        due = review.recheck_on.isoformat()
+        if (
+            review.action == "hold"
+            and url
+            and str(review.source_url) == url
+            and ((previous.get(url) or {}).get("checkedAt") or "")[:10] < due
+        ):
+            watches.append({"url": url, "recheckOn": due})
     for alert in queue.get("items", []):
         url = urls.get(alert.get("recordId"))
         due = alert.get("followUp", {}).get("recheckOn")
@@ -86,7 +97,12 @@ def monitor_application_sources(
         and state_path == APPLICATION_SOURCE_STATE_PATH
     ):
         watches = _rechecks(
-            read_json(REVIEW_QUEUE_PATH, {}), applications, previous_by_url
+            read_json(REVIEW_QUEUE_PATH, {}),
+            applications,
+            previous_by_url,
+            window_reviews(
+                [row for row in applications if row["closesAt"] >= deferred_at[:10]]
+            ),
         )
     selected_urls = _select_urls(ordered_urls, max_urls, watches, deferred_at[:10])
 

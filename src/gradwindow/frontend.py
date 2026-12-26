@@ -601,6 +601,7 @@ def build_frontend_payloads(
     rankings_payload = read_json(GLOBAL_RANKINGS_PATH)
     categories_payload = read_json(APPLICANT_CATEGORIES_PATH)
     trust_statuses = (published_audit or {}).get("recordTrustStatuses", {})
+    corroborated = (published_audit or {}).get("corroboratedSources", {})
 
     programs = {item["id"]: item for item in programs_payload.get("programs", [])}
     groups = {item["id"]: item for item in groups_payload.get("groups", [])}
@@ -683,6 +684,15 @@ def build_frontend_payloads(
                 == record.get("sourceUrl")
                 else None
             )
+            if (
+                data_status == "official"
+                and record["trustStatus"] == "current"
+                and (proof := corroborated.get(item["id"]))
+            ):
+                record["sourceMonitor"]["corroborated"] = True
+                record["verifiedAt"] = max(
+                    record["verifiedAt"], proof["checkedAt"][:10]
+                )
             enriched_records.append(record)
             details = {
                 key: record[key]
