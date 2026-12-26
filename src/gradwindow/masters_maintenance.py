@@ -176,6 +176,44 @@ def group_reviews(
     )
 
 
+def review_batches(groups: list[dict], applications: list[dict]) -> list[dict]:
+    """Read a shared page once while keeping every version and decision separate."""
+    schools = {r["id"]: r["universityId"] for r in applications}
+    batches = []
+    by_scope = {}
+    for i, group in enumerate(groups):
+        ids = group["recordIds"]
+        uids = group["universityIds"]
+        version = group["contentHashPrefix"]
+        # Even one extra directory change or unknown window needs its own review.
+        can_share = (
+            group["kind"] == "change"
+            and ids
+            and len(uids) == 1
+            and all(schools.get(key) == uids[0] for key in ids)
+            and group["reviewIds"]
+            == sorted(f"window-source-change:{key}:{version}" for key in ids)
+        )
+        key = (group["url"], tuple(uids), tuple(ids))
+        batch = by_scope.get(key) if can_share else None
+        if batch is None:
+            batch = {
+                "groupIndexes": [],
+                "priority": group["priority"],
+                "lastSubmissionDay": group["lastSubmissionDay"],
+                "universityIds": uids,
+                "reviewCount": 0,
+                "investigating": 0,
+            }
+            batches.append(batch)
+            if can_share:
+                by_scope[key] = batch
+        batch["groupIndexes"].append(i)
+        batch["reviewCount"] += len(group["reviewIds"])
+        batch["investigating"] += group["investigating"]
+    return batches
+
+
 def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     today = now.date()
     schools = {
@@ -305,6 +343,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         ),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
         "reviewGroups": groups,
+        "reviewBatches": review_batches(groups, applications),
     }
 
 
@@ -335,6 +374,13 @@ def render_summary(report: dict) -> str:
         f"including **{len(urgent)}** due within seven days. See maintenance.json for the full queue.",
     ]
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
+    if "reviewBatches" in report:
+        work = report["reviewBatches"]
+        lines.append(
+            f"Use reviewBatches for **{len(work)} source checks** in priority order. "
+            f"{len(groups) - len(work)} repeat visits share the same page and windows. "
+            "Review each version separately."
+        )
     if "openingGroups" in report:
         batches = report["openingGroups"]
         checks = list(report["openingChecks"].values())
@@ -424,9 +470,18 @@ def render_summary(report: dict) -> str:
         ]
     if urgent:
         lines += ["", "#### Most urgent groups", ""]
-        for task in urgent[:10]:
+        checks_due = [(task, 1) for task in urgent]
+        if "reviewBatches" in report:
+            checks_due = [
+                (groups[b["groupIndexes"][0]], len(b["groupIndexes"]))
+                for b in report["reviewBatches"]
+                if b["priority"] == "urgent"
+            ]
+        for task, versions in checks_due[:10]:
             school = re.sub(r"[^a-zA-Z0-9-]", "", task["universityIds"][0])[:90]
             version = task["contentHashPrefix"] or task["kind"]
+            if versions > 1:
+                version = f"{versions} versions"
             lines.append(
                 f"- {task['lastSubmissionDay']} · {school} · {version} · "
                 f"{task['unexpiredRecords']} unexpired windows"
