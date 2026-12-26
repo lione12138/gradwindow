@@ -25,8 +25,8 @@
       "notificationChanged": true
     },
     "partialRefresh": {
-      "updatedAt": "2026-12-26T08:31:18.991191+00:00",
-      "count": 3
+      "updatedAt": "2026-12-26T09:54:01.117215+00:00",
+      "count": 1
     }
   },
   "universities": {
@@ -30258,8 +30258,8 @@
     "university-of-british-columbia": {
       "adapter": "ubc",
       "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs",
-      "lastAttemptAt": "2026-12-24T12:32:31.734846+00:00",
-      "lastSuccessfulAt": "2026-12-24T12:32:31.734846+00:00",
+      "lastAttemptAt": "2026-12-26T09:53:25.991469+00:00",
+      "lastSuccessfulAt": "2026-12-26T09:53:25.991469+00:00",
       "consecutiveFailures": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
@@ -30267,10 +30267,10 @@
       "catalogProgrammes": 227,
       "baselineCatalogProgrammes": 228,
       "historicalMaxCatalogProgrammes": 228,
-      "observedWindowCount": 175,
+      "observedWindowCount": 187,
       "baselineObservedWindowCount": 249,
       "historicalMaxObservedWindowCount": 250,
-      "exactWindowCount": 175,
+      "exactWindowCount": 187,
       "recurringPolicyWindowCount": 0,
       "baselineExactWindowCount": 249,
       "historicalMaxExactWindowCount": 250,
@@ -30279,16 +30279,16 @@
           "intakes": [
             "September 2027"
           ],
-          "observedWindowCount": 115,
-          "exactWindowCount": 115,
+          "observedWindowCount": 125,
+          "exactWindowCount": 125,
           "recurringPolicyWindowCount": 0
         },
         "2027:other:05": {
           "intakes": [
             "May 2027"
           ],
-          "observedWindowCount": 13,
-          "exactWindowCount": 13,
+          "observedWindowCount": 14,
+          "exactWindowCount": 14,
           "recurringPolicyWindowCount": 0
         },
         "2027:other:07": {
@@ -30303,8 +30303,8 @@
           "intakes": [
             "September 2028"
           ],
-          "observedWindowCount": 5,
-          "exactWindowCount": 5,
+          "observedWindowCount": 6,
+          "exactWindowCount": 6,
           "recurringPolicyWindowCount": 0
         },
         "2028:other:01": {
@@ -30435,8 +30435,8 @@
           "intakes": [
             "September 2028"
           ],
-          "observedWindowCount": 5,
-          "exactWindowCount": 5,
+          "observedWindowCount": 6,
+          "exactWindowCount": 6,
           "recurringPolicyWindowCount": 0
         },
         "2028:other:01": {
@@ -30465,16 +30465,16 @@
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 111,
-      "programmesNeedingReview": 111,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 111 programme(s) expose no parsed deadline.",
+      "programmesWithoutDeadlines": 101,
+      "programmesNeedingReview": 101,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 101 programme(s) expose no parsed deadline.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
           "requests": 231,
           "directSuccesses": 231,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
@@ -30491,24 +30491,64 @@
         },
         "current": {
           "programmes": 227,
-          "windows": 175
+          "windows": 187
         },
         "disappearedProgrammeIds": [],
         "addedProgrammeIds": [],
-        "changedProgrammeIds": [],
-        "disappearedWindowIds": [],
-        "addedWindowIds": [],
+        "changedProgrammeIds": [
+          "ubc-master-of-data-science-in-computational-linguistics-mdscl",
+          "ubc-master-of-data-science-mds",
+          "ubc-master-of-engineering-in-biomedical-engineering-meng",
+          "ubc-master-of-engineering-in-chemical-and-biological-engineering-meng",
+          "ubc-master-of-engineering-in-civil-engineering-meng",
+          "ubc-master-of-engineering-in-geological-engineering-meng",
+          "ubc-master-of-engineering-in-mechanical-engineering-meng",
+          "ubc-master-of-engineering-in-mechatronics-design-meng",
+          "ubc-master-of-engineering-in-mining-engineering-meng",
+          "ubc-master-of-engineering-in-naval-architecture-and-marine-engineering-meng",
+          "ubc-master-of-science-in-mathematics-msc",
+          "ubc-master-of-urban-design-mud"
+        ],
+        "disappearedWindowIds": [
+          "ubc-master-of-science-in-mathematics-msc::September 2027::Application deadline::all"
+        ],
+        "addedWindowIds": [
+          "ubc-master-of-data-science-in-computational-linguistics-mdscl::September 2027::Application deadline::all",
+          "ubc-master-of-data-science-mds::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-biomedical-engineering-meng::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-chemical-and-biological-engineering-meng::September 2027::Canadian applicant deadline::domestic-students",
+          "ubc-master-of-engineering-in-chemical-and-biological-engineering-meng::September 2027::International applicant deadline::international-students",
+          "ubc-master-of-engineering-in-civil-engineering-meng::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-geological-engineering-meng::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-mechanical-engineering-meng::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-mechatronics-design-meng::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-mining-engineering-meng::September 2027::Application deadline::all",
+          "ubc-master-of-engineering-in-mining-engineering-meng::September 2028::Application deadline::all",
+          "ubc-master-of-engineering-in-naval-architecture-and-marine-engineering-meng::September 2027::Application deadline::all",
+          "ubc-master-of-urban-design-mud::May 2027::Application deadline::all"
+        ],
         "changedWindowIds": []
       },
       "windowRemovalAssessmentAvailable": true,
-      "disappearedWindowDetails": {},
-      "expiredDisappearedWindowIds": [],
+      "disappearedWindowDetails": {
+        "ubc-master-of-science-in-mathematics-msc::September 2027::Application deadline::all": {
+          "programmeId": "ubc-master-of-science-in-mathematics-msc",
+          "intake": "September 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2026-12-23",
+          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-mathematics",
+          "opensAtBasis": null
+        }
+      },
+      "expiredDisappearedWindowIds": [
+        "ubc-master-of-science-in-mathematics-msc::September 2027::Application deadline::all"
+      ],
       "futureDisappearedWindowIds": [],
       "disappearedProgrammeDetails": {},
       "expiredDisappearedProgrammeIds": [],
       "futureDisappearedProgrammeIds": [],
       "unknownDisappearedProgrammeIds": [],
-      "windowFingerprint": "3432f8fbb56b3c7f552458d6ad963f7316433aa5cbe67f1b34fb81765cd42de7",
+      "windowFingerprint": "8495c27f1810896ff5511178f9affa6aa1b1ceb323f41b92939805cbc6e4ddb2",
       "stableWatchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "pendingWatchedWindowSourceHash": null,
@@ -30605,8 +30645,27 @@
           "type": "exact-window-drop",
           "severity": "maintenance",
           "category": "data-integrity",
-          "message": "Exact window count fell from baseline 249 to 175.",
-          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs"
+          "message": "Exact window count fell from baseline 249 to 187.",
+          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs",
+          "reason": "SOURCE_RECORD_REMOVED",
+          "details": {
+            "disappearedWindowIds": [
+              "ubc-master-of-science-in-mathematics-msc::September 2027::Application deadline::all"
+            ],
+            "disappearedProgrammeIds": [],
+            "previous": {
+              "programmes": 227,
+              "windows": 175
+            },
+            "current": {
+              "programmes": 227,
+              "windows": 187
+            },
+            "expiredDisappearedProgrammeIds": [],
+            "futureDisappearedProgrammeIds": [],
+            "unknownDisappearedProgrammeIds": [],
+            "disappearedProgrammeDetails": {}
+          }
         },
         {
           "id": "observed-window-drop:university-of-british-columbia",
@@ -30614,8 +30673,27 @@
           "type": "observed-window-drop",
           "severity": "maintenance",
           "category": "data-integrity",
-          "message": "Observed window count fell from baseline 249 to 175.",
-          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs"
+          "message": "Observed window count fell from baseline 249 to 187.",
+          "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs",
+          "reason": "SOURCE_RECORD_REMOVED",
+          "details": {
+            "disappearedWindowIds": [
+              "ubc-master-of-science-in-mathematics-msc::September 2027::Application deadline::all"
+            ],
+            "disappearedProgrammeIds": [],
+            "previous": {
+              "programmes": 227,
+              "windows": 175
+            },
+            "current": {
+              "programmes": 227,
+              "windows": 187
+            },
+            "expiredDisappearedProgrammeIds": [],
+            "futureDisappearedProgrammeIds": [],
+            "unknownDisappearedProgrammeIds": [],
+            "disappearedProgrammeDetails": {}
+          }
         }
       ]
     },
