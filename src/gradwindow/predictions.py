@@ -9,6 +9,7 @@ from .catalogue_reviews import catalogue_reviews
 from .intakes import intake_identity, parse_intake_details
 from .io import read_json, write_json
 from .paths import APPLICATIONS_PATH, PREDICTIONS_PATH
+from .reviewed_deadlines import deadline_scope, load_reviewed_deadlines
 from .window_reviews import window_reviews
 
 PREDICTION_METHOD = "calendar-date-shift-plus-one-year"
@@ -89,9 +90,32 @@ def prediction_confidence(history: list[dict]) -> tuple[str, str]:
     return "medium", "Two verified cycles repeated exactly."
 
 
+def _overlaps_reviewed_round(source: dict, deadline: dict) -> bool:
+    """Suppress ambiguous projections without assigning the official date to them."""
+    prior = source["round"].strip().casefold().replace("*)", ")")
+    current = deadline["round"].strip().casefold()
+    if prior == current:
+        return True
+    # A single historical deadline cannot predict a numbered schedule, or
+    # vice versa. Distinct numbered rounds remain independent.
+    generic = {"main application deadline", "main deadline"}
+    if prior in generic and re.fullmatch(r"round \d+", current):
+        return True
+    if current in generic and re.fullmatch(r"round \d+", prior):
+        return True
+    # A newly explicit study mode supersedes a broad label only on the same page.
+    return (
+        source.get("sourceUrl") == deadline.get("sourceUrl")
+        and bool(source.get("sourceUrl"))
+        and current in {f"full-time {prior}", f"part-time {prior}"}
+    )
+
+
 def generate_predictions(
     output_path: Path = PREDICTIONS_PATH,
     applications_path: Path = APPLICATIONS_PATH,
+    *,
+    reviewed_deadlines: list[dict] | None = None,
 ) -> dict:
     payload = read_json(applications_path)
     applications = payload["applications"]
@@ -113,6 +137,14 @@ def generate_predictions(
             latest_by_signature[signature] = item
 
     official_keys = {official_cycle_key(item) for item in applications}
+    if reviewed_deadlines is None and applications_path == APPLICATIONS_PATH:
+        reviewed_deadlines = load_reviewed_deadlines()["deadlines"]
+    deadlines = {}
+    for r in reviewed_deadlines or []:
+        intake, _, categories = deadline_scope(r)
+        deadlines.setdefault(
+            (r["universityId"], r["programmeId"], intake, categories), []
+        ).append(r)
     reviews = window_reviews(applications)
     # A documented change of programme code blocks this specific projection.
     # Never transfer a historical application date to the new degree.
@@ -128,6 +160,10 @@ def generate_predictions(
     predictions = []
     generated_from = payload.get("meta", {}).get("updatedAt", "")
     for source in latest_by_signature.values():
+        # Some legacy records contain a configured day even though the
+        # institution only gave a month. Never shift that placeholder forward.
+        if "configured cycle-default" in source.get("evidence", ""):
+            continue
         review = reviews.get(source["id"])
         if review and review.action in {"hold", "no-prediction"}:
             continue
@@ -150,6 +186,13 @@ def generate_predictions(
         target_key = (*window_signature(source), target_identity)
         if target_key in official_keys:
             continue
+        # A reviewed closing date outranks a projected window for exactly
+        # this route. It supplies no opening date or open status.
+        if source["scopeType"] == "programme":
+            intake, _, categories = deadline_scope({**source, "intake": target_intake})
+            key = (source["universityId"], source["scopeId"], intake, categories)
+            if any(_overlaps_reviewed_round(source, r) for r in deadlines.get(key, [])):
+                continue
         prediction = {
             "id": f"prediction-{source['id']}-next-cycle",
             "basedOnRecordId": source["id"],

@@ -13,6 +13,7 @@ from gradwindow.predictions import (
     shift_intake_one_year,
     window_signature,
 )
+from gradwindow.reviewed_deadlines import load_reviewed_deadlines
 from gradwindow.window_reviews import window_reviews
 
 
@@ -74,9 +75,43 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
         "uq-cyber-security-master-5257-2026-semester-1",
         "uq-cyber-security-master-5257-2026-semester-2",
     } <= old_code
+    from gradwindow.predictions import _overlaps_reviewed_round
+
+    deadlines = {}
+    for r in load_reviewed_deadlines()["deadlines"]:
+        key = (
+            r["universityId"],
+            r["programmeId"],
+            r["intake"].casefold(),
+            tuple(sorted(r["applicantCategories"])),
+        )
+        deadlines.setdefault(key, []).append(r)
+    superseded = {
+        r["id"]
+        for r in latest_by_signature.values()
+        if r["scopeType"] == "programme"
+        and any(
+            _overlaps_reviewed_round(r, d)
+            for d in deadlines.get(
+                (
+                    r["universityId"],
+                    r["scopeId"],
+                    shift_intake_one_year(r["intake"]).casefold(),
+                    tuple(sorted(r["applicantCategories"])),
+                ),
+                [],
+            )
+        )
+    }
+    inferred = {
+        r["id"]
+        for r in latest_by_signature.values()
+        if "configured cycle-default" in r.get("evidence", "")
+    }
+    assert inferred
     assert {
         item["basedOnRecordId"] for item in payload["predictions"]
-    } == expected_sources - old_code - reviewed
+    } == expected_sources - old_code - reviewed - superseded - inferred
     cambridge = next(
         item
         for item in payload["predictions"]
@@ -111,6 +146,70 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
     assert kth["opensAt"] == "2027-10-16"
     assert kth["closesAt"] == "2028-01-15"
     assert payload["meta"]["official"] is False
+
+
+def test_deadline_only_supersedes_only_the_exact_programme_route(tmp_path):
+    row = {
+        "id": "past",
+        "universityId": "university",
+        "scopeType": "programme",
+        "scopeId": "p",
+        "round": "Round 1",
+        "intake": "September 2026",
+        "applicantCategories": ["all"],
+        "sourceUrl": "https://example.edu/p",
+        "applicationUrl": "https://example.edu/apply",
+        "opensAt": "2025-10-10",
+        "closesAt": "2025-12-30",
+        "verifiedAt": "2025-11-24",
+    }
+    app = tmp_path / "applications.json"
+    app.write_text(json.dumps({"applications": [row]}), encoding="utf-8")
+    reviewed = {
+        "universityId": "university",
+        "programmeId": "p",
+        "intake": "September 2027",
+        "round": "Round 1",
+        "applicantCategories": ["all"],
+        "closesAt": "2026-12-31",
+    }
+    for edit in (
+        {},
+        {"programmeId": "q"},
+        {"intake": "May 2027"},
+        {"round": "Round 2"},
+        {"applicantCategories": ["international-students"]},
+        {"universityId": "another"},
+    ):
+        result = generate_predictions(
+            tmp_path / "predictions.json",
+            app,
+            reviewed_deadlines=[{**reviewed, **edit}],
+        )
+        assert len(result["predictions"]) == int(bool(edit))
+
+    for past, current, page, count in (
+        ("Main application deadline", "Round 3", None, 0),
+        ("Round 2", "Main deadline", None, 0),
+        ("Round 3 (Clearing Round*)", "Round 3 (Clearing Round)", None, 0),
+        ("Round 2 (Clearing)", "Full-time Round 2 (Clearing)", row["sourceUrl"], 0),
+        (
+            "Round 2 (Clearing)",
+            "Full-time Round 2 (Clearing)",
+            "https://example.edu/other",
+            1,
+        ),
+        ("Round 1", "Round 2", row["sourceUrl"], 1),
+    ):
+        app.write_text(
+            json.dumps({"applications": [dict(row, round=past)]}), encoding="utf-8"
+        )
+        result = generate_predictions(
+            tmp_path / "predictions.json",
+            app,
+            reviewed_deadlines=[dict(reviewed, round=current, sourceUrl=page)],
+        )
+        assert len(result["predictions"]) == count
 
 
 def test_official_target_cycle_replaces_the_matching_prediction(tmp_path) -> None:
