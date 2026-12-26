@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -135,6 +135,18 @@ def inspect_detail(html: str, programme: DiscoveredProgramme) -> dict:
     return result
 
 
+def _select_due(due: list[str], budget: int, priority: dict[str, date]) -> list[str]:
+    """Reserve a third of each run, without bypassing DetailQueue's backoff."""
+    if budget <= 0:
+        return []
+    # The stable sort retains least-recently-attempted order for equal ages,
+    # including pages with no valid evidence. Keep capacity for discovery.
+    urgent = sorted((url for url in due if url in priority), key=priority.__getitem__)
+    ordinary = [url for url in due if url not in priority]
+    reserved = max(1, round(budget / 3))
+    return (urgent[:reserved] + ordinary + urgent[reserved:])[:budget]
+
+
 def monitor_details(
     catalog: DiscoveredCatalog,
     fetcher: Fetcher,
@@ -143,6 +155,7 @@ def monitor_details(
     budget: int,
     programme_ids: set[str] | None = None,
     queue_state: dict | None = None,
+    priority: dict[str, date] | None = None,
 ) -> None:
     if programme_ids is not None and not programme_ids <= {
         p.id for p in catalog.programmes
@@ -166,7 +179,7 @@ def monitor_details(
     queue = DetailQueue(
         {url: [p.id, p.name, p.available_intakes] for url, p in eligible.items()},
         queue_state or {},
-        budget=budget if programme_ids is None else len(eligible),
+        budget=len(eligible),
         legacy_attempts={
             url: entry.get("attemptedAt", "") for url, entry in state.items()
         },
@@ -175,6 +188,8 @@ def monitor_details(
         queue.selected = [
             url for url in queue.selected if eligible[url].id in programme_ids
         ][: max(0, budget)]
+    else:
+        queue.selected = _select_due(queue.selected, budget, priority or {})
     succeeded, failed = set(), set()
     for p in catalog.programmes:
         p.windows = []
@@ -205,6 +220,26 @@ def monitor_details(
                 else "needs-page-review"
             )
             entry["error"] = str(exc)[:500]
+            if isinstance(exc, FetchFailure) and exc.status_code is not None:
+                entry["httpStatus"] = exc.status_code
+                if exc.status_code == 403:
+                    # Keep the original timestamp across access denials only.
+                    # The verifier still checks identity, content and expiry.
+                    prior = state.get(url, {})
+                    if prior.get("status") == "exact-windows":
+                        entry["lastExact"] = prior
+                    elif (
+                        prior.get("status") == "fetch-failed"
+                        and prior.get("httpStatus") == 403
+                    ):
+                        if isinstance(prior.get("lastExact"), dict):
+                            entry["lastExact"] = prior["lastExact"]
+                        if "invalidatedAt" in prior:
+                            entry["invalidatedAt"] = prior["invalidatedAt"]
+                    elif prior:
+                        # An intervening error or contradiction still invalidates
+                        # older manual receipts after access becomes blocked.
+                        entry["invalidatedAt"] = prior.get("attemptedAt") or "unknown"
             catalog.warnings.append({"sourceUrl": url, "reason": entry["status"]})
             state[url] = entry
             failed.add(p.id)

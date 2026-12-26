@@ -215,6 +215,34 @@ def review_batches(groups: list[dict], applications: list[dict]) -> list[dict]:
     return batches
 
 
+def trust_followups(applications, schools, trust, reviews, today):
+    """Track exclusions even when a source receipt expired without a new alert."""
+    rows = []
+    for record in applications:
+        key = record["id"]
+        status = trust.get(key, "current")
+        if (
+            status == "current"
+            or record["universityId"] not in schools
+            or _last_day(record) < today
+        ):
+            continue
+        review = reviews.get(key)
+        hold = review if review and review.action == "hold" else None
+        rows.append(
+            {
+                "recordId": key,
+                "universityId": record["universityId"],
+                "status": status,
+                "sourceUrl": record["sourceUrl"],
+                "lastDay": _last_day(record).isoformat(),
+                "recheckOn": (hold.recheck_on if hold else today).isoformat(),
+                "reviewedHold": bool(hold),
+            }
+        )
+    return sorted(rows, key=lambda r: (r["recheckOn"], r["lastDay"], r["recordId"]))
+
+
 def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     today = now.date()
     schools = {
@@ -236,6 +264,8 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     items = queue["items"]
     watches = queue.get("forecastWatches", [])
     groups = group_reviews(items, applications, today)
+    corroborated = audit.get("corroboratedSources", {})
+    reviews = window_reviews(applications)
     policies = read_json(GUIDANCE_PATH)
     rules = [CourseRule.model_validate(r) for r in policies.get("courseRules", [])]
     policy_checks = {}
@@ -332,7 +362,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         "blockedIntakes": [r for r in candidates if r.get("reviewBlocker")],
         "windowReviewsDue": [
             r.model_dump(mode="json", by_alias=True)
-            for r in window_reviews(applications).values()
+            for r in reviews.values()
             if r.recheck_on <= today
         ],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
@@ -346,6 +376,15 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         ),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
         "reviewWorkload": workload(items, watches, today),
+        "corroboratedSources": corroborated,
+        "trustFollowUps": trust_followups(
+            applications, schools, audit["recordTrustStatuses"], reviews, today
+        ),
+        "sourceChecksDue": [
+            key
+            for key, proof in corroborated.items()
+            if date.fromisoformat(proof["expiresOn"]) <= today + timedelta(days=7)
+        ],
         "followUps": {r["id"]: r["followUp"] for r in items if r.get("followUp")},
         "forecastWatches": watches,
         "reviewGroups": groups,
@@ -382,6 +421,16 @@ def render_summary(report: dict) -> str:
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
     if "reviewWorkload" in report:
         counts = report["reviewWorkload"]
+        if "trustFollowUps" in report:
+            pending = report["trustFollowUps"]
+            due = sum(row["recheckOn"] <= report["asOf"] for row in pending)
+            lines.append(
+                f"Unexpired excluded windows **{len(pending)}**, due for review **{due}**. See trustFollowUps."
+            )
+        lines.append(
+            f"Independently verified dates **{len(report.get('corroboratedSources', {}))}**. "
+            f"Evidence expiring in the next week **{len(report.get('sourceChecksDue', []))}**."
+        )
         lines.append(
             f"Unassigned **{counts['unassigned']}**, scheduled **{counts['scheduled']}** "
             f"(due **{counts['due']}**). Estimate source watches **{counts['forecastSources']}** "
