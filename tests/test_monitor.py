@@ -296,6 +296,56 @@ def test_fingerprint_version_change_rebuilds_the_baseline() -> None:
     }
 
 
+def test_image_only_brochure_is_bound_to_reviewed_bytes(monkeypatch):
+    import hashlib
+
+    from gradwindow.programme_adapters import uestc
+
+    url = uestc.GUIDE_URL
+    page = FetchedPage("", b"%PDF test", url, 200, "application/pdf", "utf-8", 9, False)
+    monkeypatch.setattr("gradwindow.monitor.fetch_page", lambda *args, **kwargs: page)
+    digest = hashlib.sha256(page.raw_bytes).hexdigest()
+    monkeypatch.setattr(uestc, "EXPECTED_GUIDE_SHA256", digest)
+    school = {"homepageUrl": url, "evidenceDates": ["2026-12-01", "2027-03-01"]}
+    result = check_university(school, None, True)
+    assert result["status"] == "ok" and result["documentHash"] == digest
+    assert "March 1st, 2027" in result["evidenceContext"]["excerpt"]
+    page.raw_bytes = b"%PDF revised"
+    next_result = check_university(school, result, True)
+    assert next_result["status"] == "error" and "evidenceContext" not in next_result
+
+
+def test_monitor_requires_complete_readable_source_and_keeps_last_success(monkeypatch):
+    calls = []
+    url = "https://example.edu/guide.PDF?year=2027"
+    page = FetchedPage(
+        "partial", b"%PDF", url, 200, "application/pdf", "utf-8", 4, True
+    )
+
+    def fetch(address, **kwargs):
+        calls.append(kwargs)
+        return page
+
+    monkeypatch.setattr("gradwindow.monitor.fetch_page", fetch)
+    for link in (url, "https://example.edu/?act=procFileDownload&file_srl=10"):
+        result = check_university({"homepageUrl": link}, {"contentHash": "known"}, True)
+        assert result["status"] == "error" and not result["changed"]
+        assert result["contentHash"] == "known" and "evidenceContext" not in result
+        assert 12_006_784 < calls[-1]["max_bytes"] <= 16_777_216
+    for markup in (
+        "<html><script>location.href='/verify'</script></html>",
+        "<main> </main>",
+    ):
+        page.content_type = "text/html"
+        page.truncated = False
+        page.body = markup
+        result = check_university(
+            {"homepageUrl": "https://example.edu/html"}, {"contentHash": "known"}, True
+        )
+        assert result["status"] != "ok" and result["contentHash"] == "known"
+        assert "evidenceContext" not in result and "max_bytes" not in calls[-1]
+
+
 def test_non_pdf_fetched_text_uses_decoded_body() -> None:
     page = FetchedPage(
         body="<main>Applications open.</main>",
