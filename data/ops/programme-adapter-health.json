@@ -25,7 +25,7 @@
       "notificationChanged": true
     },
     "partialRefresh": {
-      "updatedAt": "2026-12-26T14:27:25.535748+00:00",
+      "updatedAt": "2026-12-26T17:28:20.457963+00:00",
       "count": 1
     }
   },
@@ -30727,8 +30727,8 @@
     "university-of-pennsylvania": {
       "adapter": "upenn",
       "sourceUrl": "https://catalog.upenn.edu/programs/",
-      "lastAttemptAt": "2026-12-26T12:35:14.793364+00:00",
-      "lastSuccessfulAt": "2026-12-26T12:35:14.793364+00:00",
+      "lastAttemptAt": "2026-12-26T17:28:06.689339+00:00",
+      "lastSuccessfulAt": "2026-12-26T17:28:06.689339+00:00",
       "consecutiveFailures": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
@@ -30736,46 +30736,30 @@
       "catalogProgrammes": 159,
       "baselineCatalogProgrammes": 159,
       "historicalMaxCatalogProgrammes": 159,
-      "observedWindowCount": 43,
-      "baselineObservedWindowCount": 43,
+      "observedWindowCount": 26,
+      "baselineObservedWindowCount": 26,
       "historicalMaxObservedWindowCount": 43,
-      "exactWindowCount": 30,
+      "exactWindowCount": 26,
       "recurringPolicyWindowCount": 0,
-      "baselineExactWindowCount": 30,
+      "baselineExactWindowCount": 26,
       "historicalMaxExactWindowCount": 30,
       "windowCountsByCycle": {
-        "2026:fall:09": {
-          "intakes": [
-            "Fall 2026"
-          ],
-          "observedWindowCount": 30,
-          "exactWindowCount": 30,
-          "recurringPolicyWindowCount": 0
-        },
         "2027:fall:09": {
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 13,
-          "exactWindowCount": 0,
+          "observedWindowCount": 26,
+          "exactWindowCount": 26,
           "recurringPolicyWindowCount": 0
         }
       },
       "baselineWindowCountsByCycle": {
-        "2026:fall:09": {
-          "intakes": [
-            "Fall 2026"
-          ],
-          "observedWindowCount": 30,
-          "exactWindowCount": 30,
-          "recurringPolicyWindowCount": 0
-        },
         "2027:fall:09": {
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 13,
-          "exactWindowCount": 0,
+          "observedWindowCount": 26,
+          "exactWindowCount": 26,
           "recurringPolicyWindowCount": 0
         }
       },
@@ -30792,25 +30776,42 @@
           "intakes": [
             "Fall 2027"
           ],
-          "observedWindowCount": 13,
-          "exactWindowCount": 0,
+          "observedWindowCount": 26,
+          "exactWindowCount": 26,
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 13,
-      "programmesWithoutDeadlines": 130,
-      "programmesNeedingReview": 143,
-      "limitationReason": "13 parsed deadline(s) lack an official exact opening date.",
+      "missingOpeningDateCount": 0,
+      "programmesWithoutDeadlines": 145,
+      "programmesNeedingReview": 145,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 145 programme(s) expose no parsed deadline.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
+        "detailFailedProgrammeIds": [
+          "penn-architecture-advanced-architectural-design-msd",
+          "penn-architecture-environmental-building-design-msd",
+          "penn-architecture-march",
+          "penn-architecture-mebd",
+          "penn-architecture-ms",
+          "penn-architecture-property-development-design-msd",
+          "penn-architecture-robotics-autonomous-systems-msd",
+          "penn-biotechnology-mbiot",
+          "penn-city-and-regional-planning-mcp",
+          "penn-computer-graphics-game-technology-mse",
+          "penn-fine-arts-mfa",
+          "penn-historic-preservation-msd",
+          "penn-historic-preservation-mshp",
+          "penn-landscape-architecture-regional-planning-mla",
+          "penn-urban-spatial-analytics-musa"
+        ],
         "transport": {
-          "requests": 3,
-          "directSuccesses": 2,
+          "requests": 4,
+          "directSuccesses": 3,
           "directFailures": 1,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
-          "fallbackAttempts": 1,
-          "fallbackSuccesses": 1,
+          "fallbackAttempts": 0,
+          "fallbackSuccesses": 0,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
           "failureKinds": {
@@ -30818,9 +30819,7 @@
           }
         }
       },
-      "reasonCategories": [
-        "MISSING_OPENING_DATE"
-      ],
+      "reasonCategories": [],
       "recordDiff": {
         "previous": {
           "programmes": 159,
@@ -30845,7 +30844,7 @@
       "expiredDisappearedProgrammeIds": [],
       "futureDisappearedProgrammeIds": [],
       "unknownDisappearedProgrammeIds": [],
-      "windowFingerprint": "a819b7970eb2c8d024d9c6baa936e800151e30ddc5b4995ead1ef3f96e4b918a",
+      "windowFingerprint": "fb259176970c501856e26fe6fb7d284637ba89e88cf619202ee11cfab8c888e3",
       "stableWatchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "pendingWatchedWindowSourceHash": null,
@@ -30853,10 +30852,10 @@
       "unparsedSourceChange": null,
       "activeIncidentBaseline": null,
       "incidentOpenedAt": null,
-      "lastKnownGoodWindowCount": 43,
+      "lastKnownGoodWindowCount": 26,
       "lastIncidentResolution": {
         "type": "recovered",
-        "resolvedAt": "2026-10-30T12:09:33.084986+00:00"
+        "resolvedAt": "2026-12-26T17:28:20.457963+00:00"
       },
       "lastError": null,
       "catalogueCountWarning": null,

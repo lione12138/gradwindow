@@ -2,11 +2,11 @@
 
 Generated for 2026-12-26.
 
-- Active issues: 395
-- Universities needing review: 14
-- Records quarantined from SEO aggregates: 314
-- Suspicious intake/deadline mappings: 21
-- Published records missing from a healthy current snapshot: 81
+- Active issues: 382
+- Universities needing review: 10
+- Records quarantined from SEO aggregates: 297
+- Suspicious intake/deadline mappings: 2
+- Published records missing from a healthy current snapshot: 79
 - Published records changed from a healthy current snapshot: 0
 - Published records with source URL-only changes: 6
 
@@ -188,7 +188,6 @@ Generated for 2026-12-26.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-03-10) — verify-intake-and-opening
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-04-28) — verify-intake-and-opening
-- `kth-computer-science-autumn-2027` — **published-record-missing-from-snapshot** (kth-royal-institute-of-technology, August 2027, closes 2027-01-15) — retire-or-correct-review
 - `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mit-music-technology-and-computation-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-12-23) — verify-intake-and-opening
 - `mit-science-writing-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — verify-intake-and-opening
@@ -208,6 +207,7 @@ Generated for 2026-12-26.
 - `mcgill-cell-biology-msc-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-06-01) — verify-intake-and-opening
 - `mcgill-communication-sciences-and-disorders-msc-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mcgill-communication-sciences-and-disorders-msc-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-15) — verify-intake-and-opening
+- `mcgill-communication-sciences-and-disorders-msc-non-thesis-2027-fall-international-deadline-international-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-15) — retire-or-correct-review
 - `mcgill-communication-sciences-and-disorders-msc-non-thesis-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mcgill-dental-sciences-msc-non-thesis-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-05-15) — verify-intake-and-opening
 - `mcgill-medical-sociology-ma-non-thesis-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-07) — verify-intake-and-opening
@@ -215,7 +215,9 @@ Generated for 2026-12-26.
 - `mcgill-nursing-msca-non-thesis-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-02-15) — verify-intake-and-opening
 - `mcgill-nursing-msca-non-thesis-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mcgill-otolaryngology-msc-2027-fall-domestic-deadline-domestic-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-06-21) — retire-or-correct-review
+- `mcgill-otolaryngology-msc-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-06-21) — verify-intake-and-opening
 - `mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students` — **published-record-missing-from-snapshot** (mcgill-university, Fall 2027, closes 2027-01-15) — retire-or-correct-review
+- `mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mcgill-sociology-ma-non-thesis-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-07) — verify-intake-and-opening
 - `mcgill-sociology-ma-non-thesis-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-07) — verify-intake-and-opening
 - `cuhk-accountancy-master-2026-main-application-period` — **published-record-missing-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — retire-or-correct-review
@@ -258,8 +260,8 @@ Generated for 2026-12-26.
 - `cuhk-sustainable-global-business-msc-2026-main-application-period` — **published-record-missing-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — retire-or-correct-review
 - `cuhk-sustainable-global-business-msc-2026-main-application-period` — **reviewed-window-hold** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — verify-intake-and-opening
 - `cuhk-technology-and-innovation-mba-2026-main-application-period` — **published-record-missing-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — retire-or-correct-review
-- `cuhk-technology-and-innovation-mba-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — correct-intake-or-document-flexible-entry
-- `cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period` — **suspicious-intake-window** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — correct-intake-or-document-flexible-entry
+- `cuhk-technology-and-innovation-mba-2026-main-application-period` — **reviewed-window-hold** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — verify-intake-and-opening
+- `cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period` — **reviewed-window-hold** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — verify-intake-and-opening
 - `um-computer-science-applied-computing-master-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
 - `um-coursework-postgraduate-october-2026` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-08-30) — verify-intake-and-opening
 - `um-master-of-accounting-reporting-and-management-accountability-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
@@ -384,26 +386,11 @@ Generated for 2026-12-26.
 - `ubc-master-of-fine-arts-in-theatre-mfa-2027-application-deadline` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-canadian-applicant-deadline-domestic-students-5b7cef25` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-06-15) — verify-intake-and-opening
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-international-applicant-deadline-international-students-81e00d4c` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-05-15) — verify-intake-and-opening
-- `berkeley-20400-information-management-and-systems-mims-2027-application-deadline` — **published-record-missing-from-snapshot** (university-of-california-berkeley-ucb, Fall 2027, closes 2027-01-06) — retire-or-correct-review
-- `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-05) — correct-intake-or-document-flexible-entry
+- `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-02-01) — verify-intake-and-opening
+- `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-03-05) — verify-intake-and-opening
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-social-justice-and-community-action-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
-- `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2027-03-20) — correct-intake-or-document-flexible-entry
+- `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-03-20) — verify-intake-and-opening
 - `helsinki-computer-science-autumn-2027` — **reviewed-window-hold** (university-of-helsinki, Autumn 2027, closes 2027-01-19) — verify-intake-and-opening
 - `macau-master-of-philosophy-in-medicinal-food-and-nutrition-sciences-master-2027-2nd-batch` — **published-record-missing-from-snapshot** (university-of-macau, 2027/2028 academic year, closes 2027-04-30) — retire-or-correct-review
-- `penn-bioengineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-chemical-biomolecular-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-computer-information-science-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-data-science-artificial-intelligence-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-electrical-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-energy-sustainability-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-integrated-product-design-mipd-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-integrated-product-design-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-materials-science-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-mechanical-engineering-applied-mechanics-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-robotics-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-scientific-computing-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-software-systems-cybersecurity-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `penn-systems-engineering-mse-2026-regular-admissions` — **suspicious-intake-window** (university-of-pennsylvania, Fall 2026, closes 2027-02-01) — correct-intake-or-document-flexible-entry
-- `uts-information-technology-autumn-2027-domestic` — **published-record-missing-from-snapshot** (university-of-technology-sydney, Autumn 2027, closes 2027-01-31) — retire-or-correct-review
+- `macau-master-of-philosophy-in-medicinal-food-and-nutrition-sciences-master-2027-2nd-batch` — **reviewed-window-hold** (university-of-macau, 2027/2028 academic year, closes 2027-04-30) — verify-intake-and-opening
