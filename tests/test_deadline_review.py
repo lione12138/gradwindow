@@ -336,6 +336,12 @@ def test_reviewed_restrictions_need_official_proof_and_cannot_rewrite_scope(sour
         deadline_review.approve_review(
             {**draft, "round": "Other"}, "reviewer", today=TODAY
         )
+    with pytest.raises(ValueError, match="No matching"):
+        deadline_review.approve_review(
+            {**draft, "applicationUrl": "https://example.edu/other"},
+            "reviewer",
+            today=TODAY,
+        )
     for bad in (
         {"sourceUrl": "https://outside.invalid/terms"},
         {"zh": "  "},

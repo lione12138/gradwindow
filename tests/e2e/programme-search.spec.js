@@ -3,6 +3,25 @@ import { readFile } from "node:fs/promises";
 import { additionalProgrammes } from "../../web/programme-search.js";
 import { programmeSearchText, roundLabel } from "../../web/localization.js";
 
+test("deadline rows link to their own intake and preserve the source", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?university=yonsei-university&status=deadlines&group=deadline&q=Education",
+  );
+  const row = page.locator(
+    '[data-deadline-only="yonsei-sinchon-campus-education-master-2027-reviewed-deadline"]',
+  );
+  await expect(row.locator(".program-link")).toHaveAttribute(
+    "href",
+    "https://research.yonsei.ac.kr/edu/graduate/grad_admission.do",
+  );
+  await expect(row.locator(".source-link")).toHaveAttribute(
+    "href",
+    /^https:\/\/wjdorm\.yonsei\.ac\.kr\//,
+  );
+});
+
 test("course headings match catalogue subtitles in order", () => {
   const heading = programmeSearchText("Bioscience: Research & Development MSc");
   expect(heading).toBe(
