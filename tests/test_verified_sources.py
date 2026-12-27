@@ -253,6 +253,94 @@ def test_reviewed_schedule_requires_an_unchanged_complete_source_and_catalogue_g
     assert not check()
 
 
+def test_reviewed_programme_must_be_bound_to_the_approved_catalogue_entry(tmp_path):
+    programme = dict(id=PID, universityId=UID, name=NAME, sourceUrl=URL)
+    proof = PROOF | dict(
+        method="reviewed-schedule",
+        curatedProgramme=programme,
+        reason="Separate schedule",
+        evidence=[dict(sourceUrl=URL, excerpt="19 October 2026 to 5 January 2027")],
+        monitorHash="same",
+    )
+    path, approved = tmp_path / "checks.json", tmp_path / "programs.json"
+    write_json(path, dict(checks=[proof]))
+    write_json(approved, dict(programs=[programme]))
+    loaded = load_checks(path, programs_path=approved)
+    monitor = BLOCK | dict(
+        status="ok", httpStatus=200, contentHash="same", checkedAt=STAMP
+    )
+    state = dict(programmes={}, windows={})
+
+    def check():
+        return corroboration(
+            RECORD, state, monitor, loaded["fine"], TODAY, missing=True
+        )
+
+    assert check()
+    state["windows"]["conflicting"] = dict(programmeId=PID)
+    assert not check()
+    state["windows"].clear()
+    state["programmes"][PID] = dict(name=NAME, parseStatus="parsed")
+    assert not check()
+    write_json(approved, dict(programs=[programme | dict(name="New course")]))
+    assert not load_checks(path, programs_path=approved)
+
+
+def test_supplemental_review_rejects_any_unreviewed_or_conflicting_intake():
+    item = RECORD | dict(verifiedAt=TODAY.isoformat())
+    monitor = BLOCK | dict(
+        status="ok", httpStatus=200, contentHash="same", checkedAt=STAMP
+    )
+    proof = PROOF | dict(
+        method="reviewed-schedule",
+        reason="Separate schedule",
+        evidence=[dict(sourceUrl=URL, excerpt="19 October 2026 to 5 January 2027")],
+        monitorHash="same",
+    )
+    program = dict(name=NAME, parseStatus="no-deadline")
+    state = dict(
+        programmes={PID: program},
+        windowStatus="partial",
+        windows={"other": dict(programmeId="another")},
+    )
+
+    def check():
+        return corroboration(item, state, monitor, proof, TODAY, missing=True)
+
+    assert not check()
+    proof["reviewedPartialCatalogue"] = True
+    assert check()
+    program["parseStatus"] = "parsed"
+    earlier = dict(
+        programmeId=PID, intake="Spring 2027", closesAt="2026-09-01", sourceUrl=URL
+    )
+    state["windows"] = {"spring": earlier}
+    assert not check()
+    proof["reviewedCatalogueRows"] = {"spring": earlier.copy()}
+    assert check()
+    earlier["closesAt"] = "2026-09-02"
+    assert not check()
+    for change in [
+        dict(closesAt=item["opensAt"]),
+        dict(intake=INTAKE),
+        dict(sourceUrl="another"),
+    ]:
+        proof["reviewedCatalogueRows"] = state["windows"] = {"spring": earlier | change}
+        assert not check()
+    program["parseStatus"] = "recurring-policy"
+    policy = dict(
+        programmeId=PID,
+        intake=INTAKE,
+        opensAt=item["opensAt"],
+        closesAt=item["closesAt"],
+        opensAtBasis="official-recurring-policy",
+    )
+    proof["reviewedCatalogueRows"] = state["windows"] = {"policy": policy}
+    assert check()
+    policy["opensAt"] = "2026-10-20"
+    assert not check()
+
+
 def test_followup_retains_dated_holds_and_surfaces_new_exclusions():
     review = SimpleNamespace(
         action="hold", source_url=URL, recheck_on=TODAY + timedelta(days=1)
