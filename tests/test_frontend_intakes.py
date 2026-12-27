@@ -35,7 +35,8 @@ def test_frontend_groups_equivalent_fall_intakes() -> None:
         zh: intakeLabel(examples[0], "zh"),
         academicKey: academic.key,
         academicLabel: intakeLabel(academic, "en"),
-        deadlines: ["Spring 2028", "January 2028", "Special entry 2028", "Semester 1 2028", "Semester 2 2028"].map(intake =>
+        deadlines: ["Spring 2028", "January 2028", "Special entry 2028", "Semester 1 2028", "Semester 2 2028",
+                    "Term 3 2028", "Quarter Two 2028", "Quarter Four 2028"].map(intake =>
           deadlineIntakeLabel({{ intake, intakeDetails: {{cycleYear:2028, term:"spring",startMonth:1}} }}, "zh")),
       }}));
     """
@@ -57,5 +58,8 @@ def test_frontend_groups_equivalent_fall_intakes() -> None:
             "Special entry 2028",
             "2028 第一学期",
             "2028 第二学期",
+            "2028 年第 3 学期",
+            "2028 年第 2 季度",
+            "2028 年第 4 季度",
         ],
     }

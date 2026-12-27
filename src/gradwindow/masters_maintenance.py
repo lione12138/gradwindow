@@ -73,24 +73,30 @@ def coverage(
     excluded: Counter[str] = Counter()
     usable: Counter[str] = Counter()
     opened: Counter[str] = Counter()
+    last_days: dict[str, date] = {}
     for item in applications:
         uid = item["universityId"]
+        if uid not in schools:
+            continue
         status = _application_status(item, today)
-        if uid not in schools or status == "closed":
+        if status == "closed":
             continue
         state = trust.get(item["id"], "current")
         if state != "current":
             excluded[state] += 1
             continue
         usable[uid] += 1
+        last_days[uid] = max(last_days.get(uid, today), _last_day(item))
         if status == "open":
             opened[uid] += 1
-    reviewed = Counter(
-        item["universityId"]
-        for item in deadlines
-        if item["universityId"] in schools and _last_day(item) >= today
-    )
-    covered = usable.keys() | reviewed.keys()
+    reviewed: Counter[str] = Counter()
+    for item in deadlines:
+        uid = item["universityId"]
+        if uid not in schools or (day := _last_day(item)) < today:
+            continue
+        reviewed[uid] += 1
+        last_days[uid] = max(last_days.get(uid, today), day)
+    horizon = today + timedelta(days=30)
     return {
         "schools": len(schools),
         "healthyAdapters": len(healthy),
@@ -102,8 +108,16 @@ def coverage(
         "excludedWindows": dict(sorted(excluded.items())),
         "reviewedDeadlines": reviewed.total(),
         "schoolsWithReviewedDeadlines": len(reviewed),
-        "schoolsWithAnyDate": len(covered),
-        "schoolsWithoutDates": sorted(schools - covered),
+        "schoolsWithBoth": len(usable.keys() & reviewed.keys()),
+        "schoolsWithWindowsOnly": len(usable.keys() - reviewed.keys()),
+        "schoolsWithDeadlinesOnly": len(reviewed.keys() - usable.keys()),
+        "schoolsWithAnyDate": len(last_days),
+        "schoolsWithoutDates": sorted(schools - last_days.keys()),
+        "expiringWithin30Days": [
+            {"universityId": uid, "lastSubmissionDay": day.isoformat()}
+            for day, uid in sorted((day, uid) for uid, day in last_days.items())
+            if day <= horizon
+        ],
     }
 
 
@@ -245,10 +259,14 @@ def trust_followups(applications, schools, trust, reviews, today):
 
 def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     today = now.date()
+    universities = read_json(UNIVERSITIES_PATH)["universities"]
     schools = {
+        school["id"] for school in universities if not school.get("undergraduateOnly")
+    }
+    qs_top_200 = {
         school["id"]
-        for school in read_json(UNIVERSITIES_PATH)["universities"]
-        if not school.get("undergraduateOnly")
+        for school in universities
+        if school["id"] in schools and 1 <= (school.get("qsPosition") or 0) <= 200
     }
     health = read_json(PROGRAMME_ADAPTER_HEALTH_PATH)["universities"]
     applications = read_json(APPLICATIONS_PATH)["applications"]
@@ -272,7 +290,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     if rules:
         _, policy_checks = course_rules(
             rules,
-            {s["id"]: s for s in read_json(UNIVERSITIES_PATH)["universities"]},
+            {s["id"]: s for s in universities},
             {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]},
             today,
         )
@@ -374,6 +392,14 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             reviewed,
             today,
         ),
+        "qsTop200Coverage": coverage(
+            qs_top_200,
+            health,
+            applications,
+            audit["recordTrustStatuses"],
+            reviewed,
+            today,
+        ),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
         "reviewWorkload": workload(items, watches, today),
         "corroboratedSources": corroborated,
@@ -418,6 +444,19 @@ def render_summary(report: dict) -> str:
         f"**{report['reviewItems']} review items** grouped into **{len(groups)} tasks**, "
         f"including **{len(urgent)}** with applications closing within seven days. See maintenance.json for the full queue.",
     ]
+    if qs := report.get("qsTop200Coverage"):
+        lines.extend(
+            [
+                "",
+                f"QS top 200 · **{qs['schoolsWithAnyDate']}/{qs['schools']}** schools with official dates "
+                f"· {qs['schoolsWithWindowsOnly']} windows only "
+                f"· {qs['schoolsWithDeadlinesOnly']} deadlines only "
+                f"· {qs['schoolsWithBoth']} both · {len(qs['schoolsWithoutDates'])} neither.",
+                f"Last submission day within 30 days for **{len(qs['expiringWithin30Days'])}** schools. "
+                "See qsTop200Coverage.expiringWithin30Days in maintenance.json.",
+                "",
+            ]
+        )
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
     if "reviewWorkload" in report:
         counts = report["reviewWorkload"]

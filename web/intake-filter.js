@@ -71,6 +71,15 @@ export function deadlineIntakeLabel(record, language) {
   const label = record.intake;
   if (language !== "zh" || !record.intakeDetails?.cycleYear) return label;
   const { cycleYear, startMonth } = record.intakeDetails;
+  const period = /^(Term|Quarter) (One|Two|Three|Four|[1-4]) (\d{4})$/.exec(
+    label,
+  );
+  if (period && Number(period[3]) === cycleYear) {
+    const number =
+      { One: 1, Two: 2, Three: 3, Four: 4 }[period[2]] || period[2];
+    const unit = period[1] === "Quarter" ? "季度" : "学期";
+    return `${cycleYear} 年第 ${number} ${unit}`;
+  }
   // A season can have a nominal startMonth in the filter. Only print a
   // month if the programme actually named one.
   if (

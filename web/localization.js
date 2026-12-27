@@ -101,6 +101,37 @@ export function setProgrammeTranslations(payload = {}) {
 }
 
 const ROUND_ZH = {
+  "Full-time MBA round 2": "全日制 MBA 第二轮",
+  "Full-time MBA round 3": "全日制 MBA 第三轮",
+  "Full-time MBA round 4": "全日制 MBA 第四轮",
+  "Summer start submission deadline": "夏季入学申请提交截止日",
+  "Nanjing University application": "南京大学校内申请",
+  "Space-available review deadline": "有余位时的审理截止日",
+  Final: "最终轮",
+  "Space-available deadline": "有余位时的申请截止日",
+  "Rolling deadline": "滚动申请截止日",
+  "Domestic application (UNSW Applicant Portal)": "本地生申请（UNSW 申请系统）",
+  "Full-time rolling deadline": "全日制滚动申请截止日",
+  "Priority 2": "第二优先轮",
+  "MoveIN pre-selection only": "仅限 MoveIN 预选申请",
+  "Standard deadline": "常规截止日",
+  "International Final Deadline": "国际生最终截止日",
+  "On-time deadline": "常规申请截止日",
+  "Architecture and Design general call": "建筑与设计常规申请",
+  "First admission round": "第一轮申请",
+  "Guaranteed review deadline": "保证审理截止日",
+  "English-taught master’s admissions": "英语授课硕士申请",
+  "Late consideration deadline": "补申请审理截止日",
+  "Early notification deadline": "提前获知结果的申请截止日",
+  "Final submission deadline": "最终提交截止日",
+  "Full-time round 2": "全日制第二轮",
+  "Domestic Final Deadline": "本地生最终截止日",
+  "International application (Onshore)": "国际生申请（澳大利亚境内）",
+  "International application (Offshore)": "国际生申请（澳大利亚境外）",
+  "Early Action deadline": "提前申请截止日",
+  "Master's admissions": "硕士申请",
+  "Graduate online admission": "研究生在线申请",
+  Regular: "常规轮",
   "Main round": "主轮",
   "Priority round": "优先轮",
   "Final round": "最后一轮",
@@ -252,6 +283,10 @@ export function programmeSearchTerms(scopeId, fallback) {
 
 export function roundLabel(round, language = "en") {
   if (!round || language !== "zh") return round || "";
+  const ivey = round.match(
+    /^Business Analytics \/ Digital Management - Round (\d+)$/,
+  );
+  if (ivey) return `商业分析与数字管理方向第 ${ivey[1]} 轮`;
   const mode = round.match(/^(.+) \((Full-time|Part-time)\)$/);
   if (mode)
     return `${roundLabel(mode[1], language)}（${mode[2] === "Full-time" ? "全日制" : "非全日制"}）`;

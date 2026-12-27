@@ -50,6 +50,28 @@ def test_staged_deadlines_have_distinguishable_calendar_titles() -> None:
     ]
 
 
+def test_list_and_calendar_keep_preselection_and_distinct_deadlines():
+    result = run_node(
+        f"""
+        const {{ applicationRound, deadlineEventTitle }} = await import({json.dumps(MODULE_URI)});
+        const record = {json.dumps(RECORD)};
+        const rounds = ["MoveIN pre-selection only", "Priority deadline", "Final deadline"];
+        console.log(JSON.stringify(rounds.map(round => {{
+          const row = {{...record, round}};
+          return [applicationRound(row), deadlineEventTitle(row)];
+        }})));
+        """
+    )
+    assert result == [
+        [
+            "MoveIN pre-selection only",
+            "Test University Data Science MSc (MoveIN pre-selection only) application deadline",
+        ],
+        ["Priority deadline", "Test University Data Science MSc Priority deadline"],
+        ["Final deadline", "Test University Data Science MSc Final deadline"],
+    ]
+
+
 def test_calendar_keeps_the_exclusion_for_non_scholarship_applications():
     result = run_node(
         f"""

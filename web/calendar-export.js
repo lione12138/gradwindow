@@ -15,6 +15,9 @@ export function applicationRound(record) {
   const round = record.round || "";
   if (
     round.includes("(excluding scholarships)") ||
+    /\bpre-selection only$/i.test(round) ||
+    /^(?:Early Action|Priority|Final) deadline$/i.test(round) ||
+    /^(?:First|Second|Third) admission round$/i.test(round) ||
     /\((?:Full-time|Part-time)\)$/i.test(round) ||
     /^(?:\d+(?:st|nd|rd|th)|First|Second|Third|Priority|Final|Clearing) round$/i.test(
       round,
@@ -29,6 +32,8 @@ export function deadlineEventTitle(record) {
     record.deadlineSemantics === "before"
       ? record.round
       : applicationRound(record);
+  if (record.deadlineSemantics !== "before" && / deadline$/i.test(round))
+    return `${record.school} ${record.program} ${round}`;
   const action =
     record.deadlineSemantics === "before"
       ? `submit before ${record.closesAt}`

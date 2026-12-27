@@ -69,6 +69,8 @@ def test_frontend_localizes_chinese_record_labels() -> None:
           "zh",
         ),
         mitRound: roundLabel("Round 1", "zh"),
+        admissions: ["Guaranteed review deadline", "MoveIN pre-selection only",
+          "Business Analytics / Digital Management - Round 3"].map(value => roundLabel(value, "zh")),
       }}));
     """
     result = subprocess.run(
@@ -99,6 +101,11 @@ def test_frontend_localizes_chinese_record_labels() -> None:
         "round": "需要学生签证申请人",
         "mitProgramme": "航空航天硕士项目",
         "mitRound": "第一轮",
+        "admissions": [
+            "保证审理截止日",
+            "仅限 MoveIN 预选申请",
+            "商业分析与数字管理方向第 3 轮",
+        ],
     }
 
 
