@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-26T18:24:25.284085+00:00",
+    "generatedAt": "2026-12-27T13:06:23.789975+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -185,6 +185,18 @@
       }
     },
     {
+      "id": "content-change:pennsylvania-state-university:7eb38d94fbdd",
+      "type": "content-change",
+      "universityId": "pennsylvania-state-university",
+      "school": "Pennsylvania State University",
+      "qsRank": 92,
+      "url": "https://gradschool.psu.edu/admissions/how-to-apply?",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-27T11:12:16.506038+00:00",
+      "status": "pending"
+    },
+    {
       "id": "content-change:university-of-zurich-uzh:5c4c4e121a9b",
       "type": "content-change",
       "universityId": "university-of-zurich-uzh",
@@ -343,6 +355,18 @@
           "https://acad.iitb.ac.in/admissions/masters/mtech"
         ]
       }
+    },
+    {
+      "id": "content-change:universidad-de-chile:55c30e266173",
+      "type": "content-change",
+      "universityId": "universidad-de-chile",
+      "school": "Universidad de Chile",
+      "qsRank": 185,
+      "url": "https://uchile.cl/postgrados",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "generic",
+      "detectedAt": "2026-12-27T13:02:59.226461+00:00",
+      "status": "pending"
     },
     {
       "id": "content-change:aix-marseille-university:04746cc731ae",
@@ -1263,6 +1287,19 @@
       }
     },
     {
+      "id": "window-source-change:cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline:a6ce97345375",
+      "type": "window-source-change",
+      "universityId": "university-of-cambridge",
+      "recordId": "cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline",
+      "school": "University of Cambridge",
+      "qsRank": 6,
+      "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:40.025884+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period:36b709f16736",
       "type": "window-source-change",
       "universityId": "the-chinese-university-of-hong-kong",
@@ -1876,6 +1913,292 @@
           "https://www.snai.edu/empacc/2015/0924/77252.shtml"
         ]
       }
+    },
+    {
+      "id": "window-source-change:cuhk-mba-2026-3rd-round:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-mba-2026-3rd-round",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-gender-studies-inter-faculty-ma-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-gender-studies-inter-faculty-ma-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-mba-2026-4th-round:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-mba-2026-4th-round",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-actuarial-science-and-insurance-analytics-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-actuarial-science-and-insurance-analytics-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-aviation-management-msc-2026-main-round:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-aviation-management-msc-2026-main-round",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-business-analytics-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-business-analytics-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-leadership-for-experience-economy-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-leadership-for-experience-economy-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-management-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-management-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-marketing-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-marketing-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-real-estate-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-real-estate-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-accountancy-master-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-accountancy-master-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-finance-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-finance-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-information-and-technology-management-part-time-mode-only-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-information-and-technology-management-part-time-mode-only-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-mba-2026-5th-round:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-mba-2026-5th-round",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-sustainable-global-business-msc-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-sustainable-global-business-msc-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-executive-mba-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-executive-mba-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-executive-mba-chinese-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-executive-mba-chinese-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-finance-mba-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-finance-mba-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-technology-and-innovation-mba-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-technology-and-innovation-mba-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:cuhk-professional-accountancy-offered-in-shanghai-executive-master-2026-main-application-period:7e55f95f0d6f",
+      "type": "window-source-change",
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-professional-accountancy-offered-in-shanghai-executive-master-2026-main-application-period",
+      "school": "The Chinese University of Hong Kong (CUHK)",
+      "qsRank": 18,
+      "url": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:14:06.267315+00:00",
+      "status": "pending"
     },
     {
       "id": "window-source-change:mcgill-medical-sociology-ma-non-thesis-2027-fall-domestic-deadline-domestic-students:1c614ac06621",
@@ -2640,6 +2963,227 @@
           "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-fine-arts-theatre"
         ]
       }
+    },
+    {
+      "id": "window-source-change:ubc-master-of-archival-studies-mas-2027-application-deadline:c5127883227b",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-archival-studies-mas-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-archival-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:15:10.988456+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-applied-science-in-chemical-and-biological-engineering-masc-2027-application-deadline-1cbe26d4:80dacfc4cc40",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-applied-science-in-chemical-and-biological-engineering-masc-2027-application-deadline-1cbe26d4",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-chemical-biological-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T11:15:09.276856+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-zoology-msc-2027-application-deadline-497cee80:9f0ab6c0197b",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-zoology-msc-2027-application-deadline-497cee80",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:12.971248+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-political-science-ma-2027-application-deadline:0b291f996cee",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-political-science-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:23.274920+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-history-ma-2027-application-deadline:0447d7aa8088",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-history-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-history",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:26.935948+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-education-in-indigenous-education-med-2027-application-deadline:83d38109d819",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-education-in-indigenous-education-med-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-indigenous-education",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:51.222969+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-oceanography-msc-2027-application-deadline:f2a3fcdd0c0c",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-oceanography-msc-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:30.959399+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-education-in-modern-languages-education-med-2027-application-deadline:5003df18863a",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-education-in-modern-languages-education-med-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-modern-languages-education",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:33.262900+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-food-science-mfs-2027-application-deadline:c16c2f4daa30",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-food-science-mfs-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-food-science",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:35.490372+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-geomatics-for-environmental-management-mgem-2027-application-deadline:316e474ec391",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-geomatics-for-environmental-management-mgem-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-geomatics-environmental-management",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:35.556075+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-applied-animal-biology-msc-2027-application-deadline-4c8c1849:2f90abb1610e",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-applied-animal-biology-msc-2027-application-deadline-4c8c1849",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-applied-animal-biology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:07.491074+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-food-science-msc-2027-application-deadline-4c8c1849:40280d7a5342",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-food-science-msc-2027-application-deadline-4c8c1849",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-food-science",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:07.572434+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-llm-master-of-laws-common-law-llmcl-2027-application-deadline-2f9452cb:a73418449f37",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-llm-master-of-laws-common-law-llmcl-2027-application-deadline-2f9452cb",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:13.985181+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-oceanography-msc-2028-application-deadline:f2a3fcdd0c0c",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-oceanography-msc-2028-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:30.959399+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-zoology-msc-2028-application-deadline:9f0ab6c0197b",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-zoology-msc-2028-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:12.971248+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline:a73418449f37",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:13.985181+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-zoology-msc-2028-application-deadline-9d3ec02b:9f0ab6c0197b",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-zoology-msc-2028-application-deadline-9d3ec02b",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-27T13:04:12.971248+00:00",
+      "status": "pending"
     },
     {
       "id": "window-source-change:tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline:e7c8b187c47d",
@@ -3834,47 +4378,171 @@
       }
     },
     {
-      "id": "monitor-error:universiti-teknologi-malaysia-utm",
+      "id": "monitor-error:rmit-university",
       "type": "monitor-error",
-      "universityId": "universiti-teknologi-malaysia-utm",
-      "school": "Universiti Teknologi Malaysia",
-      "qsRank": 158,
-      "url": "https://admission.utm.my/international-postgraduate-study/",
-      "reason": "timed out",
-      "detectedAt": "2026-12-26T11:00:42.651243+00:00",
-      "status": "pending",
-      "followUp": {
-        "decision": "wait",
-        "reason": "The international postgraduate page and official general Apply Now page failed at TLS. The undergraduate intake guide covers a different degree level.",
-        "recheckOn": "2026-12-27",
-        "evidenceUrls": [
-          "https://admission.utm.my/international-postgraduate-study/",
-          "https://admission.utm.my/apply-now/"
-        ]
-      }
+      "universityId": "rmit-university",
+      "school": "RMIT University",
+      "qsRank": 119,
+      "url": "https://www.rmit.edu.au/study-with-us/levels-of-study/postgraduate-study/masters-by-coursework/mc208",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:12:19.493810+00:00",
+      "status": "pending"
     },
     {
-      "id": "monitor-error:hebrew-university-of-jerusalem",
+      "id": "window-source-error:usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority",
+      "type": "window-source-error",
+      "universityId": "university-of-southern-california",
+      "recordId": "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority",
+      "school": "University of Southern California",
+      "qsRank": 153,
+      "url": "https://iovine-young.usc.edu/apply/graduate/apply-on-campus-msidbt",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T13:05:07.574103+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline",
+      "type": "window-source-error",
+      "universityId": "university-of-southern-california",
+      "recordId": "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline",
+      "school": "University of Southern California",
+      "qsRank": 153,
+      "url": "https://iovine-young.usc.edu/apply/graduate/apply-on-campus-msidbt",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T13:05:07.574103+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-geneva",
       "type": "monitor-error",
-      "universityId": "hebrew-university-of-jerusalem",
-      "school": "Hebrew University of Jerusalem",
+      "universityId": "university-of-geneva",
+      "school": "University of Geneva",
+      "qsRank": 168,
+      "url": "https://www.unige.ch/immatriculations/en/conditions",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:12:25.575576+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:king-abdul-aziz-university-kau",
+      "type": "monitor-error",
+      "universityId": "king-abdul-aziz-university-kau",
+      "school": "King Abdulaziz University (KAU)",
+      "qsRank": 200,
+      "url": "https://kau.edu.sa/ar/page/admission-to-postgraduate-studies",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:12:29.833449+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:centre-college",
+      "type": "monitor-error",
+      "universityId": "centre-college",
+      "school": "Centre College",
       "qsRank": null,
-      "url": "https://registration.huji.ac.il/en/",
-      "reason": "timed out",
-      "detectedAt": "2026-12-26T11:00:54.007612+00:00",
-      "status": "pending",
-      "followUp": {
-        "decision": "wait",
-        "reason": "The registration site, international programme catalogue and overseas application pages failed at TLS or disconnected. Keep the admissions portal rather than limiting coverage to Rothberg International School.",
-        "recheckOn": "2026-12-27",
-        "evidenceUrls": [
-          "https://registration.huji.ac.il/en/",
-          "https://info-overseas.huji.ac.il/application-dates",
-          "https://overseas.huji.ac.il/admissions/apply-now/apply-now-graduate/",
-          "https://international.huji.ac.il/huji_programs",
-          "https://info-overseas.huji.ac.il/master/"
-        ]
-      }
+      "url": "https://www.centre.edu/admission-aid/international-applicants",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:12:56.101694+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:edinburgh-napier-university",
+      "type": "monitor-error",
+      "universityId": "edinburgh-napier-university",
+      "school": "Edinburgh Napier University",
+      "qsRank": null,
+      "url": "https://www.napier.ac.uk/study-with-us/undergraduate/how-to-apply/the-application-process",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:13:05.037593+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:queensland-university-of-technology",
+      "type": "monitor-error",
+      "universityId": "queensland-university-of-technology",
+      "school": "Queensland University of Technology",
+      "qsRank": null,
+      "url": "https://online.qut.edu.au/how-to-apply/",
+      "reason": "HTTP 404",
+      "detectedAt": "2026-12-27T11:12:42.642934+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-antwerp",
+      "type": "monitor-error",
+      "universityId": "university-of-antwerp",
+      "school": "University of Antwerp",
+      "qsRank": null,
+      "url": "https://www.uantwerpen.be/en/study/admission-and-enrolment/",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:12:32.608161+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-arizona",
+      "type": "monitor-error",
+      "universityId": "university-of-arizona",
+      "school": "University of Arizona",
+      "qsRank": null,
+      "url": "https://grad.arizona.edu/admissions-guides/",
+      "reason": "[Errno -3] Temporary failure in name resolution",
+      "detectedAt": "2026-12-27T11:12:37.535100+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-east-anglia",
+      "type": "monitor-error",
+      "universityId": "university-of-east-anglia",
+      "school": "University of East Anglia",
+      "qsRank": null,
+      "url": "https://www.uea.ac.uk/study/undergraduate/apply",
+      "reason": "HTTP 405",
+      "detectedAt": "2026-12-27T11:13:00.176221+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-essex",
+      "type": "monitor-error",
+      "universityId": "university-of-essex",
+      "school": "University of Essex",
+      "qsRank": null,
+      "url": "https://www.essex.ac.uk/undergraduate/applying-to-essex/ucas-timeline",
+      "reason": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)",
+      "detectedAt": "2026-12-27T11:13:09.331353+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-plymouth",
+      "type": "monitor-error",
+      "universityId": "university-of-plymouth",
+      "school": "University of Plymouth",
+      "qsRank": null,
+      "url": "https://www.plymouth.ac.uk/international/apply/undergraduate",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-27T11:12:47.114247+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:graz-university-of-technology",
+      "type": "monitor-error",
+      "universityId": "graz-university-of-technology",
+      "school": "Graz University of Technology",
+      "qsRank": null,
+      "url": "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification",
+      "reason": "Server disconnected without sending a response.",
+      "detectedAt": "2026-12-27T13:03:40.187131+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-cologne",
+      "type": "monitor-error",
+      "universityId": "university-of-cologne",
+      "school": "University of Cologne",
+      "qsRank": null,
+      "url": "https://www.uni-koeln.de/en/international/study-in-cologne/international-applications/master-students-prospective",
+      "reason": "HTTP 500",
+      "detectedAt": "2026-12-27T13:03:04.177098+00:00",
+      "status": "pending"
     }
   ],
   "forecastWatches": [
@@ -4116,10 +4784,19 @@
       ]
     },
     {
+      "url": "https://sph.nus.edu.sg/education/mph/",
+      "status": "error",
+      "checkedAt": "2026-12-27T11:14:02.283366+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-nus-master-of-public-health-coursework-2027-main-next-cycle"
+      ]
+    },
+    {
       "url": "https://adm-g.postech.ac.kr/ENG/application01/",
       "status": "http-error",
-      "checkedAt": "2026-12-22T13:01:02.663550+00:00",
-      "recheckOn": "2026-12-29",
+      "checkedAt": "2026-12-27T11:14:05.478967+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-postech-advanced-nuclear-engineering-ms-2026-international-application-1st-international-students-next-cycle",
         "prediction-postech-chemical-engineering-ms-2026-international-application-1st-international-students-next-cycle",
@@ -4195,8 +4872,8 @@
     {
       "url": "https://study.tongji.edu.cn/en/info/1014/1044.htm",
       "status": "http-error",
-      "checkedAt": "2026-12-23T13:27:59.472107+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:59.520414+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-tongji-international-masters-admissions-2026-shanghai-municipal-scholarship-and-self-funded-round-international-students-next-cycle"
       ]
@@ -4204,8 +4881,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/computer-graphics-vision-and-imaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.318997+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.023499+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-computer-graphics-vision-imaging-2026-visa-next-cycle",
         "prediction-ucl-computer-graphics-vision-imaging-2026-nonvisa-next-cycle"
@@ -4214,8 +4891,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/computer-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.373623+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.358972+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-computer-science-2026-visa-next-cycle",
         "prediction-ucl-computer-science-2026-nonvisa-next-cycle"
@@ -4224,8 +4901,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/data-science-and-machine-learning-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.551076+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.439136+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-data-science-machine-learning-2026-visa-next-cycle",
         "prediction-ucl-data-science-machine-learning-2026-nonvisa-next-cycle"
@@ -4234,8 +4911,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/data-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.492778+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.438956+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-data-science-2026-visa-next-cycle",
         "prediction-ucl-data-science-2026-nonvisa-next-cycle"
@@ -4244,8 +4921,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/machine-learning-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.727071+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.501727+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-machine-learning-2026-visa-next-cycle",
         "prediction-ucl-machine-learning-2026-nonvisa-next-cycle"
@@ -4254,8 +4931,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/robotics-and-artificial-intelligence-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.753352+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.507425+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-robotics-artificial-intelligence-2026-visa-next-cycle",
         "prediction-ucl-robotics-artificial-intelligence-2026-nonvisa-next-cycle"
@@ -4264,8 +4941,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/software-systems-engineering-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:00.780095+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:00.637957+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-software-systems-engineering-2026-visa-next-cycle",
         "prediction-ucl-software-systems-engineering-2026-nonvisa-next-cycle"
@@ -4274,8 +4951,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/advanced-materials-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:04.651584+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:02.794467+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-advanced-materials-science-2026-visa-next-cycle",
         "prediction-ucl-advanced-materials-science-2026-nonvisa-next-cycle"
@@ -4284,8 +4961,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/medical-robotics-and-artificial-intelligence-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:04.681065+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:02.818804+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-medical-robotics-artificial-intelligence-2026-visa-next-cycle",
         "prediction-ucl-medical-robotics-artificial-intelligence-2026-nonvisa-next-cycle"
@@ -4294,8 +4971,8 @@
     {
       "url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees/scientific-and-data-intensive-computing-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:04.911177+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:02.861185+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-scientific-data-intensive-computing-2026-visa-next-cycle",
         "prediction-ucl-scientific-data-intensive-computing-2026-nonvisa-next-cycle"
@@ -4331,10 +5008,19 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/conservative-dentistry-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:12.788695+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.301006+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-conservative-dentistry-msc-2027-application-period-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/history-art-ma",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.652536+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-history-art-ma-2027-application-period-next-cycle"
       ]
     },
     {
@@ -4358,8 +5044,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/early-child-development-and-clinical-applications-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:46.694185+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:53.251623+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-early-child-development-and-clinical-applications-msc-2027-application-period-next-cycle"
       ]
@@ -4516,8 +5202,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/conservation-contemporary-art-and-media-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:12.278002+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:14.917169+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-conservation-contemporary-art-and-media-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-conservation-contemporary-art-and-media-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4526,8 +5212,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-and-collaborative-enterprise-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:12.851147+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.330509+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-creative-and-collaborative-enterprise-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-creative-and-collaborative-enterprise-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4536,8 +5222,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-and-machine-learning-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.590837+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.717176+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-data-science-machine-learning-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-data-science-machine-learning-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4546,8 +5232,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.942989+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:16.104081+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-data-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-data-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4606,8 +5292,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:47.818061+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:54.644439+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-economics-msc-2027-application-period-next-cycle"
       ]
@@ -4615,8 +5301,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-biomedical-imaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-22T13:00:49.104855+00:00",
-      "recheckOn": "2026-12-29",
+      "checkedAt": "2026-12-27T11:13:52.593993+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-advanced-biomedical-imaging-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-biomedical-imaging-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4655,8 +5341,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-materials-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:03.204428+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:23.518282+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-advanced-materials-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-materials-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4675,8 +5361,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-neuroimaging-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:10.034380+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:08.384172+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-advanced-neuroimaging-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-neuroimaging-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4685,8 +5371,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-neuroimaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:10.381261+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:08.568393+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-advanced-neuroimaging-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-neuroimaging-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4695,8 +5381,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/ancient-history-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:10.757530+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:08.770313+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-ancient-history-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-ancient-history-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4705,8 +5391,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/anthropology-and-professional-practice-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:10.920522+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:08.922056+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-anthropology-and-professional-practice-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-anthropology-and-professional-practice-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4715,8 +5401,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/anthropology-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.053501+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.143863+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-anthropology-mres-2027-application-period-next-cycle"
       ]
@@ -4724,8 +5410,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/applied-analytical-chemistry-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.201506+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.259587+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-applied-analytical-chemistry-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-applied-analytical-chemistry-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4734,8 +5420,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/applied-paediatric-neuropsychology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.356321+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.373453+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-applied-paediatric-neuropsychology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-applied-paediatric-neuropsychology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4744,8 +5430,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/aquatic-conservation-ecology-and-restoration-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.421347+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.477426+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-aquatic-conservation-ecology-and-restoration-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-aquatic-conservation-ecology-and-restoration-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4754,8 +5440,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/archaeological-science-technology-and-materials-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.528264+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.595411+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-archaeological-science-technology-and-materials-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-archaeological-science-technology-and-materials-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4764,8 +5450,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/archaeology-and-heritage-asia-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.669095+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.754558+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-archaeology-and-heritage-asia-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-archaeology-and-heritage-asia-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4774,8 +5460,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/archaeology-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.801397+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.929135+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-archaeology-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-archaeology-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4784,8 +5470,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/architectural-design-march",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:11.966971+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:09.964533+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-architectural-design-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-architectural-design-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4874,8 +5560,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/biomedical-sciences-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:28.362274+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:38.075066+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-biomedical-sciences-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-biomedical-sciences-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4934,8 +5620,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/chemical-research-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.165700+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:25.276246+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-chemical-research-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-chemical-research-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4944,8 +5630,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/child-health-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.197793+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:25.837655+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-child-health-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-child-health-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4954,8 +5640,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/city-planning-mplan",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.270570+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.320425+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-city-planning-mplan-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-city-planning-mplan-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4964,8 +5650,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/climate-change-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.284586+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.331670+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-climate-change-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-climate-change-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4974,8 +5660,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/climate-change-policy-and-politics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.345842+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.690474+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-climate-change-policy-and-politics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-climate-change-policy-and-politics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4984,8 +5670,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/climate-innovation-and-sustainability-policy-mpa",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.504502+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.695706+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-climate-innovation-and-sustainability-policy-mpa-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-climate-innovation-and-sustainability-policy-mpa-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4994,8 +5680,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-and-public-health-nutrition-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.696203+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.789811+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-clinical-and-public-health-nutrition-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-and-public-health-nutrition-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5004,8 +5690,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-drug-development-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.794569+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.843842+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-clinical-drug-development-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-drug-development-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5014,8 +5700,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-drug-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:19.819222+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:26.875581+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-clinical-drug-development-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-drug-development-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5084,8 +5770,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/conservation-archaeology-and-museums-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:11.971927+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:14.437330+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-conservation-archaeology-and-museums-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-conservation-archaeology-and-museums-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5094,8 +5780,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/conservation-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:12.475810+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.103806+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-conservation-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-conservation-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5104,8 +5790,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-documentary-practice-mfa",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:12.851421+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.330658+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-creative-documentary-practice-mfa-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-creative-documentary-practice-mfa-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5114,8 +5800,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creativity-innovation-and-leadership-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.286023+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.363610+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-creativity-innovation-and-leadership-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-creativity-innovation-and-leadership-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5124,8 +5810,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/crime-and-forensic-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.292918+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.561343+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-crime-and-forensic-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-crime-and-forensic-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5134,8 +5820,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/cultural-heritage-studies-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.412673+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.716999+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-cultural-heritage-studies-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-cultural-heritage-studies-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5144,8 +5830,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-and-public-policy-economics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.663365+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.798293+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-data-science-and-public-policy-economics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-data-science-and-public-policy-economics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5154,8 +5840,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-and-public-policy-political-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.834318+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.953065+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-data-science-and-public-policy-political-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-data-science-and-public-policy-political-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5164,8 +5850,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/dementia-neuroscience-clinical-practice-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.960750+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:16.252967+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-dementia-neuroscience-clinical-practice-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-dementia-neuroscience-clinical-practice-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5174,8 +5860,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/democracy-and-comparative-politics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.984973+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:16.404422+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-democracy-and-comparative-politics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-democracy-and-comparative-politics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5254,8 +5940,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/drug-discovery-and-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:45.992627+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:52.764418+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-drug-discovery-and-development-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-drug-discovery-and-development-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5264,8 +5950,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/drug-discovery-and-pharma-management-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:46.167744+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:53.147972+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-drug-discovery-and-pharma-management-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-drug-discovery-and-pharma-management-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5274,8 +5960,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/eating-disorders-and-clinical-nutrition-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:47.111588+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:54.193199+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-eating-disorders-and-clinical-nutrition-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-eating-disorders-and-clinical-nutrition-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5284,8 +5970,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/ecology-and-data-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:47.298370+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:54.245888+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-ecology-and-data-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-ecology-and-data-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5294,8 +5980,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/ecology-climate-change-and-health-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:47.746639+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:54.478426+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-ecology-climate-change-and-health-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-ecology-climate-change-and-health-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5542,20 +6228,90 @@
       ]
     },
     {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/global-management-natural-resources-msc",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.650587+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-global-management-natural-resources-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-global-management-natural-resources-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/health-mba",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.651340+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-health-mba-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-health-mba-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/health-psychology-msc",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.651593+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-health-psychology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-health-psychology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/health-technology-and-public-policy-mpa",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.651842+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-health-technology-and-public-policy-mpa-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-health-technology-and-public-policy-mpa-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/health-wellbeing-and-sustainable-buildings-msc",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.652142+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-health-wellbeing-and-sustainable-buildings-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-health-wellbeing-and-sustainable-buildings-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/history-and-philosophy-science-msc",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.652306+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-history-and-philosophy-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-history-and-philosophy-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/east-european-history-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:46.863199+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:53.913793+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-history-ssees-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-history-ssees-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-evolution-and-behaviour-msc",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:56.078160+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-human-evolution-and-behaviour-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-human-evolution-and-behaviour-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/law-and-finance-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:03.279289+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:23.553644+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-law-and-finance-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-law-and-finance-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5564,8 +6320,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/aesthetics-aesthetic-surgery-ms",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:10.453904+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:08.595673+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-aesthetics-aesthetic-surgery-ms-2027-application-period-next-cycle"
       ]
@@ -5573,8 +6329,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/aesthetics-minimally-invasive-aesthetics-ms",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:26:10.602577+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:08.602271+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-aesthetics-minimally-invasive-aesthetics-ms-2027-application-period-next-cycle"
       ]
@@ -5582,8 +6338,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/bioscience-innovation-and-enterprise-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:28.395534+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:38.077339+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-bioscience-innovation-and-enterprise-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-bioscience-innovation-and-enterprise-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5592,8 +6348,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/bioscience-research-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:28.767680+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:38.457827+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-bioscience-research-and-development-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-bioscience-research-and-development-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5602,8 +6358,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/bioscience-research-and-development-practice-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:28.547679+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:38.150664+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-bioscience-research-and-development-practice-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-bioscience-research-and-development-practice-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5612,8 +6368,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/central-and-south-east-european-studies-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:18.683305+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:25.224463+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-central-and-south-east-european-studies-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-central-and-south-east-european-studies-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5632,8 +6388,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/creative-health-masc",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:28:13.280240+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:15:15.330904+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-creative-health-masc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-creative-health-masc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5642,8 +6398,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/east-european-studies-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-23T13:27:46.952448+00:00",
-      "recheckOn": "2026-12-30",
+      "checkedAt": "2026-12-27T11:14:54.035159+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-east-european-studies-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-east-european-studies-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5657,6 +6413,25 @@
       "predictionIds": [
         "prediction-ucl-gender-society-and-representation-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-gender-society-and-representation-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/history-ma",
+      "status": "blocked",
+      "checkedAt": "2026-12-27T13:03:55.652828+00:00",
+      "recheckOn": "2027-01-03",
+      "predictionIds": [
+        "prediction-ucl-history-ma-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-history-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-educational-studies",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:14.074614+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-educational-studies-ma-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -5675,6 +6450,15 @@
       "recheckOn": "2026-12-28",
       "predictionIds": [
         "prediction-ubc-master-of-arts-in-counselling-psychology-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-curriculum-studies",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:00.702613+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-curriculum-studies-ma-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -5741,6 +6525,51 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-counselling-psychology",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:18.592514+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-counselling-psychology-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-home-economics-education",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:01.154578+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-home-economics-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-mathematics-education",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:01.812423+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-mathematics-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-media-technology-studies-education",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:01.841158+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-media-and-technology-studies-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-music-education",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:01.907142+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-music-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-special-education",
       "status": "changed",
       "checkedAt": "2026-12-26T14:37:14.212539+00:00",
@@ -5756,6 +6585,15 @@
       "recheckOn": "2026-12-28",
       "predictionIds": [
         "prediction-ubc-master-of-music-in-harpsichord-mmus-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-geography",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:19.698468+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-geography-msc-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -5804,12 +6642,48 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:23.274920+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-political-science-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-population-public-health",
       "status": "changed",
       "checkedAt": "2026-12-26T14:37:15.829175+00:00",
       "recheckOn": "2026-12-28",
       "predictionIds": [
         "prediction-ubc-master-of-science-in-population-and-public-health-msc-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-history",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:26.935948+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-history-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-archival-studies",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:10.988456+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-archival-studies-mas-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-indigenous-education",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:51.222969+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-indigenous-education-med-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -5831,12 +6705,48 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-chemical-biological-engineering",
+      "status": "changed",
+      "checkedAt": "2026-12-27T11:15:09.276856+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-applied-science-in-chemical-and-biological-engineering-masc-2027-application-deadline-1cbe26d4-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-literacy-education",
       "status": "changed",
       "checkedAt": "2026-12-26T11:03:24.837367+00:00",
       "recheckOn": "2026-12-28",
       "predictionIds": [
         "prediction-ubc-master-of-education-in-literacy-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-modern-languages-education",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:33.262900+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-modern-languages-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-food-science",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:35.490372+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-food-science-mfs-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-geomatics-environmental-management",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:35.556075+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-geomatics-for-environmental-management-mgem-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -5850,6 +6760,24 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-applied-animal-biology",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:07.491074+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-applied-animal-biology-msc-2027-application-deadline-4c8c1849-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-food-science",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:07.572434+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-food-science-msc-2027-application-deadline-4c8c1849-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-soil-science",
       "status": "changed",
       "checkedAt": "2026-12-26T14:37:09.728087+00:00",
@@ -5859,10 +6787,37 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:30.959399+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-oceanography-msc-2028-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:13.985181+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:12.971248+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-zoology-msc-2028-application-deadline-9d3ec02b-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aaarmpegy",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:49.704728+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:51.397081+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-cambridge-egyptology-mphil-2026-main-deadline-next-cycle"
       ]
@@ -5870,8 +6825,8 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpepp",
       "status": "blocked",
-      "checkedAt": "2026-12-24T06:45:54.534372+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:55.823432+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-cambridge-education-psychology-and-education-part-time-mphil-2026-main-deadline-next-cycle"
       ]
@@ -5879,8 +6834,8 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvmdstmic/apply",
       "status": "http-error",
-      "checkedAt": "2026-12-24T06:45:58.001978+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:59.297862+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-cambridge-clinical-medicine-mst-2026-main-deadline-next-cycle"
       ]
@@ -5888,8 +6843,8 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egfesthci/apply",
       "status": "http-error",
-      "checkedAt": "2026-12-24T06:45:59.885662+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:59.559590+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-cambridge-mst-healthcare-innovation-mst-2026-main-deadline-next-cycle"
       ]
@@ -5897,19 +6852,29 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihisthsx/apply",
       "status": "http-error",
-      "checkedAt": "2026-12-24T06:46:00.955914+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-27T13:04:59.778368+00:00",
+      "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-cambridge-history-edx-mst-2027-main-deadline-next-cycle"
       ]
     },
     {
-      "url": "https://admission.umontreal.ca/programmes/maitrise-en-informatique/",
-      "status": "error",
-      "checkedAt": "2026-12-26T13:31:06.604843+00:00",
-      "recheckOn": "2026-12-28",
+      "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+      "status": "changed",
+      "checkedAt": "2026-12-27T13:04:40.025884+00:00",
+      "recheckOn": "2026-12-29",
       "predictionIds": [
-        "prediction-umontreal-maitrise-informatique-hiver-2027-next-cycle"
+        "prediction-cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://iovine-young.usc.edu/apply/graduate/apply-on-campus-msidbt",
+      "status": "error",
+      "checkedAt": "2026-12-27T13:05:07.574103+00:00",
+      "recheckOn": "2026-12-29",
+      "predictionIds": [
+        "prediction-usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority-next-cycle",
+        "prediction-usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline-next-cycle"
       ]
     }
   ]
