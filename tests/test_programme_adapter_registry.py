@@ -25,6 +25,21 @@ def test_school_helper_changes_trigger_only_the_matching_adapter():
     assert adapter_keys_for_paths(["tests/test_ucl_detail.py"]) == []
 
 
+def test_longest_registered_module_owns_a_school_helper():
+    directory = "src/gradwindow/programme_adapters/"
+    for module, owner in [
+        ("ntu_taiwan", "ntu-taiwan"),
+        ("ntu_taiwan_windows", "ntu-taiwan"),
+        ("ntu", "ntu"),
+        ("michigan_state", "michigan-state"),
+        ("uab_barcelona", "uab-barcelona"),
+    ]:
+        assert adapter_keys_for_paths([directory + module + ".py"]) == [owner]
+    assert adapter_keys_for_paths(
+        [directory + "ntu.py", directory + "ntu_taiwan_windows.py"]
+    ) == ["ntu", "ntu-taiwan"]
+
+
 def test_registry_is_the_complete_unique_source_of_dedicated_adapters() -> None:
     assert set(PROGRAMME_ADAPTERS) >= {
         "adelaide",
