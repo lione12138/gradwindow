@@ -91,6 +91,9 @@ def coverage(
         last_days[uid] = max(last_days.get(uid, today), _last_day(item))
         if status == "open":
             opened[uid] += 1
+    # A later standalone deadline can maintain date coverage even when
+    # every complete period at the school has expired.
+    last_full_days = last_days.copy()
     reviewed: Counter[str] = Counter()
     for item in deadlines:
         uid = item["universityId"]
@@ -99,6 +102,14 @@ def coverage(
         reviewed[uid] += 1
         last_days[uid] = max(last_days.get(uid, today), day)
     horizon = today + timedelta(days=30)
+
+    def expiring(days):
+        return [
+            {"universityId": uid, "lastSubmissionDay": day.isoformat()}
+            for day, uid in sorted((day, uid) for uid, day in days.items())
+            if day <= horizon
+        ]
+
     return {
         "schools": len(schools),
         "healthyAdapters": len(healthy),
@@ -115,21 +126,29 @@ def coverage(
         "schoolsWithDeadlinesOnly": len(reviewed.keys() - usable.keys()),
         "schoolsWithAnyDate": len(last_days),
         "schoolsWithoutDates": sorted(schools - last_days.keys()),
-        "expiringWithin30Days": [
-            {"universityId": uid, "lastSubmissionDay": day.isoformat()}
-            for day, uid in sorted((day, uid) for uid, day in last_days.items())
-            if day <= horizon
-        ],
+        "expiringWithin30Days": expiring(last_days),
+        "fullWindowsExpiringWithin30Days": expiring(last_full_days),
     }
 
 
-def coverage_outlook(stats: dict, today: date) -> dict:
+def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) -> dict:
     """Expire each school's last usable date once, assuming no other changes."""
-    target = (stats["schools"] * 90 + 99) // 100
-    remaining = stats["schoolsWithAnyDate"]
+    through = (today + timedelta(days=30)).isoformat()
+    if full_windows:
+        remaining = stats["schoolsWithUsableWindows"]
+        expiries = stats["fullWindowsExpiringWithin30Days"]
+        percent = 60
+    else:
+        remaining = stats["schoolsWithAnyDate"]
+        expiries = stats["expiringWithin30Days"]
+        percent = 90
+    target = (stats["schools"] * percent + 99) // 100
     first_shortfall = today.isoformat() if remaining < target else None
     losses = []
-    counts = Counter(s["lastSubmissionDay"] for s in stats["expiringWithin30Days"])
+    # A school is still covered on its last submission day.
+    counts = Counter(
+        s["lastSubmissionDay"] for s in expiries if s["lastSubmissionDay"] < through
+    )
     for day, count in sorted(counts.items()):
         effective = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
         remaining -= count
@@ -138,7 +157,7 @@ def coverage_outlook(stats: dict, today: date) -> dict:
             first_shortfall = effective
     return {
         "targetSchools": target,
-        "through": (today + timedelta(days=30)).isoformat(),
+        "through": through,
         "schoolsAfter30Days": remaining,
         "firstDayBelowTarget": first_shortfall,
         "additionalSchoolsNeeded": max(0, target - remaining),
@@ -498,6 +517,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     )
     reopened = {r["recordId"] for r in followups if r.get("replacementNeedsReview")}
     qs_stats["outlook"] = coverage_outlook(qs_stats, today)
+    qs_stats["fullWindowOutlook"] = coverage_outlook(qs_stats, today, full_windows=True)
     return {
         "asOf": today.isoformat(),
         "renewal": renewal_summary(read_json(MASTERS_RENEWAL_PATH, {})),
@@ -609,6 +629,20 @@ def render_summary(report: dict) -> str:
                     f"**Below target from {first}.** Additional schools needed by the end "
                     f"of the period · **{outlook['additionalSchoolsNeeded']}**. "
                     "Check the earliest losses first."
+                )
+            lines.append("")
+        if full := qs.get("fullWindowOutlook"):
+            lines.append(
+                f"With expiry alone, **{full['schoolsAfter30Days']}/{qs['schools']}** "
+                f"schools retain full application periods on {full['through']} "
+                f"(60% target of {full['targetSchools']} schools). "
+                "See qsTop200Coverage.fullWindowsExpiringWithin30Days."
+            )
+            if first := full["firstDayBelowTarget"]:
+                lines.append(
+                    f"**Full periods below target from {first}.** "
+                    f"Additional schools needed by {full['through']} · "
+                    f"**{full['additionalSchoolsNeeded']}**."
                 )
             lines.append("")
     # Keep untrusted scraped URLs and error text out of the Markdown summary.

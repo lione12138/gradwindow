@@ -215,10 +215,34 @@ def test_last_official_date_uses_latest_trusted_round_per_school():
     assert stats["schoolsWithDeadlinesOnly"] == 2
     assert stats["schoolsWithoutDates"] == ["five"]
     assert stats["schoolsWithAnyDate"] == 5
+    assert stats["fullWindowsExpiringWithin30Days"] == [
+        {"universityId": "three", "lastSubmissionDay": "2026-12-23"},
+        {"universityId": "one", "lastSubmissionDay": "2027-01-22"},
+    ]
     assert stats["expiringWithin30Days"] == [
         {"universityId": "three", "lastSubmissionDay": "2026-12-23"},
         {"universityId": "two", "lastSubmissionDay": "2026-12-29"},
         {"universityId": "one", "lastSubmissionDay": "2027-01-22"},
+    ]
+
+
+def test_later_deadline_only_route_does_not_extend_full_window_coverage():
+    schools = {str(i) for i in range(200)}
+    windows = [
+        window(str(i), "2027-04-05" if i > 1 else "2026-12-30", school=str(i))
+        for i in range(121)
+    ]
+    windows += [window("earlier", "2026-12-28", school="0")]
+    deadlines = [{"universityId": str(i), "closesAt": "2027-06-30"} for i in range(185)]
+    stats = coverage(schools, {}, windows, {}, deadlines, TODAY)
+    assert coverage_outlook(stats, TODAY)["schoolsAfter30Days"] == 185
+    full = coverage_outlook(stats, TODAY, full_windows=True)
+    assert full["targetSchools"] == 120
+    assert full["firstDayBelowTarget"] == "2026-12-31"
+    assert full["schoolsAfter30Days"] == 119
+    assert full["additionalSchoolsNeeded"] == 1
+    assert full["losses"] == [
+        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 119}
     ]
 
 
@@ -236,12 +260,12 @@ def test_coverage_outlook_tracks_distinct_school_losses_after_last_day():
     outlook = coverage_outlook(stats, date(2026, 12, 27))
     assert outlook["targetSchools"] == 180
     assert outlook["firstDayBelowTarget"] == "2027-01-09"
-    assert outlook["schoolsAfter30Days"] == 177
-    assert outlook["additionalSchoolsNeeded"] == 3
+    # January 26 is still a valid submission day at the end of the horizon.
+    assert outlook["schoolsAfter30Days"] == 178
+    assert outlook["additionalSchoolsNeeded"] == 2
     assert outlook["losses"] == [
         {"date": "2027-01-05", "schoolsLost": 4, "remaining": 180},
         {"date": "2027-01-09", "schoolsLost": 2, "remaining": 178},
-        {"date": "2027-01-27", "schoolsLost": 1, "remaining": 177},
     ]
     assert (
         coverage_outlook(stats | {"schoolsWithAnyDate": 187}, TODAY)[

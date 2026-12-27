@@ -39,6 +39,14 @@ The job never promotes deadlines or publishes changes from a review receipt.
 
 ## Check excluded windows and expiring evidence
 
+Read both QS top 200 projections in `maintenance.json`. The 90% date target
+uses `qsTop200Coverage.outlook`. The 60% full-period target uses
+`qsTop200Coverage.fullWindowOutlook` and counts only trusted opening and
+closing pairs. For each measure a school drops out the day after its last
+valid submission day. A later deadline alone can preserve the first measure.
+Review `fullWindowsExpiringWithin30Days` to identify schools at risk.
+The projections assume no new records or changes to the evidence.
+
 Use the individual programme's observations when checking a reviewed
 schedule. A school's `needs-opening-date` status can come from another
 course. A schedule for a course with no dates requires a successful
