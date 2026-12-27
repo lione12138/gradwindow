@@ -3,7 +3,7 @@ from __future__ import annotations
 import concurrent.futures
 import hashlib
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from functools import partial
 from pathlib import Path
 
@@ -17,7 +17,9 @@ from .paths import (
     EVIDENCE_DIR,
     REVIEW_QUEUE_PATH,
 )
+from .schedule_renewal import reviewed_range, schedule_watches
 from .ubc_source_monitor import is_ubc_programme_source, ubc_source_change
+from .verified_sources import load_checks
 from .window_reviews import window_reviews
 
 DEFAULT_MAX_SOURCE_URLS = 400
@@ -32,8 +34,12 @@ def _select_urls(ordered, limit, watches, today):
     return set(list(dict.fromkeys(priority + ordered))[: max(0, limit)])
 
 
-def _rechecks(queue, applications, previous, reviews=None):
+def _rechecks(queue, applications, previous, reviews=None, *, checks=None, today=None):
     watches = list(queue.get("forecastWatches", []))
+    if checks:
+        watches.extend(
+            schedule_watches(applications, previous, checks, today or date.today())
+        )
     urls = {record["id"]: record["sourceUrl"] for record in applications}
     for key, review in (reviews or {}).items():
         url = urls.get(key)
@@ -92,10 +98,12 @@ def monitor_application_sources(
     )
     deferred_at = datetime.now(timezone.utc).isoformat()
     watches = []
+    checks = {}
     if (
         applications_path == APPLICATIONS_PATH
         and state_path == APPLICATION_SOURCE_STATE_PATH
     ):
+        checks = load_checks()
         watches = _rechecks(
             read_json(REVIEW_QUEUE_PATH, {}),
             applications,
@@ -103,6 +111,8 @@ def monitor_application_sources(
             window_reviews(
                 [row for row in applications if row["closesAt"] >= deferred_at[:10]]
             ),
+            checks=checks,
+            today=date.fromisoformat(deferred_at[:10]),
         )
     selected_urls = _select_urls(ordered_urls, max_urls, watches, deferred_at[:10])
 
@@ -203,7 +213,13 @@ def monitor_application_sources(
                     )
                     if value
                 )
+                proof = checks.get(record["id"])
                 if evidence_matches_target_dates(context_excerpt, target_dates):
+                    excerpt = context_excerpt
+                    context["excerpt"] = context_excerpt
+                elif proof and reviewed_range(record, proof, result, excerpt):
+                    pass
+                elif proof and reviewed_range(record, proof, result, context_excerpt):
                     excerpt = context_excerpt
                     context["excerpt"] = context_excerpt
                 elif evidence_snapshot_exists(

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from .opening_watches import check_reviewed_passages, check_watches
 from .paths import (
     APPLICATION_SOURCE_STATE_PATH,
     APPLICATIONS_PATH,
+    MASTERS_RENEWAL_PATH,
     PROGRAMME_ADAPTER_HEALTH_PATH,
     PROGRAMME_CATALOG_STATE_PATH,
     PROGRAMS_PATH,
@@ -257,16 +259,33 @@ def trust_followups(applications, schools, trust, reviews, today):
     return sorted(rows, key=lambda r: (r["recheckOn"], r["lastDay"], r["recordId"]))
 
 
-def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
-    today = now.date()
+@dataclass
+class PublishedDates:
+    today: date
+    universities: list[dict]
+    schools: set[str]
+    health: dict
+    applications: list[dict]
+    catalog_state: dict
+    audit: dict
+    deadlines: list[dict]
+
+    def coverage_for(self, schools: set[str]) -> dict:
+        return coverage(
+            schools,
+            self.health,
+            self.applications,
+            self.audit["recordTrustStatuses"],
+            self.deadlines,
+            self.today,
+        )
+
+
+def load_published_dates(today: date) -> PublishedDates:
+    """Use the same trust checks for maintenance and renewal, keeping expired rows."""
     universities = read_json(UNIVERSITIES_PATH)["universities"]
     schools = {
         school["id"] for school in universities if not school.get("undergraduateOnly")
-    }
-    qs_top_200 = {
-        school["id"]
-        for school in universities
-        if school["id"] in schools and 1 <= (school.get("qsPosition") or 0) <= 200
     }
     health = read_json(PROGRAMME_ADAPTER_HEALTH_PATH)["universities"]
     applications = read_json(APPLICATIONS_PATH)["applications"]
@@ -278,11 +297,55 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         source_state=read_json(APPLICATION_SOURCE_STATE_PATH)["applications"],
         today=today,
     )
+    deadlines = deadline_only_records(
+        load_reviewed_deadlines()["deadlines"],
+        applications,
+        trust_statuses=audit["recordTrustStatuses"],
+    )
+    return PublishedDates(
+        today=today,
+        universities=universities,
+        schools=schools,
+        health=health,
+        applications=applications,
+        catalog_state=catalog_state,
+        audit=audit,
+        deadlines=deadlines,
+    )
+
+
+def renewal_summary(report: dict) -> dict:
+    """Include counts only. The source URLs and review details stay in the report."""
+    if not report:
+        return {}
+    return {
+        "asOf": date.fromisoformat(report["asOf"]).isoformat(),
+        "scheduleChecks": {
+            key: int(report["scheduleChecks"][key])
+            for key in ("due", "renewed", "needsReview")
+        },
+        "deadlineFollowUps": {
+            key: int(report["deadlineFollowUps"][key])
+            for key in ("due", "checked", "deferred", "needsReview", "unavailable")
+        },
+    }
+
+
+def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
+    today = now.date()
+    published = load_published_dates(today)
+    applications = published.applications
+    qs_top_200 = {
+        school["id"]
+        for school in published.universities
+        if school["id"] in published.schools
+        and 1 <= (school.get("qsPosition") or 0) <= 200
+    }
     queue = read_json(REVIEW_QUEUE_PATH)
     items = queue["items"]
     watches = queue.get("forecastWatches", [])
     groups = group_reviews(items, applications, today)
-    corroborated = audit.get("corroboratedSources", {})
+    corroborated = published.audit.get("corroboratedSources", {})
     reviews = window_reviews(applications)
     policies = read_json(GUIDANCE_PATH)
     rules = [CourseRule.model_validate(r) for r in policies.get("courseRules", [])]
@@ -290,7 +353,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     if rules:
         _, policy_checks = course_rules(
             rules,
-            {s["id"]: s for s in universities},
+            {s["id"]: s for s in published.universities},
             {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]},
             today,
         )
@@ -306,7 +369,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     )
     evidence_counts = defaultdict(Counter)
     for row in audit_rows:
-        state = catalog_state.get(row["universityId"], {})
+        state = published.catalog_state.get(row["universityId"], {})
         # An old retained candidate can outlive its catalogue entry. It is
         # still useful to investigate but does not describe a current offer.
         if (
@@ -330,23 +393,21 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         check_watches(batches, today, watch_fetcher) if watch_fetcher else ([], [])
     )
     deferred = set(waiting)
-    reviewed = deadline_only_records(
-        load_reviewed_deadlines()["deadlines"],
-        applications,
-        trust_statuses=audit["recordTrustStatuses"],
-    )
     passages = (
-        check_reviewed_passages(policies["policies"], reviewed, today, watch_fetcher)
+        check_reviewed_passages(
+            policies["policies"], published.deadlines, today, watch_fetcher
+        )
         if watch_fetcher
         else []
     )
     checks = {
         uid: data["adapterDiagnostics"]["sharedOpenings"]
-        for uid, data in catalog_state.items()
+        for uid, data in published.catalog_state.items()
         if "sharedOpenings" in data.get("adapterDiagnostics", {})
     }
     return {
         "asOf": today.isoformat(),
+        "renewal": renewal_summary(read_json(MASTERS_RENEWAL_PATH, {})),
         "deadlineEvidence": {
             "byUniversity": dict(evidence_counts),
             "observations": audit_rows,
@@ -384,27 +445,17 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
             if r.recheck_on <= today
         ],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
-        "coverage": coverage(
-            schools,
-            health,
-            applications,
-            audit["recordTrustStatuses"],
-            reviewed,
-            today,
-        ),
-        "qsTop200Coverage": coverage(
-            qs_top_200,
-            health,
-            applications,
-            audit["recordTrustStatuses"],
-            reviewed,
-            today,
-        ),
+        "coverage": published.coverage_for(published.schools),
+        "qsTop200Coverage": published.coverage_for(qs_top_200),
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
         "reviewWorkload": workload(items, watches, today),
         "corroboratedSources": corroborated,
         "trustFollowUps": trust_followups(
-            applications, schools, audit["recordTrustStatuses"], reviews, today
+            applications,
+            published.schools,
+            published.audit["recordTrustStatuses"],
+            reviews,
+            today,
         ),
         "sourceChecksDue": [
             key
@@ -458,6 +509,21 @@ def render_summary(report: dict) -> str:
             ]
         )
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
+    if renewal := report.get("renewal"):
+        checks = renewal["scheduleChecks"]
+        pages = renewal["deadlineFollowUps"]
+        lines.extend(
+            [
+                f"Last renewal run · {renewal['asOf']} UTC. Reviewed schedules · "
+                f"{checks['due']} due, **{checks['renewed']} renewed**, "
+                f"**{checks['needsReview']} awaiting review**.",
+                f"Deadline-only sources · {pages['checked']} checked, "
+                f"{pages['deferred']} deferred, {pages['unavailable']} unavailable, "
+                f"**{pages['needsReview']} awaiting review**.",
+                "See `data/ops/reports/masters-renewal.json` for the source checks and reasons.",
+                "",
+            ]
+        )
     if "reviewWorkload" in report:
         counts = report["reviewWorkload"]
         if "trustFollowUps" in report:
