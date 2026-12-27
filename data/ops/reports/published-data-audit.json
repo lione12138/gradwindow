@@ -1,15 +1,16 @@
 {
   "generatedFor": "2026-12-27",
   "summary": {
-    "issues": 390,
-    "universitiesNeedingReview": 10,
-    "quarantinedRecords": 299,
+    "issues": 389,
+    "universitiesNeedingReview": 11,
+    "quarantinedRecords": 298,
     "suspiciousIntakeWindows": 2,
-    "publishedRecordsMissingFromSnapshot": 87,
+    "publishedRecordsMissingFromSnapshot": 85,
     "publishedRecordsChangedFromSnapshot": 0,
     "publishedRecordSourceUrlChanges": 6
   },
   "quarantinedRecordIds": [
+    "cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline",
     "cuhk-accountancy-master-2026-main-application-period",
     "cuhk-actuarial-science-and-insurance-analytics-msc-2026-main-application-period",
     "cuhk-aviation-management-msc-2026-main-round",
@@ -119,8 +120,6 @@
     "mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students",
     "mcgill-sociology-ma-non-thesis-2027-fall-domestic-deadline-domestic-students",
     "mcgill-sociology-ma-non-thesis-2027-fall-international-deadline-international-students",
-    "mit-architecture-masters-2027-main-deadline",
-    "mit-center-for-real-estate-masters-2027-main-deadline",
     "mit-data-economics-and-design-of-policy-masters-2027-main-deadline",
     "mit-music-technology-and-computation-masters-2027-main-deadline",
     "mit-science-writing-masters-2027-main-deadline",
@@ -1080,7 +1079,7 @@
     "cambridge-mst-in-dental-education-mst-2027-main-deadline": "current",
     "cambridge-mst-in-entrepreneurship-mst-2026-main-deadline": "current",
     "cambridge-multi-disciplinary-gender-studies-mphil-2026-main-deadline": "current",
-    "cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline": "current",
+    "cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline": "needs-review",
     "cambridge-music-mphil-2026-main-deadline": "current",
     "cambridge-music-mphil-2027-main-deadline": "current",
     "cambridge-neuroai-and-intelligent-systems-mphil-2026-main-deadline": "current",
@@ -7136,8 +7135,8 @@
     "meduni-vienna-molecular-precision-medicine-master-2027-annual-application-period": "current",
     "meduni-vienna-psychotherapy-master-2026-application-period": "current",
     "mit-aeronautics-and-astronautics-masters-2027-main-deadline": "source-unavailable",
-    "mit-architecture-masters-2027-main-deadline": "stale",
-    "mit-center-for-real-estate-masters-2027-main-deadline": "stale",
+    "mit-architecture-masters-2027-main-deadline": "current",
+    "mit-center-for-real-estate-masters-2027-main-deadline": "current",
     "mit-chemical-engineering-masters-2027-main-deadline": "source-unavailable",
     "mit-civil-and-environmental-engineering-masters-2027-main-deadline": "source-unavailable",
     "mit-data-economics-and-design-of-policy-masters-2027-main-deadline": "needs-review",
@@ -10182,10 +10181,10 @@
     "usc-applied-psychology-ms-ms-2027-on-campus-regular-decision": "current",
     "usc-applied-psychology-ms-ms-2027-online-deadline": "current",
     "usc-applied-psychology-ms-ms-2027-online-deadline-31500b29": "current",
-    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline": "source-unavailable",
-    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline-4dc1f69b": "source-unavailable",
-    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority": "source-unavailable",
-    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority-ac21b7d5": "source-unavailable",
+    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline": "current",
+    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline-4dc1f69b": "current",
+    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority": "current",
+    "usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority-ac21b7d5": "current",
     "usp-controladoria-e-contabilidade-graduate-programme-march-2027-application-deadline-all": "current",
     "usp-ensino-de-ciencias-modalidades-fisica-quimica-e-biologia-graduate-programme-2027-28-application-deadline-all": "current",
     "ustc-international-postgraduate-admissions-2027-international-master-s-admissions-international-students": "current",
@@ -10963,6 +10962,16 @@
     "lund-alm-haabm-master-2027-swedish-round": {
       "method": "reviewed-schedule",
       "checkedAt": "2026-12-27T09:07:14.759543+00:00",
+      "expiresOn": "2027-01-26"
+    },
+    "mit-architecture-masters-2027-main-deadline": {
+      "method": "reviewed-schedule",
+      "checkedAt": "2026-12-27T14:30:49.140474+00:00",
+      "expiresOn": "2027-01-26"
+    },
+    "mit-center-for-real-estate-masters-2027-main-deadline": {
+      "method": "reviewed-schedule",
+      "checkedAt": "2026-12-27T14:30:49.140474+00:00",
       "expiresOn": "2027-01-26"
     },
     "monash-m6006-2027-s2-domestic": {
@@ -15084,30 +15093,6 @@
     {
       "type": "published-record-missing-from-snapshot",
       "universityId": "massachusetts-institute-of-technology-mit",
-      "recordId": "mit-architecture-masters-2027-main-deadline",
-      "intake": "September 2027",
-      "closesAt": "2027-01-07",
-      "sourceUrl": "https://architecture.mit.edu/graduate-admissions",
-      "snapshotIdentity": "mit-architecture-masters::September 2027::Main deadline::all",
-      "lastSuccessfulAdapterCheck": "2026-12-27T11:39:21.352065+00:00",
-      "recommendedAction": "retire-or-correct-review",
-      "seoDisposition": "quarantine"
-    },
-    {
-      "type": "published-record-missing-from-snapshot",
-      "universityId": "massachusetts-institute-of-technology-mit",
-      "recordId": "mit-center-for-real-estate-masters-2027-main-deadline",
-      "intake": "September 2027",
-      "closesAt": "2027-01-07",
-      "sourceUrl": "https://cre.mit.edu/education/masters-program/admissions/",
-      "snapshotIdentity": "mit-center-for-real-estate-masters::September 2027::Main deadline::all",
-      "lastSuccessfulAdapterCheck": "2026-12-27T11:39:21.352065+00:00",
-      "recommendedAction": "retire-or-correct-review",
-      "seoDisposition": "quarantine"
-    },
-    {
-      "type": "published-record-missing-from-snapshot",
-      "universityId": "massachusetts-institute-of-technology-mit",
       "recordId": "mit-data-economics-and-design-of-policy-masters-2027-main-deadline",
       "intake": "September 2027",
       "closesAt": "2027-01-15",
@@ -17552,6 +17537,18 @@
       "recommendedAction": "verify-intake-and-opening",
       "seoDisposition": "quarantine",
       "recheckOn": "2027-01-08"
+    },
+    {
+      "type": "reviewed-window-hold",
+      "severity": "high",
+      "universityId": "university-of-cambridge",
+      "recordId": "cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline",
+      "intake": "Michaelmas 2027",
+      "closesAt": "2027-01-06",
+      "sourceUrl": "https://www.gender.cam.ac.uk/mphil/apply",
+      "recommendedAction": "verify-intake-and-opening",
+      "seoDisposition": "quarantine",
+      "recheckOn": "2026-12-28"
     },
     {
       "type": "reviewed-window-hold",

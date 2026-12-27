@@ -7253,6 +7253,70 @@
         }
       ],
       "reason": "The official admissions schedule was checked separately for the listed programme, intake, round and applicant group. The directory does not cover this specific application route."
+    },
+    {
+      "method": "reviewed-schedule",
+      "universityId": "massachusetts-institute-of-technology-mit",
+      "programmeId": "mit-architecture-masters",
+      "title": "Architecture",
+      "sourceUrl": "https://architecture.mit.edu/graduate-admissions",
+      "checkedAt": "2026-12-27T14:30:49.140474+00:00",
+      "reviewedBy": "codex-official-source-review",
+      "reason": "The central table omits years. The department confirms the cycle and dates.",
+      "evidence": [
+        {
+          "sourceUrl": "https://architecture.mit.edu/graduate-admissions",
+          "excerpt": "September 15, 2026: Applications open for all programs … January 7, 2027 (11:59 p.m. EST): Applications due for all programs"
+        }
+      ],
+      "monitorHash": "9436c1cfcad7cd99c75609ed871bbde47844c3b0773aaea3836062f1e99c28a0",
+      "reviewedCatalogueRows": {
+        "mit-architecture-masters::2027 (estimated cycle)::Main deadline::all": {
+          "programmeId": "mit-architecture-masters",
+          "intake": "2027 (estimated cycle)",
+          "opensAt": "2026-09-15",
+          "closesAt": "2027-01-07",
+          "sourceUrl": "https://oge.mit.edu/graduate-admissions/programs/masters-degrees/",
+          "opensAtBasis": "inferred-cycle-year"
+        }
+      },
+      "observations": {
+        "mit-architecture-masters-2027-main-deadline": "a9ff2e6c6b2d482c1faccfac13e70108dfae3973e1210015042ad6c27efa8b90"
+      }
+    },
+    {
+      "method": "reviewed-schedule",
+      "universityId": "massachusetts-institute-of-technology-mit",
+      "programmeId": "mit-center-for-real-estate-masters",
+      "title": "Center for Real Estate",
+      "sourceUrl": "https://cre.mit.edu/education/masters-program/admissions/",
+      "checkedAt": "2026-12-27T14:30:49.140474+00:00",
+      "reviewedBy": "codex-official-source-review",
+      "reason": "The department identifies the 2027-28 cycle and opening. Its FAQ ties the deadline to September entry.",
+      "evidence": [
+        {
+          "sourceUrl": "https://cre.mit.edu/education/masters-program/admissions/",
+          "excerpt": "APPLICATION DEADLINE: January 7th … The application portal for the 2027-28 academic year will open September 1, 2026."
+        },
+        {
+          "sourceUrl": "https://cre.mit.edu/education/masters-program/faq/",
+          "excerpt": "The deadline is January 7th for enrollment the following September."
+        }
+      ],
+      "monitorHash": "76f1b6a046c38e25a806d36a5038401e782fde4a0217837c6ba6565533bb1c1b",
+      "reviewedCatalogueRows": {
+        "mit-center-for-real-estate-masters::2027 (estimated cycle)::Main deadline::all": {
+          "programmeId": "mit-center-for-real-estate-masters",
+          "intake": "2027 (estimated cycle)",
+          "opensAt": "2026-09-01",
+          "closesAt": "2027-01-07",
+          "sourceUrl": "https://oge.mit.edu/graduate-admissions/programs/masters-degrees/",
+          "opensAtBasis": "inferred-cycle-year"
+        }
+      },
+      "observations": {
+        "mit-center-for-real-estate-masters-2027-main-deadline": "12779fecb968cded86b82d5665ea037029c7e90cd9963551d051bd8201438910"
+      }
     }
   ]
 }

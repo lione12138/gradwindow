@@ -2,11 +2,11 @@
 
 Generated for 2026-12-27.
 
-- Active issues: 390
-- Universities needing review: 10
-- Records quarantined from SEO aggregates: 299
+- Active issues: 389
+- Universities needing review: 11
+- Records quarantined from SEO aggregates: 298
 - Suspicious intake/deadline mappings: 2
-- Published records missing from a healthy current snapshot: 87
+- Published records missing from a healthy current snapshot: 85
 - Published records changed from a healthy current snapshot: 0
 - Published records with source URL-only changes: 6
 
@@ -188,8 +188,6 @@ Generated for 2026-12-27.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-03-10) — verify-intake-and-opening
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-04-28) — verify-intake-and-opening
-- `mit-architecture-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-07) — retire-or-correct-review
-- `mit-center-for-real-estate-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-07) — retire-or-correct-review
 - `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — retire-or-correct-review
 - `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mit-music-technology-and-computation-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-12-23) — verify-intake-and-opening
@@ -394,6 +392,7 @@ Generated for 2026-12-27.
 - `ubc-master-of-fine-arts-in-theatre-mfa-2027-application-deadline` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-canadian-applicant-deadline-domestic-students-5b7cef25` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-06-15) — verify-intake-and-opening
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-international-applicant-deadline-international-students-81e00d4c` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-05-15) — verify-intake-and-opening
+- `cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline` — **reviewed-window-hold** (university-of-cambridge, Michaelmas 2027, closes 2027-01-06) — verify-intake-and-opening
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-02-01) — verify-intake-and-opening
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-03-05) — verify-intake-and-opening
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry

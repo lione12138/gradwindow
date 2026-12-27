@@ -7024,6 +7024,1206 @@
       "events": {
         "window-source-change:ubc-master-of-health-administration-mha-2027-canadian-applicant-deadline-domestic-students:ffc49c328638": "2026-12-26T14:37:16.887991+00:00"
       }
+    },
+    {
+      "universityId": "yonsei-university",
+      "eventUrl": "https://graduate.yonsei.ac.kr/graduate/admission/forein_schedule.do",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://graduate.yonsei.ac.kr/graduate/admission/forein_schedule.do",
+      "decision": "wait",
+      "reason": "Yonsei's international graduate schedule and both English seasonal calendars disconnected during TLS. The English pages are related official sources but could not be read by the monitor.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2026-12-28",
+      "currentHash": null,
+      "evidenceUrls": [
+        "https://graduate.yonsei.ac.kr/graduate/admission/forein_schedule.do",
+        "https://graduate.yonsei.ac.kr/graduate_en/admission/forein_schedule.do",
+        "https://graduate.yonsei.ac.kr/graduate_en/admission/forein_fall_schedule.do"
+      ],
+      "events": {
+        "monitor-error:yonsei-university": "2026-12-26T11:00:31.564936+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-zurich-uzh",
+      "eventUrl": "https://www.uzh.ch/en/studies/application/master.html",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.uzh.ch/en/studies/application/master.html",
+      "decision": "wait",
+      "reason": "The Zurich master's admission page, its .htm variant and the central deadline calendar disconnected during TLS. No complete replacement was fetched.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2026-12-28",
+      "currentHash": null,
+      "evidenceUrls": [
+        "https://www.uzh.ch/en/studies/application/master.html",
+        "https://www.uzh.ch/en/studies/application/master.htm",
+        "https://www.uzh.ch/en/studies/application/deadlines.htm"
+      ],
+      "events": {
+        "monitor-error:university-of-zurich-uzh": "2026-12-26T11:00:36.618714+00:00"
+      }
+    },
+    {
+      "universityId": "sungkyunkwan-university",
+      "eventUrl": "https://admission-global.skku.edu/eng/",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://admission-global.skku.edu/eng/",
+      "decision": "wait",
+      "reason": "SKKU's English portal, portal homepage and international graduate admissions office all disconnected during TLS. No replacement was confirmed.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2026-12-28",
+      "currentHash": null,
+      "evidenceUrls": [
+        "https://admission-global.skku.edu/eng/",
+        "https://admission-global.skku.edu/",
+        "https://oiss.skku.edu/oiss/admission_graduate.do"
+      ],
+      "events": {
+        "monitor-error:sungkyunkwan-university": "2026-12-26T11:00:37.278636+00:00"
+      }
+    },
+    {
+      "universityId": "pennsylvania-state-university",
+      "eventUrl": "https://gradschool.psu.edu/admissions/how-to-apply?",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://gradschool.psu.edu/graduate-admissions/how-to-apply/",
+      "decision": "verified",
+      "reason": "Three matching reads of the redirected Penn State graduate application instructions confirm a general process page with no dated programme schedule. No application dates changed.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "34f65fd86b07e4db067a52817945e61a8ef3294039384ebc92dd0eea4858854b",
+      "evidenceUrls": [
+        "https://gradschool.psu.edu/graduate-admissions/how-to-apply/",
+        "https://gradschool.psu.edu/admissions/how-to-apply?"
+      ],
+      "events": {
+        "content-change:pennsylvania-state-university:7eb38d94fbdd": "2026-12-27T11:12:16.506038+00:00"
+      }
+    },
+    {
+      "universityId": "rmit-university",
+      "eventUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/postgraduate-study/masters-by-coursework/mc208",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/postgraduate-study/masters-by-coursework/mc208",
+      "decision": "recovered",
+      "reason": "The RMIT Master of Information Technology page is readable after ignoring an empty article. Two confirmed reads matched. No programme dates were inferred.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "558ef58dcfef8db9dd5cc434591ce8829fa41596f13ad118010ec8f25ae302a3",
+      "evidenceUrls": [
+        "https://www.rmit.edu.au/study-with-us/levels-of-study/postgraduate-study/masters-by-coursework/mc208"
+      ],
+      "events": {
+        "monitor-error:rmit-university": "2026-12-27T11:12:19.493810+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-geneva",
+      "eventUrl": "https://www.unige.ch/immatriculations/en/conditions",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.unige.ch/immatriculations/en/conditions",
+      "decision": "wait",
+      "reason": "Geneva's general conditions, enrolment portal and social sciences master's page returned HTML without readable body text. The faculty page would not cover the full university.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2026-12-28",
+      "currentHash": null,
+      "evidenceUrls": [
+        "https://www.unige.ch/immatriculations/en/conditions",
+        "https://www.unige.ch/sciences-societe/formations/inscription/masteradmissions/",
+        "https://www.unige.ch/immatriculations/en/"
+      ],
+      "events": {
+        "monitor-error:university-of-geneva": "2026-12-27T11:12:25.575576+00:00"
+      }
+    },
+    {
+      "universityId": "king-abdul-aziz-university-kau",
+      "eventUrl": "https://kau.edu.sa/ar/page/admission-to-postgraduate-studies",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://kau.edu.sa/ar/page/admission-to-postgraduate-studies",
+      "decision": "recovered",
+      "reason": "The King Abdulaziz postgraduate admission page now exposes the executive master's notice and admission routes outside an empty main element. Two latest reads matched. No exact dates inferred.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "f6c7681b5f28bc7a4e0e86862eed5b957480ae1e9f85e5753a41bfcca7935ad3",
+      "evidenceUrls": [
+        "https://kau.edu.sa/ar/page/admission-to-postgraduate-studies"
+      ],
+      "events": {
+        "monitor-error:king-abdul-aziz-university-kau": "2026-12-27T11:12:29.833449+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-antwerp",
+      "eventUrl": "https://www.uantwerpen.be/en/study/admission-and-enrolment/",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.uantwerpen.be/en/study/admission-and-enrolment/admission/procedure/",
+      "decision": "recovered",
+      "reason": "The previous admission index exposes navigation only. Its official procedure and deadlines page consistently returned the 2027-28 instructions, including exceptions for programmes with separate routes. The directory monitor now checks this page. No dates inferred.",
+      "checkedAt": "2026-12-27T14:43:47.869155+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "f271b9678ffd3758cc4a1371724015b812fadfe49c8dcbb879815e26dc77d9d2",
+      "evidenceUrls": [
+        "https://www.uantwerpen.be/en/study/admission-and-enrolment/",
+        "https://www.uantwerpen.be/en/study/admission-and-enrolment/admission/procedure/"
+      ],
+      "events": {
+        "monitor-error:university-of-antwerp": "2026-12-27T11:12:32.608161+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-arizona",
+      "eventUrl": "https://grad.arizona.edu/admissions-guides/",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://grad.arizona.edu/admissions-guides/",
+      "decision": "wait",
+      "reason": "The Arizona admissions guide and the Graduate College application and deadline pages disconnected during TLS. The official alternatives were not readable by the monitor.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2026-12-28",
+      "currentHash": null,
+      "evidenceUrls": [
+        "https://grad.arizona.edu/admissions-guides/",
+        "https://grad.arizona.edu/futurestudents/applying-admission",
+        "https://grad.arizona.edu/admissions/procedures/application-deadlines"
+      ],
+      "events": {
+        "monitor-error:university-of-arizona": "2026-12-27T11:12:37.535100+00:00"
+      }
+    },
+    {
+      "universityId": "queensland-university-of-technology",
+      "eventUrl": "https://online.qut.edu.au/how-to-apply/",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://online.qut.edu.au/how-to-apply/",
+      "decision": "recovered",
+      "reason": "Two complete reads of QUT Online application guidance matched. Its enrolment notice is not a university-wide application deadline.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "feb4b815fc052b5da2aab61f2fbcff42772034185e590f1fe8c3a02f22663003",
+      "evidenceUrls": [
+        "https://online.qut.edu.au/how-to-apply/"
+      ],
+      "events": {
+        "monitor-error:queensland-university-of-technology": "2026-12-27T11:12:42.642934+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-plymouth",
+      "eventUrl": "https://www.plymouth.ac.uk/international/apply/undergraduate",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.plymouth.ac.uk/international/apply/undergraduate",
+      "decision": "recovered",
+      "reason": "Two complete reads of the Plymouth international undergraduate application steps matched after ignoring an empty article.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "363140e273c713df99ba0c647dcfdaf9f4b46fdf8707a8717e47eec149372a1f",
+      "evidenceUrls": [
+        "https://www.plymouth.ac.uk/international/apply/undergraduate"
+      ],
+      "events": {
+        "monitor-error:university-of-plymouth": "2026-12-27T11:12:47.114247+00:00"
+      }
+    },
+    {
+      "universityId": "centre-college",
+      "eventUrl": "https://www.centre.edu/admission-aid/international-applicants",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.centre.edu/admission-aid/international-applicants",
+      "decision": "recovered",
+      "reason": "Centre College international admissions instructions and the undergraduate decision plan table were readable consistently after the page extraction repair.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "cac5b2c7187626123d03113f5c5a5b73627a7535b7b0278e1590d0ff26a6c4b9",
+      "evidenceUrls": [
+        "https://www.centre.edu/admission-aid/international-applicants"
+      ],
+      "events": {
+        "monitor-error:centre-college": "2026-12-27T11:12:56.101694+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-east-anglia",
+      "eventUrl": "https://www.uea.ac.uk/study/undergraduate/apply",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.uea.ac.uk/study/undergraduate/apply",
+      "decision": "recovered",
+      "reason": "The official UEA redirect consistently returned a complete undergraduate application guide, including separate medicine and other course instructions.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "3ceb01aeedd2d77c5308701523b658690a7439099f203984a27e296003496c1a",
+      "evidenceUrls": [
+        "https://www.uea.ac.uk/study/undergraduate/apply",
+        "https://www.uea.ac.uk/apply/undergraduate"
+      ],
+      "events": {
+        "monitor-error:university-of-east-anglia": "2026-12-27T11:13:00.176221+00:00"
+      }
+    },
+    {
+      "universityId": "edinburgh-napier-university",
+      "eventUrl": "https://www.napier.ac.uk/study-with-us/undergraduate/how-to-apply/the-application-process",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.napier.ac.uk/study-with-us/undergraduate/how-to-apply/the-application-process",
+      "decision": "recovered",
+      "reason": "The Edinburgh Napier UCAS guide is readable in the main section after bypassing empty accordion articles. Two confirmed reads matched.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "a23426e984c0084a22c2090247ca23afe39a0c6612b3878b4213e1e1539ff87b",
+      "evidenceUrls": [
+        "https://www.napier.ac.uk/study-with-us/undergraduate/how-to-apply/the-application-process"
+      ],
+      "events": {
+        "monitor-error:edinburgh-napier-university": "2026-12-27T11:13:05.037593+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-essex",
+      "eventUrl": "https://www.essex.ac.uk/undergraduate/applying-to-essex/ucas-timeline",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.essex.ac.uk/undergraduate/applying-to-essex/ucas-timeline",
+      "decision": "wait",
+      "reason": "The Essex UCAS timeline and undergraduate admissions overview failed certificate verification. Retain HTTPS verification and retry the official source.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2026-12-28",
+      "currentHash": null,
+      "evidenceUrls": [
+        "https://www.essex.ac.uk/undergraduate/applying-to-essex/ucas-timeline",
+        "https://www.essex.ac.uk/undergraduate/applying-to-essex"
+      ],
+      "events": {
+        "monitor-error:university-of-essex": "2026-12-27T11:13:09.331353+00:00"
+      }
+    },
+    {
+      "universityId": "universidad-de-chile",
+      "eventUrl": "https://uchile.cl/postgrados",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.uchile.cl/postgrados",
+      "decision": "verified",
+      "reason": "Compared both complete Chilean postgraduate directory versions. Only the position of two doctorate titles differs. The master's entries and deadline signals agree. No dates changed.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "55c30e266173ccedc9a7653db18338f82d33d6eeca37a9418756ab2486aa4079",
+      "evidenceUrls": [
+        "https://www.uchile.cl/postgrados",
+        "https://uchile.cl/postgrados"
+      ],
+      "events": {
+        "content-change:universidad-de-chile:55c30e266173": "2026-12-27T13:02:59.226461+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-cologne",
+      "eventUrl": "https://www.uni-koeln.de/en/international/study-in-cologne/international-applications/master-students-prospective",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.uni-koeln.de/en/international/study-in-cologne/international-applications/master-students-prospective",
+      "decision": "recovered",
+      "reason": "The redirected University of Cologne international master's admissions page returned the complete procedure and VPD guidance twice.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "f4b07f561ca9f862be8eb92e32afdfa50cbb1ed0914a9eccefe45378a1835c64",
+      "evidenceUrls": [
+        "https://www.uni-koeln.de/en/international/study-in-cologne/international-applications/master-students-prospective",
+        "https://uni-koeln.de/en/studying-teaching/international/study-in-cologne/international-applications/master-students-prospective"
+      ],
+      "events": {
+        "monitor-error:university-of-cologne": "2026-12-27T13:03:04.177098+00:00"
+      }
+    },
+    {
+      "universityId": "graz-university-of-technology",
+      "eventUrl": "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification",
+      "decision": "recovered",
+      "reason": "The TU Graz instructions for bachelor's admission with an international entrance qualification were readable and unchanged on repeat check.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "6760f83f680814a46a8a005d92b577afa388d8e40b5f961dd1226ed434157b31",
+      "evidenceUrls": [
+        "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification"
+      ],
+      "events": {
+        "monitor-error:graz-university-of-technology": "2026-12-27T13:03:40.187131+00:00"
+      }
+    },
+    {
+      "universityId": "pennsylvania-state-university",
+      "eventUrl": "https://gradschool.psu.edu/admissions/how-to-apply?",
+      "reviewedBy": "codex-official-source-review",
+      "sourceUrl": "https://gradschool.psu.edu/graduate-admissions/how-to-apply/",
+      "decision": "verified",
+      "reason": "Three matching reads of the redirected Penn State graduate application instructions confirm a general process page with no dated programme schedule. No application dates changed.",
+      "checkedAt": "2026-12-27T14:40:53.804822+00:00",
+      "recheckOn": "2027-01-03",
+      "currentHash": "34f65fd86b07e4db067a52817945e61a8ef3294039384ebc92dd0eea4858854b",
+      "evidenceUrls": [
+        "https://gradschool.psu.edu/graduate-admissions/how-to-apply/",
+        "https://gradschool.psu.edu/admissions/how-to-apply?"
+      ],
+      "events": {
+        "content-change:pennsylvania-state-university:42f25f077a0a": "2026-07-26T06:50:07.522576+00:00",
+        "content-change:pennsylvania-state-university:fde3a2706677": "2026-08-19T04:53:07.405462+00:00",
+        "content-change:pennsylvania-state-university:9d985fdec5d8": "2026-09-15T09:28:46.258775+00:00",
+        "content-change:pennsylvania-state-university:1743afd124a7": "2026-09-22T09:19:32.724822+00:00",
+        "content-change:pennsylvania-state-university:c212091094e8": "2026-10-02T10:31:57.150827+00:00",
+        "content-change:pennsylvania-state-university:26f7c8eae9d1": "2026-10-05T11:32:01.859687+00:00",
+        "content-change:pennsylvania-state-university:85a1df4a0df2": "2026-11-21T12:42:02.843225+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-cambridge",
+      "recordId": "cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline",
+      "sourceUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+      "eventUrl": "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "For the Michaelmas 2027 MPhil in Multi-disciplinary Gender Studies, the course directory and its application tab show a general application period of 9 September 2026 to 6 January 2027, with funding due 8 December 2026. The Centre for Gender Studies identifies 8 December 2026 as the final 2027/28 application deadline. The selection text also mentions a December deadline. Withhold the January date pending clarification.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2026-12-28",
+      "observation": "f2ae9bb2571bb5c3c2dccc55348e9740aa8a6df895826b284683cc1217b7142f",
+      "currentHash": "a6ce97345375bb79ad28ee94fbdf1f28a1cb5b689a996c70efbaf6df3299d4df",
+      "evidenceUrls": [
+        "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
+        "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs/apply",
+        "https://www.gender.cam.ac.uk/mphil/apply"
+      ],
+      "events": {
+        "window-source-change:cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline:a6ce97345375": "2026-12-27T13:04:40.025884+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-accountancy-master-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "Master of Accountancy lists Main application period (Full-time) 2027-03-31, Main application period (Part-time) 2027-04-30 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "40bb3a22e8d21efe0e26e6a29d01cd42f9b34bcd139575938333218d1f8a4ebb",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/master-accountancy",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-accountancy-master-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-actuarial-science-and-insurance-analytics-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Actuarial Science and Insurance Analytics lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "aa992ad6dc0cf48d73cd6b51de79591a544cefe9ff9bd1504fda91d2af270e50",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-actuarial-science-and-insurance-analytics",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-actuarial-science-and-insurance-analytics-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-aviation-management-msc-2026-main-round",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Aviation Management lists Main round (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "62bd07b5755a5773d5c356931185202e4d1d7dcc055de2c0a76580b398c3baba",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-aviation-management",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-aviation-management-msc-2026-main-round:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-business-analytics-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Business Analytics lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "4cbec31173de2e20833b24691dc3cf22ce49dd57b859c640a93f0b61bbb2bddb",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-business-analytics",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-business-analytics-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-executive-mba-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "Executive MBA lists Main application period (Part-time) 2027-05-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "441ed239af18bfcdae792b88bde9840ae67f1c6df3f9a14c06db3736eb6d0872",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/executive-mba",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-executive-mba-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-executive-mba-chinese-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "The part-time Executive MBA (Chinese) lists an application period from August 2026 to April 2027 for September 2027 entry. The Graduate School gives 31 May 2027 as its general cutoff. Neither the September 2026 intake nor an exact opening is supported. Resolve the conflicting deadlines before use.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "bd010711bb814baa343afabfccc929beecddd04ebf9e43afc3f25692a08aee94",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/executive-mba-chinese",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply",
+        "https://embachinese.baf.cuhk.edu.hk/course-application"
+      ],
+      "events": {
+        "window-source-change:cuhk-executive-mba-chinese-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-finance-mba-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MBA in Finance lists Main application period (Part-time) 2027-06-18 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "247aa95c8749ea8ae9aefda30dbcbbf685cee9b27cce485041c51a4b39f7a279",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/mba-finance",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-finance-mba-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-finance-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Finance lists Main application period (Full-time) 2027-03-31, Main application period (Part-time) 2027-04-30 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "f4a5ab20ae7a852914251a456c58b503bad072f909a6bdc3db48550ed69b4cef",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-finance",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-finance-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-gender-studies-inter-faculty-ma-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "The Social Science MA in Gender Studies entry points to the inter-faculty programme. The general application period from 1 September 2026 to 15 March 2027 is already covered for both study modes in 2027/28. Keep the September 2026 duplicate excluded.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "c19f3413aeaf463994a7a79dae63fce084a8111e4faf21d8c8f4f180729572d2",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/social-science/ma-gender-studies-inter-faculty",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply",
+        "https://www.gs.cuhk.edu.hk/programmes/inter-faculty/ma-gender-studies"
+      ],
+      "events": {
+        "window-source-change:cuhk-gender-studies-inter-faculty-ma-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-information-and-technology-management-part-time-mode-only-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Information and Technology Management (Part-time Mode Only) lists Main application period (Part-time) 2027-04-30 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "4bad56385da7107cc166a06a9d274610556244fb859ad040aaaad799ff7adf6f",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-information-and-technology-management-part-time-mode-only",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-information-and-technology-management-part-time-mode-only-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Information Science and Technology Management (Full-time Mode Only) lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "3b8bc22aebd010b377484d1786651b8f36651c72b95c3d5e3f4b4f7d7c86e6bb",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/engineering/msc-information-science-and-technology-management-full-time-mode-only",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-information-science-and-technology-management-full-time-mode"
+      ],
+      "events": {
+        "window-source-change:cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-leadership-for-experience-economy-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Leadership for Experience Economy lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "7d3e1ea3b7a35f144fc6126f776f7d1de15aaf3906161da8602e0b968b8cb049",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-leadership-experience-economy",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-leadership-for-experience-economy-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-management-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Management lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "61ad2a088baba0767e615762da3cfddb4e7c79f92315922f42c1363d34c87e3d",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-management",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-management-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-marketing-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Marketing lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "acc04cd0699822c6a0b24455c74a74291ee800362798cc9c143e597bd68b85b9",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-marketing",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-marketing-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-mba-2026-3rd-round",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MBA lists a shared full-time and part-time deadline for 3rd round 2027-01-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "c8151e83d1af96c178c7f88acb14b85e590bf96f294e30de043f87c8dddf039d",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/mba",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply",
+        "https://mba.cuhk.edu.hk/programmes/full-time-mba/admissions/admissions-requirements/",
+        "https://mba.cuhk.edu.hk/programmes/part-time-mba/admissions/admissions-requirements/"
+      ],
+      "events": {
+        "window-source-change:cuhk-mba-2026-3rd-round:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-mba-2026-4th-round",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MBA lists a shared full-time and part-time deadline for 4th round 2027-03-15 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "dd77abb68f5f7fd73795a0a97cf3825bba5f7990745a7593f3dddb47d08d1f05",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/mba",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply",
+        "https://mba.cuhk.edu.hk/programmes/full-time-mba/admissions/admissions-requirements/",
+        "https://mba.cuhk.edu.hk/programmes/part-time-mba/admissions/admissions-requirements/"
+      ],
+      "events": {
+        "window-source-change:cuhk-mba-2026-4th-round:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-mba-2026-5th-round",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MBA lists a shared full-time and part-time deadline for 5th round 2027-04-30 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "ec90c7da256cd23ed325c6a432651866fde59a062b68065f1d9adf1332802409",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/mba",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply",
+        "https://mba.cuhk.edu.hk/programmes/full-time-mba/admissions/admissions-requirements/",
+        "https://mba.cuhk.edu.hk/programmes/part-time-mba/admissions/admissions-requirements/"
+      ],
+      "events": {
+        "window-source-change:cuhk-mba-2026-5th-round:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-professional-accountancy-offered-in-shanghai-executive-master-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "Executive Master of Professional Accountancy (offered in Shanghai) lists Main application period (Part-time) 2027-07-30 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule. The programme directs applicants to Shanghai National Accounting Institute.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "0819c97f2c5cbd88b68821689402f9f9dc2b41eba475c55efdce4ff004997bc2",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/executive-master-professional-accountancy-offered-shanghai",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-professional-accountancy-offered-in-shanghai-executive-master-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-real-estate-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Real Estate lists Main application period (Full-time) 2027-03-31 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "cd7ae3017ab00970f415db6ab2fb10be077d3a7ad0c1b72ff4e1219c0c74ba8f",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-real-estate",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-real-estate-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-sustainable-global-business-msc-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "MSc in Sustainable Global Business lists Main application period (Full-time) 2027-03-31, Main application period (Part-time) 2027-04-30 for 2027/28, with no separate local or non-local cutoff. The September 2026 intake is wrong and the general 1 September 2026 opening cannot prove a separate application route. Retain the reviewed deadline-only schedule.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-01",
+      "observation": "ccb4097d04e52387146d9a5c1e560bbed2a9433a695b228ace896794c0cd2105",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-sustainable-global-business",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-sustainable-global-business-msc-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-technology-and-innovation-mba-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "CUHK lists one part-time Technology and Innovation MBA in Shenzhen, with a general cutoff of 9 July 2027 for 2027/28. The programme directs applications to SUSTech. Its separate submission period cannot be inferred from the Graduate School opening. Keep the incorrect September 2026 intake excluded. The unqualified title duplicates the Shenzhen listing.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-02",
+      "observation": "375d040ce772720cb21c2fe5b729871defe65784c78268a84a07d69fc818ba7a",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/mba-technology-and-innovation-offered-shenzhen",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-technology-and-innovation-mba-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "the-chinese-university-of-hong-kong",
+      "recordId": "cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period",
+      "sourceUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "eventUrl": "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "hold",
+      "reason": "CUHK lists one part-time Technology and Innovation MBA in Shenzhen, with a general cutoff of 9 July 2027 for 2027/28. The programme directs applications to SUSTech. Its separate submission period cannot be inferred from the Graduate School opening. Keep the incorrect September 2026 intake excluded.",
+      "checkedAt": "2026-12-27T14:41:06.450791+00:00",
+      "recheckOn": "2027-01-02",
+      "observation": "57b7f56bb70cacf264e21e2d08adfc2265fd2c2fbcdd911732eb557fff92ed32",
+      "currentHash": "7e55f95f0d6f473f181efb7ad555d8998c7e2b075c110adaeff4acdbf6624973",
+      "evidenceUrls": [
+        "https://www.gs.cuhk.edu.hk/admissions/application-deadline",
+        "https://www.gs.cuhk.edu.hk/",
+        "https://www.gs.cuhk.edu.hk/programmes/business-administration/mba-technology-and-innovation-offered-shenzhen",
+        "https://www.gs.cuhk.edu.hk/admissions/how-to-apply"
+      ],
+      "events": {
+        "window-source-change:cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period:7e55f95f0d6f": "2026-12-27T11:14:06.267315+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-zoology-msc-2027-application-deadline-497cee80",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-09-01 as the opening date and 2027-01-04 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "f0de8c13162489cbff8a4ccd79b461954d4882dcb725fd5a4b075579188d308c",
+      "currentHash": "57b23b7f4031443219187789f4b40f817b9edd222a4863532ca498b228c7045f",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-zoology-msc-2027-application-deadline-497cee80:9f0ab6c0197b": "2026-12-27T13:04:12.971248+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-political-science-ma-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-06-16 as the opening date and 2027-01-07 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.609401+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "b29da171084e740c8110e87e5b82359f7cb9e538ad9caf281a7e6c44ae504a72",
+      "currentHash": "ab97cc96ef60f1918493b9793b67df74f147ebaf4c561e0a25f78d4b298cd236",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-arts-in-political-science-ma-2027-application-deadline:0b291f996cee": "2026-12-27T13:04:23.274920+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-history-ma-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-history",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-history",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-05-01 as the opening date and 2027-01-10 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.609401+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "3ec14bc0c03d6b26b0769521d03b716bc564c664b4cbd51d1dc704ddd0f6d73f",
+      "currentHash": "20eaabf63015bd62ec699d07fd78bae4ae479e6a095622bcdd34dac2960aa5b1",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-history",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-arts-in-history-ma-2027-application-deadline:0447d7aa8088": "2026-12-27T13:04:26.935948+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-archival-studies-mas-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-archival-studies",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-archival-studies",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-09-02 as the opening date and 2027-01-15 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.609401+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "56b6fdbbe7394a81b39edefb3e98f689c2c27c2ab97c8940f3adcbba7ed6e2f4",
+      "currentHash": "60ba6724622f3dcc3e4a74d5b7d92b8195d96650ab07f281cbf539eb42b579ff",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-archival-studies",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-archival-studies-mas-2027-application-deadline:c5127883227b": "2026-12-27T11:15:10.988456+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-education-in-indigenous-education-med-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-indigenous-education",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-indigenous-education",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "July 2027. The UBC programme page lists 2026-10-01 as the opening date and 2027-01-15 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.609401+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "57d8c01c12e8fae12d0ac89d5f1151cfc1f907469a009e23ea2bc95c1a528a02",
+      "currentHash": "a9291d09347c26913f8feb1b94f5cd2009417881c0db2c2171efab8bd8c8b3c3",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-indigenous-education",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-education-in-indigenous-education-med-2027-application-deadline:83d38109d819": "2026-12-27T13:04:51.222969+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-oceanography-msc-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-10-01 as the opening date and 2027-01-15 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "9119e5b95b5683453c691f818c4957480339af56b20e9ce64b5ee8ed6a86ff78",
+      "currentHash": "c95115b4ab530aa51bf392ee90071c836c0a87c0516a6076140806859babd02e",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-oceanography-msc-2027-application-deadline:f2a3fcdd0c0c": "2026-12-27T13:04:30.959399+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-applied-science-in-chemical-and-biological-engineering-masc-2027-application-deadline-1cbe26d4",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-chemical-biological-engineering",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-chemical-biological-engineering",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-10-01 as the opening date and 2027-02-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "53f438090627e32d02081cee073422468f17093dea79fc23e7b2b349033068c9",
+      "currentHash": "c84e4695be773a23b86dea436e7612cdaa8341715b8b48b5e51473c82047f70b",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-chemical-biological-engineering",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-applied-science-in-chemical-and-biological-engineering-masc-2027-application-deadline-1cbe26d4:80dacfc4cc40": "2026-12-27T11:15:09.276856+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-education-in-modern-languages-education-med-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-modern-languages-education",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-modern-languages-education",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-08-03 as the opening date and 2027-02-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.609401+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "0d418a2d4ea4ad55c129820b4a93a4d59e47cbb1e9c4b3d775e8ae5820a827b5",
+      "currentHash": "a2eaddfaafcd0fb2419f22482f2f52df3ad4df3d26f3b82a4bb058bab00db023",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-modern-languages-education",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-education-in-modern-languages-education-med-2027-application-deadline:5003df18863a": "2026-12-27T13:04:33.262900+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-food-science-mfs-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-food-science",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-food-science",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-09-15 as the opening date and 2027-02-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "5ad6419920ecbd0ae533ed2b4454a9a5559574a6bd5236763be72e735b789b98",
+      "currentHash": "c16c2f4daa30da90231b4ba25433e2ee48934d39699d9e02a2769a867e3b4c90",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-food-science",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-food-science-mfs-2027-application-deadline:c16c2f4daa30": "2026-12-27T13:04:35.490372+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-geomatics-for-environmental-management-mgem-2027-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-geomatics-environmental-management",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-geomatics-environmental-management",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "July 2027. The UBC programme page lists 2026-08-07 as the opening date and 2027-02-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.609401+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "ddfa900b239ea790d48cc5f2dc350fd34b534f2f81841f5ec5b0d6b23c6040c7",
+      "currentHash": "a76f7e993b625bc2449840d97ff920f2e382cf371a9024e0ddf1c50816cd6ee4",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-geomatics-environmental-management",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-geomatics-for-environmental-management-mgem-2027-application-deadline:316e474ec391": "2026-12-27T13:04:35.556075+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-applied-animal-biology-msc-2027-application-deadline-4c8c1849",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-applied-animal-biology",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-applied-animal-biology",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-09-15 as the opening date and 2027-02-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "27923d60f1a08d434726178e5c99644e08a65d64f3552a5a1b4a10b4fe1f93f5",
+      "currentHash": "2f90abb1610ec198866a597837b0292d3323dc56276dfa2ffc76610925a9cd88",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-applied-animal-biology",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-applied-animal-biology-msc-2027-application-deadline-4c8c1849:2f90abb1610e": "2026-12-27T13:04:07.491074+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-food-science-msc-2027-application-deadline-4c8c1849",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-food-science",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-food-science",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-09-15 as the opening date and 2027-02-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "96a8ecf46aa44ff54b5c24d58cae4dcf24af0bf5adddb99f6854ba318a386f54",
+      "currentHash": "50739510a8196ed443eb37b0eaaff233ea7915d6429f07256fa7bff7a15ffe9c",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-food-science",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-food-science-msc-2027-application-deadline-4c8c1849:40280d7a5342": "2026-12-27T13:04:07.572434+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-llm-master-of-laws-common-law-llmcl-2027-application-deadline-2f9452cb",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "September 2027. The UBC programme page lists 2026-09-01 as the opening date and 2027-03-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.665382+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "f001b8464cfb6653c4852a0f6001f4f916b53d4850b064c7167c2102db1f77b4",
+      "currentHash": "a73418449f370e8f16abd2f25402d02c3e3ac7c1eeda5f5d2d1765f1db761384",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=1"
+      ],
+      "events": {
+        "window-source-change:ubc-llm-master-of-laws-common-law-llmcl-2027-application-deadline-2f9452cb:a73418449f37": "2026-12-27T13:04:13.985181+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-oceanography-msc-2028-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "January 2028. The UBC programme page lists 2027-04-01 as the opening date and 2027-06-15 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.543865+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "243b40d424854d2d67a1c6a02674c1dd5e969184ba09febdc58ac726c36395bd",
+      "currentHash": "c95115b4ab530aa51bf392ee90071c836c0a87c0516a6076140806859babd02e",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceanography",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=2"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-oceanography-msc-2028-application-deadline:f2a3fcdd0c0c": "2026-12-27T13:04:30.959399+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-zoology-msc-2028-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "January 2028. The UBC programme page lists 2027-01-01 as the opening date and 2027-07-15 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.543865+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "9c10141b95e0d9a2d3bf5d90453fd98bb47234dd4652298b7ff1be82a7a28f50",
+      "currentHash": "57b23b7f4031443219187789f4b40f817b9edd222a4863532ca498b228c7045f",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=2"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-zoology-msc-2028-application-deadline:9f0ab6c0197b": "2026-12-27T13:04:12.971248+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "May 2028. The UBC programme page lists 2027-07-01 as the opening date and 2027-10-01 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:12.543865+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "b1400231c285f99478a2e17ea9d6be9fb4810ec569ec4d443c14e6e3e5cdeb3d",
+      "currentHash": "a73418449f370e8f16abd2f25402d02c3e3ac7c1eeda5f5d2d1765f1db761384",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=2"
+      ],
+      "events": {
+        "window-source-change:ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline:a73418449f37": "2026-12-27T13:04:13.985181+00:00"
+      }
+    },
+    {
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-zoology-msc-2028-application-deadline-9d3ec02b",
+      "sourceUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "eventUrl": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+      "reviewedBy": "codex-official-source-review",
+      "decision": "verified",
+      "reason": "May 2028. The UBC programme page lists 2027-05-01 as the opening date and 2027-10-15 as the online application deadline for both Canadian and international applicants. The detailed table and summary agree. Separate transcript, reference and programme requirements still apply. Both applicant deadlines also agree with the Graduate Studies calendar.",
+      "checkedAt": "2026-12-27T14:40:13.686474+00:00",
+      "recheckOn": "2027-01-03",
+      "observation": "e50b1cbbd7fa65cfb2d0dc392234a6e8fa87cd12c4748c8350881203774ebc4f",
+      "currentHash": "57b23b7f4031443219187789f4b40f817b9edd222a4863532ca498b228c7045f",
+      "evidenceUrls": [
+        "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-zoology",
+        "https://www.grad.ubc.ca/prospective-students/application-admission?program_name_1=Master&page=3"
+      ],
+      "events": {
+        "window-source-change:ubc-master-of-science-in-zoology-msc-2028-application-deadline-9d3ec02b:9f0ab6c0197b": "2026-12-27T13:04:12.971248+00:00"
+      }
     }
   ],
   "archived": [
@@ -55611,6 +56811,26 @@
       "archivedOn": "2026-12-27",
       "events": {
         "window-source-error:usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline-4dc1f69b": "2026-12-27T13:05:07.574103+00:00"
+      }
+    },
+    {
+      "decision": "recovered",
+      "universityId": "university-of-southern-california",
+      "eventUrl": "https://iovine-young.usc.edu/apply/graduate/apply-on-campus-msidbt",
+      "checkedAt": "2026-12-27T14:30:02.708953+00:00",
+      "contentHash": "2f78e219a2f1b12356c7c7c6b38e6e6dc5e07e1cb01d3d639aeb7e41cce1863e",
+      "events": {
+        "window-source-error:usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-merit-scholarship-priority": "2026-12-27T13:05:07.574103+00:00"
+      }
+    },
+    {
+      "decision": "recovered",
+      "universityId": "university-of-southern-california",
+      "eventUrl": "https://iovine-young.usc.edu/apply/graduate/apply-on-campus-msidbt",
+      "checkedAt": "2026-12-27T14:30:02.708953+00:00",
+      "contentHash": "2f78e219a2f1b12356c7c7c6b38e6e6dc5e07e1cb01d3d639aeb7e41cce1863e",
+      "events": {
+        "window-source-error:usc-integrated-design-business-and-technology-ms-ms-2027-on-campus-final-deadline": "2026-12-27T13:05:07.574103+00:00"
       }
     }
   ],

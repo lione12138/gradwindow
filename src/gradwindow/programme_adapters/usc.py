@@ -234,11 +234,13 @@ def _psych_windows(html: str) -> list[DiscoveredWindow]:
 
 
 def _design_windows(html: str) -> list[DiscoveredWindow]:
-    script = BeautifulSoup(html, "html.parser").select_one("script#__NEXT_DATA__")
+    return _design_schedule(html)[0]
+
+
+def _design_schedule(html: str) -> tuple[list[DiscoveredWindow], list[str]]:
     try:
-        page = json.loads(script.get_text() if script else "")["props"]["pageProps"][
-            "page"
-        ]
+        (script,) = BeautifulSoup(html, "html.parser").select("script#__NEXT_DATA__")
+        page = json.loads(script.get_text())["props"]["pageProps"]["page"]
         sections = [
             block["primary"]["text"]
             for block in page["data"]["body"]
@@ -253,6 +255,7 @@ def _design_windows(html: str) -> list[DiscoveredWindow]:
     if page.get("uid") != "apply-on-campus-msidbt":
         raise ValueError("USC design application route changed")
     windows = []
+    excerpts = []
     for intake in ("Spring 2027", "Fall 2027"):
         title = f"For {intake}"
         if section.count(title) != 1:
@@ -282,7 +285,46 @@ def _design_windows(html: str) -> list[DiscoveredWindow]:
         )
         if windows[-2].closes_at >= windows[-1].closes_at:
             raise ValueError("USC design rounds out of order")
-    return windows
+        for deadline in section[i + 1 : i + 3]:
+            excerpts.append("\n".join((title, section[i], deadline)))
+    return windows, excerpts
+
+
+def monitored_design_schedule(html: str, records: list[dict]) -> tuple[str, dict]:
+    """Read the official embedded application guide, scoped to each on-campus round."""
+    windows, excerpts = _design_schedule(html)
+    contexts = {}
+    for row in records:
+        if (
+            row.get("universityId") != USCAdapter.university_id
+            or row.get("scopeType") != "programme"
+            or row.get("scopeId")
+            != "usc-integrated-design-business-and-technology-ms-ms"
+            or row.get("sourceUrl") != DESIGN_URL
+            or row.get("applicationUrl") != DESIGN_URL
+        ):
+            raise ValueError("USC design programme or application route changed")
+        for window, excerpt in zip(windows, excerpts, strict=True):
+            if (
+                row.get("intake") == window.intake
+                and row.get("round") == window.round
+                and row.get("applicantCategories") == window.applicant_categories
+                and row.get("opensAt") == window.opens_at
+                and row.get("closesAt") == window.closes_at
+                and row.get("deadlineSemantics", "on") == "on"
+            ):
+                title, opening, closing = excerpt.splitlines()
+                contexts[row["id"]] = {
+                    "contentSelector": "script#__NEXT_DATA__ > page.data.body > How to Apply",
+                    "excerpt": excerpt,
+                    "matchedTextBefore": title,
+                    "matchedText": opening,
+                    "matchedTextAfter": closing,
+                }
+                break
+        else:
+            raise ValueError("USC design application window needs fresh verification")
+    return "\n".join(excerpts), contexts
 
 
 _MASTER_DEGREE_CODES = {

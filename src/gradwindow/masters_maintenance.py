@@ -609,6 +609,14 @@ def render_summary(report: dict) -> str:
                 f"{sum(bool(w['reasons']) for w in watches)} watches require attention. "
                 "See openingWatches and waitingForOpening in maintenance.json."
             )
+        for watch in watches:
+            if delta := watch.get("scopeChanges"):
+                lines.append(
+                    f"- {watch['universityId']} · {watch['intake']} · "
+                    f"{len(delta['newOrChanged'])} new or changed groups · "
+                    f"{len(delta['noLongerMatched'])} prior groups no longer matched. "
+                    "See openingWatches.scopeChanges for programme IDs."
+                )
         for item in report["noticeSearches"][:8]:
             school = re.sub(r"[^a-zA-Z0-9-]", "", item["universityId"])[:90]
             intake = re.sub(r"[^a-zA-Z0-9 /-]", "", item["intake"])[:48]
