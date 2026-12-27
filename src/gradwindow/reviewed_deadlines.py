@@ -45,6 +45,7 @@ class ReviewedDeadline(DataModel):
     data_status: Literal["deadline-only"] = Field(
         default="deadline-only", alias="dataStatus"
     )
+    application_url: AnyHttpUrl | None = Field(default=None, alias="applicationUrl")
     source_url: AnyHttpUrl = Field(alias="sourceUrl")
     verified_at: date = Field(alias="verifiedAt")
     reviewed_by: str = Field(alias="reviewedBy", min_length=1)
@@ -94,6 +95,15 @@ def validate_reviewed_deadlines(payload, universities, programmes, categories):
             errors.append(f"{label}: unknown or mismatched school/programme")
             continue
         urls = [str(record.source_url), *(str(e.source_url) for e in record.evidence)]
+        if route := record.application_url:
+            if (
+                route.scheme != "https"
+                or route.username
+                or route.password
+                or route.port != 443
+            ):
+                errors.append(f"{label}: invalid application route")
+            urls.append(str(route))
         if limit := record.restriction:
             urls.append(str(limit.source_url))
             if not all(v.strip() for v in (limit.en, limit.zh, limit.excerpt)):
@@ -215,6 +225,8 @@ def approve_deadlines(drafts: list[dict], reviewer: str) -> list[dict]:
     ]
     payload = load_reviewed_deadlines()
     for record in records:
+        if record["applicationUrl"] is None:
+            del record["applicationUrl"]
         if record["restriction"] is None:
             del record["restriction"]
     existing_ids = {item["id"] for item in payload["deadlines"]}

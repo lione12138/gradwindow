@@ -121,6 +121,20 @@
       "title": "Datastatus",
       "type": "string"
     },
+    "applicationUrl": {
+      "anyOf": [
+        {
+          "format": "uri",
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Applicationurl"
+    },
     "sourceUrl": {
       "format": "uri",
       "minLength": 1,

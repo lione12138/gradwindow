@@ -2060,7 +2060,9 @@ function appendDeadlineOnlyRows(tbody, university, programme, deadlines) {
     row.children[2].replaceChildren(
       makeLinkedTextStack(
         programmeLabel(programme.id, programme.name, state.language),
-        programme.applicationUrl || deadline.sourceUrl,
+        deadline.applicationUrl ||
+          programme.applicationUrl ||
+          deadline.sourceUrl,
         [
           deadlineIntakeLabel(deadline, state.language),
           round !== category && round,

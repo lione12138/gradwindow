@@ -115,6 +115,13 @@ export function deadlineIntakeLabel(record, language) {
   const label = record.intake;
   if (language !== "zh" || !record.intakeDetails?.cycleYear) return label;
   const { cycleYear } = record.intakeDetails;
+  const semester = /^Semester (II|I|[12]) (\d{4})[-/](\d{2}|\d{4})$/.exec(
+    label,
+  );
+  if (semester && Number(semester[2]) === cycleYear) {
+    const term = ["I", "1"].includes(semester[1]) ? "第一学期" : "第二学期";
+    return `${cycleYear}/${semester[3].slice(-2)} ${term}`;
+  }
   const period =
     /^(Term|Quarter|Session|Trimester) (One|Two|Three|Four|[1-4]) (\d{4})$/.exec(
       label,

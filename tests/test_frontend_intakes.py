@@ -76,6 +76,8 @@ def test_deadline_labels_preserve_explicit_period_and_academic_year() -> None:
     translations = {
         "Winter semester 2027/28": "2027/28 冬季学期",
         "Winter 2027": "2027 冬季",
+        "Semester I 2027-28": "2027/28 第一学期",
+        "Semester II 2027/2028": "2027/28 第二学期",
         "2027/28": "2027/28 学年",
         "2027 entry": "2027 年入学",
         "Entry 2027": "2027 年入学",

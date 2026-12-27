@@ -87,6 +87,19 @@ def errors(record):
     )
 
 
+def test_deadline_specific_application_route_must_be_official():
+    assert not errors(
+        valid_record() | {"applicationUrl": "https://apply.sample.edu/2027"}
+    )
+    for invalid in (
+        "https://sample.edu.example.com/",
+        "https://guest@sample.edu/",
+        "http://sample.edu/",
+        "https://sample.edu:8080/",
+    ):
+        assert errors(valid_record() | {"applicationUrl": invalid})
+
+
 def test_reviewed_deadline_does_not_require_or_invent_opening():
     assert errors(valid_record()) == []
     record = valid_record()
