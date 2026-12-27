@@ -47,6 +47,10 @@ def load_checks(path=PATH, *, programs_path=PROGRAMS_PATH):
         links = [
             proof["sourceUrl"],
             *(v["sourceUrl"] for v in proof.get("evidence", [])),
+            *(
+                row["sourceUrl"]
+                for row in proof.get("reviewedCatalogueRows", {}).values()
+            ),
         ]
         for url in links:
             parsed = urlsplit(url)
@@ -179,6 +183,35 @@ def _other_periods(record, program, matched, proof):
         or dict(matched) != proof["reviewedCatalogueRows"]
     ):
         return False
+    if program.get("parseStatus") == "incomplete" and len(matched) == 1:
+        # A yearless table never establishes the cycle. An independently
+        # reviewed schedule can survive only this exact, matching row.
+        key, row = matched[0]
+        intake, _, year = record.get("intake", "").rpartition(" ")
+        estimate = f"{year} (estimated cycle)"
+        expected = "::".join(
+            (
+                record["scopeId"],
+                estimate,
+                record.get("round", ""),
+                ",".join(sorted(record["applicantCategories"])),
+            )
+        )
+        return (
+            bool(intake.strip())
+            and len(year) == 4
+            and year.startswith("20")
+            and year.isdigit()
+            and key == expected
+            and row.get("opensAtBasis") == "inferred-cycle-year"
+            and row.get("intake") == estimate
+            and bool(row.get("sourceUrl"))
+            and row["sourceUrl"] != record["sourceUrl"]
+            and row.get("opensAt") == record["opensAt"]
+            and row.get("closesAt") == record["closesAt"]
+            and row.get("deadlineSemantics", "on")
+            == record.get("deadlineSemantics", "on")
+        )
     if program.get("parseStatus") == "recurring-policy":
         # A policy is never evidence of an exact date. Allow a separately
         # checked schedule only while the policy agrees on both endpoints.

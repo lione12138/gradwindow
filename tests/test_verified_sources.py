@@ -253,6 +253,65 @@ def test_reviewed_schedule_requires_an_unchanged_complete_source_and_catalogue_g
     assert not check()
 
 
+def test_yearless_table_needs_a_matching_independent_schedule_and_one_exact_row():
+    intake = "2027 (estimated cycle)"
+    identity = _published_window_identity(RECORD | dict(intake=intake))
+    row = dict(
+        programmeId=PID,
+        intake=intake,
+        opensAt=RECORD["opensAt"],
+        closesAt=RECORD["closesAt"],
+        opensAtBasis="inferred-cycle-year",
+        sourceUrl=ucl.CATALOG_URL,
+    )
+    monitor = BLOCK | dict(
+        status="ok", httpStatus=200, contentHash="same", checkedAt=STAMP
+    )
+    proof = PROOF | dict(
+        method="reviewed-schedule",
+        reason="Checked official calendar",
+        evidence=[dict(sourceUrl=URL, excerpt="19 October 2026 to 5 January 2027")],
+        monitorHash="same",
+        reviewedCatalogueRows={identity: row},
+    )
+
+    def check(rows, review=proof):
+        state = dict(
+            programmes={PID: dict(parseStatus="incomplete", name=NAME)},
+            windows=rows,
+        )
+        return corroboration(RECORD, state, monitor, review, TODAY, missing=True)
+
+    assert check({identity: row})["method"] == "reviewed-schedule"
+    assert not check({identity: row}, None)
+    assert not check({identity: row | dict(sourceUrl=ucl.CATALOG_URL + "/changed")})
+    for change in (
+        dict(opensAt="2026-10-20"),
+        dict(closesAt="2027-01-06"),
+        dict(deadlineSemantics="before"),
+        dict(intake="2028 (estimated cycle)"),
+        dict(opensAtBasis="official"),
+        dict(sourceUrl=URL),
+    ):
+        rows = {identity: row | change}
+        assert not check(rows, proof | dict(reviewedCatalogueRows=rows))
+    for key in (identity + "x", identity.replace("Application period", "Round 2")):
+        for rows in ({key: row}, {identity: row, key: row}):
+            assert not check(rows, proof | dict(reviewedCatalogueRows=rows))
+
+
+def test_reviewed_catalogue_source_must_also_be_official(tmp_path):
+    proof = PROOF | dict(
+        reviewedCatalogueRows={
+            "row": {"sourceUrl": "https://untrusted.example.org/calendar"}
+        }
+    )
+    path = tmp_path / "checks.json"
+    write_json(path, {"checks": [proof]})
+    with pytest.raises(ValueError, match="Untrusted verification source"):
+        load_checks(path)
+
+
 def test_reviewed_programme_must_be_bound_to_the_approved_catalogue_entry(tmp_path):
     programme = dict(id=PID, universityId=UID, name=NAME, sourceUrl=URL)
     proof = PROOF | dict(
