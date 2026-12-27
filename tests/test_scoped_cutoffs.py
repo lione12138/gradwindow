@@ -52,8 +52,8 @@ def test_deadline_only_requires_review_and_unambiguous_primary_text():
     rows = read_json(REVIEWED_DEADLINES_PATH)["deadlines"]
     deadlines = {row["id"]: row for row in rows}
     for key, expected in (
-        ("iitd-management-mba-2027-reviewed-deadline", "11:59+05:30"),
-        ("iitd-management-mba-telecom-2027-reviewed-deadline", "11:59+05:30"),
+        ("iitd-abu-dhabi-mtech-2027-round-1", "17:00+04:00"),
+        ("iitd-abu-dhabi-mtech-2027-round-2", "17:00+04:00"),
         (
             "uzh-quantitative-finance-specialized-master-master-2027-preselection-reviewed-deadline",
             "23:59+01:00",
@@ -64,6 +64,24 @@ def test_deadline_only_requires_review_and_unambiguous_primary_text():
         assert scoped_cutoff(row | {"reviewedBy": ""}) is None
         proof = row["evidence"]
         assert scoped_cutoff(row | {"evidence": proof * 2}) is None
-        text = proof[0]["excerpt"].replace("AM", "PM").replace("CET", "CEST")
+        text = proof[0]["excerpt"].replace("2027", "2028")
         changed = [proof[0] | {"excerpt": text}, *proof[1:]]
         assert scoped_cutoff(row | {"evidence": changed}) is None
+
+
+def test_department_and_portal_disagree_on_mba_clock():
+    from gradwindow.frontend import _reviewed_cutoff
+
+    rows = read_json(REVIEWED_DEADLINES_PATH)["deadlines"]
+    mba = [
+        r
+        for r in rows
+        if r["applicantCategories"] == ["iitd-cat-2026"]
+        and r["closesAt"] == "2027-01-25"
+    ]
+    assert len(mba) == 2
+    for row in mba:
+        assert _reviewed_cutoff(row) is None
+        assert (
+            "11:59" in row["restriction"]["zh"] and "23:59" in row["restriction"]["zh"]
+        )

@@ -10,7 +10,7 @@ _ZURICH = "university-of-zurich-uzh"
 _SOURCES = {
     _KYOTO: "https://www.ges.kyoto-u.ac.jp/ges/wp-content/uploads/2026/11/Guideline_EN_Master_R9_2.pdf",
     _AALTO: "https://www.aalto.fi/en/study-options/sustainable-urban-mobility-transitions-eit-master-of-science-technology",
-    _DELHI: "https://app4.iitd.ac.in/MBAFT2027/",
+    _DELHI: "https://admissions.abudhabi.iitd.ac.in/application/mtech",
     _ZURICH: "https://www.msfinance.uzh.ch/en/admission/applicationinformation.html",
 }
 _EXCERPTS = {
@@ -23,8 +23,10 @@ _EXCERPTS = {
         "1 February 2027 13.00/1 pm (UTC+2) … 15 April 2027 15.00/3 pm (UTC+3)",
     ],
     _DELHI: [
-        "Last date to apply 25 Jan 2027 until 11:59 AM IST",
-        "Programmes MBA & MBA (Telecom)",
+        "M. Tech. Admissions - Semester I, 2027-28",
+        "Last date for submission of online application (Round 1): February 03, 2027 (05:00 pm)",
+        "Last date for submission of online application (Round 2): March 31, 2027 (05:00 pm)",
+        "All times are in Gulf Standard Time (GMT+4:00)",
     ],
     _ZURICH: [
         "Applications for a start in fall semester 2027 will be open from "
@@ -83,17 +85,14 @@ def scoped_cutoff(record: dict) -> str | None:
         programme = record.get("programmeId")
         if (
             uid == _DELHI
-            and programme in ("iitd-management-mba", "iitd-management-mba-telecom")
+            and programme == "iitd-abu-dhabi-energy-transition-sustainability-mtech"
             and context
-            == (
-                "Entry 2027",
-                "Application deadline",
-                ["iitd-cat-2026"],
-                None,
-                "2027-01-25",
+            in (
+                ("Semester I 2027-28", "Round 1", ["all"], None, "2027-02-03"),
+                ("Semester I 2027-28", "Round 2", ["all"], None, "2027-03-31"),
             )
         ):
-            return "11:59+05:30"
+            return "17:00+04:00"
         if (
             uid == _ZURICH
             and programme == "uzh-quantitative-finance-specialized-master-master"
