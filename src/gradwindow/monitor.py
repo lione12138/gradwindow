@@ -10,6 +10,8 @@ from functools import partial
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from zipfile import BadZipFile, ZipFile
+from zlib import error as ZlibError
 
 from . import ksu_calendar
 from .content import (
@@ -36,6 +38,13 @@ TIMEOUT = 20
 FINGERPRINT_VERSION = 3
 MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
 EMPTY_FINGERPRINT = hashlib.sha256(b"").hexdigest()
+# Only read the reviewed member. Other PDFs in the same bundle can refer
+# to a different round. A renamed or missing file requires a fresh review.
+REVIEWED_ARCHIVE_PDFS = {
+    "https://www.law.nagoya-u.ac.jp/_userdata/Oct_General_LLM.zip": (
+        "Oct_General_LLM/PDF/Application Instruction and Forms_LL.M.general.Oct.2027.pdf"
+    ),
+}
 
 
 def extract_fetched_text(page) -> str:
@@ -43,12 +52,34 @@ def extract_fetched_text(page) -> str:
         return page.body
     if page.truncated:
         raise ValueError("Incomplete PDF. No usable application calendar.")
-    reader = PdfReader(BytesIO(page.raw_bytes))
+    return _pdf_text(page.raw_bytes)
+
+
+def _pdf_text(data: bytes) -> str:
+    reader = PdfReader(BytesIO(data))
     return "\n".join(
         text
         for pdf_page in reader.pages
         if (text := (pdf_page.extract_text() or "").strip())
     )
+
+
+def _archived_schedule(page, url: str) -> str:
+    if page.truncated or page.final_url != url or page.status_code != 200:
+        raise ValueError("Incomplete or redirected calendar archive")
+    try:
+        with ZipFile(BytesIO(page.raw_bytes)) as bundle:
+            name = REVIEWED_ARCHIVE_PDFS[url]
+            files = [entry for entry in bundle.infolist() if entry.filename == name]
+            if len(files) != 1 or not 0 < files[0].file_size <= MAX_DOCUMENT_BYTES:
+                raise ValueError("Expected a single bounded application calendar")
+            with bundle.open(files[0]) as stream:
+                data = stream.read(MAX_DOCUMENT_BYTES + 1)
+    except (BadZipFile, RuntimeError, EOFError, ZlibError) as exc:
+        raise ValueError("Unreadable application calendar archive") from exc
+    if not data.startswith(b"%PDF") or len(data) != files[0].file_size:
+        raise ValueError("Invalid application calendar PDF")
+    return _pdf_text(data)
 
 
 def evaluate_content_change(
@@ -152,9 +183,15 @@ def check_university(
             document = target.path.lower().endswith(".pdf") or parse_qs(
                 target.query
             ).get("act") == ["procFileDownload"]
-            options = {"max_bytes": MAX_DOCUMENT_BYTES} if document else {}
+            options = (
+                {"max_bytes": MAX_DOCUMENT_BYTES}
+                if document or url in REVIEWED_ARCHIVE_PDFS
+                else {}
+            )
             page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT, **options)
-        if url == usc.DESIGN_URL and records:
+        if url in REVIEWED_ARCHIVE_PDFS:
+            fetched_text = _archived_schedule(page, url)
+        elif url == usc.DESIGN_URL and records:
             if (
                 page.status_code != 200
                 or page.final_url != url
