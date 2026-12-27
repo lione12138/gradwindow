@@ -39,6 +39,21 @@ The job never promotes deadlines or publishes changes from a review receipt.
 
 ## Check excluded windows and expiring evidence
 
+Use the individual programme's observations when checking a reviewed
+schedule. A school's `needs-opening-date` status can come from another
+course. A schedule for a course with no dates requires a successful
+catalogue, a matching title, `no-deadline`, zero recorded windows, no
+matching window in the catalogue, and an explicit `reviewedPartialCatalogue`
+decision. Retain both exact dates in the reviewed evidence and the URLs of
+each official source. Check the school calendar's term and eligibility
+against the programme before recording a shared opening. A change to the
+programme, monitor or observation requires a fresh check.
+
+For a university that labels several intakes in the same year as numbered
+sessions, include the official start month in the intake label when
+available. Use the same label on the corresponding reviewed deadline so
+the board displays the complete period once.
+
 Start with `trustReviewBatches` in the daily report. Visit a source once
 for exclusions with the same school, source, status, reason and recheck date.
 Each batch retains the individual record IDs and review URLs. Use
