@@ -394,6 +394,11 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert report["qsTop200Coverage"]["schoolsWithoutDates"] == ["in"]
     assert "QS top 200 · **0/1**" in render_summary(report)
     assert report["qsTop200Coverage"]["outlook"]["additionalSchoolsNeeded"] == 1
+    full = report["qsTop200Coverage"]["fullWindowOutlook"]
+    assert full["additionalSchoolsNeeded"] == 1
+    assert full["firstDayBelowTarget"] == report["asOf"]
+    assert "60% target" in render_summary(report)
+    assert f"Full periods below target from {report['asOf']}" in render_summary(report)
     assert "90% target" in render_summary(report)
     assert report["renewal"]["asOf"] == "2026-12-20"
     assert report["renewal"]["scheduleChecks"]["renewed"] == 3
