@@ -25,6 +25,14 @@ class Prerequisite(DataModel):
     source_url: AnyHttpUrl = Field(alias="sourceUrl")
 
 
+class Replacement(DataModel):
+    """An independently reviewed successor. Never grants trust to the old row."""
+
+    id: str = Field(min_length=1)
+    kind: Literal["window", "deadline-only"]
+    fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class ObservationReview(DataModel):
     record_id: str = Field(alias="recordId")
     fingerprint: str = Field(pattern="^[0-9a-f]{64}$")
@@ -36,6 +44,7 @@ class ObservationReview(DataModel):
     verified_at: date = Field(alias="verifiedAt")
     recheck_on: date = Field(alias="recheckOn")
     prerequisite: Prerequisite | None = None
+    replacement: Replacement | None = None
 
 
 def observation_fingerprint(record: dict) -> str:
@@ -64,6 +73,10 @@ def window_reviews(applications: list[dict], path=PATH) -> dict[str, Observation
             or not same_official_domain(str(r.source_url), schools[r.university_id])
             or (r.action == "prerequisite") != bool(r.prerequisite)
             or (r.prerequisite and r.prerequisite.source_url != r.source_url)
+            or (
+                r.replacement
+                and (r.action != "hold" or r.replacement.id == r.record_id)
+            )
         ):
             raise ValueError(f"Invalid window review for {r.record_id}")
         seen.add(r.record_id)
@@ -75,3 +88,57 @@ def window_reviews(applications: list[dict], path=PATH) -> dict[str, Observation
         ):
             active[r.record_id] = r
     return active
+
+
+def reviewed_replacements(
+    applications, deadlines, trust, reviews, failed_deadlines, monitors
+):
+    """Resolve signed-off holds for maintenance only, after running the public audit.
+
+    A replacement can correct the intake, audience or programme name. Both
+    observations are bound in full. Only the original round and cutoff can
+    be retired by this mechanism. Never infer a link from matching dates.
+    """
+    windows = {r["id"]: r for r in applications}
+    visible = {r["id"]: r for r in deadlines}
+    matched = {}
+    for key, review in reviews.items():
+        ref = review.replacement
+        if not ref or review.action != "hold" or trust.get(key) != "needs-review":
+            continue
+        old = windows.get(key)
+        if not old or observation_fingerprint(old) != review.fingerprint:
+            continue
+        if ref.kind == "window":
+            target = windows.get(ref.id)
+            source = monitors.get(ref.id, {})
+            if (
+                trust.get(ref.id) != "current"
+                or source.get("status") != "ok"
+                or not source.get("contentHash")
+                or any(
+                    source.get(flag)
+                    for flag in (
+                        "changed",
+                        "changeDetected",
+                        "pendingContentHash",
+                        "truncated",
+                    )
+                )
+            ):
+                continue
+        else:
+            target = visible.get(ref.id)
+            if ref.id in failed_deadlines:
+                continue
+        if (
+            target
+            and target["universityId"] == old["universityId"] == review.university_id
+            and target["round"] == old["round"]
+            and target["closesAt"] == old["closesAt"]
+            and target.get("deadlineSemantics", "on")
+            == old.get("deadlineSemantics", "on")
+            and observation_fingerprint(target) == ref.fingerprint
+        ):
+            matched[key] = {"kind": ref.kind, "id": ref.id}
+    return matched
