@@ -279,6 +279,32 @@ def test_opening_priorities_require_a_later_date_that_survives_the_horizon():
     ]
 
 
+def test_source_worklist_groups_surviving_records_only_for_expiring_schools():
+    stats = {
+        "openingReviewPriorities": [
+            dict(universityId="due", lastFullSubmissionDay="2026-12-25"),
+            dict(universityId="gap", lastFullSubmissionDay=None),
+        ]
+    }
+    row = dict(
+        id="b",
+        universityId="due",
+        closesAt="2027-01-22",
+        sourceUrl="https://example.edu",
+    )
+    records = [
+        row,
+        row,
+        row | dict(id="a"),
+        row | dict(id="before", deadlineSemantics="before"),
+        row | dict(id="other", universityId="gap"),
+        row | dict(id="stable", universityId="covered"),
+    ]
+    assert masters_maintenance.expiring_school_sources(stats, records, TODAY) == [
+        dict(universityId="due", sourceUrl=row["sourceUrl"], deadlineIds=["a", "b"])
+    ]
+
+
 def test_later_deadline_only_route_does_not_extend_full_window_coverage():
     schools = {str(i) for i in range(200)}
     windows = [
@@ -451,6 +477,7 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert full["additionalSchoolsNeeded"] == 1
     assert full["firstDayBelowTarget"] == report["asOf"]
     assert "75% target" in render_summary(report)
+    assert "80% target" in render_summary(report)
     assert "openingReviewPriorities" in render_summary(report)
     assert f"Full periods below target from {report['asOf']}" in render_summary(report)
     assert "90% target" in render_summary(report)

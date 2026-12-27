@@ -40,7 +40,8 @@ The job never promotes deadlines or publishes changes from a review receipt.
 ## Check excluded windows and expiring evidence
 
 Read both QS top 200 projections in `maintenance.json`. The 90% date target
-uses `qsTop200Coverage.outlook`. The 75% full-period target uses
+uses `qsTop200Coverage.outlook`. Compare today's trusted full-period count
+to `qsTop200Coverage.currentFullWindowTarget` (80%). The 75% 30-day floor uses
 `qsTop200Coverage.fullWindowOutlook` and counts only trusted opening and
 closing pairs. For each measure a school drops out the day after its last
 valid submission day. A later deadline alone can preserve the first measure.
@@ -54,6 +55,12 @@ submission day. Schools with only deadlines follow, ordered by the number
 of dates still usable on that day. A deadline on the horizon counts if
 submission is allowed that day. This list does not establish an opening
 date or authorize promotion.
+
+For expiring schools, start with `qsTop200Coverage.expiringSchoolSources`.
+The list groups still-usable deadline IDs by school and page so a reviewer
+can check each page once. Confirm the intake, route and exact opening
+separately for every ID. An announcement that applications are already
+open cannot establish the first day.
 
 Use the individual programme's observations when checking a reviewed
 schedule. A school's `needs-opening-date` status can come from another
