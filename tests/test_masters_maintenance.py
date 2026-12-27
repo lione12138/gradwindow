@@ -7,6 +7,7 @@ from gradwindow import masters_maintenance
 from gradwindow.io import read_json
 from gradwindow.masters_maintenance import (
     coverage,
+    coverage_outlook,
     full_refresh_status,
     group_reviews,
     render_summary,
@@ -221,6 +222,63 @@ def test_last_official_date_uses_latest_trusted_round_per_school():
     ]
 
 
+def test_coverage_outlook_tracks_distinct_school_losses_after_last_day():
+    stats = {
+        "schools": 200,
+        "schoolsWithAnyDate": 184,
+        "expiringWithin30Days": [
+            {"universityId": f"school-{i}", "lastSubmissionDay": day}
+            for i, day in enumerate(
+                ["2027-01-04"] * 4 + ["2027-01-08"] * 2 + ["2027-01-26"]
+            )
+        ],
+    }
+    outlook = coverage_outlook(stats, date(2026, 12, 27))
+    assert outlook["targetSchools"] == 180
+    assert outlook["firstDayBelowTarget"] == "2027-01-09"
+    assert outlook["schoolsAfter30Days"] == 177
+    assert outlook["additionalSchoolsNeeded"] == 3
+    assert outlook["losses"] == [
+        {"date": "2027-01-05", "schoolsLost": 4, "remaining": 180},
+        {"date": "2027-01-09", "schoolsLost": 2, "remaining": 178},
+        {"date": "2027-01-27", "schoolsLost": 1, "remaining": 177},
+    ]
+    assert (
+        coverage_outlook(stats | {"schoolsWithAnyDate": 187}, TODAY)[
+            "firstDayBelowTarget"
+        ]
+        is None
+    )
+
+
+def test_coverage_outlook_counts_only_last_usable_day_in_ranking():
+    stats = coverage(
+        {"one", "two", "three"},
+        {},
+        [
+            window("duplicate", "2026-12-24"),
+            window("future", "2027-02-05"),
+            window("untrusted", "2027-03-01", school="two"),
+        ],
+        {"untrusted": "stale"},
+        [
+            {
+                "universityId": "two",
+                "closesAt": "2026-12-24",
+                "deadlineSemantics": "before",
+            }
+        ],
+        TODAY,
+    )
+    outlook = coverage_outlook(stats, TODAY)
+    assert outlook["targetSchools"] == 3
+    assert outlook["firstDayBelowTarget"] == TODAY.isoformat()
+    assert outlook["schoolsAfter30Days"] == 1
+    assert outlook["losses"] == [
+        {"date": "2026-12-24", "schoolsLost": 1, "remaining": 1}
+    ]
+
+
 @pytest.mark.parametrize(
     ("last_run", "expected"),
     [
@@ -311,6 +369,8 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert report["qsTop200Coverage"]["schools"] == 1
     assert report["qsTop200Coverage"]["schoolsWithoutDates"] == ["in"]
     assert "QS top 200 · **0/1**" in render_summary(report)
+    assert report["qsTop200Coverage"]["outlook"]["additionalSchoolsNeeded"] == 1
+    assert "90% target" in render_summary(report)
     assert report["renewal"]["asOf"] == "2026-12-20"
     assert report["renewal"]["scheduleChecks"]["renewed"] == 3
     assert report["renewal"]["deadlineFollowUps"]["needsReview"] == 2

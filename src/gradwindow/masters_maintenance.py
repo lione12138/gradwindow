@@ -123,6 +123,29 @@ def coverage(
     }
 
 
+def coverage_outlook(stats: dict, today: date) -> dict:
+    """Expire each school's last usable date once, assuming no other changes."""
+    target = (stats["schools"] * 90 + 99) // 100
+    remaining = stats["schoolsWithAnyDate"]
+    first_shortfall = today.isoformat() if remaining < target else None
+    losses = []
+    counts = Counter(s["lastSubmissionDay"] for s in stats["expiringWithin30Days"])
+    for day, count in sorted(counts.items()):
+        effective = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+        remaining -= count
+        losses.append({"date": effective, "schoolsLost": count, "remaining": remaining})
+        if remaining < target and first_shortfall is None:
+            first_shortfall = effective
+    return {
+        "targetSchools": target,
+        "through": (today + timedelta(days=30)).isoformat(),
+        "schoolsAfter30Days": remaining,
+        "firstDayBelowTarget": first_shortfall,
+        "additionalSchoolsNeeded": max(0, target - remaining),
+        "losses": losses,
+    }
+
+
 def _group_key(item: dict) -> tuple[str, str, str]:
     url = item.get("url") or ""
     if url and item["type"] in {"window-source-change", "content-change"}:
@@ -405,6 +428,8 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         for uid, data in published.catalog_state.items()
         if "sharedOpenings" in data.get("adapterDiagnostics", {})
     }
+    qs_stats = published.coverage_for(qs_top_200)
+    qs_stats["outlook"] = coverage_outlook(qs_stats, today)
     return {
         "asOf": today.isoformat(),
         "renewal": renewal_summary(read_json(MASTERS_RENEWAL_PATH, {})),
@@ -446,7 +471,7 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         ],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
         "coverage": published.coverage_for(published.schools),
-        "qsTop200Coverage": published.coverage_for(qs_top_200),
+        "qsTop200Coverage": qs_stats,
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
         "reviewWorkload": workload(items, watches, today),
         "corroboratedSources": corroborated,
@@ -503,11 +528,24 @@ def render_summary(report: dict) -> str:
                 f"· {qs['schoolsWithWindowsOnly']} windows only "
                 f"· {qs['schoolsWithDeadlinesOnly']} deadlines only "
                 f"· {qs['schoolsWithBoth']} both · {len(qs['schoolsWithoutDates'])} neither.",
-                f"Last submission day within 30 days for **{len(qs['expiringWithin30Days'])}** schools. "
+                f"Schools with a last submission day within 30 days · **{len(qs['expiringWithin30Days'])}**. "
                 "See qsTop200Coverage.expiringWithin30Days in maintenance.json.",
                 "",
             ]
         )
+        if outlook := qs.get("outlook"):
+            lines.append(
+                f"With no changes except deadlines expiring through {outlook['through']}, "
+                f"**{outlook['schoolsAfter30Days']}/{qs['schools']}** schools retain dates "
+                f"(90% target: {outlook['targetSchools']})."
+            )
+            if first := outlook["firstDayBelowTarget"]:
+                lines.append(
+                    f"**Below target from {first}.** Additional schools needed by the end "
+                    f"of the period · **{outlook['additionalSchoolsNeeded']}**. "
+                    "Check the earliest losses first."
+                )
+            lines.append("")
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
     if renewal := report.get("renewal"):
         checks = renewal["scheduleChecks"]
