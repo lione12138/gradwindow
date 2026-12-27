@@ -226,23 +226,61 @@ def test_last_official_date_uses_latest_trusted_round_per_school():
     ]
 
 
+def test_opening_priorities_require_a_later_date_that_survives_the_horizon():
+    schools = {"due", "gap", "covered", "too-soon", "unknown"}
+    windows = [
+        window("short", "2026-12-24", school="due"),
+        window("other", "2026-12-25", school="due"),
+        window("at-horizon", "2027-01-22", school="covered"),
+        window("excluded", "2027-04-30", school="gap"),
+    ]
+    deadlines = [
+        {"universityId": "gap", "closesAt": "2027-01-22"},
+        {"universityId": "due", "closesAt": "2027-02-01"},
+        {"universityId": "due", "closesAt": "2026-12-27"},
+        {"universityId": "due", "closesAt": "2027-02-03"},
+        {"universityId": "covered", "closesAt": "2027-02-01"},
+        {"universityId": "other-ranking", "closesAt": "2027-02-01"},
+        {
+            "universityId": "too-soon",
+            "closesAt": "2027-01-22",
+            "deadlineSemantics": "before",
+        },
+    ]
+    stats = coverage(schools, {}, windows, {"excluded": "stale"}, deadlines, TODAY)
+    assert stats["openingReviewPriorities"] == [
+        {
+            "universityId": "due",
+            "lastFullSubmissionDay": "2026-12-25",
+            "deadlinesAtHorizon": 2,
+            "lastSubmissionDay": "2027-02-03",
+        },
+        {
+            "universityId": "gap",
+            "lastFullSubmissionDay": None,
+            "deadlinesAtHorizon": 1,
+            "lastSubmissionDay": "2027-01-22",
+        },
+    ]
+
+
 def test_later_deadline_only_route_does_not_extend_full_window_coverage():
     schools = {str(i) for i in range(200)}
     windows = [
         window(str(i), "2027-04-05" if i > 1 else "2026-12-30", school=str(i))
-        for i in range(121)
+        for i in range(151)
     ]
     windows += [window("earlier", "2026-12-28", school="0")]
     deadlines = [{"universityId": str(i), "closesAt": "2027-06-30"} for i in range(185)]
     stats = coverage(schools, {}, windows, {}, deadlines, TODAY)
     assert coverage_outlook(stats, TODAY)["schoolsAfter30Days"] == 185
     full = coverage_outlook(stats, TODAY, full_windows=True)
-    assert full["targetSchools"] == 120
+    assert full["targetSchools"] == 150
     assert full["firstDayBelowTarget"] == "2026-12-31"
-    assert full["schoolsAfter30Days"] == 119
+    assert full["schoolsAfter30Days"] == 149
     assert full["additionalSchoolsNeeded"] == 1
     assert full["losses"] == [
-        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 119}
+        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 149}
     ]
 
 
@@ -397,7 +435,8 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     full = report["qsTop200Coverage"]["fullWindowOutlook"]
     assert full["additionalSchoolsNeeded"] == 1
     assert full["firstDayBelowTarget"] == report["asOf"]
-    assert "60% target" in render_summary(report)
+    assert "75% target" in render_summary(report)
+    assert "openingReviewPriorities" in render_summary(report)
     assert f"Full periods below target from {report['asOf']}" in render_summary(report)
     assert "90% target" in render_summary(report)
     assert report["renewal"]["asOf"] == "2026-12-20"
