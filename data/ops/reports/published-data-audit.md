@@ -2,11 +2,11 @@
 
 Generated for 2026-12-27.
 
-- Active issues: 382
+- Active issues: 390
 - Universities needing review: 10
-- Records quarantined from SEO aggregates: 297
+- Records quarantined from SEO aggregates: 299
 - Suspicious intake/deadline mappings: 2
-- Published records missing from a healthy current snapshot: 79
+- Published records missing from a healthy current snapshot: 87
 - Published records changed from a healthy current snapshot: 0
 - Published records with source URL-only changes: 6
 
@@ -188,13 +188,21 @@ Generated for 2026-12-27.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-03-10) — verify-intake-and-opening
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-04-28) — verify-intake-and-opening
+- `mit-architecture-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-07) — retire-or-correct-review
+- `mit-center-for-real-estate-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-07) — retire-or-correct-review
+- `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — retire-or-correct-review
 - `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mit-music-technology-and-computation-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-12-23) — verify-intake-and-opening
+- `mit-science-writing-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — retire-or-correct-review
 - `mit-science-writing-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — verify-intake-and-opening
+- `mit-supply-chain-management-blended-masters-2027-round-1` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-08) — retire-or-correct-review
 - `mit-supply-chain-management-blended-masters-2027-round-1` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-08) — verify-intake-and-opening
+- `mit-supply-chain-management-blended-masters-2027-round-2` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-06-19) — retire-or-correct-review
 - `mit-supply-chain-management-blended-masters-2027-round-2` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-06-19) — verify-intake-and-opening
 - `mit-supply-chain-management-residential-masters-2027-round-1` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-11-01) — verify-intake-and-opening
+- `mit-supply-chain-management-residential-masters-2027-round-2` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-31) — retire-or-correct-review
 - `mit-supply-chain-management-residential-masters-2027-round-2` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-31) — verify-intake-and-opening
+- `mit-supply-chain-management-residential-masters-2027-round-3` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-04-01) — retire-or-correct-review
 - `mit-supply-chain-management-residential-masters-2027-round-3` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-04-01) — verify-intake-and-opening
 - `mit-whoi-joint-program-in-oceanography-applied-ocean-science-and-engineering-masters-2027-round-1` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-10-01) — verify-intake-and-opening
 - `mit-whoi-joint-program-in-oceanography-applied-ocean-science-and-engineering-masters-2027-round-2` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-12-01) — verify-intake-and-opening
