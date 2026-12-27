@@ -52,6 +52,27 @@ MONTH_TOKENS = (
 )
 
 
+def _course_article(soup, article):
+    """Retain a unique course heading and deadline outside the article."""
+    banners = soup.select("section.course__hero")
+    if len(banners) != 1 or len(soup.select("article")) != 1:
+        return article, "article"
+    banner = banners[0]
+    if (
+        article.find_previous("section", class_="course__hero") is not banner
+        or banner in article.parents
+    ):
+        return article, "article"
+    heading = banner.find("h1")
+    deadlines = banner.select(".application-deadline")
+    if not heading or not deadlines:
+        return article, "article"
+    combined = soup.new_tag("div")
+    for node in (heading, *deadlines, article):
+        combined.append(node)
+    return combined, "section.course__hero, article"
+
+
 def _main_node(raw_html: str):
     soup = BeautifulSoup(raw_html, "html.parser")
     for node in soup.select(NOISE_SELECTOR):
@@ -66,6 +87,8 @@ def _main_node(raw_html: str):
     for selector in ("main", "article", "[role=main]"):
         root = soup.select_one(selector)
         if root is not None and next(root.stripped_strings, None):
+            if selector == "article":
+                return _course_article(soup, root)
             return root, selector
     return (soup.body, "body") if soup.body is not None else (soup, "document")
 
