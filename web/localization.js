@@ -101,6 +101,12 @@ export function setProgrammeTranslations(payload = {}) {
 }
 
 const ROUND_ZH = {
+  "Application period": "申请期",
+  "Mon Master application": "Mon Master 平台申请",
+  "Programme pre-selection": "项目预选",
+  "Programme application": "项目申请",
+  "Selection procedure": "选拔程序",
+  "Swedish admissions round": "瑞典招生轮次",
   "General application deadline": "一般申请截止日",
   "Regular application deadline": "常规申请截止日",
   "First application round": "第一轮申请",

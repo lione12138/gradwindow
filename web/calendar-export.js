@@ -11,9 +11,20 @@ export function numberedRound(record) {
   return /^(Stage|Round) \d+$/.test(record.round) ? record.round : "";
 }
 
+const NAMED_ROUNDS = new Set([
+  "Mon Master application",
+  "Programme pre-selection",
+  "Programme application",
+  "Selection procedure",
+  "Swedish admissions round",
+  "Round 1 (Early admissions)",
+  "Regular admissions",
+]);
+
 export function applicationRound(record) {
   const round = record.round || "";
   if (
+    NAMED_ROUNDS.has(round) ||
     round.includes("(excluding scholarships)") ||
     /\bpre-selection only$/i.test(round) ||
     /^(?:Early Action|Priority|Final) deadline$/i.test(round) ||

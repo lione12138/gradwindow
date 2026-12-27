@@ -179,6 +179,14 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
     initial_rows = frontend["records"]["rows"]
     board = read_json(tmp_path / "frontend-board.json")
     supplement = read_json(tmp_path / "frontend-supplement.json")
+    for payload in (frontend, board):
+        bundle = payload["records"]
+        assert bundle["version"] == 5
+        assert bundle["rows"][0][6] == 0
+        assert len(bundle["dictionaries"]["dates"]) < len(bundle["rows"])
+    for payload in (supplement, closed):
+        assert payload["records"]["version"] == 4
+        assert "dates" not in payload["records"]["dictionaries"]
     assert board["records"]["dictionaries"]["statuses"] == ["official"]
     assert "official" not in supplement["records"]["dictionaries"]["statuses"]
     assert board["universities"] == frontend["universities"]
@@ -196,8 +204,10 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
         import {decodeRecordBundle} from './web/frontend-data.js';
         import {readFileSync} from 'node:fs';
         const bundles = JSON.parse(readFileSync(0, 'utf8'));
-        const ids = bundles.map(b => decodeRecordBundle(b, []).map(r => r.id));
-        console.log(JSON.stringify(ids));
+        const dates = bundles.map(b => decodeRecordBundle(b, []).map(r =>
+          [r.id, r.opensAt, r.closesAt, r.verifiedAt, r.policyCheckedAt]
+        ));
+        console.log(JSON.stringify(dates));
     """
     result = subprocess.run(
         ["node", "--input-type=module", "-e", script],
@@ -207,7 +217,18 @@ def test_frontend_payload_is_compact_complete_and_trust_preserving(
         encoding="utf-8",
         check=True,
     )
-    active_ids, board_ids, supplement_ids, closed_ids = json.loads(result.stdout)
+    decoded_bundles = json.loads(result.stdout)
+    active, official, additional, archived = decoded_bundles
+    assert active == official + additional
+    restored = {item[0]: item[1:] for item in active + archived}
+    for row in read_json(APPLICATIONS_PATH)["applications"]:
+        assert restored[row["id"]] == [
+            row.get(key)
+            for key in ("opensAt", "closesAt", "verifiedAt", "policyCheckedAt")
+        ]
+    active_ids, board_ids, supplement_ids, closed_ids = (
+        [row[0] for row in bundle] for bundle in decoded_bundles
+    )
     assert active_ids == board_ids + supplement_ids
     ids = active_ids + closed_ids
     assert len(ids) == len(set(ids))

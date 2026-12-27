@@ -31,6 +31,7 @@ from .programme_adapters import glasgow, tsinghua
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import explicit_hk_cutoff
+from .scoped_cutoffs import scoped_cutoff, scoped_schedule
 from .verified_sources import load_checks
 from .window_reviews import observation_fingerprint, window_reviews
 
@@ -251,6 +252,8 @@ def _official_cutoff(record: dict) -> str | None:
         or record.get("deadlineSemantics", "on") != "on"
     ):
         return None
+    if clock := scoped_cutoff(record):
+        return clock
     if record.get("universityId") in {
         "national-taiwan-university-ntu",
         "the-university-of-tokyo",
@@ -343,7 +346,19 @@ def _official_cutoff(record: dict) -> str | None:
     return f"{times[0]}+08:00" if len(times) == 1 else None
 
 
-def _compact_records(records: list[dict], university_indexes: dict[str, int]) -> dict:
+def _compact_records(
+    records: list[dict],
+    university_indexes: dict[str, int],
+    *,
+    share_dates: bool = False,
+) -> dict:
+    # Only first-load bundles can change their encoding. A tab opened before
+    # deployment can still request the supplement and closed rows afterwards.
+    dates = _Dictionary()
+
+    def encode_date(value: str | None) -> str | int | None:
+        return dates.add(value) if share_dates and value else value
+
     id_parts = _Dictionary()
     scopes = _Dictionary()
     intakes = _Dictionary()
@@ -382,12 +397,12 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
                 intakes.add([record["intake"], record.get("intakeDetails") or {}]),
                 rounds.add(record.get("round")),
                 category_sets.add(record.get("applicantCategories") or []),
-                record["opensAt"],
-                record["closesAt"],
+                encode_date(record["opensAt"]),
+                encode_date(record["closesAt"]),
                 urls.add(record.get("applicationUrl")),
                 urls.add(record.get("sourceUrl")),
-                record.get("verifiedAt"),
-                record.get("policyCheckedAt"),
+                encode_date(record.get("verifiedAt")),
+                encode_date(record.get("policyCheckedAt")),
                 statuses.add(record["dataStatus"]),
                 source_cycles.add(record.get("sourceCycle")),
                 confidences.add(record.get("confidence")),
@@ -415,9 +430,10 @@ def _compact_records(records: list[dict], university_indexes: dict[str, int]) ->
                 prerequisites[record["id"]] = condition
 
     return {
-        "version": 4,
+        "version": 5 if share_dates else 4,
         "prerequisites": prerequisites,
         "dictionaries": {
+            **({"dates": dates.values} if share_dates else {}),
             # Existing clients use this key for every numeric ID.
             "predictionIds": id_parts.values,
             "scopes": scopes.values,
@@ -485,6 +501,8 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
     """Expose an instant only for unambiguous, reviewed date and zone wording."""
     if deadline.get("deadlineSemantics") == "before" or not deadline.get("evidence"):
         return None
+    if clock := scoped_cutoff(deadline):
+        return clock
     day = date.fromisoformat(deadline["closesAt"])
     target = rf"\b{day:%B} 0?{day.day}, {day.year}\b"
     passages = [
@@ -735,6 +753,12 @@ def build_frontend_payloads(
     enriched_records: list[dict] = []
     reviews = window_reviews(applications_payload.get("applications", []))
     schedule_checks = None
+    schedule_readers = {
+        "the-university-of-tokyo": _japan_schedule,
+        "nagoya-university": _japan_schedule,
+        "kyoto-university": scoped_schedule,
+        "aalto-university": scoped_schedule,
+    }
     detail_records: dict[str, list[dict]] = defaultdict(list)
     collections = (
         (applications_payload.get("applications", []), "official"),
@@ -753,13 +777,11 @@ def build_frontend_payloads(
                 ),
             }
             review = reviews.get(item["id"])
-            if data_status == "official" and item["universityId"] in {
-                "the-university-of-tokyo",
-                "nagoya-university",
-            }:
+            reader = schedule_readers.get(item["universityId"])
+            if data_status == "official" and reader:
                 if schedule_checks is None:
                     schedule_checks = load_checks()
-                record["_reviewedSchedule"] = _japan_schedule(
+                record["_reviewedSchedule"] = reader(
                     item, schedule_checks.get(item["id"], {})
                 )
             if data_status == "official" and review and review.prerequisite:
@@ -881,7 +903,9 @@ def build_frontend_payloads(
         "universities": universities,
         "rankings": _trim_rankings(rankings_payload),
         "applicantCategoryLabels": category_labels,
-        "records": _compact_records(initial_records, university_indexes),
+        "records": _compact_records(
+            initial_records, university_indexes, share_dates=True
+        ),
     }
     if tracker_dir is not None:
         catalogue = build_programme_index(
@@ -904,7 +928,9 @@ def build_frontend_payloads(
             tracker_dir / "frontend-board.json",
             {
                 **index_payload,
-                "records": _compact_records(official, university_indexes),
+                "records": _compact_records(
+                    official, university_indexes, share_dates=True
+                ),
             },
         )
         write_compact_json(

@@ -72,6 +72,39 @@ def test_list_and_calendar_keep_preselection_and_distinct_deadlines():
     ]
 
 
+def test_named_routes_keep_their_date_without_inferring_a_time():
+    rounds = [
+        "Programme pre-selection",
+        "Programme application",
+        "Mon Master application",
+        "Selection procedure",
+        "Swedish admissions round",
+        "Round 1 (Early admissions)",
+        "Regular admissions",
+    ]
+    actual = run_node(
+        f"""
+        const {{ applicationRound, googleCalendarUrl }} = await import({json.dumps(MODULE_URI)});
+        const data = {{...{json.dumps(RECORD)}, closesAt: "2027-02-28"}};
+        const rounds = {json.dumps(rounds)};
+        console.log(JSON.stringify([...rounds, "Application period"].map(round => {{
+          const row = {{...data, round}};
+          const params = new URL(googleCalendarUrl(row)).searchParams;
+          return [applicationRound(row), params.get("text"), params.get("dates"),
+                  params.get("details").includes("Submission cutoff")];
+        }})));
+        """
+    )
+    for result, label in zip(actual, [*rounds, ""], strict=True):
+        suffix = f" ({label})" if label else ""
+        assert result == [
+            label,
+            f"Test University Data Science MSc{suffix} application deadline",
+            "20270228/20270301",
+            False,
+        ]
+
+
 def test_calendar_keeps_the_exclusion_for_non_scholarship_applications():
     result = run_node(
         f"""
