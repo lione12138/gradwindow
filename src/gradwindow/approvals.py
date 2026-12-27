@@ -9,6 +9,7 @@ from uuid import uuid4
 from .evidence_store import write_evidence_snapshot, write_evidence_snapshots
 from .intakes import intake_identity, with_intake_details
 from .io import read_json, write_json
+from .models import ApplicationWindow
 from .paths import (
     APPLICATIONS_PATH,
     PREDICTIONS_PATH,
@@ -29,18 +30,35 @@ def approve_window(
     candidates_path: Path = WINDOW_CANDIDATES_PATH,
     applications_path: Path = APPLICATIONS_PATH,
 ) -> dict:
-    approved_at = datetime.now(timezone.utc)
-    candidates = read_json(candidates_path)
-    candidate = next(
-        (
-            item
-            for item in candidates.get("items", [])
-            if item.get("id") == candidate_id
-        ),
-        None,
+    return _approve_windows(
+        [candidate_id], reviewer, candidates_path, applications_path, manual_only=False
+    )[0]
+
+
+def approve_reviewed_windows(
+    candidate_ids: list[str],
+    reviewer: str,
+    candidates_path: Path = WINDOW_CANDIDATES_PATH,
+    applications_path: Path = APPLICATIONS_PATH,
+) -> list[dict]:
+    """Approve only explicitly selected, individually reviewed new windows."""
+    if (
+        not isinstance(candidate_ids, list)
+        or not candidate_ids
+        or any(not isinstance(key, str) or not key.strip() for key in candidate_ids)
+        or len(set(candidate_ids)) != len(candidate_ids)
+        or not reviewer.strip()
+    ):
+        raise ValueError("A reviewer and distinct, explicit candidate IDs are required")
+    return _approve_windows(
+        candidate_ids, reviewer, candidates_path, applications_path, manual_only=True
     )
-    if candidate is None:
-        raise ValueError(f"Unknown candidate: {candidate_id}")
+
+
+def _prepare_window(
+    candidate: dict, reviewer: str, approved_at: datetime, *, manual_only: bool
+) -> dict:
+    candidate_id = candidate["id"]
     if candidate.get("status", "pending") != "pending":
         raise ValueError(
             f"Candidate {candidate_id} is {candidate.get('status')}, not pending"
@@ -49,6 +67,21 @@ def approve_window(
     if not isinstance(record, dict):
         raise ValueError(f"Candidate {candidate_id} has no application record")
     opening_basis = candidate.get("openingBasis")
+    if manual_only:
+        excerpt = candidate.get("evidenceExcerpt")
+        if (
+            candidate.get("type") != "manual-official-window"
+            or candidate.get("status") != "pending"
+            or opening_basis != "official"
+            or not isinstance(excerpt, str)
+            or not excerpt.strip()
+            or not record.get("intake")
+            or any(
+                not candidate.get(key) or candidate[key] != record.get(key)
+                for key in ("universityId", "sourceUrl")
+            )
+        ):
+            raise ValueError(f"Invalid manual official window: {candidate_id}")
     if opening_basis is not None and opening_basis != "official":
         raise ValueError(
             f"Candidate {candidate_id} does not have an official opening date"
@@ -63,17 +96,60 @@ def approve_window(
             f"{record['closesAt']}."
         )
 
+    if manual_only:
+        ApplicationWindow.model_validate(record)
+    return record
+
+
+def _approve_windows(
+    candidate_ids: list[str],
+    reviewer: str,
+    candidates_path: Path,
+    applications_path: Path,
+    *,
+    manual_only: bool,
+) -> list[dict]:
+    approved_at = datetime.now(timezone.utc)
+    candidates = read_json(candidates_path)
+    wanted = set(candidate_ids)
+    selected = {}
+    for candidate in candidates.get("items", []):
+        key = candidate.get("id")
+        if key not in wanted:
+            continue
+        if manual_only and key in selected:
+            raise ValueError(f"Ambiguous candidate ID: {key}")
+        selected.setdefault(key, candidate)
+
+    promoted = []
+    record_ids = set()
+    for key in candidate_ids:
+        if key not in selected:
+            raise ValueError(f"Unknown candidate: {key}")
+        candidate = selected[key]
+        record = _prepare_window(
+            candidate, reviewer, approved_at, manual_only=manual_only
+        )
+        if record["id"] in record_ids:
+            raise ValueError(f"Duplicate application ID: {record['id']}")
+        record_ids.add(record["id"])
+        promoted.append((record, candidate))
+
     applications = read_json(applications_path)
+    if manual_only and any(
+        item["id"] in record_ids for item in applications["applications"]
+    ):
+        raise ValueError("Manual windows cannot replace published applications")
     proposed = [
-        item for item in applications["applications"] if item["id"] != record["id"]
+        item for item in applications["applications"] if item["id"] not in record_ids
     ]
-    proposed.append(record)
+    proposed.extend(record for record, _ in promoted)
     proposed.sort(key=lambda item: (item["universityId"], item["closesAt"], item["id"]))
     proposed_payload = {
         **applications,
         "meta": {
-            **applications["meta"],
-            "updatedAt": datetime.now(timezone.utc).isoformat(),
+            **applications.get("meta", {}),
+            "updatedAt": approved_at.isoformat(),
         },
         "applications": proposed,
     }
@@ -112,15 +188,21 @@ def approve_window(
         applications_path=applications_path,
     )
     if applications_path == APPLICATIONS_PATH:
-        write_evidence_snapshot(
+        write_evidence_snapshots(
             APPLICATIONS_PATH.parent / "evidence",
-            _window_candidate_snapshot(record, candidate, approved_at),
+            [
+                _window_candidate_snapshot(record, candidate, approved_at)
+                for record, candidate in promoted
+            ],
         )
-    candidate["status"] = "approved"
-    candidate["reviewedBy"] = reviewer
-    candidate["reviewedAt"] = approved_at.isoformat()
+    for _, candidate in promoted:
+        candidate["status"] = "approved"
+        candidate["reviewedBy"] = reviewer
+        candidate["reviewedAt"] = approved_at.isoformat()
+    if manual_only:
+        candidates.setdefault("meta", {})["updatedAt"] = approved_at.isoformat()
     write_json(candidates_path, candidates)
-    return record
+    return [record for record, _ in promoted]
 
 
 def approve_official_adapter_window_candidates(
