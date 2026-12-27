@@ -39,9 +39,24 @@ The job never promotes deadlines or publishes changes from a review receipt.
 
 ## Check excluded windows and expiring evidence
 
-Start with `trustFollowUps` in the daily report. Each row is one unexpired
-excluded window, even if the source produced no new alert. Reviewed holds
-stay on their existing schedule. Other exclusions appear immediately.
+Start with `trustReviewBatches` in the daily report. Visit a source once
+for exclusions with the same school, source, status, reason and recheck date.
+Each batch retains the individual record IDs and review URLs. Use
+`trustFollowUps` for the corresponding unexpired exclusions, even if the
+source produced no new alert.
+
+After checking both observations, a reviewer can link a hold to an approved
+window or reviewed deadline in `data/ops/window-reviews.json`. Set
+`replacement` to the target's `id`, `kind` (`window` or `deadline-only`) and
+`fingerprint` from `observation_fingerprint`. Check any correction to the
+programme, intake or applicant group explicitly. The two records must agree
+on school, round, closing date and deadline semantics. The original remains
+excluded. A deadline alone never supplies an opening date.
+
+`reviewedReplacements` lists working links separately. A changed observation,
+a failed window monitor or a flagged deadline check brings an unexpired
+exclusion back for review. Other holds stay on their existing schedule.
+This grouping leaves source alerts and their history intact.
 Use `sourceChecksDue` for corroborating evidence expiring within seven days.
 The dated [review ledger](../data/ops/window-trust-review-2026-12-26.json)
 links each original observation to its decision and any replacement IDs.

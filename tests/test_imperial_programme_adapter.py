@@ -84,6 +84,31 @@ NO_ROUNDS_DETAIL = """
 """
 
 
+def test_postgraduate_filter_survives_pagination_and_rejects_undergraduate_cards():
+    requested = []
+
+    def fetch(url):
+        requested.append(url)
+        if "&page=2" in url:
+            undergraduate = CATALOG_PAGE_1.replace(
+                "Postgraduate taught", "Undergraduate"
+            ).replace("MSc", "MEng")
+            unlabelled = CATALOG_PAGE_2.replace(
+                "postgraduate-taught/2026", "undergraduate/2027"
+            ).replace("MSc", "MSci")
+            return undergraduate + unlabelled + CATALOG_PAGE_2
+        if "courseType=" in url:
+            return CATALOG_PAGE_1
+        return ROUNDS_DETAIL
+
+    adapter = ImperialAdapter(minimum_expected_programmes=2, detail_workers=1)
+    catalog = adapter.parse_catalog_from_fetcher(fetch)
+    assert requested[:2] == [adapter.catalog_url, adapter.catalog_url + "&page=2"]
+    assert "courseType=Postgraduate+taught" in adapter.catalog_url
+    assert len(requested) == 4
+    assert [p.degree_type for p in catalog.programmes] == ["MSc", "MSc"]
+
+
 def test_imperial_adapter_extracts_paginated_catalog_and_rounds() -> None:
     def fetcher(url: str) -> str:
         if "page=2" in url:
@@ -120,6 +145,49 @@ def test_imperial_adapter_extracts_paginated_catalog_and_rounds() -> None:
     assert computing.department == "Department of Computing"
     assert computing.windows == []
     assert computing.parse_status == "no-deadline"
+
+
+@pytest.mark.parametrize(
+    ("route", "title", "slug"),
+    [
+        ("finance", "MSc Finance", "finance"),
+        ("finance-accounting", "MSc Finance & Accounting", "finance-and-accounting"),
+        ("management", "MSc in Management (MiM)", "msc-in-management"),
+        ("strategic-marketing", "MSc Strategic Marketing", "strategic-marketing"),
+        (
+            "strategic-marketing-online",
+            "MSc Strategic Marketing (online, part-time)",
+            "strategic-marketing-online",
+        ),
+    ],
+)
+def test_business_school_preserves_course_identity(route, title, slug):
+    source = f"/business-school/study/masters/{route}/"
+    html = CATALOG_PAGE_1.replace(
+        "/study/courses/postgraduate-taught/2026/advanced-chemical-engineering/", source
+    ).replace("Advanced Chemical Engineering", title)
+    (course,) = ImperialAdapter().parse_catalog(html).programmes
+    assert course.id == f"imperial-{slug}-msc"
+    assert course.name == title
+    assert course.source_url == f"https://www.imperial.ac.uk{source}"
+
+
+@pytest.mark.parametrize(
+    "title", ["Executive MBA", "Full-Time MBA", "Global Online MBA", "Weekend MBA"]
+)
+def test_business_school_mba_corrects_only_display_name(title):
+    slug = title.lower().replace(" ", "-")
+    html = (
+        CATALOG_PAGE_1.replace(
+            "/study/courses/postgraduate-taught/2026/advanced-chemical-engineering/",
+            f"/business-school/study/mba/{slug}/",
+        )
+        .replace("Advanced Chemical Engineering", title)
+        .replace("MSc", "MBA")
+    )
+    (course,) = ImperialAdapter().parse_catalog(html).programmes
+    assert course.id == f"imperial-{slug}-mba"
+    assert course.name == title
 
 
 def test_imperial_adapter_rejects_missing_cards() -> None:

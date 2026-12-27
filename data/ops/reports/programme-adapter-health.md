@@ -1,13 +1,13 @@
 # Dedicated adapter health
 
-- Checked adapters: 302
+- Partial check of 2 adapters at 2026-12-27T16:43:24.957008+00:00. Totals cover all 302 adapters using the most recent result for each.
 - Healthy: 194
 - Schools needing maintenance: 108
 - Schools monitoring without exact windows: 201
-- Schools that gained exact windows: National Taiwan University (NTU), National University of Singapore (NUS)
+- Schools that gained exact windows: Delft University of Technology
 - Published-data risks: 76
 - Unavailable adapters: 38
-- Non-blocking catalogue count warnings: 84
+- Non-blocking catalogue count warnings: 83
 
 ## Maintenance required
 
@@ -24,7 +24,7 @@
 | Dalian University of Technology | data integrity | blocked | exact | DUT requires interactive verification to download the master's PDF catalogue. Only shared application windows were checked. The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Verify the official attachment before refreshing the programme list. | 2026-10-05T11:57:41.411556+00:00 |
 | Dartmouth College | availability | error | monitoring | Adapter failed 23 consecutive checks: dartmouth-college catalogue contained 5 master's programmes; expected at least 14 | Check source access; update the endpoint or official-domain fallback. | 2026-10-05T11:57:30.350471+00:00 |
 | Deakin University | availability | error | monitoring | Adapter failed 4 consecutive checks: deakin-university catalogue contained 78 master's programmes; expected at least 85 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:19:21.346506+00:00 |
-| Delft University of Technology | data integrity | ok | partial | Exact window count fell from baseline 48 to 2. Observed window count fell from baseline 48 to 44. | Compare the official cycle with parsed windows before publication. | 2026-12-27T12:09:31.832089+00:00 |
+| Delft University of Technology | data integrity | ok | partial | Exact window count fell from baseline 48 to 3. Observed window count fell from baseline 48 to 44. | Compare the official cycle with parsed windows before publication. | 2026-12-27T16:39:42.382131+00:00 |
 | The Education University of Hong Kong | availability | error | partial | Adapter failed 4 consecutive checks: EdUHK catalogue contained 74 master's programmes; expected 48-65 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:20:58.501280+00:00 |
 | Georgia Institute of Technology | data integrity | ok | partial | The official window-watch source changed in two consecutive checks, but the parsed window result did not change. | Review the official date signals and update window parsing if needed. | 2026-12-27T11:24:52.933578+00:00 |
 | Ghent University | availability | error | monitoring | Adapter failed 4 consecutive checks: ghent-university catalogue contained 39 master's programmes; expected at least 40 | Check source access; update the endpoint or official-domain fallback. | 2026-12-13T19:22:47.759835+00:00 |
@@ -135,7 +135,6 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 - Freie Universitaet Berlin: catalogue count changed from 94 to 92; the adapter remains healthy while the cumulative change is monitored.
 - Fudan University: catalogue count changed from 160 to 143; the adapter remains healthy while the cumulative change is monitored.
 - Ghent University: catalogue count changed from 47 to 40; the adapter remains healthy while the cumulative change is monitored.
-- Imperial College London: catalogue count changed from 249 to 244; the adapter remains healthy while the cumulative change is monitored.
 - Indiana University Bloomington: catalogue count changed from 357 to 327; the adapter remains healthy while the cumulative change is monitored.
 - KIT, Karlsruhe Institute of Technology: catalogue count changed from 71 to 70; the adapter remains healthy while the cumulative change is monitored.
 - King Abdulaziz University (KAU): catalogue count changed from 126 to 124; the adapter remains healthy while the cumulative change is monitored.

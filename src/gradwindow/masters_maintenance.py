@@ -31,7 +31,7 @@ from .published_data_audit import audit_published_data
 from .review_cycle import workload
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 from .shared_openings import notice_searches, opening_groups
-from .window_reviews import window_reviews
+from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
 
@@ -254,7 +254,7 @@ def review_batches(groups: list[dict], applications: list[dict]) -> list[dict]:
     return batches
 
 
-def trust_followups(applications, schools, trust, reviews, today):
+def trust_followups(applications, schools, trust, reviews, today, *, replacements=None):
     """Track exclusions even when a source receipt expired without a new alert."""
     rows = []
     for record in applications:
@@ -262,12 +262,14 @@ def trust_followups(applications, schools, trust, reviews, today):
         status = trust.get(key, "current")
         if (
             status == "current"
+            or key in (replacements or {})
             or record["universityId"] not in schools
             or _last_day(record) < today
         ):
             continue
         review = reviews.get(key)
         hold = review if review and review.action == "hold" else None
+        failed = hold and getattr(hold, "replacement", None)
         rows.append(
             {
                 "recordId": key,
@@ -275,11 +277,51 @@ def trust_followups(applications, schools, trust, reviews, today):
                 "status": status,
                 "sourceUrl": record["sourceUrl"],
                 "lastDay": _last_day(record).isoformat(),
-                "recheckOn": (hold.recheck_on if hold else today).isoformat(),
+                "recheckOn": (
+                    hold.recheck_on if hold and not failed else today
+                ).isoformat(),
+                **({"replacementNeedsReview": True} if failed else {}),
                 "reviewedHold": bool(hold),
             }
         )
     return sorted(rows, key=lambda r: (r["recheckOn"], r["lastDay"], r["recordId"]))
+
+
+def trust_batches(rows, reviews):
+    """One source visit for identical findings. Keep each course URL for review."""
+    batches = {}
+    for row in rows:
+        key = row["recordId"]
+        held = reviews.get(key) if row["reviewedHold"] else None
+        reason = held.reason if held else row["status"]
+        group = (
+            row["universityId"],
+            row["sourceUrl"],
+            row["status"],
+            row["recheckOn"],
+            reason,
+        )
+        batch = batches.setdefault(
+            group,
+            {
+                "universityId": row["universityId"],
+                "sourceUrl": row["sourceUrl"],
+                "reason": reason,
+                "recheckOn": row["recheckOn"],
+                "earliestLastSubmissionDay": row["lastDay"],
+                "records": [],
+            },
+        )
+        batch["earliestLastSubmissionDay"] = min(
+            batch["earliestLastSubmissionDay"], row["lastDay"]
+        )
+        batch["records"].append(
+            {
+                "recordId": key,
+                "reviewUrl": str(held.source_url) if held else row["sourceUrl"],
+            }
+        )
+    return list(batches.values())
 
 
 @dataclass
@@ -292,6 +334,7 @@ class PublishedDates:
     catalog_state: dict
     audit: dict
     deadlines: list[dict]
+    monitors: dict
 
     def coverage_for(self, schools: set[str]) -> dict:
         return coverage(
@@ -313,11 +356,12 @@ def load_published_dates(today: date) -> PublishedDates:
     health = read_json(PROGRAMME_ADAPTER_HEALTH_PATH)["universities"]
     applications = read_json(APPLICATIONS_PATH)["applications"]
     catalog_state = read_json(PROGRAMME_CATALOG_STATE_PATH)["universities"]
+    monitors = read_json(APPLICATION_SOURCE_STATE_PATH)["applications"]
     audit = audit_published_data(
         applications,
         catalog_state=catalog_state,
         adapter_health=health,
-        source_state=read_json(APPLICATION_SOURCE_STATE_PATH)["applications"],
+        source_state=monitors,
         today=today,
     )
     deadlines = deadline_only_records(
@@ -334,6 +378,7 @@ def load_published_dates(today: date) -> PublishedDates:
         catalog_state=catalog_state,
         audit=audit,
         deadlines=deadlines,
+        monitors=monitors,
     )
 
 
@@ -429,6 +474,29 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         if "sharedOpenings" in data.get("adapterDiagnostics", {})
     }
     qs_stats = published.coverage_for(qs_top_200)
+    changed_deadlines = [r for r in observed if "previousValues" in r]
+    failed_deadlines = {r["reviewedId"] for r in changed_deadlines}
+    failed_deadlines.update(
+        p["deadlineId"] for p in passages if p["status"] != "matched"
+    )
+    trust = published.audit["recordTrustStatuses"]
+    replacements = reviewed_replacements(
+        applications,
+        published.deadlines,
+        trust,
+        reviews,
+        failed_deadlines,
+        published.monitors,
+    )
+    followups = trust_followups(
+        applications,
+        published.schools,
+        trust,
+        reviews,
+        today,
+        replacements=replacements,
+    )
+    reopened = {r["recordId"] for r in followups if r.get("replacementNeedsReview")}
     qs_stats["outlook"] = coverage_outlook(qs_stats, today)
     return {
         "asOf": today.isoformat(),
@@ -461,13 +529,14 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         "openingWatches": checks_live,
         "waitingForOpening": waiting,
         "openingChecks": checks,
-        "deadlineChanges": [r for r in observed if "previousValues" in r],
+        "deadlineChanges": changed_deadlines,
         "deadlineReview": [r for r in candidates if not r.get("reviewBlocker")],
         "blockedIntakes": [r for r in candidates if r.get("reviewBlocker")],
         "windowReviewsDue": [
             r.model_dump(mode="json", by_alias=True)
             for r in reviews.values()
-            if r.recheck_on <= today
+            if r.record_id not in replacements
+            and (r.recheck_on <= today or r.record_id in reopened)
         ],
         "fullRefresh": full_refresh_status(read_json(REFRESH_STATUS_PATH, {}), now),
         "coverage": published.coverage_for(published.schools),
@@ -475,13 +544,9 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
         "reviewItems": sum(len(group["reviewIds"]) for group in groups),
         "reviewWorkload": workload(items, watches, today),
         "corroboratedSources": corroborated,
-        "trustFollowUps": trust_followups(
-            applications,
-            published.schools,
-            published.audit["recordTrustStatuses"],
-            reviews,
-            today,
-        ),
+        "reviewedReplacements": replacements,
+        "trustFollowUps": followups,
+        "trustReviewBatches": trust_batches(followups, reviews),
         "sourceChecksDue": [
             key
             for key, proof in corroborated.items()
@@ -568,7 +633,10 @@ def render_summary(report: dict) -> str:
             pending = report["trustFollowUps"]
             due = sum(row["recheckOn"] <= report["asOf"] for row in pending)
             lines.append(
-                f"Unexpired excluded windows **{len(pending)}**, due for review **{due}**. See trustFollowUps."
+                f"Unexpired exclusions requiring follow-up **{len(pending)}**, due **{due}**. "
+                f"See trustFollowUps and trustReviewBatches ({len(report.get('trustReviewBatches', []))} groups). "
+                f"Reviewed replacements **{len(report.get('reviewedReplacements', {}))}**. "
+                "Original records remain excluded."
             )
         lines.append(
             f"Independently verified dates **{len(report.get('corroboratedSources', {}))}**. "

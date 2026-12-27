@@ -17,7 +17,7 @@ from .base import (
     DiscoveredWindow,
 )
 
-CATALOG_URL = "https://www.imperial.ac.uk/study/courses/postgraduate-taught/"
+CATALOG_URL = "https://www.imperial.ac.uk/study/courses/?courseType=Postgraduate+taught"
 APPLICATION_URL = "https://myimperial.powerappsportals.com/"
 UNIVERSITY_ID = "imperial-college-london"
 
@@ -48,12 +48,13 @@ class ImperialAdapter(BaseProgrammeAdapter):
         self,
         fetcher: Callable[[str], str],
     ) -> DiscoveredCatalog:
-        catalog = self.parse_catalog(fetcher(self.catalog_url))
-        pages = _pagination_pages(fetcher(self.catalog_url))
+        first_page = fetcher(self.catalog_url)
+        catalog = self.parse_catalog(first_page)
+        pages = _pagination_pages(first_page)
         seen_urls = {programme.source_url for programme in catalog.programmes}
         programmes = list(catalog.programmes)
         for page_number in pages:
-            page_url = f"{self.catalog_url}?page={page_number}"
+            page_url = f"{self.catalog_url}&page={page_number}"
             page_catalog = self.parse_catalog(fetcher(page_url), validate=False)
             for programme in page_catalog.programmes:
                 if programme.source_url not in seen_urls:
@@ -119,9 +120,45 @@ class ImperialAdapter(BaseProgrammeAdapter):
         if not title or not degree_type:
             return None
         source_url = _canonical_url(urljoin(self.catalog_url, title_link["href"]))
+        # The historical catalogue URL now redirects to a mixed directory.
+        # Integrated MEng and MSci cards are explicitly undergraduate.
+        levels = {
+            _normalise_text(node.get_text(" ", strip=True)).casefold()
+            for node in card.select(".course-tags-list__type")
+        }
+        if (levels and levels != {"postgraduate taught"}) or "/undergraduate/" in (
+            urlparse(source_url).path
+        ):
+            return None
+        name = f"{degree_type} {title}"
+        if degree_type == "MSc" and source_url.startswith(
+            "https://www.imperial.ac.uk/business-school/study/masters/"
+        ):
+            # The Business School moved its courses to a separate directory.
+            # Keep its current display titles and the established programme IDs.
+            name = title if title.startswith("MSc ") else name
+            title = name.removeprefix("MSc ").replace("&", "and")
+            if source_url.endswith("/management/") and name in {
+                "MSc in Management",
+                "MSc in Management (MiM)",
+            }:
+                title = "MSc in Management"
+            elif (
+                source_url.endswith("/strategic-marketing-online/")
+                and name == "MSc Strategic Marketing (online, part-time)"
+            ):
+                title = "Strategic Marketing (Online)"
+        elif (
+            degree_type == "MBA"
+            and source_url.startswith(
+                "https://www.imperial.ac.uk/business-school/study/mba/"
+            )
+            and title.endswith(" MBA")
+        ):
+            name = title
         return DiscoveredProgramme(
             id=_programme_id(title, degree_type),
-            name=f"{degree_type} {title}",
+            name=name,
             degree_type=degree_type,
             faculty="",
             department="",
