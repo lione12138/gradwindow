@@ -64,6 +64,10 @@ def schedule_dates_match(text, dates):
     a, b = _english(start), _english(end)
     w, v = _weekday(start), _weekday(end)
     patterns.append(
+        rf"del {start.day} de {_MONTHS_ES[start.month - 1]} {start.year} "
+        rf"al {end.day} de {_MONTHS_ES[end.month - 1]} {end.year}"
+    )
+    patterns.append(
         rf"{a} \({w}\), {start.year} (?:1[0-2]|[1-9])(?:AM|PM) ~ "
         rf"{b} \({v}\), {end.year}"
     )
@@ -73,6 +77,7 @@ def schedule_dates_match(text, dates):
             [
                 rf"(?<!\w, ){a}{_LINK}{b}, {end.year}",
                 rf"{w}, {a}{_LINK}{v}, {b}, {end.year}",
+                rf"{a}\s*\({w}\) ~ {b}\s*\({v}\), {end.year}",
                 rf"Inicia {_TIME_ES} {start.day} de {_MONTHS_ES[start.month - 1]} "
                 rf"y finaliza {_TIME_ES} {end.day} de {_MONTHS_ES[end.month - 1]} "
                 rf"de {end.year}",

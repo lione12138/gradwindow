@@ -82,6 +82,16 @@ def _main_node(raw_html: str):
             or node.get("aria-hidden") == "true"
         ):
             node.decompose()
+    # Rice's programme view renders the schedule client-side. Keep the raw
+    # columns, including empty cells, without inferring a round or a date.
+    if "rgps-dl" in raw_html:
+        for panel in soup.select("div#rgps-dl[data-key][data-terms]"):
+            if re.fullmatch(r"P[0-9]+", panel["data-key"]):
+                for term in panel["data-terms"].split("|"):
+                    if term.strip():
+                        panel.append(
+                            f"Application deadlines {panel['data-key']} {term}"
+                        )
     # A hero article or a client-side placeholder can be empty even
     # when admissions guidance is present elsewhere on the same page.
     for selector in ("main", "article", "[role=main]"):
