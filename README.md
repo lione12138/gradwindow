@@ -16,9 +16,9 @@
 - Search, status filters, saved universities, alerts, and calendar export form one application workflow.
 - QS is the default view; THE and ARWU top-200 views are live. U.S. News coverage is not presented as live yet.
 
-**Coverage:** 580 canonical universities · 32,637 programmes · 9,855 verified exact windows
+**Coverage:** 580 canonical universities · 32,772 programmes · 10,311 verified exact windows
 
-Status date: **2026-12-26**
+Status date: **2026-12-27**
 
 > **Estimate** means the date is shifted from the latest verified cycle and is not an official forecast. Always confirm dates on the linked university source.
 
@@ -30,7 +30,7 @@ Status date: **2026-12-26**
 | =2 | Imperial College London | 185 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | =2 | Stanford University | 1 open window | 2027-01-11 | Official | [Admissions](https://gradadmissions.stanford.edu/apply) · [All programme details](https://gradwindow.com/?q=Stanford%20University) |
 | 6 | University of Cambridge | 148 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.postgraduate.study.cam.ac.uk/application-process) · [All programme details](https://gradwindow.com/?q=University%20of%20Cambridge) |
-| =8 | UCL | 282 open windows | 2027-01-05 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
+| =8 | UCL | 299 open windows | 2027-01-05 | Official + Estimate | [Admissions](https://www.ucl.ac.uk/prospective-students/graduate/applying-graduate-study) · [All programme details](https://gradwindow.com/?q=UCL) |
 
 [View every open window on GradWindow →](https://gradwindow.com/?status=open)
 
@@ -41,8 +41,8 @@ Status date: **2026-12-26**
 | =2 | Imperial College London | 185 upcoming windows | 2027-01-07 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | 6 | University of Cambridge | 1 upcoming window | 2027-01-15 | Estimate | [Admissions](https://www.postgraduate.study.cam.ac.uk/application-process) · [All programme details](https://gradwindow.com/?q=University%20of%20Cambridge) |
 | 13 | Peking University | 7 upcoming windows | 2027-01-17 | Estimate | [Admissions](https://admission.pku.edu.cn/) · [All programme details](https://gradwindow.com/?q=Peking%20University) |
-| 14 | Tsinghua University | 117 upcoming windows | 2027-01-01 | Official + Estimate | [Admissions](https://yz.tsinghua.edu.cn/en/) · [All programme details](https://gradwindow.com/?q=Tsinghua%20University) |
-| 34 | Université PSL | 30 upcoming windows | 2027-01-14 | Official | [Admissions](https://www.psl.eu/admission/candidater/admissions-en-master/candidater-master/) · [All programme details](https://gradwindow.com/?q=Universit%C3%A9%20PSL) |
+| 14 | Tsinghua University | 116 upcoming windows | 2027-01-01 | Official + Estimate | [Admissions](https://yz.tsinghua.edu.cn/en/) · [All programme details](https://gradwindow.com/?q=Tsinghua%20University) |
+| 25 | Technical University of Munich | 1 upcoming window | 2027-01-01 | Official | [Admissions](https://www.tum.de/en/studies/application/application-info-portal) · [All programme details](https://gradwindow.com/?q=Technical%20University%20of%20Munich) |
 
 [View every upcoming window on GradWindow →](https://gradwindow.com/?status=upcoming)
 
