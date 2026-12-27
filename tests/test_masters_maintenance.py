@@ -17,6 +17,21 @@ from gradwindow.masters_maintenance import (
 TODAY = date(2026, 12, 23)
 
 
+def test_active_schedules_only_watch_opted_in_and_still_submittable(monkeypatch):
+    proof = {"evidence": [{"watchExcerpt": True}]}
+    proofs = {"active": proof, "expired": proof, "other": {"evidence": [{}]}}
+    monkeypatch.setattr(masters_maintenance, "load_checks", lambda: proofs)
+    rows = [
+        window("active", TODAY.isoformat()),
+        window("expired", TODAY.isoformat(), "before"),
+        window("other"),
+        window("unknown"),
+    ]
+    assert list(masters_maintenance._active_schedules(rows, TODAY)) == [
+        (rows[0], proof)
+    ]
+
+
 def window(key, day="2026-12-25", semantics="on", school="one"):
     return {
         "id": key,

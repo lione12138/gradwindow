@@ -31,6 +31,7 @@ from .published_data_audit import audit_published_data
 from .review_cycle import workload
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 from .shared_openings import notice_searches, opening_groups
+from .verified_sources import load_checks
 from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
@@ -438,6 +439,20 @@ def renewal_summary(report: dict) -> dict:
     }
 
 
+def _active_schedules(applications, today):
+    proofs = load_checks()
+    for row in applications:
+        proof = proofs.get(row["id"])
+        if (
+            proof
+            and _last_day(row) >= today
+            and any(
+                item.get("watchExcerpt") is True for item in proof.get("evidence", [])
+            )
+        ):
+            yield row, proof
+
+
 def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     today = now.date()
     published = load_published_dates(today)
@@ -502,7 +517,11 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     deferred = set(waiting)
     passages = (
         check_reviewed_passages(
-            policies["policies"], published.deadlines, today, watch_fetcher
+            policies["policies"],
+            published.deadlines,
+            today,
+            watch_fetcher,
+            schedules=_active_schedules(applications, today),
         )
         if watch_fetcher
         else []
@@ -516,7 +535,9 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     changed_deadlines = [r for r in observed if "previousValues" in r]
     failed_deadlines = {r["reviewedId"] for r in changed_deadlines}
     failed_deadlines.update(
-        p["deadlineId"] for p in passages if p["status"] != "matched"
+        p["deadlineId"]
+        for p in passages
+        if p["deadlineId"] and p["status"] != "matched"
     )
     trust = published.audit["recordTrustStatuses"]
     replacements = reviewed_replacements(
