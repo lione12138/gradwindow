@@ -570,6 +570,10 @@ def _check_observation(draft, reviewer, today, queue):
         by_alias=True,
         exclude={"verified_at", "reviewed_by", "evidence", "restriction"},
     )
+    # Existing observations omit the optional route. Keep a supplied link
+    # in the comparison so approval cannot substitute an unobserved URL.
+    if record.application_url is None:
+        fields.pop("applicationUrl", None)
     match = queue.get(record.id)
     if match is None or match["draft"] != fields:
         raise ValueError("No matching pending observation; review the latest queue")
