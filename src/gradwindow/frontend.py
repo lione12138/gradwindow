@@ -784,6 +784,7 @@ def build_frontend_payloads(
         "nagoya-university": _japan_schedule,
         "kyoto-university": scoped_schedule,
         "aalto-university": scoped_schedule,
+        "indian-institute-of-technology-delhi-iitd": scoped_schedule,
     }
     detail_records: dict[str, list[dict]] = defaultdict(list)
     collections = (

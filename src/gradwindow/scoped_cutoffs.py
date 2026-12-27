@@ -6,6 +6,7 @@ _KYOTO = "kyoto-university"
 _AALTO = "aalto-university"
 _DELHI = "indian-institute-of-technology-delhi-iitd"
 _ZURICH = "university-of-zurich-uzh"
+_DELHI_MTECH = "iitd-abu-dhabi-energy-transition-sustainability-mtech"
 
 _SOURCES = {
     _KYOTO: "https://www.ges.kyoto-u.ac.jp/ges/wp-content/uploads/2026/11/Guideline_EN_Master_R9_2.pdf",
@@ -35,35 +36,69 @@ _EXCERPTS = {
 }
 
 
-def _matches_evidence(row: dict, uid: str) -> bool:
-    return row.get("evidence") == [
-        {"sourceUrl": _SOURCES[uid], "excerpt": text} for text in _EXCERPTS[uid]
-    ]
+# The full window uses the cycle-specific portal and bulletin together.
+# The older deadline-only review still uses the general two-round schedule.
+_DELHI_SCHEDULE = [
+    {
+        "sourceUrl": _SOURCES[_DELHI] + "-sem-1-2027-28",
+        "excerpt": " … ".join(
+            [
+                _EXCERPTS[_DELHI][0],
+                _EXCERPTS[_DELHI][1],
+                _EXCERPTS[_DELHI][3],
+                "Who can Apply UAE Nationals International (including Indian, and Indian Expatriates)",
+            ]
+        ),
+    },
+    {
+        "sourceUrl": "https://admissions.abudhabi.iitd.ac.in/uploads/application-setting/15/"
+        "mtech-sem-1-2027-28_information-bulletin_SVmV4FJK.pdf",
+        "excerpt": "M. TECH. ADMISSIONS ENERGY TRANSITION & SUSTAINABILITY … "
+        "DECEMBER 2026 16TH Opening of the admission portal … "
+        "3RD Last date of receiving applications (Round 1)",
+    },
+]
+
+
+_PRIMARY = {
+    uid: [{"sourceUrl": _SOURCES[uid], "excerpt": text} for text in texts]
+    for uid, texts in _EXCERPTS.items()
+}
+_SCHEDULES = {
+    _KYOTO: _PRIMARY[_KYOTO],
+    _AALTO: _PRIMARY[_AALTO],
+    _DELHI: _DELHI_SCHEDULE,
+}
 
 
 def scoped_schedule(item: dict, proof: dict) -> str:
     """Check the whole schedule before selecting a specific round's excerpt."""
     uid = item.get("universityId")
+    expected = _SCHEDULES.get(uid)
+    if not expected:
+        return ""
     if (
-        uid in (_KYOTO, _AALTO)
-        and proof.get("method") == "reviewed-schedule"
+        proof.get("method") == "reviewed-schedule"
+        and proof.get("reviewedBy")
         and proof.get("programmeId") == item.get("scopeId")
         and proof.get("universityId") == uid
-        and proof.get("sourceUrl") == item.get("sourceUrl") == _SOURCES[uid]
+        and proof.get("sourceUrl") == item.get("sourceUrl") == expected[0]["sourceUrl"]
         and proof.get("observations", {}).get(item.get("id"))
         == observation_fingerprint(item)
-        and _matches_evidence(proof, uid)
+        and proof.get("evidence") == expected
     ):
         index = 1 if uid == _AALTO and item.get("round") == "Round 2" else 0
-        return _EXCERPTS[uid][index]
+        return expected[index]["excerpt"]
     return ""
 
 
 def scoped_cutoff(record: dict) -> str | None:
     uid = record.get("universityId")
+    official = record.get("dataStatus") == "official"
+    expected = (_SCHEDULES if official else _PRIMARY).get(uid)
     if (
-        uid not in _SOURCES
-        or record.get("sourceUrl") != _SOURCES[uid]
+        not expected
+        or record.get("sourceUrl") != expected[0]["sourceUrl"]
         or record.get("trustStatus", "current") != "current"
         or record.get("deadlineSemantics", "on") != "on"
     ):
@@ -75,17 +110,17 @@ def scoped_cutoff(record: dict) -> str | None:
         record.get("opensAt"),
         record.get("closesAt"),
     )
-    if uid in (_DELHI, _ZURICH):
+    if uid in (_DELHI, _ZURICH) and not official:
         if (
             record.get("dataStatus") != "deadline-only"
             or not record.get("reviewedBy")
-            or not _matches_evidence(record, uid)
+            or record.get("evidence") != expected
         ):
             return None
         programme = record.get("programmeId")
         if (
             uid == _DELHI
-            and programme == "iitd-abu-dhabi-energy-transition-sustainability-mtech"
+            and programme == _DELHI_MTECH
             and context
             in (
                 ("Semester I 2027-28", "Round 1", ["all"], None, "2027-02-03"),
@@ -103,12 +138,20 @@ def scoped_cutoff(record: dict) -> str | None:
         return None
 
     if (
-        record.get("dataStatus") != "official"
+        not official
         or record.get("scopeType") != "programme"
         or not record.get("evidence")
     ):
         return None
     excerpt = record.get("_reviewedSchedule")
+    if (
+        uid == _DELHI
+        and record.get("scopeId") == _DELHI_MTECH
+        and context
+        == ("Semester I 2027-28", "Round 1", ["all"], "2026-12-16", "2027-02-03")
+        and excerpt == _DELHI_SCHEDULE[0]["excerpt"]
+    ):
+        return "17:00+04:00"
     if (
         uid == _KYOTO
         and record.get("scopeId") == "kyoto-environmental-management-general-master"
