@@ -55,22 +55,19 @@ MONTH_TOKENS = (
 def _main_node(raw_html: str):
     soup = BeautifulSoup(raw_html, "html.parser")
     for node in soup.select(NOISE_SELECTOR):
-        node.decompose()
-    root = soup.find("main")
-    selector = "main"
-    if root is None:
-        root = soup.find("article")
-        selector = "article"
-    if root is None:
-        root = soup.find(attrs={"role": "main"})
-        selector = "[role=main]"
-    if root is None:
-        root = soup.body
-        selector = "body"
-    if root is None:
-        root = soup
-        selector = "document"
-    return root, selector
+        # A page-wide class such as "no-breadcrumbs" isn't a navigation widget.
+        if (
+            node.name not in {"html", "body", "main"}
+            or node.get("aria-hidden") == "true"
+        ):
+            node.decompose()
+    # A hero article or a client-side placeholder can be empty even
+    # when admissions guidance is present elsewhere on the same page.
+    for selector in ("main", "article", "[role=main]"):
+        root = soup.select_one(selector)
+        if root is not None and next(root.stripped_strings, None):
+            return root, selector
+    return (soup.body, "body") if soup.body is not None else (soup, "document")
 
 
 def extract_main_content(raw_html: str) -> tuple[str, str]:

@@ -9,10 +9,11 @@ import re
 from .content import _main_node
 from .programme_adapters.ubc import CATALOG_URL, UNIVERSITY_ID
 
-# Exact text of seven campus-life banners inspected on 2026-12-26. A new
-# variant, even one extra sentence, stays in the monitored page by default.
+# Exact campus promotion text reviewed on 2026-12-26 and 2026-12-27.
+# A new variant, even one extra sentence, stays in the monitored page.
 _PROMOTIONS = frozenset(
     {
+        "3e460c704faea4cf2dde5261044ce6ae7596523ddb34003da53cf3a59c7d8356",
         "4359eb14d338e3a8d63638c6df6ee391632d353f3d81df410461bb57f0e5238b",
         "522e773d059a1e9c2174f9c2062c907a0ae4a26ea0fec319bc42077be41adc67",
         "54b2602290d2961e6d51a0d2b2e1f1652ebc97f0a8d0e9ca25cd883434f6c8f6",
@@ -20,6 +21,7 @@ _PROMOTIONS = frozenset(
         "87a122362cbd222737e4811f580a8ab82cec6c87a69e2b82ca0a60d746914b97",
         "db705b44f88b3d14aa5cbce616bb1743ccb6c24ffd281b5df5b641c3f6db6268",
         "ebb098cccf717847b5a84e9c81fe69e42079a1ba4dcececd5bd81d48b953f653",
+        "f0054bd9a3440f518bf4df54ff59e4a286b64e4f6155a2678e6286cb95fff293",
     }
 )
 

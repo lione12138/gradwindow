@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+from gradwindow import monitor
+from gradwindow.http_client import FetchedPage
 from gradwindow.programme_adapters import usc
 
 
@@ -99,7 +101,7 @@ def test_usc_rejects_wrong_modality_incomplete_table_or_stale_year(broken):
         usc._psych_windows(PSY.replace(broken, "2025"))
 
 
-def test_usc_design_reads_only_the_on_campus_deadline_section():
+def design_html():
     blocks = [
         {"text": line}
         for line in [
@@ -119,7 +121,11 @@ def test_usc_design_reads_only_the_on_campus_deadline_section():
         "data": {"body": [{"primary": {"text": blocks}}]},
     }
     data = json.dumps({"props": {"pageProps": {"page": page}}})
-    html = f'<script id="__NEXT_DATA__" type="application/json">{data}</script>'
+    return f'<script id="__NEXT_DATA__" type="application/json">{data}</script>'
+
+
+def test_usc_design_reads_only_the_on_campus_deadline_section():
+    html = design_html()
     windows = usc._design_windows(html)
     assert [w.closes_at for w in windows] == [
         "2026-08-03",
@@ -152,3 +158,61 @@ def test_usc_one_failed_deadline_preserves_the_other_department():
     assert len(psychology.windows) == 4 and not design.windows
     assert catalog.diagnostics["detailFailedProgrammeIds"] == [design.id]
     assert catalog.warnings[0]["sourceUrl"] == usc.DESIGN_URL
+
+
+def test_usc_monitor_scopes_live_design_rounds_and_rejects_mismatches(monkeypatch):
+    html = design_html()
+    page = FetchedPage(
+        html, html.encode(), usc.DESIGN_URL, 200, "text/html", "utf-8", len(html), False
+    )
+    monkeypatch.setattr(monitor, "fetch_page", lambda *a, **kw: page)
+    row = {
+        "id": "priority",
+        "universityId": usc.USCAdapter.university_id,
+        "scopeType": "programme",
+        "scopeId": "usc-integrated-design-business-and-technology-ms-ms",
+        "sourceUrl": usc.DESIGN_URL,
+        "applicationUrl": usc.DESIGN_URL,
+        "intake": "Fall 2027",
+        "round": "On-campus merit scholarship priority",
+        "applicantCategories": ["all"],
+        "opensAt": "2026-09-01",
+        "closesAt": "2027-01-20",
+    }
+    final = dict(
+        row, id="final", round="On-campus final deadline", closesAt="2027-03-08"
+    )
+
+    def check(*records):
+        return monitor.check_university(
+            {"homepageUrl": usc.DESIGN_URL, "evidenceRecords": records}, None, True
+        )
+
+    result = check(row, final)
+    assert (
+        result["status"] == "ok" and result["contentHash"] != monitor.EMPTY_FINGERPRINT
+    )
+    contexts = result["evidenceByRecord"]
+    assert "January 20" in contexts["priority"]["excerpt"]
+    assert "March 8" not in contexts["priority"]["excerpt"]
+    assert "March 8" in contexts["final"]["excerpt"]
+    assert "January 20" not in contexts["final"]["excerpt"]
+    for proof in contexts.values():
+        assert "September 1, 2026" in proof["excerpt"]
+        assert "Spring" not in proof["excerpt"]
+    for mismatch in [
+        {"closesAt": "2027-03-08"},
+        {"scopeId": "other-programme"},
+        {"deadlineSemantics": "before"},
+        {"applicantCategories": ["international"]},
+        {"intake": "Spring 2027"},
+    ]:
+        assert check(row | mismatch)["status"] == "error"
+    page.body = html + html
+    assert check(row)["status"] == "error"
+    page.body = html
+    page.truncated = True
+    assert check(row)["status"] == "error"
+    page.truncated = False
+    page.final_url = usc.PSYCH_URL
+    assert check(row)["status"] == "error"

@@ -37,6 +37,29 @@ def test_fingerprint_changes_when_visible_content_changes() -> None:
     assert content_fingerprint("<p>Open</p>") != content_fingerprint("<p>Closed</p>")
 
 
+def test_fingerprint_keeps_page_body_when_breadcrumbs_are_disabled():
+    page = (
+        '<body class="no-breadcrumbs"><div class="breadcrumb">Home</div>'
+        "<main><p>Applications open September 15, 2026.</p></main></body>"
+    )
+    assert content_fingerprint(page) == content_fingerprint(page.replace("Home", "A"))
+    assert content_fingerprint(page) != content_fingerprint(page.replace("15", "18"))
+
+
+def test_fingerprint_uses_visible_guidance_when_primary_container_is_empty():
+    guidance = "<p>Apply by 15 January 2027</p>"
+    for placeholder in ("<main></main>", "<article>   </article>"):
+        assert content_fingerprint(
+            f"<body>{placeholder}{guidance}</body>"
+        ) == content_fingerprint(guidance)
+    page = f'<body>Other text<section role="main">{guidance}<article/></section></body>'
+    assert content_fingerprint(page) == content_fingerprint(guidance)
+    blank = "<body><main></main><script>fake date</script><nav>Menu</nav></body>"
+    assert content_fingerprint(blank) == content_fingerprint("")
+    hidden = '<main aria-hidden="true">Applications open on 1 April 2027.</main>'
+    assert content_fingerprint(hidden + guidance) == content_fingerprint(guidance)
+
+
 def test_fingerprint_ignores_navigation_and_cookie_banners() -> None:
     first = """
     <body><nav>Menu A</nav><main><p>Applications open.</p></main>

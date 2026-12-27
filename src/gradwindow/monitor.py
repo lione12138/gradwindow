@@ -21,7 +21,7 @@ from .content import (
 from .http_client import DEFAULT_USER_AGENT, FetchFailure, fetch_page
 from .io import read_json, write_json
 from .paths import MONITOR_STATE_PATH, UNIVERSITIES_PATH
-from .programme_adapters import tsinghua, uestc
+from .programme_adapters import tsinghua, uestc, usc
 from .programme_adapters.tudelft import fetch_tudelft_html, is_tudelft_masters_page
 
 try:
@@ -154,7 +154,16 @@ def check_university(
             ).get("act") == ["procFileDownload"]
             options = {"max_bytes": MAX_DOCUMENT_BYTES} if document else {}
             page = fetch_page(url, user_agent=USER_AGENT, timeout=TIMEOUT, **options)
-        if url == uestc.GUIDE_URL:
+        if url == usc.DESIGN_URL and records:
+            if (
+                page.status_code != 200
+                or page.final_url != url
+                or page.truncated
+                or page.content_type.split(";", 1)[0].strip().lower() != "text/html"
+            ):
+                raise ValueError("Expected a complete USC on-campus design guide")
+            fetched_text, contexts = usc.monitored_design_schedule(page.body, records)
+        elif url == uestc.GUIDE_URL:
             # Image-only brochure. The transcript is bound to the exact
             # reviewed bytes, even if a future guide reuses the same URL.
             if (
