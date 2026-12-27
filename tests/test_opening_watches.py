@@ -4,6 +4,7 @@ import pytest
 
 from gradwindow import opening_watches as watches
 from gradwindow.io import write_json
+from gradwindow.window_reviews import observation_fingerprint
 
 TODAY = date(2026, 12, 24)
 URL = "https://admit.example.edu/apply"
@@ -71,6 +72,80 @@ def test_passages_compare_each_official_source_once_without_renewing_guidance(wa
     ) == ["matched", "changed"]
     assert calls == [URL, URL + "/portal", URL]
     assert policy["reviewThrough"] == "2026-12-25"
+
+
+def test_supplementary_schedule_checks_are_bound_ordered_and_read_only(watch):
+    main = URL + "/main"
+    row = {
+        "id": "one-application",
+        "scopeType": "programme",
+        "scopeId": "course",
+        "universityId": "one",
+        "sourceUrl": main,
+        "closesAt": "2027-01-08",
+    }
+    quote = {
+        "sourceUrl": URL,
+        "excerpt": "Fall 2027 … Opens today … Closes Friday",
+        "watchExcerpt": True,
+    }
+    stamp = "2026-12-22T00:00:00Z"
+    proof = {
+        "method": "reviewed-schedule",
+        "checkedAt": stamp,
+        "reviewedBy": "reviewer",
+        "programmeId": "course",
+        "universityId": "one",
+        "sourceUrl": main,
+        "observations": {row["id"]: observation_fingerprint(row)},
+        "evidence": [
+            quote,
+            {**quote, "sourceUrl": main},
+            {**quote, "watchExcerpt": False},
+            {**quote, "excerpt": "Fall 2027 … Closes Friday … Opens today"},
+            {**quote, "sourceUrl": "https://outside.test/"},
+            {**quote, "sourceUrl": URL + "/empty"},
+        ],
+    }
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if url.endswith("/empty"):
+            return '<script src="/_Incapsula_Resource"></script>Request unsuccessful'
+        return (
+            "<div>Fall 2027</div> Opens <em>today</em>. Closes Friday"
+            if url == URL
+            else ""
+        )
+
+    checks = watches.check_reviewed_passages(
+        [],
+        [],
+        TODAY,
+        fetch,
+        schedules=[
+            (row, proof),
+            ({**row, "closesAt": "2027-01-09"}, proof),
+            (row, {**proof, "checkedAt": "2026-12-25T00:00:00Z"}),
+            (row, {**proof, "method": "official-course-panel"}),
+        ],
+    )
+    assert [item["status"] for item in checks] == [
+        "matched",
+        "changed",
+        "untrusted",
+        "unavailable",
+    ]
+    assert all(
+        item["field"] == "schedule" and item["applicationId"] == row["id"]
+        for item in checks
+    )
+    assert calls == [URL, URL + "/empty"]
+    assert proof["checkedAt"] == stamp
+    assert not watches._matches_passage(
+        "Fall 2027 Opens today Closes Friday", quote["excerpt"]
+    )
 
 
 @pytest.fixture

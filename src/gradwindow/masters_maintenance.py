@@ -31,9 +31,11 @@ from .published_data_audit import audit_published_data
 from .review_cycle import workload
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
 from .shared_openings import notice_searches, opening_groups
+from .verified_sources import load_checks
 from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
+FULL_WINDOW_TARGET_PERCENT = 75
 
 
 def full_refresh_status(refresh: dict, now: datetime) -> dict:
@@ -95,13 +97,21 @@ def coverage(
     # every complete period at the school has expired.
     last_full_days = last_days.copy()
     reviewed: Counter[str] = Counter()
+    horizon = today + timedelta(days=30)
+    later_deadlines: Counter[str] = Counter()
     for item in deadlines:
         uid = item["universityId"]
         if uid not in schools or (day := _last_day(item)) < today:
             continue
         reviewed[uid] += 1
         last_days[uid] = max(last_days.get(uid, today), day)
-    horizon = today + timedelta(days=30)
+        if day >= horizon and last_full_days.get(uid, date.min) < horizon:
+            later_deadlines[uid] += 1
+
+    # First preserve schools about to lose their last full period. Then
+    # surface deadline-only schools with the most viable opening checks.
+    def opening_priority(uid):
+        return last_full_days.get(uid, date.max), -later_deadlines[uid], uid
 
     def expiring(days):
         return [
@@ -128,6 +138,17 @@ def coverage(
         "schoolsWithoutDates": sorted(schools - last_days.keys()),
         "expiringWithin30Days": expiring(last_days),
         "fullWindowsExpiringWithin30Days": expiring(last_full_days),
+        "openingReviewPriorities": [
+            {
+                "universityId": uid,
+                "lastFullSubmissionDay": (
+                    last_full_days[uid].isoformat() if uid in last_full_days else None
+                ),
+                "deadlinesAtHorizon": later_deadlines[uid],
+                "lastSubmissionDay": last_days[uid].isoformat(),
+            }
+            for uid in sorted(later_deadlines, key=opening_priority)
+        ],
     }
 
 
@@ -137,7 +158,7 @@ def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) ->
     if full_windows:
         remaining = stats["schoolsWithUsableWindows"]
         expiries = stats["fullWindowsExpiringWithin30Days"]
-        percent = 60
+        percent = FULL_WINDOW_TARGET_PERCENT
     else:
         remaining = stats["schoolsWithAnyDate"]
         expiries = stats["expiringWithin30Days"]
@@ -418,6 +439,20 @@ def renewal_summary(report: dict) -> dict:
     }
 
 
+def _active_schedules(applications, today):
+    proofs = load_checks()
+    for row in applications:
+        proof = proofs.get(row["id"])
+        if (
+            proof
+            and _last_day(row) >= today
+            and any(
+                item.get("watchExcerpt") is True for item in proof.get("evidence", [])
+            )
+        ):
+            yield row, proof
+
+
 def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     today = now.date()
     published = load_published_dates(today)
@@ -482,7 +517,11 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     deferred = set(waiting)
     passages = (
         check_reviewed_passages(
-            policies["policies"], published.deadlines, today, watch_fetcher
+            policies["policies"],
+            published.deadlines,
+            today,
+            watch_fetcher,
+            schedules=_active_schedules(applications, today),
         )
         if watch_fetcher
         else []
@@ -496,7 +535,9 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     changed_deadlines = [r for r in observed if "previousValues" in r]
     failed_deadlines = {r["reviewedId"] for r in changed_deadlines}
     failed_deadlines.update(
-        p["deadlineId"] for p in passages if p["status"] != "matched"
+        p["deadlineId"]
+        for p in passages
+        if p["deadlineId"] and p["status"] != "matched"
     )
     trust = published.audit["recordTrustStatuses"]
     replacements = reviewed_replacements(
@@ -635,7 +676,7 @@ def render_summary(report: dict) -> str:
             lines.append(
                 f"With expiry alone, **{full['schoolsAfter30Days']}/{qs['schools']}** "
                 f"schools retain full application periods on {full['through']} "
-                f"(60% target of {full['targetSchools']} schools). "
+                f"({FULL_WINDOW_TARGET_PERCENT}% target of {full['targetSchools']} schools). "
                 "See qsTop200Coverage.fullWindowsExpiringWithin30Days."
             )
             if first := full["firstDayBelowTarget"]:
@@ -644,6 +685,11 @@ def render_summary(report: dict) -> str:
                     f"Additional schools needed by {full['through']} · "
                     f"**{full['additionalSchoolsNeeded']}**."
                 )
+            lines.append(
+                f"**{len(qs['openingReviewPriorities'])} schools** lack a complete "
+                "period at that horizon but retain a reviewed deadline. "
+                "See qsTop200Coverage.openingReviewPriorities."
+            )
             lines.append("")
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
     if renewal := report.get("renewal"):

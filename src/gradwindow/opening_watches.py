@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from .io import read_json
 from .paths import OPS_DIR, UNIVERSITIES_PATH
 from .shared_openings import _digest, _normalise, _official
+from .verified_sources import _bound
 
 WATCHES_PATH = OPS_DIR / "opening-watches.json"
 
@@ -20,7 +21,22 @@ def watch_text(html, selector):
     return _normalise(matches[0].get_text(" ", strip=True))
 
 
-def check_reviewed_passages(policies, deadlines, today, fetcher):
+def _matches_passage(text, excerpt, *, schedule=False):
+    # Only reviewed schedules use the explicit omission marker. Guidance
+    # and deadline quotes must still be contiguous, including any ellipses.
+    quote = _normalise(excerpt)
+    if not schedule:
+        return bool(quote) and quote in text
+    for part in quote.split(" … "):
+        if not part:
+            return False
+        _, found, text = text.partition(part)
+        if not found:
+            return False
+    return True
+
+
+def check_reviewed_passages(policies, deadlines, today, fetcher, *, schedules=()):
     """Compare exact, opted-in passages without ever refreshing a review or date."""
     domains = {
         s["id"]: s["officialDomains"]
@@ -29,25 +45,32 @@ def check_reviewed_passages(policies, deadlines, today, fetcher):
     pages = {}
     checks = []
 
-    def compare(uid, url, excerpt, programme_id, field, deadline_id=None):
+    def compare(
+        uid, url, excerpt, programme_id, field, deadline_id=None, *, application_id=None
+    ):
         if not _official(url, domains.get(uid, [])):
             status = "untrusted"
         else:
             if url not in pages:
                 try:
                     soup = BeautifulSoup(fetcher(url), "html.parser")
-                    pages[url] = _normalise(soup.get_text(" ", strip=True))
+                    # Some universities serve a challenge with HTTP 200.
+                    blocked = soup.select_one('script[src*="_Incapsula_Resource"]')
+                    pages[url] = (
+                        "" if blocked else _normalise(soup.get_text(" ", strip=True))
+                    )
                 except Exception:
                     pages[url] = ""
             text = pages[url]
             status = "unavailable" if not text else "changed"
-            if _normalise(excerpt) and _normalise(excerpt) in text:
+            if _matches_passage(text, excerpt, schedule=field == "schedule"):
                 status = "matched"
         checks.append(
             {
                 "universityId": uid,
                 "programmeId": programme_id,
                 "deadlineId": deadline_id,
+                **({"applicationId": application_id} if application_id else {}),
                 "sourceUrl": url,
                 "field": field,
                 "status": status,
@@ -95,6 +118,23 @@ def check_reviewed_passages(policies, deadlines, today, fetcher):
                     compare(
                         uid, policy["portalUrl"], policy["portalExcerpt"], pid, "portal"
                     )
+    # Primary pages already have a source monitor. A supplementary page
+    # may supply the actual dates or eligibility rules. Never use a match
+    # here to renew the proof or change the published application.
+    for row, proof in schedules:
+        if proof.get("method") != "reviewed-schedule" or not _bound(row, proof, today):
+            continue
+        for evidence in proof.get("evidence", []):
+            url = evidence["sourceUrl"]
+            if evidence.get("watchExcerpt") is True and url != row["sourceUrl"]:
+                compare(
+                    row["universityId"],
+                    url,
+                    evidence["excerpt"],
+                    row["scopeId"],
+                    "schedule",
+                    application_id=row["id"],
+                )
     return checks
 
 

@@ -138,7 +138,9 @@ test("reviewed deadline-only facts do not invent openings or calendar events", a
     .textContent();
   await page.locator('.status-tab[data-status="all"]').click();
   await page
-    .locator('[data-school-id="harvard-university"] .university-group-toggle')
+    .locator(
+      '[data-group-key="catalogue:harvard-university"] .university-group-toggle',
+    )
     .click();
   const row = page.locator(
     '[data-deadline-only="harvard-data-science-sm-2027-deadline"]',
@@ -635,6 +637,13 @@ test("hero search finds NUS across application statuses", async ({ page }) => {
 test("All universities lists schools in rank order with mixed window statuses", async ({
   page,
 }) => {
+  // Exercise the catalogue-only school state even when Oxford has live periods.
+  await overrideSchoolWindows(
+    page,
+    "university-of-oxford",
+    () => {},
+    () => [],
+  );
   await openTracker(page);
   const all = page.locator('.status-tab[data-status="all"]');
   await expect(

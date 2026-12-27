@@ -5,6 +5,7 @@ from gradwindow.content import (
     evidence_context,
     evidence_excerpt,
     evidence_matches_target_dates,
+    extract_main_text,
 )
 from gradwindow.http_client import DEFAULT_USER_AGENT, FetchedPage, FetchFailure
 from gradwindow.monitor import (
@@ -59,6 +60,38 @@ def test_course_deadline_before_article_is_monitored_with_its_entry_year():
     assert content_fingerprint(
         page.replace("course__hero", "sidebar")
     ) == content_fingerprint(article)
+
+
+def test_rice_program_monitor_includes_the_term_data_instead_of_the_spinner():
+    page = (
+        '<div id="rgps-dl" data-key="P101644" '
+        'data-terms="Fall 2027~101~2026-09-01~2027-02-15~2027-05-01~2027-07-01'
+        '|Spring 2027~92~2026-08-01">Loading deadlines…</div>'
+    )
+    assert "P101644" in extract_main_text(page)
+    assert "Spring 2027~92~2026-08-01" in extract_main_text(page)
+    assert evidence_matches_target_dates(
+        evidence_excerpt(page), ["2026-09-01", "2027-05-01"]
+    )
+    assert content_fingerprint(page) != content_fingerprint(
+        page.replace("2027-05-01", "2027-05-02")
+    )
+    assert content_fingerprint(page) != content_fingerprint(
+        page.replace("P101644", "P101600")
+    )
+    assert "2027-05-01" not in extract_main_text(page.replace("rgps-dl", "other"))
+
+
+def test_reviewed_spanish_dates_and_weekday_qualified_dates():
+    text = "Postulaciones Del 3 de Agosto 2026 al 1 de Marzo 2027."
+    assert schedule_dates_match(text, ["2026-08-03", "2027-03-01"])
+    assert not schedule_dates_match(text, ["2026-08-13", "2027-03-01"])
+    assert not schedule_dates_match(text, ["2027-08-03", "2028-03-01"])
+    dates = ["2027-04-05", "2027-04-16"]
+    period = "April 5(Mon) ~ April 16 (Fri), 2027."
+    assert schedule_dates_match(period, dates)
+    assert not schedule_dates_match(period.replace("Mon", "Wed"), dates)
+    assert not schedule_dates_match(period.replace("2027", "2028"), dates)
 
 
 def test_reviewed_swedish_dates_require_exact_year_and_month():
