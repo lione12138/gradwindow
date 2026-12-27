@@ -716,6 +716,11 @@ test("reviewed dates can be browsed by school and deadline without fetching the 
   const group = page.locator(
     '[data-group-key="catalogue:university-of-edinburgh"]',
   );
+  const next = page.locator("#application-groups .pagination-button").last();
+  // The reviewed list grows as new schools publish earlier deadlines.
+  while (!(await group.count()) && (await next.isEnabled())) {
+    await next.click();
+  }
   await expect(group).toContainText("7 Jan 2027");
   await group.locator(".university-group-toggle").click();
   await expect(
@@ -796,7 +801,12 @@ test("fall intake includes reviewed dates without treating an academic year as a
   await page.goto(
     "/?status=deadlines&group=deadline&university=harvard-university&intake=fall%3A2027",
   );
-  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(
+    page.locator('[data-programme-id="harvard-biomedical-informatics-mmsc"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-programme-id="harvard-middle-eastern-studies-am"]'),
+  ).toHaveCount(0);
   await page.locator("#intake-filter").selectOption("academic:2027");
   await expect(
     page.locator('[data-programme-id="harvard-middle-eastern-studies-am"]'),
