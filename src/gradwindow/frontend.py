@@ -31,7 +31,8 @@ from .programme_adapters import glasgow, tsinghua
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import explicit_hk_cutoff
-from .window_reviews import window_reviews
+from .verified_sources import load_checks
+from .window_reviews import observation_fingerprint, window_reviews
 
 LIVE_RANKINGS = {"the", "arwu"}
 UPCOMING_WINDOW_DAYS = 30
@@ -161,6 +162,88 @@ def _glasgow_round_condition(item: dict) -> dict | None:
     }
 
 
+def _japan_schedule(record: dict, proof: dict) -> str:
+    """Only attach an excerpt reviewed for this exact, unmodified observation."""
+    if (
+        proof.get("method") == "reviewed-schedule"
+        and proof.get("programmeId") == record["scopeId"]
+        and proof.get("universityId") == record["universityId"]
+        and proof.get("sourceUrl") == record["sourceUrl"]
+        and proof.get("observations", {}).get(record["id"])
+        == observation_fingerprint(record)
+        and len(proof.get("evidence", [])) == 1
+        and proof["evidence"][0]["sourceUrl"] == record["sourceUrl"]
+    ):
+        return proof["evidence"][0]["excerpt"]
+    return ""
+
+
+def _asian_admission_cutoff(record: dict) -> str | None:
+    if (
+        record.get("scopeType") != "programme"
+        or record.get("trustStatus", "current") != "current"
+    ):
+        return None
+    day = date.fromisoformat(record["closesAt"])
+    opening = date.fromisoformat(record["opensAt"])
+    start = f"{opening:%B} {opening.day}, {opening.year}"
+    end = f"{day:%B} {day.day}, {day.year}"
+    clock = r"(?:[01]\d|2[0-3]):[0-5]\d"
+    source = record.get("sourceUrl")
+    evidence = record.get("evidence") or ""
+    excerpt = record.get("_reviewedSchedule", "")
+    if record["universityId"] == "national-taiwan-university-ntu":
+        match = re.fullmatch(
+            rf"{day.year} September Entry \(2nd Round\) for international students\. "
+            rf"Applications from {clock} on {start} to ({clock}) on {end} \(Taiwan time\)\. "
+            r"Check the master’s requirements for [^.]+ in the second-round directory: "
+            r"https://oiasystem\.ntu\.edu\.tw/globaladmission/foreign/requirement/dept\."
+            r"(?:detail/id/\w+/degree_key/M/sn/|group\.quota/id/\w+/fsemester/1/fbatch/2/degree_key/M/org_dept_id/)"
+            r"[1-9]\d*\?lang=en(?: Admission is limited to the subfields listed for this round\. Check subfield eligibility before applying\.)?",
+            evidence,
+        )
+        if (
+            match
+            and source
+            == "https://admissions.ntu.edu.tw/apply/degree-students/international-students/"
+            and record.get("round") == "International applications round 2"
+            and record.get("intake") == f"September {day.year}"
+            and record.get("applicantCategories") == ["international-students"]
+        ):
+            return match[1] + "+08:00"
+    elif record["universityId"] == "the-university-of-tokyo":
+        match = re.fullmatch(
+            rf"January {opening.day}(?:st|nd|rd|th), {opening.year} \(from {clock} JST\) … "
+            rf"February \d+(?:st|nd|rd|th), {day.year} \({clock} JST\) Deadline of Registration … "
+            rf"February {day.day}(?:st|nd|rd|th), {day.year}\s*\(({clock}) JST\) Deadline of On-line Application",
+            excerpt,
+        )
+        if (
+            match
+            and opening.month == 1
+            and day.month == 2
+            and source == f"https://www.ime.t.u-tokyo.ac.jp/Prospectus-{day.year}"
+            and record.get("round") == "IME January application"
+            and record.get("intake") == f"October {day.year}"
+            and record.get("applicantCategories") == ["international-self-funded"]
+            and f"references by February {day.day}, both at {match[1]} JST." in evidence
+        ):
+            return match[1] + "+09:00"
+    elif (
+        source == "https://admissions.g30.nagoya-u.ac.jp/admissions/graduateprograms/"
+        and record.get("round") == "Round 1"
+        and record.get("intake") == f"{day.year} entry"
+        and record.get("applicantCategories") == ["nagoya-g30"]
+        and f"The {day.year} first round closes at noon JST." in evidence
+        and re.fullmatch(
+            rf"1st Round … Online Application System Opens {start} at \d{{1,2}}:\d{{2}} … Application deadline {end}, at 12:00 noon",
+            excerpt,
+        )
+    ):
+        return "12:00+09:00"
+    return None
+
+
 def _official_cutoff(record: dict) -> str | None:
     """Read the exact local time from the reviewed column for this applicant."""
     if (
@@ -168,6 +251,12 @@ def _official_cutoff(record: dict) -> str | None:
         or record.get("deadlineSemantics", "on") != "on"
     ):
         return None
+    if record.get("universityId") in {
+        "national-taiwan-university-ntu",
+        "the-university-of-tokyo",
+        "nagoya-university",
+    }:
+        return _asian_admission_cutoff(record)
     if record.get("universityId") == tsinghua.UNIVERSITY_ID:
         return tsinghua.reviewed_cutoff(record)
     if record.get("universityId") == "university-of-helsinki":
@@ -645,6 +734,7 @@ def build_frontend_payloads(
 
     enriched_records: list[dict] = []
     reviews = window_reviews(applications_payload.get("applications", []))
+    schedule_checks = None
     detail_records: dict[str, list[dict]] = defaultdict(list)
     collections = (
         (applications_payload.get("applications", []), "official"),
@@ -663,6 +753,15 @@ def build_frontend_payloads(
                 ),
             }
             review = reviews.get(item["id"])
+            if data_status == "official" and item["universityId"] in {
+                "the-university-of-tokyo",
+                "nagoya-university",
+            }:
+                if schedule_checks is None:
+                    schedule_checks = load_checks()
+                record["_reviewedSchedule"] = _japan_schedule(
+                    item, schedule_checks.get(item["id"], {})
+                )
             if data_status == "official" and review and review.prerequisite:
                 record["prerequisite"] = review.prerequisite.model_dump(
                     mode="json", by_alias=True

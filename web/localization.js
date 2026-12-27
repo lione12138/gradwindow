@@ -101,6 +101,22 @@ export function setProgrammeTranslations(payload = {}) {
 }
 
 const ROUND_ZH = {
+  "General application deadline": "一般申请截止日",
+  "Regular application deadline": "常规申请截止日",
+  "First application round": "第一轮申请",
+  "International graduate application": "国际生研究生申请",
+  "International online application": "国际生在线申请",
+  "IME January application": "IME 1 月申请批次",
+  "Taught and mixed-mode programmes": "授课型及混合模式项目",
+  "Fall admission": "秋季入学",
+  "Summer semester application": "夏季学期申请",
+  "Round 4 (Final)": "第四轮（最终轮）",
+  "Third priority deadline": "第三优先轮截止日",
+  "Fourth priority deadline": "第四优先轮截止日",
+  "In-person international deadline": "线下项目国际生截止日",
+  "Online final deadline": "在线项目最终截止日",
+  "January review deadline": "1 月审理批次截止日",
+  "February review deadline": "2 月审理批次截止日",
   "Full-time MBA round 2": "全日制 MBA 第二轮",
   "Full-time MBA round 3": "全日制 MBA 第三轮",
   "Full-time MBA round 4": "全日制 MBA 第四轮",

@@ -1,6 +1,6 @@
 import { translate } from "./i18n.js";
 import { getApplicationStatus } from "./status.js";
-import { canonicalIntake, intakeLabel } from "./intake-filter.js";
+import { windowIntakeLabel } from "./intake-filter.js";
 import { acronym, makeElement, makeLink, parseDate } from "./dom.js";
 import { isRecurringPolicyRecord } from "./window-provenance.js";
 import { universityDeepLink } from "./university-deep-link.js";
@@ -308,7 +308,7 @@ function renderList() {
         className: `calendar-list-item ${event.type}`,
       });
       const school = schoolLabels(event.record, state.language);
-      const intake = intakeLabel(canonicalIntake(event.record), state.language);
+      const intake = windowIntakeLabel(event.record, state.language);
       const round = roundLabel(event.record.round, state.language);
       card.append(
         makeElement("span", {
