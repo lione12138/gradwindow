@@ -1,105 +1,135 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
-from urllib.parse import urljoin, urlparse
+from dataclasses import replace
 
 from bs4 import BeautifulSoup
 
-from .base import (
-    BaseProgrammeAdapter,
-    DiscoveredCatalog,
-    DiscoveredProgramme,
-    DiscoveredWindow,
+from .base import BaseProgrammeAdapter, DiscoveredCatalog, DiscoveredProgramme
+from .ntu_taiwan_windows import (
+    ADMISSIONS_URL,
+    APPLICATION_URL,
+    CATALOG_URL,
+    check_directory,
+    master_link,
+    schedules,
+    text,
 )
 
 UNIVERSITY_ID = "national-taiwan-university-ntu"
-ADMISSIONS_URL = (
-    "https://admissions.ntu.edu.tw/apply/degree-students/international-students/"
-)
-CATALOG_URL = (
-    "https://oiasystem.ntu.edu.tw/globaladmission/foreign/requirement/dept.list/"
-    "id/hXwLg3Je9mtt/fsemester/1/fdisplay/1?lang=en"
-)
 CHINESE_CATALOG_URL = CATALOG_URL.replace("lang=en", "lang=zh")
-APPLICATION_URL = "https://oiasystem.ntu.edu.tw/globaladmission/foreign"
 EXISTING_CS_ID = "ntu-computer-science-information-engineering-master"
-_PERIOD_RE = re.compile(
-    r"(?P<intake_year>20\d{2})\s+February Entry.*?Application Period:\s*"
-    r"(?P<open_month>[A-Z][a-z]+)\s+(?P<open_day>\d{1,2})\s*\([^)]*\)\s*"
-    r"[–—-]\s*(?P<close_month>[A-Z][a-z]+)\s+(?P<close_day>\d{1,2}),\s*"
-    r"(?P<close_year>20\d{2})",
-    re.DOTALL,
-)
 
 
 class NTUTaiwanAdapter(BaseProgrammeAdapter):
-    """Discover NTU international master's programmes and shared rounds."""
+    """Join each international master's directory to its own application rounds."""
 
     university_id = UNIVERSITY_ID
     catalog_url = CATALOG_URL
     application_url = APPLICATION_URL
-    intake = "February 2027"
-    application_opens_at_basis = "official"
+    window_watch_urls = (ADMISSIONS_URL,)
     replace_pending_candidates = True
 
     def __init__(self, minimum_expected_programmes: int = 55) -> None:
         self.minimum_expected_programmes = minimum_expected_programmes
+        self._previous_ids: dict[tuple[str, str], str] = {}
+
+    def prepare_discovery(self, previous_state: dict) -> None:
+        # NTU changes its detail serial numbers for every intake and round.
+        # Use a prior exact department + faculty match solely for identity.
+        self._previous_ids = {}
+        for pid, row in previous_state.get("programmes", {}).items():
+            key = (row["faculty"], row["department"])
+            if self._previous_ids.setdefault(key, pid) != pid:
+                raise ValueError("NTU ambiguous previous programme identity")
 
     def parse_catalog_from_fetcher(self, fetcher) -> DiscoveredCatalog:
-        window = _application_window(fetcher(ADMISSIONS_URL))
-        programmes = _programmes(fetcher(CATALOG_URL), window)
-        if len(programmes) < self.minimum_expected_programmes:
-            raise ValueError(
-                "NTU's official international directory only contained "
-                f"{len(programmes)} available master's programmes; expected at "
-                f"least {self.minimum_expected_programmes}"
-            )
+        entries = schedules(fetcher(ADMISSIONS_URL))
+        ids = self._previous_ids.copy()
+        programmes: dict[str, DiscoveredProgramme] = {}
+        seen = {}
+        assignments = {}
+        for entry in entries:
+            url, windows = entry.url, entry.windows
+            soup = BeautifulSoup(fetcher(url), "html.parser")
+            columns = check_directory(soup, entry)
+            counts = dict.fromkeys(columns, 0)
+            for row in soup.select("tr.js-degreeTr"):
+                faculty = row.select_one(".js-college")
+                department = row.select_one('.js-deptName[data-degree="M"]')
+                cells = row.select('td[data-degree="M"]:not(.js-deptName)')
+                if faculty is None or department is None or len(cells) != len(columns):
+                    raise ValueError("NTU incomplete master's directory row")
+                college = text(faculty)
+                name = text(department).removesuffix(" (Click for each division)")
+                if not name or not college:
+                    raise ValueError("NTU missing master's department or college")
+                for n, cell in zip(columns, cells, strict=True):
+                    window = windows[n]
+                    link = master_link(cell, entry, n)
+                    if not link:
+                        continue
+                    source, serial = link
+                    identity = (college, name, window.intake, window.round)
+                    if assignments.setdefault(source, identity) != identity:
+                        raise ValueError(
+                            "NTU one detail link reused for distinct rounds or programmes"
+                        )
+                    pid = ids.setdefault((college, name), _programme_id(name, serial))
+                    key = (pid, window.intake, window.round)
+                    if key in seen:
+                        if seen[key] != source:
+                            raise ValueError(
+                                "NTU conflicting rows for one programme round"
+                            )
+                        continue
+                    seen[key] = source
+                    if pid not in programmes:
+                        programmes[pid] = DiscoveredProgramme(
+                            id=pid,
+                            name=f"Master's Programme in {name}",
+                            degree_type="Master",
+                            faculty=college,
+                            department=name,
+                            source_url=source,
+                            application_url=APPLICATION_URL,
+                            windows=[],
+                            deadline_text="",
+                            parse_status="parsed",
+                            retrieval_method="official-international-degree-directory",
+                            evidence_quality="official-full-text",
+                        )
+                    programme = programmes[pid]
+                    if (programme.faculty, programme.department) != (college, name):
+                        raise ValueError("NTU ambiguous programme serial number")
+                    counts[n] += 1
+                    programme.windows.append(
+                        replace(
+                            window,
+                            closing_evidence=(
+                                f"{window.closing_evidence} {name} "
+                                f"(master’s directory: {url}, requirements: {source})"
+                            ),
+                        )
+                    )
+                    programme.deadline_text += (
+                        f"{window.opening_evidence} {window.closing_evidence} "
+                    )
+            for number, count in counts.items():
+                if count < self.minimum_expected_programmes:
+                    raise ValueError(
+                        f"NTU {windows[number].intake} round {number} only contained "
+                        f"{count} available master's programmes; expected at "
+                        f"least {self.minimum_expected_programmes}"
+                    )
         return DiscoveredCatalog(
-            application_opens_at=window.opens_at,
-            programmes=programmes,
+            application_opens_at=(
+                next(iter(entries[0].windows.values())).opens_at
+                if len(entries) == 1 and len(entries[0].windows) == 1
+                else None
+            ),
+            programmes=sorted(programmes.values(), key=lambda p: p.department),
         )
-
-
-def _programmes(html: str, window: DiscoveredWindow) -> list[DiscoveredProgramme]:
-    soup = BeautifulSoup(html, "html.parser")
-    programmes = []
-    for row in soup.select("tr.js-degreeTr"):
-        college_node = row.select_one(".js-college")
-        name_node = row.select_one('.js-deptName[data-degree="M"]')
-        link = row.select_one('td[data-degree="M"] a[href*="degree_key/M"]')
-        if college_node is None or name_node is None or link is None:
-            continue
-        name = _normalise(name_node.get_text(" ", strip=True))
-        college = _normalise(college_node.get_text(" ", strip=True))
-        source_url = urljoin(CATALOG_URL, str(link.get("href", "")))
-        if not _is_official(source_url):
-            continue
-        sn_match = re.search(r"/sn/(?P<sn>\d+)", source_url)
-        if sn_match is None:
-            continue
-        programme_id = _programme_id(name, sn_match.group("sn"))
-        programmes.append(
-            DiscoveredProgramme(
-                id=programme_id,
-                name=f"Master's Programme in {name}",
-                degree_type="Master",
-                faculty=college,
-                department=name,
-                source_url=source_url,
-                application_url=APPLICATION_URL,
-                windows=[window],
-                deadline_text=(
-                    "NTU's official international admissions page publishes the "
-                    f"{window.intake} application period from {window.opens_at} to "
-                    f"{window.closes_at}."
-                ),
-                parse_status="parsed",
-                retrieval_method="official-international-degree-directory",
-                evidence_quality="official-full-text",
-            )
-        )
-    return sorted(programmes, key=lambda programme: programme.department)
 
 
 def parse_official_chinese_translations(
@@ -123,7 +153,7 @@ def _master_names_by_sn(html: str) -> dict[str, str]:
         if name_node is None or link is None:
             continue
         match = re.search(r"/sn/(?P<sn>\d+)", str(link.get("href", "")))
-        if match:
+        if match and int(match.group("sn")) > 0:
             names[match.group("sn")] = _normalise(name_node.get_text(" ", strip=True))
     return names
 
@@ -132,37 +162,6 @@ def _programme_id(name: str, sn: str) -> str:
     if name == "Department of Computer Science and Information Engineering":
         return EXISTING_CS_ID
     return f"ntu-international-master-{sn}"
-
-
-def _application_window(html: str) -> DiscoveredWindow:
-    text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
-    match = _PERIOD_RE.search(text)
-    if match is None:
-        raise ValueError("NTU did not publish the expected February application period")
-    closes_at = datetime.strptime(
-        f"{match.group('close_month')} {match.group('close_day')} "
-        f"{match.group('close_year')}",
-        "%B %d %Y",
-    ).date()
-    opens_at = datetime.strptime(
-        f"{match.group('open_month')} {match.group('open_day')} {closes_at.year}",
-        "%B %d %Y",
-    ).date()
-    if opens_at > closes_at:
-        opens_at = opens_at.replace(year=opens_at.year - 1)
-    return DiscoveredWindow(
-        round="International application round",
-        opens_at=opens_at.isoformat(),
-        closes_at=closes_at.isoformat(),
-        intake=f"February {match.group('intake_year')}",
-        applicant_categories=["international-students"],
-        source_url=ADMISSIONS_URL,
-    )
-
-
-def _is_official(value: str) -> bool:
-    host = (urlparse(value).hostname or "").lower()
-    return host == "ntu.edu.tw" or host.endswith(".ntu.edu.tw")
 
 
 def _normalise(value: object) -> str:
