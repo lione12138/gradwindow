@@ -9,6 +9,12 @@ _WEEK = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Su
 _MONTHS_NL = (
     "januari februari maart april mei juni juli augustus september oktober november december"
 ).split()
+_MONTHS_DA = (
+    "januar februar marts april maj juni juli august september oktober november december"
+).split()
+_MONTHS_SV = (
+    "januari februari mars april maj juni juli augusti september oktober november december"
+).split()
 _MONTHS_ES = (
     "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre"
 ).split()
@@ -37,17 +43,17 @@ def schedule_dates_match(text, dates):
     start, end = map(date.fromisoformat, dates)
     if start >= end:
         return False
-    # A reviewed Dutch schedule may list the two days in separate sentences.
-    # Require a complete day, month and year at each end of the interval.
-    if all(
-        re.search(
-            rf"\b0?{day.day}\s+{_MONTHS_NL[day.month - 1]}\s+{day.year}\b",
-            text,
-            re.I,
-        )
-        for day in (start, end)
-    ):
-        return True
+    # Require both complete dates in the same written convention.
+    for months, separator in ((_MONTHS_NL, ""), (_MONTHS_SV, ""), (_MONTHS_DA, r"\.")):
+        if all(
+            re.search(
+                rf"\b0?{day.day}{separator}\s+{months[day.month - 1]}\s+{day.year}\b",
+                text,
+                re.I,
+            )
+            for day in (start, end)
+        ):
+            return True
     patterns = [re.escape(f"{start:%Y.%m.%d}") + _LINK + re.escape(f"{end:%Y.%m.%d}")]
     # A day above 12 anchors the order for a single linked D/M/Y range.
     if max(start.day, end.day) > 12:

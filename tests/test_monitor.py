@@ -61,6 +61,24 @@ def test_course_deadline_before_article_is_monitored_with_its_entry_year():
     ) == content_fingerprint(article)
 
 
+def test_reviewed_swedish_dates_require_exact_year_and_month():
+    period = ["2027-03-15", "2027-04-15"]
+    text = "Anmälan öppnar 15 mars 2027. Sista anmälningsdag 15 april 2027."
+    assert schedule_dates_match(text, period)
+    assert not schedule_dates_match(text.replace("15 mars", "5 mars"), period)
+    assert not schedule_dates_match(text.replace("mars 2027", "mars"), period)
+    assert not schedule_dates_match(text.replace("april", "maj"), period)
+
+
+def test_reviewed_danish_dates_keep_both_years_and_the_day_separator():
+    period = ["2026-11-05", "2027-03-01"]
+    text = "5. november 2026 … 1. marts 2027"
+    assert schedule_dates_match(text, period)
+    assert not schedule_dates_match(text.replace("5.", "15."), period)
+    assert not schedule_dates_match(text.replace("2026", ""), period)
+    assert not schedule_dates_match(text.replace("1. marts", "1. maj"), period)
+
+
 def test_reviewed_dutch_dates_require_both_days_and_years():
     period = ["2026-10-01", "2027-01-15"]
     text = "Vanaf 1 oktober 2026. Ingediend voor 15 januari 2027 24.00 uur."
