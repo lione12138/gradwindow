@@ -15,6 +15,7 @@ from gradwindow.monitor import (
     previous_success_fields,
     summarize_monitor_results,
 )
+from gradwindow.schedule_dates import schedule_dates_match
 
 
 def test_fingerprint_ignores_scripts_comments_and_whitespace() -> None:
@@ -35,6 +36,57 @@ def test_fingerprint_ignores_scripts_comments_and_whitespace() -> None:
 
 def test_fingerprint_changes_when_visible_content_changes() -> None:
     assert content_fingerprint("<p>Open</p>") != content_fingerprint("<p>Closed</p>")
+
+
+def test_course_deadline_before_article_is_monitored_with_its_entry_year():
+    banner = (
+        '<section class="course__hero"><h1>MSc <small>2027 entry</small></h1>'
+        '<p>Marketing</p><p class="application-deadline">5 August 2027</p></section>'
+    )
+    article = "<article>Admission requirements</article>"
+    page = banner + article
+    assert content_fingerprint(page) != content_fingerprint(
+        page.replace("5 August", "6 August")
+    )
+    assert content_fingerprint(page) != content_fingerprint(
+        page.replace("2027 entry", "2028 entry")
+    )
+    assert content_fingerprint(page) == content_fingerprint(
+        page.replace("Marketing", "Updated")
+    )
+    assert content_fingerprint(banner + page) == content_fingerprint(article)
+    assert content_fingerprint(page + article) == content_fingerprint(article)
+    assert content_fingerprint(
+        page.replace("course__hero", "sidebar")
+    ) == content_fingerprint(article)
+
+
+def test_reviewed_swedish_dates_require_exact_year_and_month():
+    period = ["2027-03-15", "2027-04-15"]
+    text = "Anmälan öppnar 15 mars 2027. Sista anmälningsdag 15 april 2027."
+    assert schedule_dates_match(text, period)
+    assert not schedule_dates_match(text.replace("15 mars", "5 mars"), period)
+    assert not schedule_dates_match(text.replace("mars 2027", "mars"), period)
+    assert not schedule_dates_match(text.replace("april", "maj"), period)
+
+
+def test_reviewed_danish_dates_keep_both_years_and_the_day_separator():
+    period = ["2026-11-05", "2027-03-01"]
+    text = "5. november 2026 … 1. marts 2027"
+    assert schedule_dates_match(text, period)
+    assert not schedule_dates_match(text.replace("5.", "15."), period)
+    assert not schedule_dates_match(text.replace("2026", ""), period)
+    assert not schedule_dates_match(text.replace("1. marts", "1. maj"), period)
+
+
+def test_reviewed_dutch_dates_require_both_days_and_years():
+    period = ["2026-10-01", "2027-01-15"]
+    text = "Vanaf 1 oktober 2026. Ingediend voor 15 januari 2027 24.00 uur."
+    assert schedule_dates_match(text, period)
+    for token in ("2026", "2027", "1 oktober", "januari"):
+        assert not schedule_dates_match(text.replace(token, ""), period)
+    assert not schedule_dates_match(text.replace("15 januari", "5 januari"), period)
+    assert not schedule_dates_match(text.replace("1 oktober", "11 oktober"), period)
 
 
 def test_fingerprint_keeps_page_body_when_breadcrumbs_are_disabled():

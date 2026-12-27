@@ -10,6 +10,7 @@ from .io import read_json
 from .paths import OPS_DIR, PROGRAMS_PATH, UNIVERSITIES_PATH
 from .programme_adapters import ucl
 from .programme_adapters.ucl_windows import confirmed_period
+from .schedule_dates import schedule_dates_match
 from .window_reviews import observation_fingerprint
 
 PATH = OPS_DIR / "window-source-checks.json"
@@ -253,18 +254,18 @@ def _catalogue_gap(record, state, monitor, proof, today):
     ):
         return False
     pid = record["scopeId"]
-    program = state.get("programmes", {}).get(pid)
+    if not isinstance(state.get("windows"), dict) or not isinstance(
+        state.get("programmes"), dict
+    ):
+        return False
+    program = state["programmes"].get(pid)
     matched = [
-        (k, v)
-        for k, v in state.get("windows", {}).items()
-        if v.get("programmeId") == pid
+        (k, v) for k, v in state["windows"].items() if v.get("programmeId") == pid
     ]
     if "curatedProgramme" in proof:
         curated = proof["curatedProgramme"]
         return (
-            isinstance(state.get("programmes"), dict)
-            and isinstance(state.get("windows"), dict)
-            and not program
+            not program
             and not matched
             and curated.get("id") == pid
             and curated.get("universityId") == record["universityId"]
@@ -282,13 +283,23 @@ def _catalogue_gap(record, state, monitor, proof, today):
     }:
         return False
     if not matched:
-        return isinstance(state.get("windows"), dict) and (
-            state.get("windowStatus") == "monitoring"
-            or (
-                state.get("windowStatus") == "partial"
-                and program.get("parseStatus") == "no-deadline"
+        # A different programme may have a closing date but no opening.
+        # Never use that school-level flag to complete a partial course row.
+        if state.get("windowStatus") == "needs-opening-date":
+            return (
+                state.get("catalogueStatus") == "ok"
                 and proof.get("reviewedPartialCatalogue") is True
+                and program.get("parseStatus") == "no-deadline"
+                and program.get("windowCount") == 0
+                and schedule_dates_match(
+                    " … ".join(v["excerpt"] for v in proof["evidence"]),
+                    [record["opensAt"], record["closesAt"]],
+                )
             )
+        return state.get("windowStatus") == "monitoring" or (
+            state.get("windowStatus") == "partial"
+            and program.get("parseStatus") == "no-deadline"
+            and proof.get("reviewedPartialCatalogue") is True
         )
     # A yearless catalogue entry can corroborate the closing day but
     # cannot independently supply the intake year or opening.

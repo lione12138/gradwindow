@@ -345,6 +345,54 @@ def test_reviewed_programme_must_be_bound_to_the_approved_catalogue_entry(tmp_pa
     assert not load_checks(path, programs_path=approved)
 
 
+def test_school_missing_openings_requires_an_individually_empty_course_and_both_dates():
+    item = RECORD | dict(verifiedAt=TODAY.isoformat())
+    monitor = BLOCK | dict(
+        status="ok", httpStatus=200, contentHash="same", checkedAt=STAMP
+    )
+    evidence = [
+        dict(sourceUrl=URL, excerpt="Applications due by 5 January 2027"),
+        dict(sourceUrl=URL + "/apply", excerpt="Applications open on 19 October 2026"),
+    ]
+    proof = PROOF | dict(
+        method="reviewed-schedule",
+        reason="Opening and closing dates were checked separately.",
+        evidence=evidence,
+        monitorHash="same",
+        reviewedPartialCatalogue=True,
+    )
+    course = dict(name=NAME, parseStatus="no-deadline", windowCount=0)
+    state = dict(
+        catalogueStatus="ok",
+        programmes={PID: course},
+        windowStatus="needs-opening-date",
+        windows={"other": dict(programmeId="another")},
+    )
+
+    def check(proof_row=proof, **changes):
+        return corroboration(
+            item, state | changes, monitor, proof_row, TODAY, missing=True
+        )
+
+    assert check()
+    assert not check(proof | dict(reviewedPartialCatalogue=False))
+    assert not check(proof | dict(evidence=evidence[:1]))
+    assert not check(
+        proof | dict(evidence=[evidence[0], evidence[1] | dict(excerpt="October")])
+    )
+    assert not check(catalogueStatus="error")
+    assert not check(programmes={PID: course | dict(windowCount=1)})
+    assert not check(programmes={PID: course | dict(parseStatus="incomplete")})
+    assert not check(windows={"new": dict(programmeId=PID, closesAt="2027-01-06")})
+    assert not check(windows=None)
+    assert not check(programmes=None)
+    split_date = [
+        evidence[0] | dict(excerpt="5 January 2027. Apply from 19 October"),
+        evidence[1] | dict(excerpt="2026"),
+    ]
+    assert not check(proof | dict(evidence=split_date))
+
+
 def test_supplemental_review_rejects_any_unreviewed_or_conflicting_intake():
     item = RECORD | dict(verifiedAt=TODAY.isoformat())
     monitor = BLOCK | dict(
