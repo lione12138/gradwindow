@@ -54,6 +54,33 @@ def test_explicit_date_and_sentence_boundaries(quote, body, status):
     assert report["sources"][0]["status"] == status
 
 
+def test_application_banner_remains_bound_to_the_reviewed_portal():
+    portal = f"<section>{TEXT}</section><main>Sign in</main>"
+
+    def check(body, old=None):
+        return followups.build_followups(
+            [record()],
+            SCHOOLS,
+            old or {},
+            TODAY + timedelta(days=7 if old else 0),
+            lambda link: page(link, body),
+        )
+
+    matched = check(portal)
+    assert matched["sources"][0]["status"] == "matched"
+    for change in (
+        portal.replace("January 8", "January 9"),
+        portal.replace("<section>", "<section hidden>"),
+        portal.replace("<section>", "<section aria-hidden='true'>"),
+        portal.replace("</section>", "</section><nav>Archive</nav>"),
+        portal.replace("section", "footer"),
+        portal.replace("Sign in", "Fall 2028"),
+    ):
+        assert check(change)["needsReview"] == 1
+    changed = check(portal.replace("Sign in", "Applications suspended"), matched)
+    assert changed["sources"][0]["reason"] == "page-changed"
+
+
 def test_access_denied_is_not_an_evidence_change():
     def blocked(url):
         raise followups.FetchFailure("blocked", kind="blocked", status_code=403)

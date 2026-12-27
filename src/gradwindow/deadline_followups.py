@@ -7,6 +7,8 @@ from collections import defaultdict
 from datetime import date, timedelta
 from urllib.parse import urlsplit
 
+from bs4 import BeautifulSoup
+
 from .content import content_fingerprint, extract_main_text, text_contains_target_date
 from .http_client import FetchFailure
 from .intakes import parse_intake_details
@@ -51,6 +53,25 @@ def _matches(row, text):
     )
 
 
+def _review_body(body, rows):
+    """Include a dated admissions banner directly above a portal's main form."""
+    text = _sentence(extract_main_text(body))
+    if not text or all(_matches(row, text) for row in rows):
+        return body
+    soup = BeautifulSoup(body, "html.parser")
+    main = soup.find("main")
+    banner = main.find_previous_sibling() if main else None
+    if not banner or banner.name != "section" or banner.has_attr("hidden"):
+        return body
+    # Do not accept a quote spanning the banner and sign-in instructions.
+    # Keep both sections in the cycle check and change fingerprint.
+    facts = _sentence(extract_main_text(str(banner)))
+    if not all(_matches(row, facts) for row in rows):
+        return body
+    main.insert(0, banner.extract())
+    return str(soup)
+
+
 def _inspect(source, rows, domains, fetcher):
     url = source["sourceUrl"]
     try:
@@ -64,10 +85,11 @@ def _inspect(source, rows, domains, fetcher):
         page = fetcher(url)
         if page.final_url != url or page.status_code != 200 or page.truncated:
             return "invalid-response"
-        text = _sentence(extract_main_text(page.body))
+        body = _review_body(page.body, rows)
+        text = _sentence(extract_main_text(body))
         if not text:
             return "empty-page"
-        fingerprint = content_fingerprint(page.body)
+        fingerprint = content_fingerprint(body)
     except FetchFailure as error:
         return f"http-{error.status_code}" if error.status_code else "fetch-failed"
     except Exception:
