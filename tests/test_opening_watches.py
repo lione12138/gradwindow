@@ -167,3 +167,36 @@ def test_only_defer_confirmed_stable_nonurgent_guidance(watch, change, reason):
         assert report["reasons"] == []
         # A submission required before Jan 1 is due in exactly seven days.
         assert waiting == ["one"]
+
+
+def test_changed_scope_identifies_only_new_or_edited_groups_without_deferring(watch):
+    groups, rule = watch
+    groups[0]["scope"]["membershipHash"] = "edited"
+    groups[0]["programmeIds"] = ["course"]
+    rule["reviewedMembershipHashes"] = ["one", "two"]
+    write_json(watches.WATCHES_PATH, [rule])
+
+    def fetch(url):
+        return f"<main><h2>Courses</h2><p>{TEXT}</p></main>"
+
+    (report,), waiting = watches.check_watches(groups, TODAY, fetch)
+    assert not waiting
+    assert report["reasons"] == ["scope-changed"]
+    assert report["scopeChanges"] == {
+        "newOrChanged": ["edited"],
+        "noLongerMatched": ["one"],
+        "programmeIds": ["course"],
+    }
+    # The diagnostic list cannot override the signed-off group set.
+    rule["reviewedMembershipHashes"] = ["edited", "two"]
+    write_json(watches.WATCHES_PATH, [rule])
+    (report,), waiting = watches.check_watches(groups, TODAY, fetch)
+    assert not waiting
+    assert report["reasons"] == ["scope-changed"]
+    assert "scopeChanges" not in report
+    rule["reviewedMembershipHashes"] = ["one", "two"]
+    write_json(watches.WATCHES_PATH, [rule])
+    (report,), waiting = watches.check_watches(groups[1:], TODAY, fetch)
+    assert not waiting
+    assert report["scopeChanges"]["newOrChanged"] == []
+    assert report["scopeChanges"]["noLongerMatched"] == ["one"]

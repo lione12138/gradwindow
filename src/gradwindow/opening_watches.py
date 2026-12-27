@@ -163,6 +163,27 @@ def check_watches(groups, today, fetcher):
                 "groups": len(keys),
             }
         )
+        # Locate the changed courses without weakening the all-or-nothing
+        # check above. Ignore missing or inconsistent diagnostic baselines.
+        baseline = rule.get("reviewedMembershipHashes")
+        if (
+            "scope-changed" in reasons
+            and isinstance(baseline, list)
+            and _digest(baseline) == rule["groupsHash"]
+        ):
+            changed = set(keys).difference(baseline)
+            reports[-1]["scopeChanges"] = {
+                "newOrChanged": sorted(changed),
+                "noLongerMatched": sorted(set(baseline).difference(keys)),
+                "programmeIds": sorted(
+                    {
+                        pid
+                        for group in groups
+                        if group["scope"]["membershipHash"] in changed
+                        for pid in group["programmeIds"]
+                    }
+                ),
+            }
     # Keep the last week actionable even before a scheduled recheck.
     deferred = []
     for group in groups:

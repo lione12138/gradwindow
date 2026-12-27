@@ -66,6 +66,14 @@ snippet, a failed request or a retained baseline cannot renew a date.
 Receipts expire after 30 days. If the dates or scope have changed, review a
 new candidate instead. Existing holds and conflicting windows still apply.
 
+When the central table omits the cycle year, confirm the full dates and
+intake independently on the official department site. A previously approved
+window can retain this evidence if the incomplete catalogue has exactly one
+matching `inferred-cycle-year` row for the programme. Save the entire keyed
+row in `reviewedCatalogueRows`. Its scope, cycle, round, audience, dates and
+deadline semantics must agree. A changed row or source requires a new review.
+Yearless catalogue entries alone cannot establish a window.
+
 ## Check evidence gaps before changing a parser
 
 In `maintenance.json`, `deadlineEvidence.byUniversity` counts future closing
@@ -234,6 +242,13 @@ course set, a changed or unavailable paragraph, an ambiguous selector, or
 a review due date restores the search and raises a workflow warning.
 Unreviewed observations and the final seven days stay actionable. Existing
 follow-ups and changed deadlines retain their separate queues.
+
+Save the sorted list from `watch_scope` in `reviewedMembershipHashes` alongside
+its `groupsHash`. On a scope change, `openingWatches[].scopeChanges` lists
+the new or changed group hashes, their programme IDs and the prior hashes
+that no longer match. Compare the latter with the previous report to find
+removed groups. This diagnostic appears only if the saved list matches the
+reviewed digest. The whole watch still returns to review on any mismatch.
 
 To review a watch, check the individual courses and all relevant official
 guidance. Compare the normalized text of each unique selector with
