@@ -174,7 +174,7 @@ def _faculty_window(
     course_html: str,
     route_html: str,
 ) -> bool:
-    """Replace only a corroborated April observation. January has conflicting zones."""
+    """Use only dated faculty evidence. Keep the January time conflict explicit."""
     matches = [w for w in programme.windows if w.applicant_categories == [category]]
     if len(matches) != 1:
         return False
@@ -267,7 +267,47 @@ def _faculty_window(
         date_text=f"{rules.main.date_text} {year}",
         source_url=source,
     )
-    if len(programme.windows) == 1:
+    if eu and year == 2027:
+        # Both sources establish the same day, but the two zone labels
+        # disagree. Bind only this reviewed panel. Do not infer a clock.
+        early_panel = labels[0].find_next_sibling()
+        early_deadline = "Deadline is 15 January 2027 (23:59 CEST)."
+        non_eu = [
+            w
+            for w in programme.windows
+            if w.applicant_categories == ["international-diploma-non-eu-efta"]
+        ]
+        if (
+            len(non_eu) == 1
+            and early_panel
+            and early_panel.name == "dd"
+            and text(early_panel)
+            == early_deadline
+            + " The programme aims for a diverse and balanced student population, "
+            "which will be considered in the admission process."
+            and rules.early.excerpt.startswith("15 January (23:59 CET)")
+            and non_eu[0].opens_at == "2026-10-15"
+            and non_eu[0].closes_at == "2027-01-15"
+        ):
+            early = non_eu[0]
+            early_proof = (
+                f"Non-Dutch BSc degree. {text(heading)}. Non-EU/EFTA nationals."
+            )
+            early.intake = window.intake
+            early.opens_at_basis = "official"
+            early.source_url = source
+            early.opening_evidence = f"{early_proof} {opening}"
+            early.closing_evidence = (
+                f"{early_deadline} University calendar: 15 January (23:59 CET). "
+                f"Time zones disagree. Verify the cutoff before submission. {DATES_URL}"
+            )
+            early.deadline_evidence = DeadlineObservation(
+                basis="exact",
+                excerpt=f"{early_proof} {early_deadline}",
+                date_text="15 January 2027",
+                source_url=source,
+            )
+    if all(w.opens_at_basis == "official" for w in programme.windows):
         programme.parse_status = "parsed"
     return True
 

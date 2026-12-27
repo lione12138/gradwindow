@@ -441,3 +441,55 @@ def test_delft_faculty_outage_is_local_and_does_not_erase_estimates():
     assert len(arch.windows) == 2
     assert all(w.deadline_evidence.basis == "missing-year" for w in arch.windows)
     assert geo.windows[0].opens_at_basis == "official"
+
+
+def test_early_architecture_panel_confirms_the_day_but_no_clock():
+    from gradwindow.frontend import _official_cutoff
+
+    pages = _faculty_pages()
+    days = "15 January 2027 (23:59 CEST)."
+    reviewed = (
+        days + " The programme aims for a diverse and balanced student population, "
+        "which will be considered in the admission process."
+    )
+    pages[ARCH + ROUTE] = pages[ARCH + ROUTE].replace(days, reviewed)
+    adapter = TUDelftAdapter(minimum_expected_programmes=2, intake_year=2027)
+    arch, _ = adapter.parse_catalog_from_fetcher(pages.__getitem__).programmes
+    assert arch.parse_status == "parsed"
+    early, main = arch.windows
+    assert early.applicant_categories == ["international-diploma-non-eu-efta"]
+    assert early.opens_at_basis == "official" and early.intake == "September 2027"
+    assert early.opens_at == "2026-10-15" and early.closes_at == "2027-01-15"
+    assert early.source_url == ARCH + ROUTE
+    assert main.opens_at_basis == "official"
+    observed = known_programme_window_candidates(
+        adapter, arch, {}, None, {}, set(), "2026-12-27T00:00:00+00:00"
+    )
+    assert len(observed) == 2
+    by_day = {item["record"]["closesAt"]: item["record"] for item in observed}
+    candidate = by_day["2027-01-15"]
+    assert "Non-EU/EFTA nationals" in candidate["evidence"]
+    assert (
+        "23:59 CET" in candidate["evidence"] and "23:59 CEST" in candidate["evidence"]
+    )
+    assert "1 April" not in candidate["evidence"]
+    assert _official_cutoff(dict(candidate, dataStatus="official")) is None
+    assert (
+        _official_cutoff(dict(by_day["2027-04-01"], dataStatus="official"))
+        == "23:59+02:00"
+    )
+
+    for page, old, new in [
+        (ARCH + ROUTE, "15 January 2027", "16 January 2027"),
+        (ARCH + ROUTE, "15 January 2027", "15 January"),
+        (ARCH + ROUTE, "15 January 2027", "15 January 2028"),
+        (ARCH + ROUTE, "23:59 CEST", "18:00 CEST"),
+        (ARCH + ROUTE, reviewed, reviewed + " Applications closed."),
+        (DATES_URL, "15 January", "14 January"),
+        (DATES_URL, "23:59 CET", "18:00 CET"),
+    ]:
+        edited = {**pages, page: pages[page].replace(old, new, 1)}
+        arch, _ = adapter.parse_catalog_from_fetcher(edited.__getitem__).programmes
+        assert arch.parse_status == "incomplete"
+        assert arch.windows[0].opens_at_basis == "inferred-cycle-year"
+        assert arch.windows[1].opens_at_basis == "official"

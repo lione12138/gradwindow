@@ -497,6 +497,37 @@ def _uk_submission_time(day: date, hour: int, minute: int) -> str | None:
     return instant.isoformat(timespec="minutes").split("T")[1]
 
 
+def _imperial_submission_clock(deadline: dict, passages: list[str]) -> bool:
+    root = "https://www.imperial.ac.uk/business-school/study/"
+    url = deadline["sourceUrl"]
+    if url.startswith(root + "masters/"):
+        return (
+            len(passages) == 2
+            and "You should submit your application by 23.59 UK time on the day of the application deadline."
+            in passages
+        )
+    # Only the reviewed part-time MBA pages specify a clock. These records
+    # also carry experience requirements and, online, term selection evidence.
+    route = url.removeprefix(root + "mba/").removesuffix("/")
+    clock = "All deadlines provided below are by 23:59 (UK time) on the date listed."
+    return (
+        route in {"executive-mba", "global-online-mba", "weekend-mba"}
+        and url == f"{root}mba/{route}/"
+        and deadline.get("programmeId") == f"imperial-{route}-mba"
+        and deadline.get("applicantCategories") == ["does-not-require-uk-study-visa"]
+        and len(passages)
+        == len(deadline["evidence"])
+        == (4 if route == "global-online-mba" else 3)
+        and clock in passages
+        and sum("Application submission" in p for p in passages) == 1
+        and not any(
+            re.search(r"deadline|by \d|\d[:.]\d|midnight|noon|\b[ap]m\b", p, re.I)
+            for p in passages
+            if p != clock
+        )
+    )
+
+
 def _reviewed_cutoff(deadline: dict) -> str | None:
     """Expose an instant only for unambiguous, reviewed date and zone wording."""
     if deadline.get("deadlineSemantics") == "before" or not deadline.get("evidence"):
@@ -516,13 +547,8 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
     uk_date = rf"\b0?{day.day} {day:%B} {day.year}\b"
     if (
         deadline.get("universityId") == "imperial-college-london"
-        and deadline["sourceUrl"].startswith(
-            "https://www.imperial.ac.uk/business-school/study/masters/"
-        )
+        and _imperial_submission_clock(deadline, passages)
         and re.fullmatch(r"Round [1-9]\d*", deadline["round"])
-        and len(passages) == 2
-        and "You should submit your application by 23.59 UK time on the day of the application deadline."
-        in passages
         and any(
             re.fullmatch(
                 rf"Admissions {deadline['round'].lower()} for {re.escape(deadline['intake'])} "

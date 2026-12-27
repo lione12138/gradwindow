@@ -336,6 +336,37 @@ def test_winter_deadlines_require_an_explicit_zone_for_the_verified_day():
     assert cutoff("Round 2: January 5, 2027 at 11:59 PM Eastern Time") == "23:59-05:00"
 
 
+def test_uk_clock_requires_the_matching_part_time_mba_submission():
+    url = "https://www.imperial.ac.uk/business-school/study/mba/executive-mba/"
+    clock = "All deadlines provided below are by 23:59 (UK time) on the date listed."
+    submission = "Admissions round 1 for January 2028 entry Open Application submission 16 March 2027"
+    evidence = [
+        dict(sourceUrl=url, excerpt=s) for s in (submission, clock, "Work experience")
+    ]
+    item = dict(
+        universityId="imperial-college-london",
+        programmeId="imperial-executive-mba-mba",
+        applicantCategories=["does-not-require-uk-study-visa"],
+        sourceUrl=url,
+        intake="January 2028",
+        round="Round 1",
+        closesAt="2027-03-16",
+        evidence=evidence,
+    )
+    assert _reviewed_cutoff(item) == "23:59+00:00"
+    for change in (
+        {"programmeId": "imperial-full-time-mba-mba"},
+        {"applicantCategories": ["all"]},
+        {"round": "Round 2"},
+        {"closesAt": "2027-03-17"},
+        {"intake": "September 2027"},
+        {"evidence": evidence[:1] + evidence[2:]},
+        {"evidence": evidence[:2] + [dict(sourceUrl=url, excerpt="11:00 UK time")]},
+        {"evidence": evidence[:2] + evidence[:1]},
+    ):
+        assert _reviewed_cutoff(item | change) is None
+
+
 def test_uk_clock_matches_only_the_reviewed_intake_submission_and_round():
     url = "https://www.imperial.ac.uk/business-school/study/masters/finance/"
     clock = "You should submit your application by 23.59 UK time on the day of the application deadline."
