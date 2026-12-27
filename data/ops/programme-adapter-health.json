@@ -3,7 +3,7 @@
     "updatedAt": "2026-12-27T12:39:38.226779+00:00",
     "description": "Machine-readable dedicated-adapter health and maintenance state. A lack of published exact dates is monitoring, not an error.",
     "activeAlertHash": "e20a4f56059e6b1a0f2865bf185245684aab0d23115bd7c0c63256e1f7174128",
-    "notificationChanged": true,
+    "notificationChanged": false,
     "notificationDue": false,
     "notificationReason": null,
     "lastNotificationAt": "2026-12-24T08:47:43.620006+00:00",
@@ -14,10 +14,19 @@
       "activeAlerts": 116,
       "catalogueErrors": 37,
       "monitoringWithoutExactWindows": 201,
-      "newExactWindowSchools": 2,
+      "newExactWindowSchools": 1,
       "dataIntegrityRisks": 76,
       "unavailableAdapters": 38,
-      "catalogueDropWarnings": 84
+      "catalogueDropWarnings": 83
+    },
+    "notificationBaseline": {
+      "activeAlertHash": "e20a4f56059e6b1a0f2865bf185245684aab0d23115bd7c0c63256e1f7174128",
+      "hadAlerts": true,
+      "notificationChanged": true
+    },
+    "partialRefresh": {
+      "updatedAt": "2026-12-27T16:43:24.957008+00:00",
+      "count": 2
     }
   },
   "universities": {
@@ -9677,15 +9686,15 @@
     },
     "imperial-college-london": {
       "adapter": "imperial",
-      "sourceUrl": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/",
-      "lastAttemptAt": "2026-12-27T11:29:03.583698+00:00",
-      "lastSuccessfulAt": "2026-12-27T11:29:03.583698+00:00",
+      "sourceUrl": "https://www.imperial.ac.uk/study/courses/?courseType=Postgraduate+taught",
+      "lastAttemptAt": "2026-12-27T16:42:56.000032+00:00",
+      "lastSuccessfulAt": "2026-12-27T16:42:56.000032+00:00",
       "consecutiveFailures": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
-      "catalogProgrammes": 244,
-      "baselineCatalogProgrammes": 249,
+      "catalogProgrammes": 168,
+      "baselineCatalogProgrammes": 168,
       "historicalMaxCatalogProgrammes": 249,
       "observedWindowCount": 459,
       "baselineObservedWindowCount": 459,
@@ -9757,16 +9766,16 @@
         }
       },
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 98,
-      "programmesNeedingReview": 98,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 98 programme(s) expose no parsed deadline.",
+      "programmesWithoutDeadlines": 22,
+      "programmesNeedingReview": 22,
+      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 22 programme(s) expose no parsed deadline.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
-          "requests": 266,
-          "directSuccesses": 266,
+          "requests": 182,
+          "directSuccesses": 182,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
@@ -9778,16 +9787,21 @@
       "reasonCategories": [],
       "recordDiff": {
         "previous": {
-          "programmes": 244,
+          "programmes": 168,
           "windows": 459
         },
         "current": {
-          "programmes": 244,
+          "programmes": 168,
           "windows": 459
         },
         "disappearedProgrammeIds": [],
         "addedProgrammeIds": [],
-        "changedProgrammeIds": [],
+        "changedProgrammeIds": [
+          "imperial-executive-mba-mba",
+          "imperial-full-time-mba-mba",
+          "imperial-global-online-mba-mba",
+          "imperial-weekend-mba-mba"
+        ],
         "disappearedWindowIds": [],
         "addedWindowIds": [],
         "changedWindowIds": []
@@ -9800,7 +9814,7 @@
       "expiredDisappearedProgrammeIds": [],
       "futureDisappearedProgrammeIds": [],
       "unknownDisappearedProgrammeIds": [],
-      "windowFingerprint": "74073e419775767e02f7d9072fb8a0ea559f4de3669631ce773bb2c79a422d2e",
+      "windowFingerprint": "42d64bb8ba6f774689cd570e2d44801126b4737c410805012e6a4412bde7d398",
       "stableWatchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "pendingWatchedWindowSourceHash": null,
@@ -9810,15 +9824,11 @@
       "incidentOpenedAt": null,
       "lastKnownGoodWindowCount": 459,
       "lastIncidentResolution": {
-        "type": "recovered",
-        "resolvedAt": "2026-11-21T13:44:21.431504+00:00"
+        "type": "manual-acknowledgement",
+        "resolvedAt": "2026-12-27T16:20:25.094704+00:00"
       },
       "lastError": null,
-      "catalogueCountWarning": {
-        "type": "minor-catalogue-drop",
-        "baseline": 249,
-        "current": 244
-      },
+      "catalogueCountWarning": null,
       "healthStatus": "ok",
       "alerts": []
     },
@@ -23581,8 +23591,8 @@
     "delft-university-of-technology": {
       "adapter": "tudelft",
       "sourceUrl": "https://www.tudelft.nl/en/education/programmes/masters",
-      "lastAttemptAt": "2026-12-27T12:09:31.832089+00:00",
-      "lastSuccessfulAt": "2026-12-27T12:09:31.832089+00:00",
+      "lastAttemptAt": "2026-12-27T16:39:42.382131+00:00",
+      "lastSuccessfulAt": "2026-12-27T16:39:42.382131+00:00",
       "consecutiveFailures": 0,
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
@@ -23593,7 +23603,7 @@
       "observedWindowCount": 44,
       "baselineObservedWindowCount": 48,
       "historicalMaxObservedWindowCount": 48,
-      "exactWindowCount": 2,
+      "exactWindowCount": 3,
       "recurringPolicyWindowCount": 0,
       "baselineExactWindowCount": 48,
       "historicalMaxExactWindowCount": 48,
@@ -23602,15 +23612,15 @@
           "intakes": [
             "September 2027"
           ],
-          "observedWindowCount": 2,
-          "exactWindowCount": 2,
+          "observedWindowCount": 3,
+          "exactWindowCount": 3,
           "recurringPolicyWindowCount": 0
         },
         "2027:other:00": {
           "intakes": [
             "2027 (estimated cycle)"
           ],
-          "observedWindowCount": 42,
+          "observedWindowCount": 41,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
         }
@@ -23643,17 +23653,17 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 42,
+      "missingOpeningDateCount": 41,
       "programmesWithoutDeadlines": 4,
-      "programmesNeedingReview": 36,
-      "limitationReason": "42 parsed deadline(s) lack an official exact opening date.",
+      "programmesNeedingReview": 35,
+      "limitationReason": "41 parsed deadline(s) lack an official exact opening date.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
         "transport": {
           "requests": 6,
           "directSuccesses": 6,
           "directFailures": 0,
-          "fallbackEnabled": true,
+          "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
@@ -23689,7 +23699,7 @@
       "expiredDisappearedProgrammeIds": [],
       "futureDisappearedProgrammeIds": [],
       "unknownDisappearedProgrammeIds": [],
-      "windowFingerprint": "581425ae9142bc8fce6ee835336f8e51cfc3d6139294c5b7a3713c6801c20313",
+      "windowFingerprint": "dbdf804d3ec917140f29e60970089c5e204167a4c960d10ccabad24aed9ae385",
       "stableWatchedWindowSourceHash": "7d9bbc6c5139c1cb39f5fd776d4125b55df4e22decf3d23120dd1371281925c1",
       "watchedWindowSourceFingerprintVersion": 3,
       "pendingWatchedWindowSourceHash": null,
@@ -23723,7 +23733,7 @@
           "type": "exact-window-drop",
           "severity": "maintenance",
           "category": "data-integrity",
-          "message": "Exact window count fell from baseline 48 to 2.",
+          "message": "Exact window count fell from baseline 48 to 3.",
           "sourceUrl": "https://www.tudelft.nl/en/education/programmes/masters"
         },
         {
