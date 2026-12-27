@@ -181,6 +181,46 @@ def test_health_does_not_imply_usable_dates_and_deadlines_are_separate():
     assert "https://school.edu" not in summary
 
 
+def test_last_official_date_uses_latest_trusted_round_per_school():
+    records = [
+        window("late", "2027-01-23", "before"),
+        window("early", "2026-12-28"),
+        window("untrusted", "2027-06-30"),
+        window("closed", "2026-12-23", "before", school="two"),
+        window("final", "2026-12-23", school="three"),
+        window("beyond", "2027-01-23", school="four"),
+        window("other", school="not-in-ranking"),
+    ]
+    deadlines = [
+        {"universityId": "one", "closesAt": "2027-01-01"},
+        {
+            "universityId": "two",
+            "closesAt": "2026-12-30",
+            "deadlineSemantics": "before",
+        },
+        {"universityId": "five", "closesAt": "2026-12-22"},
+        {"universityId": "six", "closesAt": "2027-01-25"},
+    ]
+    stats = coverage(
+        {"one", "two", "three", "four", "five", "six"},
+        {},
+        records,
+        {"untrusted": "stale"},
+        deadlines,
+        TODAY,
+    )
+    assert stats["schoolsWithBoth"] == 1
+    assert stats["schoolsWithWindowsOnly"] == 2
+    assert stats["schoolsWithDeadlinesOnly"] == 2
+    assert stats["schoolsWithoutDates"] == ["five"]
+    assert stats["schoolsWithAnyDate"] == 5
+    assert stats["expiringWithin30Days"] == [
+        {"universityId": "three", "lastSubmissionDay": "2026-12-23"},
+        {"universityId": "two", "lastSubmissionDay": "2026-12-29"},
+        {"universityId": "one", "lastSubmissionDay": "2027-01-22"},
+    ]
+
+
 @pytest.mark.parametrize(
     ("last_run", "expected"),
     [
@@ -200,7 +240,13 @@ def test_refresh_alert_uses_full_run_even_if_source_check_is_recent(last_run, ex
 def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, capsys):
     inputs = {
         "universities.json": {
-            "universities": [{"id": "one"}, {"id": "two", "undergraduateOnly": True}]
+            "universities": [
+                {"id": "one"},
+                {"id": "two", "undergraduateOnly": True, "qsPosition": 1},
+                {"id": "in", "qsRank": 199, "qsPosition": 200},
+                {"id": "out", "qsRank": 199, "qsPosition": 201},
+                {"id": "unranked", "qsPosition": None},
+            ]
         },
         "programme-adapter-health.json": {"universities": {}},
         "applications.json": {"applications": []},
@@ -244,7 +290,10 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     masters_maintenance.main()
     assert "::warning" in capsys.readouterr().out
     report = read_json(tmp_path / "maintenance.json")
-    assert report["coverage"]["schools"] == 1
+    assert report["coverage"]["schools"] == 4
+    assert report["qsTop200Coverage"]["schools"] == 1
+    assert report["qsTop200Coverage"]["schoolsWithoutDates"] == ["in"]
+    assert "QS top 200 · **0/1**" in render_summary(report)
     assert report["deadlineReview"][0]["draft"]["programmeId"] == "p"
     assert len(report["deadlineReview"]) == 1
     assert report["blockedIntakes"][0]["draft"]["programmeId"] == "old"
