@@ -29,6 +29,9 @@ export function decodeProgrammeIndex(
 
 export function decodeRecordBundle(bundle, universities) {
   const dictionaries = bundle?.dictionaries || {};
+  // The deferred bundles and older cached files use literal ISO dates.
+  const readDate = (value) =>
+    typeof value === "number" ? dictionaries.dates[value] : value;
   const scopes = dictionaries.scopes || [];
   const intakes = dictionaries.intakes || [];
   const rounds = dictionaries.rounds || [];
@@ -68,12 +71,12 @@ export function decodeRecordBundle(bundle, universities) {
       intakeDetails,
       round: valueAt(rounds, row[4], ""),
       applicantCategories: valueAt(categorySets, row[5], []),
-      opensAt: row[6],
-      closesAt: row[7],
+      opensAt: readDate(row[6]),
+      closesAt: readDate(row[7]),
       applicationUrl: valueAt(urls, row[8], ""),
       sourceUrl,
-      verifiedAt: row[10] || undefined,
-      policyCheckedAt: row[11] || undefined,
+      verifiedAt: readDate(row[10]) || undefined,
+      policyCheckedAt: readDate(row[11]) || undefined,
       dataStatus,
       sourceCycle: valueAt(sourceCycles, row[13], ""),
       confidence: valueAt(confidences, row[14], ""),

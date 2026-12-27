@@ -7,11 +7,11 @@
     "details": []
   },
   "deadlineFollowUps": {
-    "due": 7,
-    "checked": 7,
+    "due": 2,
+    "checked": 2,
     "deferred": 0,
     "needsReview": 0,
-    "unavailable": 2,
+    "unavailable": 3,
     "sources": [
       {
         "universityId": "aarhus-university",
@@ -61,6 +61,21 @@
         "lastError": "http-403"
       },
       {
+        "universityId": "indian-institute-of-technology-delhi-iitd",
+        "sourceUrl": "https://app4.iitd.ac.in/MBAFT2027/",
+        "status": "matched",
+        "reason": "evidence-matched",
+        "checkedOn": "2026-12-27",
+        "lastSubmissionDay": "2027-01-25",
+        "deadlineIds": [
+          "iitd-management-mba-2027-reviewed-deadline",
+          "iitd-management-mba-telecom-2027-reviewed-deadline"
+        ],
+        "scopeHash": "adef50e0ded3c445bfd3e60563f4c195164b660e8a1b57001066d3456be689b9",
+        "recheckOn": "2027-01-03",
+        "baselineHash": "6cad686a9c165508dc9c935996a1e69b7a000abb0392078a9eca633dd7122614"
+      },
+      {
         "universityId": "karlsruhe-institute-of-technology-kit",
         "sourceUrl": "https://www.wiwi.kit.edu/english/index.php",
         "status": "matched",
@@ -93,6 +108,20 @@
         "baselineHash": "9c0b6c7c0a56a0fdb32cf9cc3d03e51647c5867d74d0c234383fa76b8cdebd9d"
       },
       {
+        "universityId": "technische-universitat-dresden",
+        "sourceUrl": "https://tu-dresden.de/gsw/phil/irget/ipllm/bewerbung/bewerbungsablauf-unterlagen?set_language=en",
+        "status": "matched",
+        "reason": "evidence-matched",
+        "checkedOn": "2026-12-27",
+        "lastSubmissionDay": "2027-01-15",
+        "deadlineIds": [
+          "tu-dresden-international-studies-in-intellectual-property-law-and-data-law-master-2027-eu"
+        ],
+        "scopeHash": "8dc4a73da9e3de8cd9e7574453b0f39a264c054c7d9d5ff13b89bc8e67ac0203",
+        "recheckOn": "2027-01-03",
+        "baselineHash": "3629f4f513415e865ffd0f6fc61f479499907824b786c11fa44dff12899fa50e"
+      },
+      {
         "universityId": "universidad-de-chile",
         "sourceUrl": "https://mmc.dgf.uchile.cl/",
         "status": "matched",
@@ -121,6 +150,34 @@
         "scopeHash": "9c8ac66bb37cc85f0a7b97323374831ae81840655980e98894d435672cb95b34",
         "recheckOn": "2026-12-28",
         "lastError": "http-403"
+      },
+      {
+        "universityId": "university-of-zurich-uzh",
+        "sourceUrl": "https://www.msfinance.uzh.ch/en/admission/applicationinformation.html",
+        "status": "unavailable",
+        "reason": "fetch-failed",
+        "checkedOn": "2026-12-27",
+        "lastSubmissionDay": "2027-01-15",
+        "deadlineIds": [
+          "uzh-quantitative-finance-specialized-master-master-2027-preselection-reviewed-deadline"
+        ],
+        "scopeHash": "2ca58e8b97f943c6cfe12db3bb5824e176a8b5f1a742e633f5a6d997638ed254",
+        "recheckOn": "2026-12-28",
+        "lastError": "fetch-failed"
+      },
+      {
+        "universityId": "wageningen-university-and-research",
+        "sourceUrl": "https://www.wur.nl/en/news/european-master-animal-biodiversity-and-genomics-emabg-new-cohort-and-new-opportunities",
+        "status": "matched",
+        "reason": "evidence-matched",
+        "checkedOn": "2026-12-27",
+        "lastSubmissionDay": "2027-01-15",
+        "deadlineIds": [
+          "wageningen-masters-in-animal-biodiversity-and-genomics-double-degree-msc-2027-application"
+        ],
+        "scopeHash": "2da3b201f90d67f215a622db97a5e82c42733f9adfb0cf81aa6ae2af1a2355c2",
+        "recheckOn": "2027-01-03",
+        "baselineHash": "8a18d70b7902a2aae11beeaf0580db6b7e5032e6ddb701aefeb45645cf506f57"
       }
     ]
   }

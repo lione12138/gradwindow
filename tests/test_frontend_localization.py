@@ -114,6 +114,14 @@ def test_application_round_labels_keep_route_and_priority() -> None:
     assert node is not None, "Node.js is required for frontend localization tests"
     module_uri = (ROOT / "web" / "localization.js").resolve().as_uri()
     translations = {
+        "Application period": "申请期",
+        "Mon Master application": "Mon Master 平台申请",
+        "Programme pre-selection": "项目预选",
+        "Programme application": "项目申请",
+        "Selection procedure": "选拔程序",
+        "Swedish admissions round": "瑞典招生轮次",
+        "Regular admissions": "常规招生",
+        "Round 1 (Early admissions)": "第一轮（提前批）",
         "Round 4 (Final)": "第四轮（最终轮）",
         "Third priority deadline": "第三优先轮截止日",
         "In-person international deadline": "线下项目国际生截止日",

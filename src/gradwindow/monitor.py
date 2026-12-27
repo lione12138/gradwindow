@@ -6,10 +6,12 @@ import json
 import re
 from collections.abc import Callable
 from datetime import datetime, timezone
+from functools import partial
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from . import ksu_calendar
 from .content import (
     content_fingerprint,
     deadline_signal_text,
@@ -111,7 +113,15 @@ def check_university(
     previous_success = previous_success_fields(previous)
     try:
         identity = tsinghua.catalog_query_identity(url)
-        if identity:
+        records = university.get("evidenceRecords", [])
+        contexts = None
+        if ksu_calendar.handles(url, records):
+            page, fetched_text, contexts = ksu_calendar.fetch_calendar(
+                url,
+                records,
+                partial(fetch_page, user_agent=USER_AGENT, timeout=TIMEOUT),
+            )
+        elif identity:
             page = fetch_page(
                 url, user_agent=USER_AGENT, timeout=TIMEOUT, accept="application/json"
             )
@@ -123,7 +133,7 @@ def check_university(
             ):
                 raise ValueError("Expected a complete Tsinghua catalogue JSON response")
             fetched_text, contexts = tsinghua.monitored_schedules(
-                page.body, identity, university.get("evidenceRecords", [])
+                page.body, identity, records
             )
         elif is_tudelft_masters_page(url):
             page = fetch_tudelft_html(url, fetch_page)
@@ -161,7 +171,7 @@ def check_university(
                 "Graduate Program (printed page 03, PDF page 5). "
                 f"Application Time. {uestc.GUIDE_PERIOD}"
             )
-        elif not identity:
+        elif contexts is None:
             fetched_text = extract_fetched_text(page)
         digest = content_fingerprint(fetched_text)
         if digest == EMPTY_FINGERPRINT:
@@ -218,7 +228,11 @@ def check_university(
         }
         if url == uestc.GUIDE_URL:
             result["documentHash"] = uestc.EXPECTED_GUIDE_SHA256
-        if capture_evidence and identity:
+        elif url == ksu_calendar.PAGE_URL:
+            result["documentHash"] = ksu_calendar.IMAGE_SHA256
+            result["documentUrl"] = ksu_calendar.IMAGE_URL
+            result["pageHash"] = ksu_calendar.PAGE_SHA256
+        if capture_evidence and contexts is not None and (identity or records):
             result["evidenceByRecord"] = contexts
         elif capture_evidence:
             result["evidenceContext"] = evidence_context(
