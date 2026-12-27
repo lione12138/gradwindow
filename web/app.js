@@ -47,6 +47,7 @@ import {
   compareIntakes,
   deadlineIntakeLabel,
   intakeLabel,
+  windowIntakeLabel,
 } from "./intake-filter.js";
 import {
   countryLabel,
@@ -453,7 +454,7 @@ function deadlineNote(record, status) {
   if (days === 0) return t("dueToday");
   if (days === 1) return t("dueTomorrow");
   if (days > 1) return `${days} ${t("daysLeft")}`;
-  return intakeLabel(recordIntake(record), state.language);
+  return windowIntakeLabel(record, state.language);
 }
 
 const APPLICANT_CATEGORY_LABELS = {
@@ -559,7 +560,7 @@ async function openWindowDetail(record, status = getStatus(record)) {
   if (!panel || !body || !actions) return;
 
   const schoolText = schoolLabels(record, state.language);
-  const intake = intakeLabel(recordIntake(record), state.language);
+  const intake = windowIntakeLabel(record, state.language);
   const localizedRound = roundLabel(record.round, state.language);
   const programmeName = programmeLabel(
     record.scopeId,
@@ -1453,7 +1454,7 @@ function recordsForCurrentView(baseRecords) {
 
 function intakeAndRound(record) {
   return [
-    intakeLabel(recordIntake(record), state.language),
+    windowIntakeLabel(record, state.language),
     roundLabel(applicationRound(record), state.language),
   ]
     .filter(Boolean)

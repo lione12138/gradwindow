@@ -109,6 +109,37 @@ def test_frontend_localizes_chinese_record_labels() -> None:
     }
 
 
+def test_application_round_labels_keep_route_and_priority() -> None:
+    node = shutil.which("node")
+    assert node is not None, "Node.js is required for frontend localization tests"
+    module_uri = (ROOT / "web" / "localization.js").resolve().as_uri()
+    translations = {
+        "Round 4 (Final)": "第四轮（最终轮）",
+        "Third priority deadline": "第三优先轮截止日",
+        "In-person international deadline": "线下项目国际生截止日",
+        "Online final deadline": "在线项目最终截止日",
+        "First application round": "第一轮申请",
+        "Taught and mixed-mode programmes": "授课型及混合模式项目",
+        "Summer semester application": "夏季学期申请",
+        "IME January application": "IME 1 月申请批次",
+        "International online application": "国际生在线申请",
+        "International applications round 2": "国际申请第二轮",
+        "Special review": "Special review",
+    }
+    script = f"""
+      import {{ roundLabel }} from {json.dumps(module_uri)};
+      const rounds = {json.dumps(list(translations))};
+      console.log(JSON.stringify(rounds.map(r => [roundLabel(r, "en"), roundLabel(r, "zh")])));
+    """
+    result = subprocess.run(
+        [node, "--input-type=module", "-e", script],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    assert dict(json.loads(result.stdout)) == translations
+
+
 def test_frontend_english_mode_does_not_show_chinese_school_alias() -> None:
     node = shutil.which("node")
     assert node is not None, "Node.js is required for frontend localization tests"

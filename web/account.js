@@ -4,7 +4,7 @@ import { makeElement, makeLink } from "./dom.js";
 import { programmeLabel, schoolLabels } from "./localization.js";
 import { recordProvenance } from "./window-provenance.js";
 import { makeCalendarMenu } from "./calendar-export.js";
-import { canonicalIntake, intakeLabel } from "./intake-filter.js";
+import { windowIntakeLabel } from "./intake-filter.js";
 import { formatDeadlineDate } from "./deadline-semantics.js";
 
 const copy = {
@@ -386,7 +386,7 @@ export function renderAccount() {
           "account-programme-title",
         ),
         schoolLink(record),
-        el("p", intakeLabel(canonicalIntake(record), state.language), "muted"),
+        el("p", windowIntakeLabel(record, state.language), "muted"),
         el(
           "p",
           `${text("open")}: ${record.opensAt || "—"} · ${text("deadline")}: ${formatDeadlineDate(record, record.closesAt || "—", state.language)}`,

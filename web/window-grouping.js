@@ -1,4 +1,4 @@
-import { canonicalIntake } from "./intake-filter.js";
+import { windowIntakeKey } from "./intake-filter.js";
 
 export function equivalentWindowKey(record) {
   // A programme-specific condition must stay visible on its own row.
@@ -10,7 +10,8 @@ export function equivalentWindowKey(record) {
     .join(",");
   return JSON.stringify([
     record.universityId,
-    canonicalIntake(record).key,
+    // Never fold different named months together under a shared filter season.
+    windowIntakeKey(record),
     applicantCategories,
     record.opensAt,
     record.closesAt,

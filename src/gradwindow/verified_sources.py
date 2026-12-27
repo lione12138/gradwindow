@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from .discovery import same_official_domain
 from .io import read_json
-from .paths import OPS_DIR, UNIVERSITIES_PATH
+from .paths import OPS_DIR, PROGRAMS_PATH, UNIVERSITIES_PATH
 from .programme_adapters import ucl
 from .programme_adapters.ucl_windows import confirmed_period
 from .window_reviews import observation_fingerprint
@@ -35,12 +35,13 @@ def _fresh(checked, today):
     return checked is not None and checked <= today < checked + MAX_AGE
 
 
-def load_checks(path=PATH):
+def load_checks(path=PATH, *, programs_path=PROGRAMS_PATH):
     schools = {
         r["id"]: r["officialDomains"]
         for r in read_json(UNIVERSITIES_PATH)["universities"]
     }
     result = {}
+    programmes = None
     for proof in read_json(path, {"checks": []})["checks"]:
         domains = schools[proof["universityId"]]
         links = [
@@ -66,6 +67,20 @@ def load_checks(path=PATH):
             or proof.get("method") not in {"reviewed-schedule", "official-course-panel"}
         ):
             raise ValueError("Incomplete source verification")
+        if "curatedProgramme" in proof:
+            # An independently reviewed programme may never have appeared in
+            # this adapter's catalogue. Bind that exception to the approved
+            # programme as well as the observation, never to a missing ID alone.
+            if programmes is None:
+                programmes = {p["id"]: p for p in read_json(programs_path)["programs"]}
+            current = programmes.get(proof["programmeId"])
+            if (
+                not current
+                or current != proof["curatedProgramme"]
+                or current["universityId"] != proof["universityId"]
+                or current["name"] != proof["title"]
+            ):
+                continue
         for key in proof["observations"]:
             if key in result:
                 raise ValueError(f"Duplicate source verification for {key}")
@@ -156,6 +171,36 @@ def ucl_evidence(record, state, proof, today):
     return None
 
 
+def _other_periods(record, program, matched, proof):
+    """Only the exact catalogue context examined during the manual review."""
+    if (
+        not matched
+        or not proof.get("reviewedCatalogueRows")
+        or dict(matched) != proof["reviewedCatalogueRows"]
+    ):
+        return False
+    if program.get("parseStatus") == "recurring-policy":
+        # A policy is never evidence of an exact date. Allow a separately
+        # checked schedule only while the policy agrees on both endpoints.
+        return all(
+            row.get("opensAtBasis") == "official-recurring-policy"
+            and row.get("intake") == record["intake"]
+            and row.get("opensAt") == record["opensAt"]
+            and row.get("closesAt") == record["closesAt"]
+            and row.get("deadlineSemantics", "on")
+            == record.get("deadlineSemantics", "on")
+            for _, row in matched
+        )
+    return program.get("parseStatus") == "parsed" and all(
+        row.get("intake")
+        and row["intake"] != record["intake"]
+        and row.get("sourceUrl") == record["sourceUrl"]
+        and row.get("closesAt")
+        and row["closesAt"] < min(record["opensAt"], record["verifiedAt"])
+        for _, row in matched
+    )
+
+
 def _catalogue_gap(record, state, monitor, proof, today):
     # A catalogue-only pass is not evidence of removal. A positively
     # conflicting intake-specific window still goes to ordinary reconciliation.
@@ -176,18 +221,42 @@ def _catalogue_gap(record, state, monitor, proof, today):
         return False
     pid = record["scopeId"]
     program = state.get("programmes", {}).get(pid)
-    if (
-        not program
-        or program.get("name") != proof.get("title")
-        or program.get("parseStatus")
-        not in {"no-deadline", "catalogue-only", "incomplete"}
-    ):
-        return False
     matched = [
-        (k, v) for k, v in state["windows"].items() if v.get("programmeId") == pid
+        (k, v)
+        for k, v in state.get("windows", {}).items()
+        if v.get("programmeId") == pid
     ]
+    if "curatedProgramme" in proof:
+        curated = proof["curatedProgramme"]
+        return (
+            isinstance(state.get("programmes"), dict)
+            and isinstance(state.get("windows"), dict)
+            and not program
+            and not matched
+            and curated.get("id") == pid
+            and curated.get("universityId") == record["universityId"]
+            and curated.get("name") == proof.get("title")
+            and bool(curated.get("sourceUrl"))
+        )
+    if not program or program.get("name") != proof.get("title"):
+        return False
+    if "reviewedCatalogueRows" in proof:
+        return _other_periods(record, program, matched, proof)
+    if program.get("parseStatus") not in {
+        "no-deadline",
+        "catalogue-only",
+        "incomplete",
+    }:
+        return False
     if not matched:
-        return state.get("windowStatus") == "monitoring"
+        return isinstance(state.get("windows"), dict) and (
+            state.get("windowStatus") == "monitoring"
+            or (
+                state.get("windowStatus") == "partial"
+                and program.get("parseStatus") == "no-deadline"
+                and proof.get("reviewedPartialCatalogue") is True
+            )
+        )
     # A yearless catalogue entry can corroborate the closing day but
     # cannot independently supply the intake year or opening.
     return all(

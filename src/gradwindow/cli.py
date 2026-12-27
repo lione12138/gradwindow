@@ -509,6 +509,14 @@ def main() -> None:
             )
             raise SystemExit(1)
         _print_pipeline_progress("deadline-update", "completed")
+        if not args.skip_monitor:
+            from .masters_maintenance import renewal_summary
+            from .masters_renewal import run_renewal
+
+            _print_pipeline_progress("masters-renewal", "started")
+            _print_pipeline_progress(
+                "masters-renewal", "completed", summary=renewal_summary(run_renewal())
+            )
         _print_pipeline_progress("validate-and-generate", "started")
         generate_predictions()
         generate_recurring_windows()

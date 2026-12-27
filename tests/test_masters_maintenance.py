@@ -256,6 +256,23 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
         "application-source-state.json": {"applications": {}},
         "review-queue.json": {"items": [change("missing")]},
         "refresh-status.json": {},
+        "masters-renewal.json": {
+            "asOf": "2026-12-20",
+            "scheduleChecks": {
+                "due": 4,
+                "renewed": 3,
+                "needsReview": 1,
+                "details": [{"reason": "unsafe text"}],
+            },
+            "deadlineFollowUps": {
+                "due": 4,
+                "checked": 3,
+                "deferred": 1,
+                "unavailable": 1,
+                "needsReview": 2,
+                "sources": [{"sourceUrl": "unsafe text"}],
+            },
+        },
         "programme-guidance.json": {"policies": [{"reviewThrough": "2026-01-01"}]},
     }
     monkeypatch.setattr(
@@ -294,6 +311,15 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert report["qsTop200Coverage"]["schools"] == 1
     assert report["qsTop200Coverage"]["schoolsWithoutDates"] == ["in"]
     assert "QS top 200 · **0/1**" in render_summary(report)
+    assert report["renewal"]["asOf"] == "2026-12-20"
+    assert report["renewal"]["scheduleChecks"]["renewed"] == 3
+    assert report["renewal"]["deadlineFollowUps"]["needsReview"] == 2
+    summary = render_summary(report)
+    assert "Last renewal run · 2026-12-20 UTC" in summary
+    assert "3 renewed" in summary and "1 awaiting review" in summary
+    assert "2 awaiting review" in summary and "1 unavailable" in summary
+    assert "data/ops/reports/masters-renewal.json" in summary
+    assert "unsafe text" not in summary
     assert report["deadlineReview"][0]["draft"]["programmeId"] == "p"
     assert len(report["deadlineReview"]) == 1
     assert report["blockedIntakes"][0]["draft"]["programmeId"] == "old"
@@ -324,3 +350,5 @@ def test_workflow_measures_checked_in_state_before_pipeline_and_publication():
     assert "github.event_name != 'push' && '--check-notices'" in workflow
     assert "path: ${{ runner.temp }}/masters-maintenance/" in workflow
     assert "Test refreshed data before publication" in workflow
+    publication = workflow.split("add-paths: |", 1)[1].split("\n\n", 1)[0]
+    assert "data/ops/" in publication.split()
