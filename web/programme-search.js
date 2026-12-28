@@ -1,13 +1,39 @@
 import { acronym } from "./dom.js";
 import { programmeSearchTerms, programmeSearchText } from "./localization.js";
 
+const schoolAcronyms = new Map();
+
+function schoolAcronym(school) {
+  if (!schoolAcronyms.has(school)) schoolAcronyms.set(school, acronym(school));
+  return schoolAcronyms.get(school);
+}
+
+// Shared by the static search partitions and the live tracker. A window
+// may name an institution or a group without a matching programme row.
+export function windowSearchText(record) {
+  return programmeSearchText(
+    [
+      record.school,
+      record.schoolZh,
+      ...(record.schoolAliasesZh || []),
+      schoolAcronym(record.school),
+      record.program,
+      ...programmeSearchTerms(record.scopeId, record.program),
+      record.universityId,
+      record.scopeId,
+      record.country,
+      record.region,
+    ].join(" "),
+  );
+}
+
 export function schoolText(university) {
   return programmeSearchText(
     [
       university.school,
       university.schoolZh,
       ...(university.schoolAliasesZh || []),
-      acronym(university.school),
+      schoolAcronym(university.school),
       university.id,
       university.country,
       university.region,

@@ -3,28 +3,42 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { indexWindows, windowPart } from "./search-windows.mjs";
 
 // Every alphanumeric trigram or Han pair in a match occurs in either
 // the school prefix or the programme. Hash collisions only fetch extra
 // candidates. The browser still applies findProgrammes unchanged.
-function parts(text, count) {
+function parts({ buckets, multiplier, direct }, text) {
   const result = new Set();
   for (const [, key] of text.matchAll(
     /(?=([a-z0-9]{3}|[\u4e00-\u9fff]{2}))/g,
   )) {
+    if (direct[key] !== undefined) {
+      result.add(direct[key]);
+      continue;
+    }
     let n = 0;
-    for (const c of key) n = (31 * n + c.charCodeAt(0)) % count;
+    for (const c of key) n = (multiplier * n + c.charCodeAt(0)) % buckets;
     result.add(n);
   }
   return result;
 }
 
-function searchPart(parts, prefix, sizes, query) {
+function searchPart(parts, routing, prefix, sizes, query, preferredPart) {
   let best = "";
-  for (const i of parts(query.normalize("NFKC").toLowerCase(), sizes.length)) {
+  for (const i of parts(routing, query.normalize("NFKC").toLowerCase())) {
+    if (sizes[i] && prefix + i === preferredPart) return preferredPart;
     if (sizes[i] && (!best || sizes[i] < sizes[best])) best = String(i);
   }
   return best ? prefix + best : "";
+}
+
+function searchWindows(prefix, available, part) {
+  if (!part?.startsWith(prefix)) return "";
+  const key = part.slice(prefix.length);
+  return /^\d+$/.test(key) && available[key] === "1"
+    ? "search-windows/" + part.slice("search/".length)
+    : "";
 }
 
 export async function buildSearchParts(output) {
@@ -35,28 +49,53 @@ export async function buildSearchParts(output) {
     writeFile(resolve(data, name + ".json"), JSON.stringify(payload));
   // Use the actual browser decoder and matching fields, including aliases,
   // in both language states. Do not maintain a second search vocabulary.
-  const [module, index, board, translations, reviewed] = await Promise.all([
-    build({
-      stdin: {
-        contents:
-          'export * from "./programme-search.js"; export * from "./localization.js"; export * from "./frontend-data.js";',
-        resolveDir: fileURLToPath(new URL("../web/", import.meta.url)),
-      },
-      platform: "node",
-      format: "esm",
-      bundle: true,
-      write: false,
-    }),
-    read("programme-search"),
-    read("frontend-index"),
-    read("programme-translations"),
-    read("reviewed-deadlines"),
-  ]);
+  const [module, index, board, closed, translations, reviewed] =
+    await Promise.all([
+      build({
+        stdin: {
+          contents:
+            'export * from "./programme-search.js"; export * from "./localization.js"; export * from "./frontend-data.js"; export { acronym } from "./dom.js";',
+          resolveDir: fileURLToPath(new URL("../web/", import.meta.url)),
+        },
+        platform: "node",
+        format: "esm",
+        bundle: true,
+        write: false,
+      }),
+      read("programme-search"),
+      read("frontend-index"),
+      read("frontend-closed"),
+      read("programme-translations"),
+      read("reviewed-deadlines"),
+    ]);
   const api = await import(
     "data:text/javascript;base64," +
       Buffer.from(module.outputFiles[0].contents).toString("base64")
   );
-  const count = 509;
+  // A short name with just one search key cannot select another bucket
+  // when a frequent unrelated term collides with it. Give these keys their
+  // own slots, including when they occur inside longer programme names.
+  const shortNames = new Set();
+  for (const school of board.universities) {
+    for (const name of [
+      school.school,
+      school.schoolZh,
+      api.acronym(school.school),
+      ...(school.schoolAliasesZh || []),
+    ]) {
+      const key = (name || "").normalize("NFKC").toLowerCase().trim();
+      if (/^(?:[a-z0-9]{3}|[\u4e00-\u9fff]{2})$/.test(key)) shortNames.add(key);
+    }
+  }
+  // Keep the general buckets small enough for aliases and programme titles.
+  // These parameters were evaluated over the directory and course names.
+  const buckets = 467;
+  const direct = Object.fromEntries(
+    [...shortNames].sort().map((key, i) => [key, buckets + i]),
+  );
+  const routing = { buckets, multiplier: 295, direct };
+  const keysFor = (text) => parts(routing, text);
+  const count = buckets + shortNames.size;
   const maxRows = 4000;
   // Keep a cached tracker from reading a different build's partial results.
   const prefix =
@@ -67,6 +106,10 @@ export async function buildSearchParts(output) {
           index,
           translations,
           reviewed,
+          "search-windows-v2",
+          routing,
+          board,
+          closed,
           board.universities.map(api.schoolText),
         ]),
       )
@@ -74,7 +117,7 @@ export async function buildSearchParts(output) {
       .slice(0, 12) +
     "-";
   const schools = new Map(
-    board.universities.map((u) => [u.id, parts(api.schoolText(u), count)]),
+    board.universities.map((u) => [u.id, keysFor(api.schoolText(u))]),
   );
   const programmes = api.decodeProgrammeSearch(index);
   const paused = new Set(
@@ -111,7 +154,16 @@ export async function buildSearchParts(output) {
   const text = (p) =>
     api.programmeSearchText(api.programmeSearchTerms(p.id, p.name).join(" "));
   const original = programmes.map(text);
-  api.setProgrammeTranslations(translations);
+  // Index both original and translated window text, leaving translations
+  // active for the programme loop below.
+  const windows = indexWindows(
+    api,
+    board,
+    closed,
+    translations,
+    prefix,
+    keysFor,
+  );
   const files = Array.from({ length: count }, (_, i) => ({
     version: index.version,
     part: prefix + i,
@@ -127,8 +179,9 @@ export async function buildSearchParts(output) {
     if (!schoolKeys) throw new Error("Unknown search school " + school);
     for (const row of rows) {
       const p = programmes[i];
-      const keys = parts(original[i++] + " " + text(p), count);
+      const keys = keysFor(original[i++] + " " + text(p));
       for (const key of schoolKeys) keys.add(key);
+      windows.link(p, keys);
       // Paused IDs also suppress matching complete windows.
       for (const key of p.admissionStatus === "paused" ? files.keys() : keys) {
         const file = files[key];
@@ -143,13 +196,25 @@ export async function buildSearchParts(output) {
     }
   }
   await mkdir(resolve(data, "search"), { recursive: true });
+  await mkdir(resolve(data, "search-windows"), { recursive: true });
+  await write("search-board", windows.board);
   // Very broad searches reuse the full index. Bound the extra site size
   // and let the head preload choose the smallest available candidate set.
   const sizes = [];
+  let available = "";
   for (const file of files) {
     file.deadlineCount = file.deadlines.length;
+    const subset =
+      file.count < maxRows && windowPart(api, file, windows, sizes.length);
     if (file.count < maxRows) await write(file.part, file);
-    sizes.push(file.count < maxRows ? file.count + 1 : 0);
+    if (subset)
+      await write(file.part.replace("search/", "search-windows/"), subset);
+    available += subset ? "1" : "0";
+    // Prefer a key with both programmes and dates over a slightly smaller
+    // catalogue which would require downloading the full board and archive.
+    sizes.push(
+      file.count < maxRows ? file.count + 1 + (subset ? 0 : maxRows) : 0,
+    );
   }
   // The filter menu must include all intakes and applicant categories,
   // even if no programme matching this particular query uses them.
@@ -160,9 +225,17 @@ export async function buildSearchParts(output) {
     ").bind(null," +
     parts +
     "," +
+    JSON.stringify(routing) +
+    "," +
     JSON.stringify(prefix) +
     "," +
     JSON.stringify(sizes) +
+    ");window.gradwindowSearchWindows = (" +
+    searchWindows +
+    ").bind(null," +
+    JSON.stringify(prefix) +
+    "," +
+    JSON.stringify(available) +
     ");"
   );
 }
