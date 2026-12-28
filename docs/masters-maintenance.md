@@ -45,7 +45,9 @@ to `qsTop200Coverage.currentFullWindowTarget` (85%). The 80% 30-day floor uses
 `qsTop200Coverage.fullWindowOutlook` and counts only trusted opening and
 closing pairs. For each measure a school drops out the day after its last
 valid submission day. A later deadline alone can preserve the first measure.
-Review `fullWindowsExpiringWithin30Days` to identify schools at risk.
+Check `fullWindowOutlook.firstDayBelowCurrentTarget` for the first day
+below 85%, even when the 30-day floor is safe. Review
+`fullWindowsExpiringWithin30Days` to identify schools at risk.
 The projections assume no new records or changes to the evidence.
 
 To revisit an exact opening quoted on a reviewed deadline, put its deadline

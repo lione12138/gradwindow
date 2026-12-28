@@ -305,6 +305,23 @@ def test_source_worklist_groups_surviving_records_only_for_expiring_schools():
     ]
 
 
+def test_expiries_warn_when_current_target_will_lapse_even_if_30_day_floor_holds():
+    stats = {
+        "schools": 200,
+        "schoolsWithUsableWindows": 171,
+        "fullWindowsExpiringWithin30Days": [
+            {"lastSubmissionDay": day}
+            for day in ("2027-01-04", "2027-01-07", "2027-01-07")
+        ],
+    }
+    today = date(2026, 12, 28)
+    full = coverage_outlook(stats, today, full_windows=True)
+    assert full["currentTargetSchools"] == 170
+    assert full["firstDayBelowCurrentTarget"] == "2027-01-08"
+    assert full["firstDayBelowTarget"] is None
+    assert full["schoolsAfter30Days"] == 168
+
+
 def test_later_deadline_only_route_does_not_extend_full_window_coverage():
     schools = {str(i) for i in range(200)}
     windows = [
@@ -317,6 +334,7 @@ def test_later_deadline_only_route_does_not_extend_full_window_coverage():
     assert coverage_outlook(stats, TODAY)["schoolsAfter30Days"] == 185
     full = coverage_outlook(stats, TODAY, full_windows=True)
     assert full["targetSchools"] == 160
+    assert full["firstDayBelowCurrentTarget"] == TODAY.isoformat()
     assert full["firstDayBelowTarget"] == "2026-12-31"
     assert full["schoolsAfter30Days"] == 159
     assert full["additionalSchoolsNeeded"] == 1
