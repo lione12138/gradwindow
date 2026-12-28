@@ -14,6 +14,23 @@ TOHOKU = "Tuesday, March 23 - Monday, April 12, 2027"
 KAIST = "January 7 - February 5, 2027"
 
 
+def test_ucas_following_autumn_requires_the_same_cycle_and_submission_wording():
+    text = (
+        "You can apply to UCAS from 1 September for entry the following autumn, "
+        "but remember you can start doing your research, attending open days, "
+        "and preparing your personal statement earlier than this. "
+        "The standard deadline for applications is 13 January 2027 18:00 (UK time)"
+    )
+    dates = ["2026-09-01", "2027-01-13"]
+    assert schedule_dates_match(text, dates)
+    assert not evidence_matches_target_dates(text, dates)
+    assert not schedule_dates_match(text.replace("apply to", "register with"), dates)
+    assert not schedule_dates_match(text.replace("standard", "scholarship"), dates)
+    assert not schedule_dates_match(text.replace("2027", "2028"), dates)
+    assert not schedule_dates_match(text, ["2025-09-01", dates[1]])
+    assert not schedule_dates_match(text, [dates[0], "2027-01-14"])
+
+
 @pytest.mark.parametrize(
     ("text", "first", "last"),
     [

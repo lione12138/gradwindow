@@ -305,30 +305,48 @@ def test_source_worklist_groups_surviving_records_only_for_expiring_schools():
     ]
 
 
+def test_expiries_warn_when_current_target_will_lapse_even_if_30_day_floor_holds():
+    stats = {
+        "schools": 200,
+        "schoolsWithUsableWindows": 171,
+        "fullWindowsExpiringWithin30Days": [
+            {"lastSubmissionDay": day}
+            for day in ("2027-01-04", "2027-01-07", "2027-01-07")
+        ],
+    }
+    today = date(2026, 12, 28)
+    full = coverage_outlook(stats, today, full_windows=True)
+    assert full["currentTargetSchools"] == 170
+    assert full["firstDayBelowCurrentTarget"] == "2027-01-08"
+    assert full["firstDayBelowTarget"] is None
+    assert full["schoolsAfter30Days"] == 168
+
+
 def test_later_deadline_only_route_does_not_extend_full_window_coverage():
     schools = {str(i) for i in range(200)}
     windows = [
         window(str(i), "2027-04-05" if i > 1 else "2026-12-30", school=str(i))
-        for i in range(151)
+        for i in range(161)
     ]
     windows += [window("earlier", "2026-12-28", school="0")]
     deadlines = [{"universityId": str(i), "closesAt": "2027-06-30"} for i in range(185)]
     stats = coverage(schools, {}, windows, {}, deadlines, TODAY)
     assert coverage_outlook(stats, TODAY)["schoolsAfter30Days"] == 185
     full = coverage_outlook(stats, TODAY, full_windows=True)
-    assert full["targetSchools"] == 150
+    assert full["targetSchools"] == 160
+    assert full["firstDayBelowCurrentTarget"] == TODAY.isoformat()
     assert full["firstDayBelowTarget"] == "2026-12-31"
-    assert full["schoolsAfter30Days"] == 149
+    assert full["schoolsAfter30Days"] == 159
     assert full["additionalSchoolsNeeded"] == 1
     assert full["losses"] == [
-        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 149}
+        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 159}
     ]
 
 
 def test_coverage_outlook_tracks_distinct_school_losses_after_last_day():
     stats = {
         "schools": 200,
-        "schoolsWithAnyDate": 184,
+        "schoolsWithAnyDate": 194,
         "expiringWithin30Days": [
             {"universityId": f"school-{i}", "lastSubmissionDay": day}
             for i, day in enumerate(
@@ -337,17 +355,17 @@ def test_coverage_outlook_tracks_distinct_school_losses_after_last_day():
         ],
     }
     outlook = coverage_outlook(stats, date(2026, 12, 27))
-    assert outlook["targetSchools"] == 180
+    assert outlook["targetSchools"] == 190
     assert outlook["firstDayBelowTarget"] == "2027-01-09"
     # January 26 is still a valid submission day at the end of the horizon.
-    assert outlook["schoolsAfter30Days"] == 178
+    assert outlook["schoolsAfter30Days"] == 188
     assert outlook["additionalSchoolsNeeded"] == 2
     assert outlook["losses"] == [
-        {"date": "2027-01-05", "schoolsLost": 4, "remaining": 180},
-        {"date": "2027-01-09", "schoolsLost": 2, "remaining": 178},
+        {"date": "2027-01-05", "schoolsLost": 4, "remaining": 190},
+        {"date": "2027-01-09", "schoolsLost": 2, "remaining": 188},
     ]
     assert (
-        coverage_outlook(stats | {"schoolsWithAnyDate": 187}, TODAY)[
+        coverage_outlook(stats | {"schoolsWithAnyDate": 197}, TODAY)[
             "firstDayBelowTarget"
         ]
         is None
@@ -476,11 +494,11 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     full = report["qsTop200Coverage"]["fullWindowOutlook"]
     assert full["additionalSchoolsNeeded"] == 1
     assert full["firstDayBelowTarget"] == report["asOf"]
-    assert "75% target" in render_summary(report)
+    assert "85% target" in render_summary(report)
     assert "80% target" in render_summary(report)
     assert "openingReviewPriorities" in render_summary(report)
     assert f"Full periods below target from {report['asOf']}" in render_summary(report)
-    assert "90% target" in render_summary(report)
+    assert "95% target" in render_summary(report)
     assert report["renewal"]["asOf"] == "2026-12-20"
     assert report["renewal"]["scheduleChecks"]["renewed"] == 3
     assert report["renewal"]["deadlineFollowUps"]["needsReview"] == 2

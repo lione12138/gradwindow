@@ -39,14 +39,27 @@ The job never promotes deadlines or publishes changes from a review receipt.
 
 ## Check excluded windows and expiring evidence
 
-Read both QS top 200 projections in `maintenance.json`. The 90% date target
+Read both QS top 200 projections in `maintenance.json`. The 95% date target
 uses `qsTop200Coverage.outlook`. Compare today's trusted full-period count
-to `qsTop200Coverage.currentFullWindowTarget` (80%). The 75% 30-day floor uses
+to `qsTop200Coverage.currentFullWindowTarget` (85%). The 80% 30-day floor uses
 `qsTop200Coverage.fullWindowOutlook` and counts only trusted opening and
 closing pairs. For each measure a school drops out the day after its last
 valid submission day. A later deadline alone can preserve the first measure.
-Review `fullWindowsExpiringWithin30Days` to identify schools at risk.
+Check `fullWindowOutlook.firstDayBelowCurrentTarget` for the first day
+below 85%, even when the 30-day floor is safe. Review
+`fullWindowsExpiringWithin30Days` to identify schools at risk.
 The projections assume no new records or changes to the evidence.
+
+To revisit an exact opening quoted on a reviewed deadline, put its deadline
+ID and proposed ISO opening date in `data/ops/opening-date-rechecks.json`.
+The read-only **Verify proposed opening dates** workflow runs when this file
+changes and accepts manual runs. The same check runs locally with
+`python -m gradwindow.opening_rechecks --output tmp/opening-rechecks.json`.
+Only existing, unexpired university deadline URLs are used. Replaced deadlines
+drop out. Each receipt includes the checked URL, page status and an excerpt
+for review. Even a matching pair needs a manual check of intake, applicant
+eligibility, round and any earlier restrictions before approval. The job
+does not write to published data, candidates or source state.
 
 Use `qsTop200Coverage.openingReviewPriorities` to find schools where a
 reviewed deadline would still be usable at the end of the 30 days. Schools

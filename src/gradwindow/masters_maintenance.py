@@ -35,8 +35,9 @@ from .verified_sources import load_checks
 from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
-FULL_WINDOW_TARGET_PERCENT = 75
-CURRENT_WINDOW_TARGET_PERCENT = 80
+FULL_WINDOW_TARGET_PERCENT = 80
+CURRENT_WINDOW_TARGET_PERCENT = 85
+OFFICIAL_DATE_TARGET_PERCENT = 95
 
 
 def full_refresh_status(refresh: dict, now: datetime) -> dict:
@@ -182,9 +183,9 @@ def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) ->
     else:
         remaining = stats["schoolsWithAnyDate"]
         expiries = stats["expiringWithin30Days"]
-        percent = 90
+        percent = OFFICIAL_DATE_TARGET_PERCENT
     target = (stats["schools"] * percent + 99) // 100
-    first_shortfall = today.isoformat() if remaining < target else None
+    initial = remaining
     losses = []
     # A school is still covered on its last submission day.
     counts = Counter(
@@ -194,16 +195,25 @@ def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) ->
         effective = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
         remaining -= count
         losses.append({"date": effective, "schoolsLost": count, "remaining": remaining})
-        if remaining < target and first_shortfall is None:
-            first_shortfall = effective
-    return {
+
+    def first_below(limit):
+        if initial < limit:
+            return today.isoformat()
+        return next((r["date"] for r in losses if r["remaining"] < limit), None)
+
+    result = {
         "targetSchools": target,
         "through": through,
         "schoolsAfter30Days": remaining,
-        "firstDayBelowTarget": first_shortfall,
+        "firstDayBelowTarget": first_below(target),
         "additionalSchoolsNeeded": max(0, target - remaining),
         "losses": losses,
     }
+    if full_windows:
+        current_target = (stats["schools"] * CURRENT_WINDOW_TARGET_PERCENT + 99) // 100
+        result["currentTargetSchools"] = current_target
+        result["firstDayBelowCurrentTarget"] = first_below(current_target)
+    return result
 
 
 def _group_key(item: dict) -> tuple[str, str, str]:
@@ -579,9 +589,9 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     reopened = {r["recordId"] for r in followups if r.get("replacementNeedsReview")}
     qs_stats["outlook"] = coverage_outlook(qs_stats, today)
     qs_stats["fullWindowOutlook"] = coverage_outlook(qs_stats, today, full_windows=True)
-    qs_stats["currentFullWindowTarget"] = (
-        qs_stats["schools"] * CURRENT_WINDOW_TARGET_PERCENT + 99
-    ) // 100
+    qs_stats["currentFullWindowTarget"] = qs_stats["fullWindowOutlook"][
+        "currentTargetSchools"
+    ]
     qs_stats["expiringSchoolSources"] = expiring_school_sources(
         qs_stats, published.deadlines, today
     )
@@ -689,7 +699,7 @@ def render_summary(report: dict) -> str:
             lines.append(
                 f"With no changes except deadlines expiring through {outlook['through']}, "
                 f"**{outlook['schoolsAfter30Days']}/{qs['schools']}** schools retain dates "
-                f"(90% target: {outlook['targetSchools']})."
+                f"({OFFICIAL_DATE_TARGET_PERCENT}% target: {outlook['targetSchools']})."
             )
             if first := outlook["firstDayBelowTarget"]:
                 lines.append(
@@ -706,6 +716,11 @@ def render_summary(report: dict) -> str:
                     f"Review {len(qs['expiringSchoolSources'])} pages for expiring schools "
                     "in qsTop200Coverage.expiringSchoolSources."
                 )
+                if first := full.get("firstDayBelowCurrentTarget"):
+                    lines.append(
+                        f"With expiry alone the first day below {CURRENT_WINDOW_TARGET_PERCENT}% "
+                        f"full coverage is **{first}**."
+                    )
             lines.append(
                 f"With expiry alone, **{full['schoolsAfter30Days']}/{qs['schools']}** "
                 f"schools retain full application periods on {full['through']} "
