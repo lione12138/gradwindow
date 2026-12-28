@@ -2,16 +2,68 @@ function valueAt(values, index, fallback = null) {
   return index >= 0 ? values[index] : fallback;
 }
 
+function currentGuidance(payload, today) {
+  return new Map(
+    Object.entries(payload.guidance || {}).filter(
+      ([, item]) => item.verifiedAt <= today && today <= item.reviewThrough,
+    ),
+  );
+}
+
+export function decodeProgrammeSearch(
+  payload,
+  today = new Date().toISOString().slice(0, 10),
+) {
+  if (payload.version !== 1) throw new Error("Unknown programme search format");
+  const guidance = currentGuidance(payload, today);
+  const programmes = [];
+  for (const [universityId, rows] of Object.entries(payload.schools)) {
+    for (const [
+      name,
+      key,
+      programmeGroupId,
+      inheritsWindowFrom,
+      admissionStatus,
+    ] of rows) {
+      // Inverse of _search_id. An unmatched ID is always stored verbatim.
+      if (
+        Array.isArray(key) &&
+        (key.length !== 2 || key.some((x) => typeof x !== "string"))
+      )
+        throw new Error("Invalid compressed programme ID");
+      const id = Array.isArray(key)
+        ? key.join(
+            name
+              .replace(/[^A-Za-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "")
+              .toLowerCase(),
+          )
+        : key;
+      if (!id || typeof id !== "string" || !name || typeof name !== "string")
+        throw new Error("Invalid programme search row");
+      programmes.push({
+        id,
+        universityId,
+        name,
+        programmeGroupId: programmeGroupId || undefined,
+        inheritsWindowFrom: inheritsWindowFrom || undefined,
+        admissionStatus: admissionStatus || undefined,
+        guidance: guidance.get(id) || null,
+        ...payload.collisions[id],
+      });
+    }
+  }
+  if (programmes.length !== payload.count)
+    throw new Error("Incomplete programme search index");
+  return programmes;
+}
+
 export function decodeProgrammeIndex(
   payload,
   today = new Date().toISOString().slice(0, 10),
 ) {
   if (payload.version !== 1) throw new Error("Unknown programme index");
-  const guidance = new Map(
-    Object.entries(payload.guidance || {}).filter(
-      ([, item]) => item.verifiedAt <= today && today <= item.reviewThrough,
-    ),
-  );
+  const guidance = currentGuidance(payload, today);
   return payload.rows.map((row) => ({
     id: row[0],
     universityId: payload.schools[row[1]],

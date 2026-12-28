@@ -680,10 +680,10 @@ def home_snapshot(
         monitoring_health = (
             f"Monitoring current · {healthy_adapters}/{total_adapters} adapters healthy"
         )
-    elif monitoring_current:
-        monitoring_health = "Monitoring current"
+        monitoring_health_zh = f"适配器 {healthy_adapters}/{total_adapters} 正常"
     else:
         monitoring_health = "Monitoring delayed"
+        monitoring_health_zh = "监控延迟"
     official_start = min(item["opensAt"] for item in applications)
     official_end = max(item["closesAt"] for item in applications)
 
@@ -701,6 +701,7 @@ def home_snapshot(
         ),
         "refresh_summary": refresh_summary,
         "monitoring_health": monitoring_health,
+        "monitoring_health_zh": monitoring_health_zh,
         "deadline_day": deadline_day,
         "deadline_month": deadline_month,
         "deadline_school": deadline_school,

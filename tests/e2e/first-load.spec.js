@@ -100,12 +100,13 @@ test("search and saved views share a pending history load", async ({
   );
   expect(files.filter((f) => f === "frontend-closed.json")).toHaveLength(1);
   expect(files).not.toContain("programs.json");
-  expect(files.filter((f) => f === "programme-index.json")).toHaveLength(1);
+  expect(files.filter((f) => f === "programme-search.json")).toHaveLength(1);
+  expect(files).not.toContain("programme-index.json");
   expect(files.filter((f) => f === "reviewed-deadlines.json")).toHaveLength(1);
   expect(files).not.toContain("programme-translations.json");
 });
 
-test("only global searches and the full directory need the full programme index", async ({
+test("global searches and the directory use the compact index", async ({
   page,
 }) => {
   const files = trackData(page);
@@ -115,6 +116,7 @@ test("only global searches and the full directory need the full programme index"
     await expectReady(page);
     expect(files).toContain("frontend-closed.json");
     expect(files).not.toContain("programs.json");
+    expect(files).not.toContain("programme-search.json");
     expect(files).not.toContain("programme-index.json");
     expect(files).not.toContain("reviewed-deadlines.json");
   }
@@ -122,14 +124,80 @@ test("only global searches and the full directory need the full programme index"
   await all.click();
   await expect(all).toHaveAttribute("aria-selected", "true");
   expect(files).not.toContain("programs.json");
-  expect(files).toContain("programme-index.json");
+  expect(files).toContain("programme-search.json");
+  expect(files).not.toContain("programme-index.json");
   expect(files).toContain("reviewed-deadlines.json");
   files.length = 0;
   await page.goto("/?q=MIT");
   await expectReady(page);
   expect(files).not.toContain("programs.json");
-  expect(files).toContain("programme-index.json");
+  expect(files).toContain("programme-search.json");
+  expect(files).not.toContain("programme-index.json");
   expect(files).toContain("reviewed-deadlines.json");
+});
+
+const torontoQuery = "/?q=Accounting+and+Finance+%28MAccFin%29";
+const torontoFile = "catalogue/university-of-toronto.json";
+const torontoRow =
+  '[data-programme-id="toronto-accounting-and-finance-maccfin"]';
+
+test("late programme links cannot replace a newer search or reopen a collapsed group", async ({
+  page,
+}) => {
+  const files = trackData(page);
+  const release = await holdRequest(page, torontoFile);
+  await page.goto(torontoQuery, { waitUntil: "commit" });
+  await expect.poll(() => files).toContain(torontoFile);
+  const toggle = page.locator(
+    '[data-group-key="catalogue:university-of-toronto"] .university-group-toggle',
+  );
+  await toggle.click();
+  const loaded = page.waitForResponse("**/data/" + torontoFile);
+  release();
+  await (await loaded).finished();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(torontoRow)).toHaveCount(0);
+  await toggle.click();
+  await expect(page.locator(torontoRow + " .program-link")).toHaveAttribute(
+    "href",
+    /utoronto\.ca/,
+  );
+  await page.locator("#hero-search-input").fill("MIT");
+  await expect(page).toHaveURL(/q=MIT/);
+  await expect(page.locator(torontoRow)).toHaveCount(0);
+  expect(files.filter((f) => f === torontoFile)).toHaveLength(1);
+  expect(files).not.toContain("programme-index.json");
+});
+
+test("a missing search index or outdated programme links fall back to verified catalogue rows", async ({
+  page,
+}) => {
+  for (const file of ["programme-search.json", torontoFile]) {
+    const files = trackData(page);
+    await page.route(
+      "**/data/" + file,
+      async (route) => {
+        if (file === "programme-search.json")
+          return route.fulfill({ status: 404 });
+        const response = await route.fetch();
+        const payload = await response.json();
+        const row = payload.rows.find(
+          (r) => r[0] === "toronto-accounting-and-finance-maccfin",
+        );
+        row[2] = "A different programme";
+        payload.urls[row[5]] = "https://example.org/wrong";
+        await route.fulfill({ response, json: payload });
+      },
+      { times: 1 },
+    );
+    await page.goto(torontoQuery);
+    await expect(page.locator(torontoRow + " .program-link")).toHaveAttribute(
+      "href",
+      /utoronto\.ca/,
+    );
+    expect(files.filter((f) => f === "programme-index.json")).toHaveLength(1);
+    await expect(page.locator("#tracker-load-error")).toBeHidden();
+  }
 });
 
 test("a school link loads only its catalogue and can broaden to other schools", async ({
@@ -146,6 +214,7 @@ test("a school link loads only its catalogue and can broaden to other schools", 
   release();
   await expectReady(page);
   expect(files.filter((name) => name === school)).toHaveLength(1);
+  expect(files).not.toContain("programme-search.json");
   expect(files).not.toContain("programme-index.json");
   const chip = page
     .locator(".active-filter-chip")
@@ -156,7 +225,8 @@ test("a school link loads only its catalogue and can broaden to other schools", 
     "data-count",
     "1",
   );
-  expect(files.filter((name) => name === "programme-index.json")).toHaveLength(
+  expect(files).not.toContain("programme-index.json");
+  expect(files.filter((name) => name === "programme-search.json")).toHaveLength(
     1,
   );
 });
@@ -172,9 +242,9 @@ test("a failed expansion retains the school filter and can be retried", async ({
     .locator(".active-filter-chip")
     .filter({ hasText: "University of Oxford" });
   await page.route(
-    "**/data/programme-index.json",
+    /\/data\/programme-(search|index)\.json$/,
     (route) => route.fulfill({ status: 503 }),
-    { times: 1 },
+    { times: 2 },
   );
   await chip.click();
   await expect(page.locator("#tracker-load-error")).toBeVisible();
@@ -236,6 +306,7 @@ test("a school deadline link skips unused history and programme catalogues", asy
   expect(files).not.toContain("frontend-closed.json");
   expect(files).not.toContain("programme-index.json");
   expect(files).not.toContain("catalogue/university-of-bristol.json");
+  expect(files).not.toContain("programme-search.json");
 });
 
 test("a Chinese query preloads translations even in the English interface", async ({
@@ -313,13 +384,13 @@ test("failed history can be retried and a slow directory cannot reopen", async (
   await saved.click();
   await expect(saved).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#tracker-load-error")).toBeHidden();
-  const release = await holdRequest(page, "programme-index.json");
-  const catalogue = page.waitForRequest("**/data/programme-index.json");
+  const release = await holdRequest(page, "programme-search.json");
+  const catalogue = page.waitForRequest("**/data/programme-search.json");
   await page.locator('.status-tab[data-status="all"]').click();
   await catalogue;
   const open = page.locator('.status-tab[data-status="open"]');
   await open.click();
-  const loaded = page.waitForResponse("**/data/programme-index.json");
+  const loaded = page.waitForResponse("**/data/programme-search.json");
   release();
   await (await loaded).finished();
   await expect(open).toHaveAttribute("aria-selected", "true");

@@ -127,6 +127,19 @@ def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) ->
     ]
     assert "Recurring policy" in preview and "固定周期" in preview
     assert "Estimate" in preview and "预测" in preview
+    assert snapshot["monitoring_health_zh"] == "监控延迟"
+
+    fixtures[site.REFRESH_STATUS_PATH] = {
+        "lastSuccessfulMonitoringRun": "2031-01-15T06:00:00Z"
+    }
+    health = {"updatedAt": "2031-01-15T06:00:00Z"}
+    fixtures[site.PROGRAMME_ADAPTER_HEALTH_PATH] = {"meta": health}
+    empty = site.home_snapshot(date(2031, 1, 15), published_audit=audit)
+    assert empty["monitoring_health"] == "Monitoring delayed"
+    assert empty["monitoring_health_zh"] == "监控延迟"
+    health["summary"] = {"healthyAdapters": 3, "totalAdapters": 4}
+    current = site.home_snapshot(date(2031, 1, 15), published_audit=audit)
+    assert current["monitoring_health_zh"] == "适配器 3/4 正常"
 
 
 def test_build_site_shows_current_data_and_checks_with_an_older_successful_run(
@@ -576,6 +589,7 @@ def test_built_site_has_complete_directory(tmp_path) -> None:
     assert snapshot["monitoring_run_at"] in index_html
     assert snapshot["refresh_summary"] in index_html
     assert snapshot["monitoring_health"] in index_html
+    assert f'<span lang="zh-CN">{snapshot["monitoring_health_zh"]}</span>' in index_html
     assert "Monitoring healthy" not in index_html
     assert "Needs verification in results" in index_html
     assert "Updated daily at 8:00 AM Beijing time" not in index_html

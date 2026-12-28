@@ -502,6 +502,63 @@ def build_programme_index(programmes: list[dict]) -> dict:
     }
 
 
+def _search_id(pid: str, name: str) -> str | list[str]:
+    """Elide a repeated title only when the literal ID can be restored exactly."""
+    slug = re.sub("[^A-Za-z0-9]+", "-", name).strip("-").lower()
+    if len(slug) > 4 and slug in pid:
+        return pid.split(slug, 1)
+    return pid
+
+
+def build_programme_search(by_school: dict[str, list[dict]], guidance: dict) -> dict:
+    """Fields used by findProgrammes and additionalProgrammes before expansion."""
+
+    def alias_key(p: dict) -> tuple:
+        # Matches removeEmptyAliases in programme-search.js.
+        return (
+            p["name"],
+            p["sourceUrl"],
+            p.get("degreeType") or "",
+            p.get("faculty") or "",
+        )
+
+    schools = {}
+    collisions = {}
+    for uid, programmes in by_school.items():
+        aliases = Counter(map(alias_key, programmes))
+        rows = []
+        for p in programmes:
+            name, pid = p["name"], p["id"]
+            row = [
+                name,
+                _search_id(pid, name),
+                p.get("programmeGroupId"),
+                p.get("inheritsWindowFrom"),
+                p.get("admissionStatus"),
+            ]
+            while len(row) > 2 and not row[-1]:
+                row.pop()
+            rows.append(row)
+            # Alias suppression compares the source, degree and faculty only
+            # for identically named programmes at the same university.
+            if aliases[alias_key(p)] > 1:
+                collisions[pid] = {
+                    "sourceUrl": p["sourceUrl"],
+                    "applicationUrl": p["applicationUrl"],
+                    "degreeType": p.get("degreeType") or "",
+                    "faculty": p.get("faculty") or "",
+                }
+        if rows:
+            schools[uid] = rows
+    return {
+        "version": 1,
+        "count": sum(map(len, schools.values())),
+        "schools": schools,
+        "collisions": collisions,
+        "guidance": guidance,
+    }
+
+
 def write_programme_indexes(
     tracker_dir: Path, schools: Iterable[str], programmes: list[dict], guidance: dict
 ) -> None:
@@ -519,6 +576,10 @@ def write_programme_indexes(
             p["id"]: guidance[p["id"]] for p in rows if p["id"] in guidance
         }
         write_compact_json(tracker_dir / "catalogue" / f"{uid}.json", index)
+    write_compact_json(
+        tracker_dir / "programme-search.json",
+        build_programme_search(by_school, guidance),
+    )
     write_compact_json(
         tracker_dir / "programme-index.json",
         {**build_programme_index(programmes), "guidance": guidance},

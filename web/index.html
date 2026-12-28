@@ -56,7 +56,7 @@
         }
         if (status === "deadlines" || catalogue) preload("reviewed-deadlines");
         if (status !== "deadlines" && catalogue) {
-          preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : "programme-index");
+          preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : "programme-search");
         }
         if (officialOnly && (needsOptions || params.get("saved") === "1")) {
           preload("frontend-supplement");
@@ -297,11 +297,11 @@
                 placeholder="Search NUS, Oxford, Data Science…"
                 data-i18n-placeholder="heroSearchPlaceholder"
               />
-              <button type="submit" data-i18n="heroSearchButton">Search</button>
+              <button type="submit" data-i18n="heroSearchButton"><span lang="en">Search</span><span lang="zh-CN">搜索</span></button>
             </form>
             <div class="hero-trust-stats" aria-label="Data coverage" data-i18n-aria-label="applicationStatsLabel">
               <details class="refresh-summary" id="refresh-summary">
-                <summary><span data-i18n="updatedDaily">Updated daily</span> <span aria-hidden="true">·</span> <span id="monitoring-health">{{GRADWINDOW_MONITORING_HEALTH}}</span></summary>
+                <summary><span data-i18n="updatedDaily"><span lang="en">Updated daily</span><span lang="zh-CN">每日更新</span></span> <span aria-hidden="true">·</span> <span id="monitoring-health"><span lang="en">{{GRADWINDOW_MONITORING_HEALTH}}</span><span lang="zh-CN">{{GRADWINDOW_MONITORING_HEALTH_ZH}}</span></span></summary>
                 <div class="update-notes">
                   <span><strong id="total-schools">{{GRADWINDOW_TOTAL_UNIVERSITIES}}</strong> <span data-i18n="universities">universities</span></span>
                   <span><strong id="total-records">{{GRADWINDOW_OFFICIAL_WINDOWS}}</strong> <span data-i18n="verifiedWindows">verified records without flags</span></span>
@@ -403,7 +403,7 @@
                       </label>
                       <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filter-panel ranking-filter region-filter country-filter intake-filter">
                         <span aria-hidden="true">☷</span>
-                        <span id="mobile-filter-toggle-label" data-i18n="showFilters">More filters</span>
+                        <span id="mobile-filter-toggle-label" data-i18n="showFilters"><span lang="en">More filters</span><span lang="zh-CN">筛选</span></span>
                       </button>
                     </div>
 
@@ -483,8 +483,8 @@
               <span id="school-date-label" data-i18n="nextDeadlineLabel" hidden>Next deadline</span>
             </div>
             <div class="board-mode" role="group" aria-label="Group results by" data-i18n-aria-label="boardGrouping">
-              <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="application-groups"><span data-i18n="bySchool">By school</span></button>
-              <button type="button" data-board-mode="deadline" aria-pressed="false" aria-controls="application-groups"><span data-i18n="byDeadline">By deadline</span></button>
+              <button type="button" data-board-mode="school" aria-pressed="true" aria-controls="application-groups"><span data-i18n="bySchool"><span lang="en">By school</span><span lang="zh-CN">按学校</span></span></button>
+              <button type="button" data-board-mode="deadline" aria-pressed="false" aria-controls="application-groups"><span data-i18n="byDeadline"><span lang="en">By deadline</span><span lang="zh-CN">按截止日期</span></span></button>
             </div>
             <div class="group-view-actions" id="group-view-actions" hidden>
               <button id="expand-visible-groups" type="button" data-i18n="expandVisibleSchools">Expand schools on this page</button>
@@ -690,10 +690,10 @@
       </footer>
 
       <nav class="mobile-bottom-nav" aria-label="Mobile navigation" data-i18n-aria-label="mobileNavigationLabel">
-        <button class="active" type="button" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker">Tracker</b></button>
-        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar">Calendar</b></a>
-        <button type="button" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites">Saved</b></button>
-        <button type="button" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile">Me</b></button>
+        <button class="active" type="button" data-mobile-nav="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><b data-i18n="mobileNavTracker"><span lang="en">Tracker</span><span lang="zh-CN">看板</span></b></button>
+        <a href="./calendar.html" data-mobile-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4"/></svg><b data-i18n="mobileNavCalendar"><span lang="en">Calendar</span><span lang="zh-CN">日历</span></b></a>
+        <button type="button" data-mobile-nav="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg><b data-i18n="mobileNavFavorites"><span lang="en">Saved</span><span lang="zh-CN">收藏</span></b></button>
+        <button type="button" data-mobile-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0Zm-12 13a8 7 0 1 1 16 0"/></svg><b data-i18n="mobileNavProfile"><span lang="en">Me</span><span lang="zh-CN">我的</span></b></button>
       </nav>
     </div>
 

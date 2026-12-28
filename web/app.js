@@ -78,7 +78,11 @@ import {
   isRecurringPolicyRecord,
   recordProvenance,
 } from "./window-provenance.js";
-import { decodeProgrammeIndex, decodeRecordBundle } from "./frontend-data.js";
+import {
+  decodeProgrammeIndex,
+  decodeProgrammeSearch,
+  decodeRecordBundle,
+} from "./frontend-data.js";
 import {
   additionalProgrammes,
   findProgrammes,
@@ -137,26 +141,47 @@ async function ensureProgrammeTranslations() {
   await programmeTranslationsPromise;
 }
 
-async function fetchCatalogue(school) {
-  if (school) {
-    try {
-      const payload = await fetchRequiredJson(
-        "./data/catalogue/" + encodeURIComponent(school) + ".json",
-      );
-      const programmes = decodeProgrammeIndex(payload);
-      if (
-        payload.universityId !== school ||
-        programmes.some((p) => p.universityId !== school)
-      )
-        throw new Error("Unexpected school catalogue");
-      return { programmes, school };
-    } catch (error) {
-      // The HTML, board and catalogue may be from different deployments.
-      console.warn("Falling back to the full programme catalogue", error);
-    }
+// A school deep link and an expanded global result share the same file.
+// The full catalogue is also shared if several schools need the fallback.
+const catalogueFiles = new Map();
+function catalogueFile(school) {
+  if (!catalogueFiles.has(school)) {
+    const path = school
+      ? "catalogue/" + encodeURIComponent(school)
+      : "programme-index";
+    const request = fetchRequiredJson("./data/" + path + ".json")
+      .then((payload) => {
+        const programmes = decodeProgrammeIndex(payload);
+        if (
+          school &&
+          (payload.universityId !== school ||
+            programmes.some((p) => p.universityId !== school))
+        )
+          throw new Error("Unexpected school catalogue");
+        return {
+          programmes,
+          school,
+          byId: new Map(programmes.map((p) => [p.id, p])),
+        };
+      })
+      .catch((error) => {
+        catalogueFiles.delete(school);
+        throw error;
+      });
+    catalogueFiles.set(school, request);
   }
-  const payload = await fetchRequiredJson("./data/programme-index.json");
-  return { programmes: decodeProgrammeIndex(payload), school: "" };
+  return catalogueFiles.get(school);
+}
+
+async function fetchCatalogue(school) {
+  try {
+    if (school) return await catalogueFile(school);
+    const payload = await fetchRequiredJson("./data/programme-search.json");
+    return { programmes: decodeProgrammeSearch(payload), school: "" };
+  } catch (error) {
+    console.warn("Falling back to the full programme catalogue", error);
+    return catalogueFile("");
+  }
 }
 
 function ensureCatalogue(school = state.selectedUniversityId) {
@@ -228,7 +253,7 @@ async function ensureDeadlineView() {
     ensureReviewedDeadlines(),
     /\p{Script=Han}/u.test(state.search) && ensureProgrammeTranslations(),
   ]);
-  // An older cached deadline file still needs the full programme catalogue.
+  // Older deadline files lack the programme search fields.
   if (!deadlineIndex.size && state.reviewedDeadlines.length)
     await ensureCatalogue("");
 }
@@ -2318,6 +2343,59 @@ function appendCatalogueRows(tbody, university, programmes = []) {
   );
   parent.children[2].replaceChildren(summary);
   if (!expanded) return;
+  if (programmes.some(({ programme }) => !programme.sourceUrl)) {
+    const placeholder = makeElement("tr", {
+      className: "catalogue-pagination-row",
+    });
+    const cell = makeElement("td", { text: t("catalogueLoading") });
+    cell.colSpan = 8;
+    cell.setAttribute("role", "status");
+    placeholder.appendChild(cell);
+    tbody.appendChild(placeholder);
+    loadCatalogueRows(placeholder, university, programmes);
+    return;
+  }
+  appendCatalogueEntries(tbody, university, programmes);
+}
+
+async function loadCatalogueRows(placeholder, university, programmes) {
+  const resolveLinks = ({ byId }) =>
+    programmes.map((entry) => {
+      const p = entry.programme;
+      const details = byId.get(p.id);
+      if (
+        !details?.sourceUrl ||
+        details.universityId !== university.id ||
+        details.name !== p.name ||
+        details.admissionStatus !== p.admissionStatus ||
+        details.programmeGroupId !== p.programmeGroupId ||
+        details.inheritsWindowFrom !== p.inheritsWindowFrom
+      )
+        throw new Error("Programme details do not match search results");
+      // Preserve the guidance already filtered for the current date and intake.
+      return { ...entry, programme: { ...details, guidance: p.guidance } };
+    });
+  let rows;
+  try {
+    rows = resolveLinks(await catalogueFile(university.id));
+  } catch {
+    if (!placeholder.isConnected) return;
+    try {
+      rows = resolveLinks(await catalogueFile(""));
+    } catch (error) {
+      console.warn("Programme links unavailable", error);
+      placeholder.firstChild.textContent = t("catalogueLoadError");
+      return;
+    }
+  }
+  // A newer query, collapse or language switch replaces this placeholder.
+  if (!placeholder.isConnected) return;
+  const fragment = document.createDocumentFragment();
+  appendCatalogueEntries(fragment, university, rows);
+  placeholder.replaceWith(fragment);
+}
+
+function appendCatalogueEntries(tbody, university, programmes) {
   const limit = cataloguePageSizes.get(university.id) || 20;
   const priority = (entry) =>
     entry.deadlines.length ? 0 : entry.programme.guidance ? 1 : 2;

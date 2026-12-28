@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import shutil
 import subprocess
@@ -600,6 +601,61 @@ def test_school_catalogue_rejects_invalid_paths(tmp_path):
     with pytest.raises(ValueError, match="Invalid school catalogue"):
         write_programme_indexes(tmp_path, ["../other"], [], {})
     assert not (tmp_path / "other.json").exists()
+
+
+def test_compact_search_preserves_ids_scope_aliases_and_expiry(tmp_path):
+    programmes = read_json(PROGRAMS_PATH)["programs"]
+    schools = {p["universityId"] for p in programmes}
+    fixture = {
+        **programmes[0],
+        "id": "example-accounting-and-finance-msc",
+        "name": "会计 (Accounting and Finance)",
+        "admissionStatus": "paused",
+        "programmeGroupId": "shared-group",
+    }
+    programmes.extend([fixture, {**fixture, "id": "unrelated-id"}])
+    guidance = {
+        fixture["id"]: {"verifiedAt": "2026-12-22", "reviewThrough": "2026-12-27"},
+        "unrelated-id": {"verifiedAt": "2026-12-22", "reviewThrough": "2026-12-28"},
+    }
+    write_programme_indexes(tmp_path, schools, programmes, guidance)
+    compact = tmp_path / "programme-search.json"
+    full = tmp_path / "programme-index.json"
+    assert (
+        len(gzip.compress(compact.read_bytes()))
+        < len(gzip.compress(full.read_bytes())) * 0.65
+    )
+    script = """
+        import {decodeProgrammeSearch,decodeProgrammeIndex} from './web/frontend-data.js';
+        import {readFileSync} from 'node:fs';
+        import assert from 'node:assert/strict';
+        const load = i=>JSON.parse(readFileSync(process.argv[i],'utf8'));
+        const data = load(1);
+        const today = "2026-12-28";
+        const rows = decodeProgrammeSearch(data,today);
+        const expected = decodeProgrammeIndex(load(2),today);
+        const byId = new Map(expected.map(p=>[p.id,p]));
+        assert.equal(rows.length,expected.length);
+        assert.equal(new Set(rows.map(p=>p.id)).size,expected.length);
+        for(const row of rows) {
+          const p=byId.get(row.id);
+          for(const key of Object.keys(p)){
+            if(['degreeType','faculty','sourceUrl','applicationUrl'].includes(key)
+                && !row.sourceUrl) continue;
+            assert.deepEqual(row[key],p[key],row.id+' '+key);
+          }
+        }
+        const fixture=rows.find(p=>p.id==='example-accounting-and-finance-msc');
+        assert(fixture.sourceUrl);
+        assert.equal(fixture.guidance,null);
+        assert(rows.find(p=>p.id==='unrelated-id').guidance);
+        assert.throws(()=>decodeProgrammeSearch({...data,count:data.count+1},today));
+    """
+    subprocess.run(
+        ["node", "--input-type=module", "-e", script, str(compact), str(full)],
+        cwd=ROOT,
+        check=True,
+    )
 
 
 def test_programme_index_round_trips_public_records_only():
