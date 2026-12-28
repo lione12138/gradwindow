@@ -41,6 +41,7 @@ from .predictions import (
 )
 from .programme_guidance import load_programme_guidance
 from .reviewed_deadlines import load_reviewed_deadlines
+from .reviewed_observations import joint_source, observation_fingerprint
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 APPLICATION_FIELDS = {
@@ -261,8 +262,16 @@ def validate_data(
                 f"{label}: unknown applicant categories: "
                 f"{', '.join(unknown_categories)}"
             )
-        if item["universityId"] in university_domains and not same_official_domain(
-            item["sourceUrl"], university_domains[item["universityId"]]
+        if item["universityId"] in university_domains and not (
+            same_official_domain(
+                item["sourceUrl"], university_domains[item["universityId"]]
+            )
+            or joint_source(
+                label,
+                item["universityId"],
+                item["sourceUrl"],
+                observation_fingerprint(item),
+            )
         ):
             errors.append(f"{label}: sourceUrl is outside official domains")
         application_key = official_cycle_key(item)

@@ -2,7 +2,7 @@
 
 from typing import NamedTuple
 
-from .window_reviews import observation_fingerprint
+from .reviewed_observations import JOINT_ADMISSIONS, observation_fingerprint
 
 _KYOTO = "kyoto-university"
 _AALTO = "aalto-university"
@@ -101,7 +101,61 @@ _KCL_NURSING = {
 }
 
 
+_REVIEWED_CLOCKS = {
+    key: (
+        host.fingerprint,
+        _ProgrammeClock(host.clock_excerpt, host.clock, host.evidence_hash),
+    )
+    for key, host in JOINT_ADMISSIONS.items()
+}
+_REVIEWED_CLOCKS.update(
+    {
+        "ukm-nycu-microengineering-and-nanoelectronics-msc-fall-2027-dual-degree": (
+            "f47032c0e287c1b509f19aab147b23fd9efb558f34692cc3f4a1f161fa7f6186",
+            _ProgrammeClock(
+                "Application Deadline: 11:59 AM Monday, March 15, 2027 (GMT+8 / TAIWAN time)",
+                "11:59+08:00",
+                "78202b1a656c4395f5cd2492690cdea76e558040ee0ee8e7c3b0e09e8e7e371c",
+            ),
+        ),
+        "unc-education-school-administration-msa-2027-final-application-deadline": (
+            "c4831780a281b54f4cc65edc5f4614d1ed1951652bcf12cd97c32b816fe76515",
+            _ProgrammeClock(
+                "The application closes at 11:59pm Eastern Time on the posted deadline date.",
+                "23:59-05:00",
+                "1f88795fcedb544a2548fd900e65f80545c078ca61e0b096d1279b455b2a8b5e",
+            ),
+        ),
+    }
+)
+
+
 def _programme_clock(record: dict) -> _ProgrammeClock | None:
+    if pinned := _REVIEWED_CLOCKS.get(record.get("id")):
+        # Board records carry additional display fields. Compare only the
+        # approved observation, including its intake and applicant scope.
+        fields = (
+            "id",
+            "universityId",
+            "scopeType",
+            "scopeId",
+            "round",
+            "intake",
+            "opensAt",
+            "closesAt",
+            "applicantCategories",
+            "applicationUrl",
+            "sourceUrl",
+            "evidence",
+            "intakeDetails",
+            "entryPattern",
+            "startDatePrecision",
+        )
+        raw = {key: record[key] for key in fields if key in record}
+        fingerprint, clock = pinned
+        if observation_fingerprint(raw) == fingerprint:
+            return clock
+        return None
     if record.get("scopeType") != "programme":
         return None
     if record.get("applicantCategories") != ["all"]:
@@ -192,7 +246,7 @@ def scoped_cutoff(record: dict) -> str | None:
         or record.get("deadlineSemantics", "on") != "on"
     ):
         return None
-    if official and uid in (_KCL, _UNC):
+    if official and (uid in (_KCL, _UNC) or record.get("id") in _REVIEWED_CLOCKS):
         clock = _programme_clock(record)
         if (
             clock
