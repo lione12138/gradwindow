@@ -23,10 +23,23 @@ def review_openings(proposals, deadlines, schools, today, *, check=check_univers
         row = known.get(key)
         if not row:
             continue  # already replaced by a full application period
-        start, end = date.fromisoformat(value), date.fromisoformat(row["closesAt"])
+        end = date.fromisoformat(row["closesAt"])
         if end < today or (end == today and row.get("deadlineSemantics") == "before"):
             continue
         url = row["sourceUrl"]
+        if isinstance(value, dict):
+            index = value.get("evidenceIndex")
+            evidence = row.get("evidence", [])
+            if (
+                set(value) != {"opensAt", "evidenceIndex"}
+                or type(index) is not int
+                or not 0 <= index < len(evidence)
+                or not evidence[index].get("excerpt", "").strip()
+            ):
+                raise ValueError(f"Invalid reviewed evidence for {key}")
+            url = evidence[index]["sourceUrl"]
+            value = value["opensAt"]
+        start = date.fromisoformat(value)
         if start >= end or not _official(url, domains[row["universityId"]]):
             raise ValueError(f"Invalid opening check: {key}")
         work.setdefault(url, {})[key] = [start.isoformat(), end.isoformat()]

@@ -78,3 +78,40 @@ def test_rejects_unofficial_or_invalid_proposals_before_fetching():
                 DAY,
                 check=lambda *_: pytest.fail("network"),
             )
+
+
+def test_proposal_may_point_only_to_an_existing_reviewed_school_source():
+    alternate = "https://department.example.edu/notice"
+    row = ROW | {
+        "evidence": [
+            {"sourceUrl": URL, "excerpt": "original"},
+            {"sourceUrl": alternate, "excerpt": "secondary"},
+            {"sourceUrl": "https://other.example/apply", "excerpt": "external"},
+            {"sourceUrl": alternate, "excerpt": "  "},
+        ]
+    }
+    proposal = {"opensAt": "2026-11-15", "evidenceIndex": 1}
+    calls = []
+
+    def check(target, previous, capture):
+        calls.append(target["homepageUrl"])
+        return {"url": target["homepageUrl"], "status": "blocked"}
+
+    result = review_openings({"a": proposal}, [row], SCHOOLS, DAY, check=check)
+    assert result["a"]["sourceUrl"] == alternate
+    assert result["a"]["status"] == "unavailable"
+    assert row["sourceUrl"] == URL
+    for index in [-1, 2, 3, 4, True, "1"]:
+        with pytest.raises(ValueError):
+            review_openings(
+                {"a": proposal | {"evidenceIndex": index}},
+                [row],
+                SCHOOLS,
+                DAY,
+                check=check,
+            )
+    with pytest.raises(ValueError):
+        review_openings(
+            {"a": proposal | {"sourceUrl": URL}}, [row], SCHOOLS, DAY, check=check
+        )
+    assert calls == [alternate]

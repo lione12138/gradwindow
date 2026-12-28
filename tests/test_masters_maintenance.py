@@ -308,7 +308,7 @@ def test_source_worklist_groups_surviving_records_only_for_expiring_schools():
 def test_expiries_warn_when_current_target_will_lapse_even_if_30_day_floor_holds():
     stats = {
         "schools": 200,
-        "schoolsWithUsableWindows": 171,
+        "schoolsWithUsableWindows": 181,
         "fullWindowsExpiringWithin30Days": [
             {"lastSubmissionDay": day}
             for day in ("2027-01-04", "2027-01-07", "2027-01-07")
@@ -316,30 +316,47 @@ def test_expiries_warn_when_current_target_will_lapse_even_if_30_day_floor_holds
     }
     today = date(2026, 12, 28)
     full = coverage_outlook(stats, today, full_windows=True)
-    assert full["currentTargetSchools"] == 170
+    assert full["currentTargetSchools"] == 180
+    assert full["additionalSchoolsNeededNow"] == 0
+    assert full["minimumDurableAdditions"] == 0
     assert full["firstDayBelowCurrentTarget"] == "2027-01-08"
     assert full["firstDayBelowTarget"] is None
-    assert full["schoolsAfter30Days"] == 168
+    assert full["schoolsAfter30Days"] == 178
+
+
+@pytest.mark.parametrize(("losses", "needed"), [(7, 3), (10, 3), (12, 5)])
+def test_long_lived_periods_close_both_coverage_gaps(losses, needed):
+    stats = {
+        "schools": 200,
+        "schoolsWithUsableWindows": 177,
+        "fullWindowsExpiringWithin30Days": [
+            {"lastSubmissionDay": "2027-01-07"} for _ in range(losses)
+        ],
+    }
+    full = coverage_outlook(stats, date(2026, 12, 28), full_windows=True)
+    assert full["additionalSchoolsNeededNow"] == 3
+    assert full["additionalSchoolsNeeded"] == max(0, losses - 7)
+    assert full["minimumDurableAdditions"] == needed
 
 
 def test_later_deadline_only_route_does_not_extend_full_window_coverage():
     schools = {str(i) for i in range(200)}
     windows = [
         window(str(i), "2027-04-05" if i > 1 else "2026-12-30", school=str(i))
-        for i in range(161)
+        for i in range(171)
     ]
     windows += [window("earlier", "2026-12-28", school="0")]
     deadlines = [{"universityId": str(i), "closesAt": "2027-06-30"} for i in range(185)]
     stats = coverage(schools, {}, windows, {}, deadlines, TODAY)
     assert coverage_outlook(stats, TODAY)["schoolsAfter30Days"] == 185
     full = coverage_outlook(stats, TODAY, full_windows=True)
-    assert full["targetSchools"] == 160
+    assert full["targetSchools"] == 170
     assert full["firstDayBelowCurrentTarget"] == TODAY.isoformat()
     assert full["firstDayBelowTarget"] == "2026-12-31"
-    assert full["schoolsAfter30Days"] == 159
+    assert full["schoolsAfter30Days"] == 169
     assert full["additionalSchoolsNeeded"] == 1
     assert full["losses"] == [
-        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 159}
+        {"date": "2026-12-31", "schoolsLost": 2, "remaining": 169}
     ]
 
 
@@ -495,7 +512,7 @@ def test_read_only_snapshot_reports_missing_full_run(tmp_path, monkeypatch, caps
     assert full["additionalSchoolsNeeded"] == 1
     assert full["firstDayBelowTarget"] == report["asOf"]
     assert "85% target" in render_summary(report)
-    assert "80% target" in render_summary(report)
+    assert "90% target" in render_summary(report)
     assert "openingReviewPriorities" in render_summary(report)
     assert f"Full periods below target from {report['asOf']}" in render_summary(report)
     assert "95% target" in render_summary(report)
