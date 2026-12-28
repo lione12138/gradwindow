@@ -570,23 +570,15 @@ def home_snapshot(
         "recurring": recurring_windows,
         "predicted": predictions,
     }
-    schools_by_status: dict[str, set[str]] = {
-        status: set() for status in ("open", "upcoming", "future", "closed")
+    schools_by_status, open_counts, nearest, featured = _preview_day(
+        sources, qs_ids, today
+    )
+    # Time zones and delayed deployments can put readers on a different day.
+    # Only use summaries recalculated for their exact date.
+    previews = {
+        day: _preview_day(sources, qs_ids, day)
+        for day in (today + timedelta(days=offset) for offset in (-1, 1, 2))
     }
-    open_counts: dict[str, Counter[str]] = {}
-    featured: dict[str, list[dict]] = {"open": [], "upcoming": []}
-    for source, records in sources.items():
-        open_counts[source] = Counter()
-        for item in records:
-            university_id = item["universityId"]
-            if university_id not in qs_ids:
-                continue
-            status = application_status(item, today)
-            schools_by_status[status].add(university_id)
-            if status == "open":
-                open_counts[source][university_id] += 1
-            if source == "official" and status in featured:
-                featured[status].append(item)
 
     coverage_by_university = {item["universityId"]: item for item in coverage}
     policies_by_university = {item["universityId"]: item for item in policies}
@@ -736,12 +728,51 @@ def home_snapshot(
             today,
         ),
         "preview_date": today.isoformat(),
-        "open_preview": open_school_preview(open_counts, universities_by_id),
+        "open_preview": open_school_preview(open_counts, universities_by_id, nearest),
+        "local_previews": "".join(
+            f'<template data-preview-date="{day}" data-open="{len(statuses["open"])}" '
+            f'data-upcoming="{len(statuses["upcoming"])}" data-future="{len(statuses["future"])}" '
+            f'data-windows="{sum(c.total() for c in counts.values())}">'
+            f"{open_school_preview(counts, universities_by_id, deadlines)}</template>"
+            for day, (statuses, counts, deadlines, _) in previews.items()
+        ),
     }
 
 
+def _preview_day(sources, qs_ids, day):
+    """Count each school once per status and keep deadlines within their source."""
+    schools_by_status: dict[str, set[str]] = defaultdict(set)
+    open_counts: dict[str, Counter[str]] = {}
+    nearest: dict[tuple[str, str], dict] = {}
+    featured: dict[str, list[dict]] = {"open": [], "upcoming": []}
+    for source, records in sources.items():
+        open_counts[source] = Counter()
+        for item in records:
+            university_id = item["universityId"]
+            if university_id not in qs_ids:
+                continue
+            status = application_status(item, day)
+            schools_by_status[status].add(university_id)
+            if status == "open":
+                open_counts[source][university_id] += 1
+                key = (source, university_id)
+                if key not in nearest or _deadline_sort_key(item) < _deadline_sort_key(
+                    nearest[key]
+                ):
+                    nearest[key] = item
+            if source == "official" and status in featured:
+                featured[status].append(item)
+    return schools_by_status, open_counts, nearest, featured
+
+
+def _deadline_sort_key(item: dict) -> tuple[str, bool]:
+    return item["closesAt"], item.get("deadlineSemantics") != "before"
+
+
 def open_school_preview(
-    open_counts: dict[str, Counter[str]], universities: dict[str, dict]
+    open_counts: dict[str, Counter[str]],
+    universities: dict[str, dict],
+    nearest: dict[tuple[str, str], dict],
 ) -> str:
     labels = {
         "official": ("Verified", "已核验"),
@@ -760,13 +791,21 @@ def open_school_preview(
             rank = str(school.get("rankDisplay") or school["qsRank"])
             rank = html.escape(rank if rank.startswith("=") else f"#{rank}")
             count = counts[key]
+            deadline = nearest[source, key]
+            day = date.fromisoformat(deadline["closesAt"]).isoformat()
+            before = deadline.get("deadlineSemantics") == "before"
+            school_id = html.escape(key, quote=True)
+            suffix = '<span lang="zh-CN"> 之前</span>' if before else ""
             rows.append(
-                f'<li data-preview-school="{html.escape(key, quote=True)}" data-preview-source="{source}"><span>{rank}</span>'
-                f'<strong><span lang="en">{name}</span><span lang="zh-CN">{translated}</span></strong>'
-                f'<span><span class="preview-source"><span lang="en">{label}</span>'
-                f'<span lang="zh-CN">{label_zh}</span></span><br>'
+                f'<li data-preview-school="{school_id}" data-preview-source="{source}">'
+                f'<a href="./university/{school_id}/">'
+                f'<span><strong><span lang="en">{name}</span><span lang="zh-CN">{translated}</span></strong>'
+                f'<span class="preview-info">QS {rank} · '
                 f'<span lang="en">{count} window{"s" if count != 1 else ""}</span>'
-                f'<span lang="zh-CN">{count} 个窗口</span></span></li>'
+                f'<span lang="zh-CN">{count} 个窗口</span></span></span>'
+                f'<span><span class="preview-source"><span lang="en">{label} · Next deadline'
+                f'{" before" if before else ""}</span><span lang="zh-CN">{label_zh} · 最近截止</span></span>'
+                f'<time datetime="{day}">{day}{suffix}</time></span></a></li>'
             )
     return "".join(rows)
 
@@ -778,6 +817,7 @@ def render_home_snapshot(
     rendered = source
     raw_html_keys = {
         "open_preview",
+        "local_previews",
         "featured_open_links",
         "featured_upcoming_links",
         "search_landing_links",

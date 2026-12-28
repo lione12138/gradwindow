@@ -4003,14 +4003,25 @@ async function init() {
       state.dateType = dates;
     }
     const officialOnly = state.dateType === "official";
-    const [payload] = await Promise.all([
-      fetchRequiredJson(
-        officialOnly
-          ? "./data/frontend-board.json"
-          : "./data/frontend-index.json",
-      ),
-      state.language === "zh" && ensureProgrammeTranslations(),
-    ]);
+    const index = fetchRequiredJson(
+      officialOnly
+        ? "./data/frontend-board.json"
+        : "./data/frontend-index.json",
+    );
+    // School names are in the index. A slow programme dictionary must not
+    // hold up the default board. Filtered links can depend on Chinese terms.
+    const dictionary = state.language === "zh" && ensureProgrammeTranslations();
+    if (dictionary && !location.search) {
+      dictionary.then(() => {
+        if (
+          trackerReady &&
+          state.language === "zh" &&
+          programmeTranslationsPromise
+        )
+          render();
+      });
+    }
+    const [payload] = await Promise.all([index, location.search && dictionary]);
     state.universities = payload.universities || [];
     state.universityById = new Map(
       state.universities.map((university) => [university.id, university]),
@@ -4035,7 +4046,13 @@ async function init() {
     // historical or projected rows. Populate those options before validation.
     const sharedFilter =
       state.intake !== "all" || state.applicantCategory !== "all";
+    // A UTC build may already have archived windows still open locally.
+    const { snapshotDate, preview } = document.documentElement.dataset;
+    const previousDay =
+      preview === "open" &&
+      Date.parse(snapshotDate) - todayUtc().getTime() === 86_400_000;
     const needsHistory =
+      previousDay ||
       sharedFilter ||
       state.status === "all" ||
       state.status === "closed" ||
@@ -4076,7 +4093,7 @@ async function init() {
     ) {
       state.intake = "all";
     }
-    document.getElementById("hero-search-input").value = state.search;
+    const search = document.getElementById("hero-search-input");
     document.getElementById("intake-filter").value = state.intake;
     document.getElementById("applicant-filter").value = state.applicantCategory;
     document.getElementById("deadline-range-filter").value =
@@ -4107,7 +4124,9 @@ async function init() {
     trackerReady = true;
     document.addEventListener("visibilitychange", refreshStatus);
     scheduleStatusChange();
-    render();
+    if (search.value !== state.search)
+      await updateProgrammeSearch(search.value);
+    else render();
   } catch (error) {
     const errorState = makeElement("div", { className: "empty-state" });
     errorState.append(
@@ -4118,7 +4137,14 @@ async function init() {
     );
     const container = document.getElementById("application-groups");
     container.removeAttribute("aria-busy");
-    container.replaceChildren(errorState);
+    const preview = container.querySelector(".tracker-preview:not(:empty)");
+    if (preview && document.documentElement.dataset.preview) {
+      const retry = document.createElement("a");
+      retry.href = location.href;
+      retry.textContent = state.language === "zh" ? "重新加载" : "Retry";
+      errorState.replaceChildren(errorState.firstChild, retry);
+      container.replaceChildren(errorState, preview);
+    } else container.replaceChildren(errorState);
     console.error(error);
   }
 }

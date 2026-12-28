@@ -2422,17 +2422,31 @@ html:not([data-preview]) .tracker-results:has([aria-busy="true"]) .results-count
   margin: 0;
 }
 
-.tracker-preview li {
+.tracker-preview a {
   display: grid;
-  grid-template-columns: 3em minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
-  min-height: 86px;
+  min-height: 82px;
   border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
 }
 
-.tracker-preview strong {
+.tracker-preview a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+}
+
+.tracker-preview time,
+.tracker-preview .preview-info {
+  display: block;
+  margin-top: 4px;
+}
+
+.tracker-preview strong,
+.tracker-preview time {
   color: var(--ink);
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 
@@ -8460,7 +8474,7 @@ body, :root[data-theme="dark"] body {
   min-height: 0;
 }
 .masters-page .mobile-date-kind { display: none; }
-.masters-page .tracker-preview li > span:last-child {
+.masters-page .tracker-preview a > span:last-child {
   text-align: end;
   overflow-wrap: anywhere;
 }
