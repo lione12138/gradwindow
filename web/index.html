@@ -30,22 +30,17 @@
         const root = document.documentElement;
         /* GRADWINDOW_SEARCH_PART */
         const params = new URLSearchParams(location.search);
-        const preload = (name) => {
+        const preload = (name, priority = "auto") => {
           const link = document.createElement("link");
           link.rel = "preload";
           link.as = "fetch";
           link.crossOrigin = "anonymous";
+          link.fetchPriority = priority;
           link.href = "./data/" + name + ".json";
           document.head.append(link);
         };
         const officialOnly = params.get("dates") === "official";
         preload(officialOnly ? "frontend-board" : "frontend-index");
-        const now = new Date();
-        const localDay = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-        if (!location.search && location.hash !== "#my-account" &&
-            localDay.toISOString().slice(0, 10) === root.dataset.snapshotDate) {
-          root.dataset.preview = "open";
-        }
         const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
         const school = (params.get("university") || "").trim();
         const query = (params.get("q") || "").trim();
@@ -72,7 +67,7 @@
           const chinese = localStorage.getItem("gradwindow:language") === "zh";
           if (chinese) root.lang = "zh-CN";
           if (chinese || /\p{Script=Han}/u.test(query)) {
-            preload("programme-translations");
+            preload("programme-translations", location.search ? "auto" : "low");
           }
         } catch {
           // Preloading the optional translation file is best effort.
@@ -295,6 +290,7 @@
               <span aria-hidden="true">⌕</span>
               <input
                 id="hero-search-input"
+                name="q"
                 type="search"
                 autocomplete="off"
                 placeholder="Search NUS, Oxford, Data Science…"
@@ -503,13 +499,48 @@
 
           <div id="tracker-load-error" role="alert" hidden></div>
           <div id="application-groups" class="application-groups" aria-busy="true">
-            <div class="tracker-loading" role="status">
-              <div class="tracker-loading-label">
+            <div class="tracker-loading">
+              <div class="tracker-loading-label" role="status">
                 <span lang="en">Loading application windows…</span>
                 <span lang="zh-CN">正在加载申请窗口…</span>
               </div>
               <ul class="tracker-preview">{{GRADWINDOW_OPEN_PREVIEW}}</ul>
               <div class="tracker-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+              {{GRADWINDOW_LOCAL_PREVIEWS}}
+              <script>
+                (() => {
+                  const root = document.documentElement;
+                  const byId = (id) => document.getElementById(id);
+                  const input = byId("hero-search-input");
+                  if (!input.value) input.value = new URLSearchParams(location.search).get("q") || "";
+                  if (root.lang === "zh-CN") {
+                    const labels = /* GRADWINDOW_LABELS */ null;
+                    input.placeholder = labels?.heroSearchPlaceholder || "搜索学校或硕士项目";
+                    for (const el of document.querySelectorAll("[data-i18n]")) {
+                      const label = labels?.[el.dataset.i18n];
+                      if (label && !el.childElementCount) el.textContent = label;
+                    }
+                  }
+                  if (location.search || location.hash === "#my-account") return;
+                  const now = new Date();
+                  const day = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+                    .toISOString().slice(0, 10);
+                  if (day !== root.dataset.snapshotDate) {
+                    const preview = document.querySelector(`template[data-preview-date="${day}"]`);
+                    if (!preview) return;
+                    document.querySelector(".tracker-preview").replaceChildren(preview.content);
+                    for (const name of ["open", "upcoming", "future"]) {
+                      byId("count-" + name).textContent = preview.dataset[name];
+                    }
+                    byId("results-school-count").firstChild.textContent = preview.dataset.open + " ";
+                    byId("results-window-count").firstChild.textContent = preview.dataset.windows + " ";
+                  }
+                  if (document.querySelector(".tracker-preview a")) {
+                    document.querySelector(".tracker-loading-label").classList.add("sr-only");
+                    root.dataset.preview = "open";
+                  }
+                })();
+              </script>
             </div>
           </div>
           <div id="empty-state" class="empty-state" hidden>

@@ -128,6 +128,10 @@ def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) ->
     assert "Recurring policy" in preview and "固定周期" in preview
     assert "Estimate" in preview and "预测" in preview
     assert snapshot["monitoring_health_zh"] == "监控延迟"
+    assert '<a href="./university/b/">' in preview
+    assert '<time datetime="2031-03-01">2031-03-01</time>' in preview
+    assert 'data-preview-date="2031-01-16"' in snapshot["local_previews"]
+    assert 'data-preview-date="2031-01-18"' not in snapshot["local_previews"]
 
     fixtures[site.REFRESH_STATUS_PATH] = {
         "lastSuccessfulMonitoringRun": "2031-01-15T06:00:00Z"
@@ -140,6 +144,24 @@ def test_home_snapshot_counts_all_sources_and_labels_the_preview(monkeypatch) ->
     health["summary"] = {"healthyAdapters": 3, "totalAdapters": 4}
     current = site.home_snapshot(date(2031, 1, 15), published_audit=audit)
     assert current["monitoring_health_zh"] == "适配器 3/4 正常"
+
+
+def test_local_preview_checks_each_boundary_and_separates_estimates():
+    first = {"universityId": "a", "opensAt": "2031-01-15", "closesAt": "2031-01-16"}
+    later = {**first, "closesAt": "2031-01-20"}
+    earlier = {**first, "deadlineSemantics": "before"}
+    sources = {"official": [later, first, earlier], "predicted": [first]}
+    schools = {"a": {"qsRank": 1, "qsPosition": 1, "school": "A & B"}}
+    _, counts, nearest, _ = site._preview_day(sources, {"a"}, date(2031, 1, 15))
+    assert nearest["official", "a"] == earlier
+    assert nearest["predicted", "a"] == first
+    html = site.open_school_preview(counts, schools, nearest)
+    assert "A &amp; B" in html and html.count("Next deadline before") == 1
+    _, counts, nearest, _ = site._preview_day(sources, {"a"}, date(2031, 1, 16))
+    assert counts["official"]["a"] == 2 and nearest["official", "a"] == first
+    _, counts, nearest, _ = site._preview_day(sources, {"a"}, date(2031, 1, 17))
+    assert counts["official"]["a"] == 1 and nearest["official", "a"] == later
+    assert not counts["predicted"]
 
 
 def test_build_site_shows_current_data_and_checks_with_an_older_successful_run(

@@ -79,6 +79,108 @@ test("Chinese translations load alongside the index", async ({ page }) => {
   expect(files).not.toContain("reviewed-deadlines.json");
 });
 
+async function useSnapshotDay(page, offset) {
+  const html = await (await page.request.get("/")).text();
+  const day = html.match(/data-snapshot-date="(\d{4}-\d{2}-\d{2})"/)[1];
+  const date = new Date(day + "T12:00:00");
+  date.setDate(date.getDate() + offset);
+  await page.clock.setFixedTime(date);
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+}
+
+test("tomorrow's local preview links work before scripts and typed searches survive startup", async ({
+  page,
+}) => {
+  await useSnapshotDay(page, 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  let resume;
+  const gate = new Promise((resolve) => (resume = resolve));
+  await page.route("**/app.js*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const first = page.locator(".tracker-preview a").first();
+  await expect(first).toBeVisible();
+  const href = await first.getAttribute("href");
+  expect(href).toMatch(/^\.\/university\/[a-z0-9-]+\/$/);
+  expect((await page.request.get(href)).ok()).toBeTruthy();
+  await expect(first.locator("time")).toBeVisible();
+  const search = page.locator("#hero-search-input");
+  await expect(search).toHaveAttribute("placeholder", "搜索学校或硕士项目");
+  await search.fill("MIT");
+  resume();
+  await expectReady(page);
+  await expect(page).toHaveURL(/\?q=MIT/);
+  await expect(search).toHaveValue("MIT");
+  await expect(page.locator(".tracker-preview")).toHaveCount(0);
+});
+
+test("the next local day's counts match the board even if translations are slow", async ({
+  page,
+}) => {
+  await useSnapshotDay(page, 1);
+  const index = await holdRequest(page, "frontend-index.json");
+  const names = await holdRequest(page, "programme-translations.json");
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator(".tracker-preview a").first()).toBeVisible();
+  const count = await page.locator("#count-open").textContent();
+  const windows = await page.locator("#results-window-count").innerText();
+  index();
+  await expectReady(page);
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    count,
+  );
+  await expect(page.locator("#results-window-count")).toHaveText(windows);
+  names();
+});
+
+test("an unavailable index keeps dated school links and allows retry", async ({
+  page,
+}) => {
+  await useSnapshotDay(page, 0);
+  await page.route("**/data/frontend-index.json", (route) => route.abort());
+  await page.goto("/");
+  const retry = page.getByRole("link", { name: "重新加载" });
+  await expect(retry).toBeVisible();
+  await expect(page.locator(".tracker-preview a").first()).toBeVisible();
+  await page.unroute("**/data/frontend-index.json");
+  await retry.click();
+  await expectReady(page);
+  await expect(page.locator(".tracker-preview")).toHaveCount(0);
+});
+
+test("readers behind the build date recover locally open records from history", async ({
+  page,
+}) => {
+  await useSnapshotDay(page, -1);
+  const history = await holdRequest(page, "frontend-closed.json");
+  const files = trackData(page);
+  await page.goto("/", { waitUntil: "commit" });
+  await expect.poll(() => files).toContain("frontend-closed.json");
+  await expect(page.locator(".tracker-preview a").first()).toBeVisible();
+  const count = await page.locator("#count-open").textContent();
+  history();
+  await expectReady(page);
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    count,
+  );
+});
+
+test("an expired preview stays hidden", async ({ page }) => {
+  await useSnapshotDay(page, 5);
+  const release = await holdRequest(page, "frontend-index.json");
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator(".tracker-skeleton")).toBeVisible();
+  await expect(page.locator(".tracker-preview")).toBeHidden();
+  release();
+  await expectReady(page);
+});
+
 test("search and saved views share a pending history load", async ({
   page,
 }) => {
