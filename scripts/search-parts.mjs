@@ -8,11 +8,16 @@ import { indexWindows, windowPart } from "./search-windows.mjs";
 // Every alphanumeric trigram or Han pair in a match occurs in either
 // the school prefix or the programme. Hash collisions only fetch extra
 // candidates. The browser still applies findProgrammes unchanged.
-function parts({ buckets, multiplier, direct }, text) {
+function parts(routing, text) {
   const result = new Set();
   for (const [, key] of text.matchAll(
     /(?=([a-z0-9]{3}|[\u4e00-\u9fff]{2}))/g,
   )) {
+    if (!routing) {
+      result.add(key);
+      continue;
+    }
+    const { buckets, multiplier, direct } = routing;
     if (direct[key] !== undefined) {
       result.add(direct[key]);
       continue;
@@ -22,6 +27,61 @@ function parts({ buckets, multiplier, direct }, text) {
     result.add(n);
   }
   return result;
+}
+
+// When every fragment of a real name maps to an oversized bucket, reserve
+// its least frequent fragment. Moving that key out only shrinks other buckets.
+function isolateCollisions(
+  api,
+  universities,
+  programmes,
+  texts,
+  routing,
+  maxRows,
+) {
+  const names = new Set();
+  const schools = new Map();
+  for (const u of universities) {
+    for (const name of [u.school, u.schoolZh, ...(u.schoolAliasesZh || [])])
+      if (name) names.add(name);
+    schools.set(u.id, parts(null, api.schoolText(u)));
+  }
+  const counts = new Map();
+  const sizes = new Uint32Array(
+    routing.buckets + Object.keys(routing.direct).length,
+  );
+  const slots = new Map();
+  for (const [i, p] of programmes.entries()) {
+    for (const name of api.programmeSearchTerms(p.id, p.name))
+      if (name !== p.id) names.add(name);
+    const keys = parts(null, texts[i]);
+    for (const key of schools.get(p.universityId)) keys.add(key);
+    const seen = new Set();
+    for (const key of keys) {
+      counts.set(key, (counts.get(key) || 0) + 1);
+      if (!slots.has(key)) {
+        const [slot] = parts(routing, key);
+        slots.set(key, slot);
+      }
+      seen.add(slots.get(key));
+    }
+    for (const slot of seen) sizes[slot]++;
+  }
+  const extra = new Set();
+  for (const name of names) {
+    const keys = [...parts(null, api.programmeSearchText(name))];
+    if (
+      !keys.length ||
+      keys.some((key) => !slots.has(key) || sizes[slots.get(key)] < maxRows)
+    )
+      continue;
+    const best = keys.sort((a, b) => counts.get(a) - counts.get(b))[0];
+    if (counts.get(best) < maxRows && routing.direct[best] === undefined)
+      extra.add(best);
+  }
+  let next = sizes.length;
+  for (const key of [...extra].sort()) routing.direct[key] = next++;
+  return next;
 }
 
 function searchPart(parts, routing, prefix, sizes, query, preferredPart) {
@@ -95,8 +155,22 @@ export async function buildSearchParts(output) {
   );
   const routing = { buckets, multiplier: 295, direct };
   const keysFor = (text) => parts(routing, text);
-  const count = buckets + shortNames.size;
   const maxRows = 4000;
+  const programmes = api.decodeProgrammeSearch(index);
+  const text = (p) =>
+    api.programmeSearchText(api.programmeSearchTerms(p.id, p.name).join(" "));
+  const original = programmes.map(text);
+  api.setProgrammeTranslations(translations);
+  const texts = programmes.map((p, i) => original[i] + " " + text(p));
+  const count = isolateCollisions(
+    api,
+    board.universities,
+    programmes,
+    texts,
+    routing,
+    maxRows,
+  );
+  api.setProgrammeTranslations({});
   // Keep a cached tracker from reading a different build's partial results.
   const prefix =
     "search/" +
@@ -119,7 +193,6 @@ export async function buildSearchParts(output) {
   const schools = new Map(
     board.universities.map((u) => [u.id, keysFor(api.schoolText(u))]),
   );
-  const programmes = api.decodeProgrammeSearch(index);
   const paused = new Set(
     programmes.filter((p) => p.admissionStatus === "paused").map((p) => p.id),
   );
@@ -151,11 +224,7 @@ export async function buildSearchParts(output) {
     };
     filters.set(JSON.stringify(option), option);
   }
-  const text = (p) =>
-    api.programmeSearchText(api.programmeSearchTerms(p.id, p.name).join(" "));
-  const original = programmes.map(text);
-  // Index both original and translated window text, leaving translations
-  // active for the programme loop below.
+  // Index both original and translated window text.
   const windows = indexWindows(
     api,
     board,
@@ -179,7 +248,7 @@ export async function buildSearchParts(output) {
     if (!schoolKeys) throw new Error("Unknown search school " + school);
     for (const row of rows) {
       const p = programmes[i];
-      const keys = keysFor(original[i++] + " " + text(p));
+      const keys = keysFor(texts[i++]);
       for (const key of schoolKeys) keys.add(key);
       windows.link(p, keys);
       // Paused IDs also suppress matching complete windows.

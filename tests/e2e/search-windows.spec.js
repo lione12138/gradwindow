@@ -45,15 +45,23 @@ function matcher(universities, courses, rows, translations) {
 test("search windows preserve full board matches, order and translations", async ({
   page,
 }) => {
-  const queries = [
+  const routed = [
     "MIT",
     "NUS",
     "UCL",
     "Data Science",
     "Columbia",
     "哥大",
-    "ＭＩＴ",
     "麻省理工",
+    "新加坡国立大学",
+    "武汉大学",
+    "匹兹堡大学",
+    "University of Science and Technology of China",
+    "Engineering",
+  ];
+  const queries = [
+    ...routed,
+    "ＭＩＴ",
     "Computer Science",
     "Cambridge Advanced Computer Science",
     "UCL Physics",
@@ -107,9 +115,7 @@ test("search windows preserve full board matches, order and translations", async
   for (const [i, [part, path]] of paths.entries()) {
     const query = queries[i];
     const benchmark = query === "MIT" || query === "麻省理工";
-    if (["UCL", "NUS", "Data Science", "Columbia", "哥大"].includes(query))
-      assert.ok(path, query);
-    if (benchmark) assert.ok(path, query);
+    if (routed.includes(query)) assert.ok(path, query);
     if (!path) continue;
     const payload = await data(path);
     assert.ok(part.startsWith(prefix));
