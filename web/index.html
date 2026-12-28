@@ -39,8 +39,14 @@
           link.href = "./data/" + name + ".json";
           document.head.append(link);
         };
+        let chinese = false;
+        try {
+          chinese = localStorage.getItem("gradwindow:language") === "zh";
+        } catch {
+          // Default to the English preload when the language is unavailable.
+        }
         const officialOnly = params.get("dates") === "official";
-        preload(officialOnly ? "frontend-board" : "frontend-index");
+        preload(officialOnly ? "frontend-board" : chinese ? "frontend-start-zh" : "frontend-start");
         const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
         const school = (params.get("university") || "").trim();
         const query = (params.get("q") || "").trim();
@@ -64,10 +70,9 @@
           if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches)) {
             root.dataset.theme = "dark";
           }
-          const chinese = localStorage.getItem("gradwindow:language") === "zh";
           if (chinese) root.lang = "zh-CN";
-          if (chinese || /\p{Script=Han}/u.test(query)) {
-            preload("programme-translations", location.search ? "auto" : "low");
+          if (chinese ? officialOnly : /\p{Script=Han}/u.test(query)) {
+            preload("programme-translations");
           }
         } catch {
           // Preloading the optional translation file is best effort.
@@ -732,6 +737,34 @@
     </div>
 
     <script src="./app.js" type="module"></script>
+    <script>
+      (() => {
+        const main = document.currentScript.previousElementSibling;
+        main.addEventListener("error", () => {
+          // A failed module URL stays failed in the document's module map.
+          const url = new URL(main.src);
+          url.searchParams.set("retry", "1");
+          const retry = document.createElement("script");
+          retry.type = "module";
+          retry.src = url.href;
+          retry.onerror = () => {
+            const container = document.getElementById("application-groups");
+            container.removeAttribute("aria-busy");
+            container.querySelector(".tracker-skeleton")?.remove();
+            container.querySelector(".tracker-loading-label")?.remove();
+            const link = document.createElement("a");
+            link.href = location.href;
+            link.textContent = document.documentElement.lang === "zh-CN"
+              ? "完整列表加载失败，点击重试"
+              : "Full list unavailable. Retry";
+            const alert = document.getElementById("tracker-load-error");
+            alert.replaceChildren(link);
+            alert.hidden = false;
+          };
+          document.head.append(retry);
+        }, { once: true });
+      })();
+    </script>
     <script async fetchpriority="low" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"02939949076c423f953d11db0caade78"}'></script>
   </body>
 </html>

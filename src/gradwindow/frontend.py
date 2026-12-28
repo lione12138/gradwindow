@@ -5,6 +5,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone
+from itertools import pairwise, zip_longest
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -1210,6 +1211,55 @@ def build_frontend_payloads(
         for university_id, records in detail_records.items()
     }
     return index_payload, closed_payload, details_payload
+
+
+def write_startup_indexes(directory: Path, index: dict, translations: dict) -> None:
+    """Keep the public row format stable for the calendar and older clients."""
+    records = index["records"]
+    dictionaries = records["dictionaries"]
+    scopes = dictionaries["scopes"]
+    # Like values compress together. Scope and URL references in particular
+    # usually repeat or increment, so store their differences from zero.
+    columns = [list(values) for values in zip_longest(*records["rows"])]
+    if columns:
+        for i in (2, 8, 9):
+            values = columns[i]
+            columns[i] = [values[0], *(b - a for a, b in pairwise(values))]
+    packed = {
+        **index,
+        "records": {
+            "version": 6,
+            "count": len(records["rows"]),
+            "prerequisites": records["prerequisites"],
+            "dictionaries": {
+                **dictionaries,
+                "scopes": [
+                    [_search_id(key, name), kind, name] for key, kind, name in scopes
+                ],
+            },
+            "columns": columns,
+        },
+    }
+    write_compact_json(directory / "frontend-start.json", packed)
+
+    # Ship the names and aliases needed by localization.js in the same
+    # response as their scope IDs. Other programmes (including past cycles)
+    # retain their own keys so later searches never need a second dictionary.
+    labels = {}
+    for key, value in translations.items():
+        if isinstance(value, str):
+            labels[key] = value
+            continue
+        zh = value.get("zh") or value.get("labelZh") or value.get("titleZh")
+        aliases = value.get("aliasesZh")
+        if zh:
+            labels[key] = {"zh": zh, "aliasesZh": aliases} if aliases else zh
+    referenced = {key for key, _, _ in scopes}
+    packed["labels"] = {
+        "scopes": [labels.get(key) for key, _, _ in scopes],
+        "other": {key: label for key, label in labels.items() if key not in referenced},
+    }
+    write_compact_json(directory / "frontend-start-zh.json", packed)
 
 
 def write_compact_json(path: Path, payload: dict) -> None:

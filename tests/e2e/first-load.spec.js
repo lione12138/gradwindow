@@ -37,7 +37,9 @@ async function expectReady(page) {
   );
 }
 
-test("Chinese translations load alongside the index", async ({ page }) => {
+test("the Chinese board includes translations in its single index", async ({
+  page,
+}) => {
   const html = await (await page.request.get("/")).text();
   const date = html.match(/data-snapshot-date="(\d{4}-\d{2}-\d{2})"/)[1];
   await page.clock.setFixedTime(new Date(date + "T12:00:00"));
@@ -45,9 +47,9 @@ test("Chinese translations load alongside the index", async ({ page }) => {
     localStorage.setItem("gradwindow:language", "zh"),
   );
   const files = trackData(page);
-  const release = await holdRequest(page, "frontend-index.json");
+  const release = await holdRequest(page, "frontend-start-zh.json");
   await page.goto("/", { waitUntil: "commit" });
-  await expect.poll(() => files).toContain("programme-translations.json");
+  await expect.poll(() => files).toContain("frontend-start-zh.json");
   await expect(page.locator(".tracker-preview li").first()).toBeVisible();
   const schools = await page
     .locator("[data-preview-school]")
@@ -68,9 +70,12 @@ test("Chinese translations load alongside the index", async ({ page }) => {
     .evaluateAll((rows) => rows.map((row) => row.dataset.universityId));
   expect(actual.slice(0, schools.length)).toEqual(schools);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-  for (const file of ["frontend-index.json", "programme-translations.json"]) {
-    expect(files.filter((name) => name === file)).toHaveLength(1);
-  }
+  expect(
+    files.filter((name) => name === "frontend-start-zh.json"),
+  ).toHaveLength(1);
+  expect(files).not.toContain("frontend-start.json");
+  expect(files).not.toContain("frontend-index.json");
+  expect(files).not.toContain("programme-translations.json");
   expect(files).not.toContain("frontend-board.json");
   expect(files).not.toContain("frontend-supplement.json");
   expect(files).not.toContain("frontend-closed.json");
@@ -122,6 +127,7 @@ test("the next local day's counts match the board even if translations are slow"
   page,
 }) => {
   await useSnapshotDay(page, 1);
+  await page.route("**/data/frontend-start-zh.json", (route) => route.abort());
   const index = await holdRequest(page, "frontend-index.json");
   const names = await holdRequest(page, "programme-translations.json");
   await page.goto("/", { waitUntil: "commit" });
@@ -142,6 +148,7 @@ test("an unavailable index keeps dated school links and allows retry", async ({
   page,
 }) => {
   await useSnapshotDay(page, 0);
+  await page.route("**/data/frontend-start-zh.json", (route) => route.abort());
   await page.route("**/data/frontend-index.json", (route) => route.abort());
   await page.goto("/");
   const retry = page.getByRole("link", { name: "重新加载" });
@@ -173,7 +180,7 @@ test("readers behind the build date recover locally open records from history", 
 
 test("an expired preview stays hidden", async ({ page }) => {
   await useSnapshotDay(page, 5);
-  const release = await holdRequest(page, "frontend-index.json");
+  const release = await holdRequest(page, "frontend-start-zh.json");
   await page.goto("/", { waitUntil: "commit" });
   await expect(page.locator(".tracker-skeleton")).toBeVisible();
   await expect(page.locator(".tracker-preview")).toBeHidden();
@@ -324,7 +331,7 @@ test("a school link loads only its catalogue and can broaden to other schools", 
 }) => {
   const files = trackData(page);
   const school = "catalogue/university-of-oxford.json";
-  const release = await holdRequest(page, "frontend-index.json");
+  const release = await holdRequest(page, "frontend-start.json");
   await page.goto("/?university=university-of-oxford&q=Computer+Science", {
     waitUntil: "commit",
   });
@@ -432,7 +439,7 @@ test("a Chinese query preloads translations even in the English interface", asyn
   page,
 }) => {
   const files = trackData(page);
-  const release = await holdRequest(page, "frontend-index.json");
+  const release = await holdRequest(page, "frontend-start.json");
   await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
     waitUntil: "commit",
   });
@@ -452,7 +459,7 @@ test("mobile search reserves the filter row and keeps lower sections below the f
   await page.addInitScript(() =>
     localStorage.setItem("gradwindow:language", "zh"),
   );
-  const release = await holdRequest(page, "frontend-index.json");
+  const release = await holdRequest(page, "frontend-start-zh.json");
   await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
     waitUntil: "commit",
   });
@@ -545,6 +552,7 @@ test("the official-only link defers extra dates and loads them just once", async
   const dateType = page.locator("#date-type-filter");
   await expect(dateType).toHaveValue("official");
   expect(files).toContain("frontend-board.json");
+  expect(files).not.toContain("frontend-start.json");
   expect(files).not.toContain("frontend-index.json");
   expect(files).not.toContain("frontend-supplement.json");
   await page.locator("#active-filter-chips .active-filter-chip").click();
@@ -571,6 +579,8 @@ test("mixed dates count a school once, retain source labels and reset after a re
   const files = trackData(page);
   await page.clock.setFixedTime(new Date("2026-10-26T12:00:00Z"));
   const kinds = ["official", "recurring", "predicted"];
+  // These synthetic rows exercise the public index fallback.
+  await page.route("**/data/frontend-start*.json", (route) => route.abort());
   await page.route("**/data/frontend-index.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();

@@ -137,6 +137,9 @@ for (const language of ["en", "zh"]) {
       await page.route("https://static.cloudflareinsights.com/**", (route) =>
         route.abort(),
       );
+      await page.route("**/data/frontend-start*.json", (route) =>
+        route.abort(),
+      );
       await page.route("**/data/frontend-index.json", async (route) => {
         const response = await route.fetch();
         const payload = await response.json();
@@ -202,6 +205,7 @@ test("an open board moves only the timed row at the cutoff without a reload", as
 }) => {
   await page.clock.install({ time: new Date("2027-01-01T03:58:00Z") });
   await page.clock.pauseAt(new Date("2027-01-01T03:59:59Z"));
+  await page.route("**/data/frontend-start*.json", (route) => route.abort());
   await page.route("**/data/frontend-index.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();

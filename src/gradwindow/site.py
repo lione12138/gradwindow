@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .business_schools import render_business_schools
-from .frontend import build_frontend_payloads, write_compact_json
+from .frontend import build_frontend_payloads, write_compact_json, write_startup_indexes
 from .io import read_json
 from .medical_schools import load_medical_schools, render_medical_schools
 from .paths import (
@@ -285,6 +285,11 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
         data_dir / REFRESH_STATUS_PATH.name, frontend_index["meta"]["refreshStatus"]
     )
     write_compact_json(data_dir / "frontend-index.json", frontend_index)
+    write_startup_indexes(
+        data_dir,
+        frontend_index,
+        read_json(data_dir / "programme-translations.json", {}).get("translations", {}),
+    )
     write_compact_json(data_dir / "frontend-closed.json", frontend_closed)
     university_data_dir = data_dir / "university"
     for university_id, details in university_details.items():

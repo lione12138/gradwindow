@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { decodeRecordBundle } from "../../web/frontend-data.js";
+import {
+  decodeRecordBundle,
+  unpackTrackerIndex,
+} from "../../web/frontend-data.js";
 
 test("direct personal homepage entry opens login", async ({ page }) => {
   await page.goto("/#my-account");
@@ -51,13 +54,15 @@ async function accountFixture(page) {
       headers: { "Access-Control-Allow-Origin": "*" },
     });
   });
-  const board = page.waitForResponse("**/data/frontend-index.json");
+  const board = page.waitForResponse("**/data/frontend-start*.json");
   await page.goto("/");
   await expect(page.locator("#results-school-count")).toHaveAttribute(
     "data-count",
     /\d+/,
   );
-  const { records, universities } = await (await board).json();
+  const { records, universities } = unpackTrackerIndex(
+    await (await board).json(),
+  ).index;
   const record = decodeRecordBundle(records, universities).find(
     (item) => item.dataStatus === "official" && item.trustStatus === "current",
   );

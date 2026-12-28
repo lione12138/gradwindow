@@ -3,9 +3,14 @@ import { deadlineDaysRemaining } from "./deadline-semantics.js";
 export const UPCOMING_WINDOW_DAYS = 30;
 
 const DAY_MS = 86_400_000;
+// Thousands of windows share a few hundred ISO days. Cache only their UTC
+// timestamps, never a status, today's local date or a cutoff decision.
+const midnight = new Map();
 
 function parseUtcDate(value) {
-  return new Date(`${value}T00:00:00Z`);
+  if (!midnight.has(value))
+    midnight.set(value, Date.parse(`${value}T00:00:00Z`));
+  return midnight.get(value);
 }
 
 function localCalendarDate() {

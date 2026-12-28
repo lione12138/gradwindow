@@ -82,6 +82,7 @@ import {
   decodeProgrammeIndex,
   decodeProgrammeSearch,
   decodeRecordBundle,
+  unpackTrackerIndex,
 } from "./frontend-data.js";
 import {
   additionalProgrammes,
@@ -95,6 +96,7 @@ import {
 } from "./turnstile.js";
 
 const recordSearchTextCache = new Map();
+const schoolAcronyms = new Map();
 const recordIntakeCache = new WeakMap();
 let selectedRankingCache = null;
 let programmeTranslationsPromise = null;
@@ -123,6 +125,51 @@ async function fetchRequiredJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response.json();
+}
+
+async function loadTrackerIndex(officialOnly) {
+  const chinese = state.language === "zh";
+  if (!officialOnly) {
+    try {
+      const { index, labels } = unpackTrackerIndex(
+        await fetchRequiredJson(
+          chinese
+            ? "./data/frontend-start-zh.json"
+            : "./data/frontend-start.json",
+        ),
+      );
+      if (chinese) {
+        if (!labels) throw new Error("Missing Chinese board labels");
+        setProgrammeTranslations({ translations: labels });
+        programmeTranslationsPromise = Promise.resolve();
+      }
+      return index;
+    } catch (error) {
+      console.warn("Retrying with the public board", error);
+    }
+  }
+  const dictionary = chinese && ensureProgrammeTranslations();
+  // During a deployment the fallback must still work if the separate
+  // dictionary is delayed. Only filtered links depend on translated terms.
+  if (dictionary && !location.search) {
+    dictionary.then(() => {
+      if (
+        trackerReady &&
+        state.language === "zh" &&
+        programmeTranslationsPromise
+      )
+        render();
+    });
+  }
+  const [index] = await Promise.all([
+    fetchRequiredJson(
+      officialOnly
+        ? "./data/frontend-board.json"
+        : "./data/frontend-index.json",
+    ),
+    location.search && dictionary,
+  ]);
+  return index;
 }
 
 async function ensureProgrammeTranslations() {
@@ -843,8 +890,10 @@ async function downloadFavoriteCalendars() {
   URL.revokeObjectURL(url);
 }
 
+const filterCollator = new Intl.Collator("zh-CN");
+
 function uniqueSorted(values) {
-  return [...new Set(values)].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  return [...new Set(values)].sort(filterCollator.compare);
 }
 
 function populateSelect(elementId, values, labeler, requestedValue) {
@@ -1130,6 +1179,8 @@ function recordSearchText(record) {
   // Rounds, applicant categories and closed cycles share one search text.
   const key = [record.universityId, record.scopeId, record.program].join("\0");
   if (!recordSearchTextCache.has(key)) {
+    if (!schoolAcronyms.has(record.school))
+      schoolAcronyms.set(record.school, acronym(record.school));
     recordSearchTextCache.set(
       key,
       programmeSearchText(
@@ -1137,7 +1188,7 @@ function recordSearchText(record) {
           record.school,
           record.schoolZh,
           ...(record.schoolAliasesZh || []),
-          acronym(record.school),
+          schoolAcronyms.get(record.school),
           record.program,
           ...programmeSearchTerms(record.scopeId, record.program),
           record.universityId,
@@ -1597,11 +1648,12 @@ function updateStatusTabs(focusStatus = "") {
   });
 }
 
-function recordsForCurrentView(baseRecords) {
+function recordsForCurrentView(baseRecords, statusForRecord) {
   if (state.status === "all" || hasActiveSearch() || state.favoritesOnly)
     return baseRecords.filter(isCurrentRecord);
   return baseRecords.filter(
-    (record) => isCurrentRecord(record) && getStatus(record) === state.status,
+    (record) =>
+      isCurrentRecord(record) && statusForRecord(record) === state.status,
   );
 }
 
@@ -2917,11 +2969,11 @@ function createUniversityGroup(universities, status = "unknown") {
   return section;
 }
 
-function renderCounts(records, universities) {
+function renderCounts(records, universities, statusForRecord) {
   const trustedRecords = records.filter(isCurrentRecord);
   const applicationCounts = countUniversitiesByStatus(
     trustedRecords,
-    getStatus,
+    statusForRecord,
   );
   const allUniversityIds = new Set([
     ...records.map((record) => record.universityId).filter(Boolean),
@@ -2934,7 +2986,8 @@ function renderCounts(records, universities) {
       ...universities.filter(isExceptionUniversity).map((item) => item.id),
       ...records
         .filter(
-          (record) => requiresReview(record) && getStatus(record) !== "closed",
+          (record) =>
+            requiresReview(record) && statusForRecord(record) !== "closed",
         )
         .map((record) => record.universityId),
     ]).size,
@@ -2984,17 +3037,23 @@ function refreshStatus() {
 }
 
 function render() {
+  // Resolve the local calendar day once per synchronous render. Exact
+  // cutoffs are still evaluated against the clock by getApplicationStatus.
+  const today = todayUtc().getTime();
+  const statusForRecord = (record) => getApplicationStatus(record, today);
   const matches = catalogueMatches();
   const baseRecords = filteredRecords(matches);
   const deadlineView = state.status === "deadlines";
   const reviewRecords = deadlineView ? [] : baseRecords.filter(requiresReview);
   const pendingReviewRecords = reviewRecords.filter(
-    (record) => getStatus(record) !== "closed",
+    (record) => statusForRecord(record) !== "closed",
   );
   const historicalRecords = reviewRecords.filter(
-    (record) => getStatus(record) === "closed",
+    (record) => statusForRecord(record) === "closed",
   );
-  const records = deadlineView ? [] : recordsForCurrentView(baseRecords);
+  const records = deadlineView
+    ? []
+    : recordsForCurrentView(baseRecords, statusForRecord);
   const showCatalogue =
     deadlineView || state.status === "all" || hasActiveSearch();
   const windowFilters =
@@ -3043,7 +3102,7 @@ function render() {
           ({ id }) => catalogue.has(id) || matches.schoolMatches.has(id),
         )
       : baseUniversities;
-  renderCounts(baseRecords, countDirectory);
+  renderCounts(baseRecords, countDirectory, statusForRecord);
   const deadlineCount = document.getElementById("count-deadlines");
   if (deadlineView) {
     deadlineCount.textContent = catalogueSchools.length;
@@ -3100,7 +3159,7 @@ function render() {
     )
       return;
     const groupRecords = records
-      .filter((record) => getStatus(record) === status)
+      .filter((record) => statusForRecord(record) === status)
       .sort(compareRecords);
     groupRecordsByProvenance(groupRecords).forEach(({ kind, records }) => {
       container.appendChild(createGroup(status, records, kind));
@@ -3517,14 +3576,25 @@ function setupSubscription() {
   }
   button.disabled = false;
   if (!subscriptionState) status.textContent = "";
-  ensureTurnstileWidget("turnstile-container", "turnstile-spin-v1").catch(
-    () => {
-      status.className = "subscribe-status error";
-      status.textContent = t("subscribeError");
-    },
-  );
   if (form.dataset.bound === "true") return;
   form.dataset.bound = "true";
+  // A visitor can open the native disclosure before the board finishes loading.
+  const disclosure = form.closest("details");
+  let widget;
+  const ensureWidget = () =>
+    (widget ??= ensureTurnstileWidget(
+      "turnstile-container",
+      "turnstile-spin-v1",
+    ));
+  function prepareChallenge() {
+    if (disclosure && !disclosure.open) return;
+    ensureWidget().catch(() => {
+      status.className = "subscribe-status error";
+      status.textContent = t("subscribeError");
+    });
+  }
+  disclosure?.addEventListener("toggle", prepareChallenge);
+  prepareChallenge();
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = document.getElementById("subscribe-email").value.trim();
@@ -3532,8 +3602,10 @@ function setupSubscription() {
     status.className = "subscribe-status";
     status.textContent = t("subscribeSending");
     try {
-      await ensureTurnstileWidget("turnstile-container", "turnstile-spin-v1");
+      await ensureWidget();
       const challengeToken = turnstileToken("turnstile-container");
+      if (config.turnstileSiteKey && !challengeToken)
+        throw new Error("challenge required");
       const response = await fetch(`${endpoint}/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -4003,25 +4075,7 @@ async function init() {
       state.dateType = dates;
     }
     const officialOnly = state.dateType === "official";
-    const index = fetchRequiredJson(
-      officialOnly
-        ? "./data/frontend-board.json"
-        : "./data/frontend-index.json",
-    );
-    // School names are in the index. A slow programme dictionary must not
-    // hold up the default board. Filtered links can depend on Chinese terms.
-    const dictionary = state.language === "zh" && ensureProgrammeTranslations();
-    if (dictionary && !location.search) {
-      dictionary.then(() => {
-        if (
-          trackerReady &&
-          state.language === "zh" &&
-          programmeTranslationsPromise
-        )
-          render();
-      });
-    }
-    const [payload] = await Promise.all([index, location.search && dictionary]);
+    const payload = await loadTrackerIndex(officialOnly);
     state.universities = payload.universities || [];
     state.universityById = new Map(
       state.universities.map((university) => [university.id, university]),

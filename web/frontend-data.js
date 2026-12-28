@@ -10,6 +10,74 @@ function currentGuidance(payload, today) {
   );
 }
 
+// Inverse of _search_id. An unmatched ID is always stored verbatim.
+function expandId(key, name) {
+  if (!Array.isArray(key)) return key;
+  if (key.length !== 2 || key.some((part) => typeof part !== "string"))
+    throw new Error("Invalid compressed programme ID");
+  return key.join(
+    name
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toLowerCase(),
+  );
+}
+
+// Restore the same rows as frontend-index before applying normal trust, date,
+// filtering and display rules. Optional clock/condition fields are at the end.
+export function unpackTrackerIndex(payload) {
+  const { records, labels: packed, ...board } = payload;
+  const { version, columns, count, dictionaries, prerequisites } = records;
+  if (
+    version !== 6 ||
+    !Number.isSafeInteger(count) ||
+    count < 0 ||
+    !Array.isArray(columns) ||
+    (count
+      ? columns.length < 19 || columns.length > 21
+      : columns.length !== 0) ||
+    columns.some((column) => !Array.isArray(column) || column.length !== count)
+  )
+    throw new Error("Invalid startup index");
+  const scopes = dictionaries.scopes.map(([key, kind, name]) => [
+    expandId(key, name),
+    kind,
+    name,
+  ]);
+  let labels;
+  if (packed) {
+    if (!Array.isArray(packed.scopes) || packed.scopes.length !== scopes.length)
+      throw new Error("Incomplete startup labels");
+    labels = { ...packed.other };
+    scopes.forEach(([key], i) => {
+      if (packed.scopes[i]) labels[key] = packed.scopes[i];
+    });
+  }
+  let scope = 0,
+    application = 0,
+    source = 0;
+  const rows = Array.from({ length: count }, (_, i) => {
+    const row = columns.map((column) => column[i]);
+    row[2] = scope += row[2];
+    row[8] = application += row[8];
+    row[9] = source += row[9];
+    while (row.length > 19 && row[row.length - 1] === null) row.pop();
+    return row;
+  });
+  return {
+    index: {
+      ...board,
+      records: {
+        version: 5,
+        prerequisites,
+        dictionaries: { ...dictionaries, scopes },
+        rows,
+      },
+    },
+    labels,
+  };
+}
+
 export function decodeProgrammeSearch(
   payload,
   today = new Date().toISOString().slice(0, 10),
@@ -25,20 +93,7 @@ export function decodeProgrammeSearch(
       inheritsWindowFrom,
       admissionStatus,
     ] of rows) {
-      // Inverse of _search_id. An unmatched ID is always stored verbatim.
-      if (
-        Array.isArray(key) &&
-        (key.length !== 2 || key.some((x) => typeof x !== "string"))
-      )
-        throw new Error("Invalid compressed programme ID");
-      const id = Array.isArray(key)
-        ? key.join(
-            name
-              .replace(/[^A-Za-z0-9]+/g, "-")
-              .replace(/^-|-$/g, "")
-              .toLowerCase(),
-          )
-        : key;
+      const id = expandId(key, name);
       if (!id || typeof id !== "string" || !name || typeof name !== "string")
         throw new Error("Invalid programme search row");
       programmes.push({

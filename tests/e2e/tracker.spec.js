@@ -13,6 +13,7 @@ async function openTracker(page, path = "/") {
 }
 
 async function overrideSchoolWindows(page, schoolId, updateRow, fixtureRows) {
+  await page.route("**/data/frontend-start*.json", (route) => route.abort());
   const index = await (
     await page.request.get("/data/frontend-index.json")
   ).json();
@@ -292,6 +293,7 @@ test("UCL exposes its programme catalogue when no verified windows are visible",
     (school) => school.id === "ucl-university-college-london",
   );
   expect(uclIndex).toBeGreaterThanOrEqual(0);
+  await page.route("**/data/frontend-start*.json", (route) => route.abort());
   for (const file of ["frontend-index.json", "frontend-closed.json"]) {
     await page.route(`**/data/${file}`, async (route) => {
       const response = await route.fetch();
