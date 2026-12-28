@@ -1,0 +1,30 @@
+name: Verify proposed opening dates
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/ops/opening-date-rechecks.json"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e "."
+      - run: python -m gradwindow.opening_rechecks --output tmp/opening-rechecks.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: opening-rechecks
+          path: tmp/opening-rechecks.json
+          retention-days: 7
