@@ -41,17 +41,24 @@ The job never promotes deadlines or publishes changes from a review receipt.
 
 Read both QS top 200 projections in `maintenance.json`. The 95% date target
 uses `qsTop200Coverage.outlook`. Compare today's trusted full-period count
-to `qsTop200Coverage.currentFullWindowTarget` (85%). The 80% 30-day floor uses
+to `qsTop200Coverage.currentFullWindowTarget` (90%). The 85% 30-day floor uses
 `qsTop200Coverage.fullWindowOutlook` and counts only trusted opening and
 closing pairs. For each measure a school drops out the day after its last
 valid submission day. A later deadline alone can preserve the first measure.
 Check `fullWindowOutlook.firstDayBelowCurrentTarget` for the first day
-below 85%, even when the 30-day floor is safe. Review
+below 90%, even when the 30-day floor is safe. `additionalSchoolsNeededNow`
+measures today's gap and `additionalSchoolsNeeded` measures the 30-day gap.
+`minimumDurableAdditions` takes the larger gap because a newly covered school
+with a full period through the horizon improves both counts. Review
 `fullWindowsExpiringWithin30Days` to identify schools at risk.
 The projections assume no new records or changes to the evidence.
 
 To revisit an exact opening quoted on a reviewed deadline, put its deadline
 ID and proposed ISO opening date in `data/ops/opening-date-rechecks.json`.
+If the primary document is inaccessible, use an object such as
+`{"opensAt":"2027-04-06","evidenceIndex":1}` to check the second entry
+in that same deadline's reviewed evidence list. The entry must have an
+excerpt and an official university URL. A proposal cannot supply a URL.
 The read-only **Verify proposed opening dates** workflow runs when this file
 changes and accepts manual runs. The same check runs locally with
 `python -m gradwindow.opening_rechecks --output tmp/opening-rechecks.json`.

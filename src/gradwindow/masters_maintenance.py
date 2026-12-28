@@ -35,8 +35,8 @@ from .verified_sources import load_checks
 from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
-FULL_WINDOW_TARGET_PERCENT = 80
-CURRENT_WINDOW_TARGET_PERCENT = 85
+FULL_WINDOW_TARGET_PERCENT = 85
+CURRENT_WINDOW_TARGET_PERCENT = 90
 OFFICIAL_DATE_TARGET_PERCENT = 95
 
 
@@ -212,6 +212,12 @@ def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) ->
     if full_windows:
         current_target = (stats["schools"] * CURRENT_WINDOW_TARGET_PERCENT + 99) // 100
         result["currentTargetSchools"] = current_target
+        result["additionalSchoolsNeededNow"] = max(0, current_target - initial)
+        # A new school with a period that survives the horizon contributes
+        # to both targets. Adding the gaps would count it twice.
+        result["minimumDurableAdditions"] = max(
+            result["additionalSchoolsNeededNow"], result["additionalSchoolsNeeded"]
+        )
         result["firstDayBelowCurrentTarget"] = first_below(current_target)
     return result
 
@@ -716,7 +722,14 @@ def render_summary(report: dict) -> str:
                     f"Review {len(qs['expiringSchoolSources'])} pages for expiring schools "
                     "in qsTop200Coverage.expiringSchoolSources."
                 )
-                if first := full.get("firstDayBelowCurrentTarget"):
+                if gap := full.get("additionalSchoolsNeededNow"):
+                    lines.append(
+                        f"**{gap}** more schools need a full period today. "
+                        f"Prioritise at least **{full['minimumDurableAdditions']}** "
+                        f"uncovered schools with periods valid through {full['through']} "
+                        "to meet both targets."
+                    )
+                elif first := full.get("firstDayBelowCurrentTarget"):
                     lines.append(
                         f"With expiry alone the first day below {CURRENT_WINDOW_TARGET_PERCENT}% "
                         f"full coverage is **{first}**."

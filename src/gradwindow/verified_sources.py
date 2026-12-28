@@ -10,6 +10,7 @@ from .io import read_json
 from .paths import OPS_DIR, PROGRAMS_PATH, UNIVERSITIES_PATH
 from .programme_adapters import sydney, ucl
 from .programme_adapters.ucl_windows import confirmed_period
+from .reviewed_observations import joint_proof
 from .schedule_dates import schedule_dates_match
 from .window_reviews import observation_fingerprint
 
@@ -40,22 +41,40 @@ def _fresh(checked, today):
 # programme site. Only this programme's supplementary schedule may use it.
 _JOINT_SCHEDULES = {
     (
+        "universiti-kebangsaan-malaysia-ukm",
+        "ukm-nycu-microengineering-and-nanoelectronics-msc",
+        "https://www.ukm.my/imen/dual-degree-msc-phd-scholarship-research-program-between-malaysia-and-taiwan/",
+    ): (
+        "https://www.nycu.edu.tw/icst/en/app/artwebsite/view?id=36007&module=artwebsite&serno=48af4347-8b94-4755-9ae8-d1d86cb1bce3",
+        "https://oia.nycu.edu.tw/oia/en/app/artwebsite/view?module=artwebsite&id=801&serno=09b4f36b-50dc-4181-bb54-6f255173bff2",
+        "https://oia-sys.nycu.edu.tw/admission/student/index/index/applyParam/fcvcn",
+    ),
+    (
+        "university-of-waterloo",
+        "waterloo-german-intercultural-german-studies-master-of-arts-ma-master",
+        "https://uwaterloo.ca/future-graduate-students/programs/by-faculty/arts/"
+        "german-intercultural-german-studies-master-arts-ma",
+    ): (
+        "https://www.phil.uni-mannheim.de/en/academics/masters-programs/ma-intercultural-german-studies/",
+        "https://www.uni-mannheim.de/studium/termine/bewerbungsfristen/",
+    ),
+    (
         "university-of-exeter",
         "exeter-erasmus-mundus-intellectual-property-and-data-law-mipdal-llm",
         "https://www.exeter.ac.uk/masters-degrees/erasmus-intellectual-property-and-data-law/",
-    ): "https://mipdal.eu/admission/",
+    ): ("https://mipdal.eu/admission/",),
     (
         "university-complutense-madrid",
         "complutense-erasmus-mundus-en-fisica-de-plasmas-y-fusion-nuclear-"
         "erasmus-mundus-master-in-nuclear-fusion-and-engineering-physics-fusion-ep-master",
         "https://venalacomplu.ucm.es/erasmus-mundus-en-fisica-de-plasmas-y-fusion-1",
-    ): "https://www.em-master-fusion.org/",
+    ): ("https://www.em-master-fusion.org/",),
     (
         "wageningen-university-and-research",
         "wageningen-masters-in-animal-biodiversity-and-genomics-double-degree-msc",
         "https://www.wur.nl/en/news/european-master-animal-biodiversity-and-genomics-"
         "emabg-new-cohort-and-new-opportunities",
-    ): "https://www.emabg.eu/application/",
+    ): ("https://www.emabg.eu/application/",),
 }
 
 
@@ -66,8 +85,10 @@ def joint_schedule(proof: dict, part: dict) -> bool:
         proof.get("method") == "reviewed-schedule"
         and part.get("watchExcerpt") is True
         and bool(part.get("excerpt", "").strip())
-        and key in _JOINT_SCHEDULES
-        and part.get("sourceUrl") == _JOINT_SCHEDULES[key]
+        and (
+            part.get("sourceUrl") in _JOINT_SCHEDULES.get(key, ())
+            or (joint_proof(proof) and part in proof["evidence"])
+        )
         and any(
             p.get("sourceUrl") == anchor and p.get("excerpt", "").strip()
             for p in proof.get("evidence", [])
@@ -85,17 +106,17 @@ def load_checks(path=PATH, *, programs_path=PROGRAMS_PATH):
     for proof in read_json(path, {"checks": []})["checks"]:
         domains = schools[proof["universityId"]]
         links = [
-            proof["sourceUrl"],
-            *(
+            row["sourceUrl"] for row in proof.get("reviewedCatalogueRows", {}).values()
+        ]
+        # The alternate primary and every supplementary proof are pinned
+        # together. Catalogue observations always require a university URL.
+        if not joint_proof(proof):
+            links.append(proof["sourceUrl"])
+            links.extend(
                 v["sourceUrl"]
                 for v in proof.get("evidence", [])
                 if not joint_schedule(proof, v)
-            ),
-            *(
-                row["sourceUrl"]
-                for row in proof.get("reviewedCatalogueRows", {}).values()
-            ),
-        ]
+            )
         for url in links:
             parsed = urlsplit(url)
             if (

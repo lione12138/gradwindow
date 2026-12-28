@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from datetime import date
 from typing import Literal
 
@@ -13,6 +11,7 @@ from .discovery import same_official_domain
 from .io import read_json
 from .models import DataModel
 from .paths import OPS_DIR, UNIVERSITIES_PATH
+from .reviewed_observations import joint_source, observation_fingerprint
 
 PATH = OPS_DIR / "window-reviews.json"
 
@@ -47,12 +46,6 @@ class ObservationReview(DataModel):
     replacement: Replacement | None = None
 
 
-def observation_fingerprint(record: dict) -> str:
-    # A routine refresh of verifiedAt alone cannot clear a review.
-    values = {key: value for key, value in record.items() if key != "verifiedAt"}
-    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
-
-
 def window_reviews(applications: list[dict], path=PATH) -> dict[str, ObservationReview]:
     payload = read_json(path, {"reviews": []})
     schools = {
@@ -70,7 +63,12 @@ def window_reviews(applications: list[dict], path=PATH) -> dict[str, Observation
             or r.recheck_on <= r.verified_at
             or r.source_url.scheme != "https"
             or r.source_url.username is not None
-            or not same_official_domain(str(r.source_url), schools[r.university_id])
+            or not (
+                same_official_domain(str(r.source_url), schools[r.university_id])
+                or joint_source(
+                    r.record_id, r.university_id, str(r.source_url), r.fingerprint
+                )
+            )
             or (r.action == "prerequisite") != bool(r.prerequisite)
             or (r.prerequisite and r.prerequisite.source_url != r.source_url)
             or (

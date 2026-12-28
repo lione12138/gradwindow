@@ -799,6 +799,9 @@ def build_frontend_payloads(
         "aalto-university": scoped_schedule,
         "indian-institute-of-technology-delhi-iitd": scoped_schedule,
         "king-s-college-london-kcl": scoped_schedule,
+        "university-of-geneva": scoped_schedule,
+        "universiti-kebangsaan-malaysia-ukm": scoped_schedule,
+        "university-of-zurich-uzh": scoped_schedule,
         "university-of-north-carolina-chapel-hill": scoped_schedule,
     }
     detail_records: dict[str, list[dict]] = defaultdict(list)
