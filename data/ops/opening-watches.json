@@ -711,5 +711,59 @@
       "fe007aadd984a9f43afadd1e09e686854799f6d920738dbca2f1fa47fc26f4ef",
       "ffb41353f533568f85d72efbbfb5a4f673d20f6bbc80987e67562b3ebc61f64e"
     ]
+  },
+  {
+    "universityId": "indian-institute-of-technology-bombay-iitb",
+    "intake": "2027-28",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-15",
+    "pages": [
+      {
+        "url": "https://ctiks.iitb.ac.in/academics/msc",
+        "selector": "main section[class$=\"_banner\"]",
+        "reason": "CTIKS expects its first MSc admission notice in January 2027. Verify application dates and eligibility for each programme when the notice appears.",
+        "textHash": "0ef8c763d1fc20eb50657b8c8bb0b0359a9158c4e803715544457f0d671b5e01"
+      }
+    ]
+  },
+  {
+    "universityId": "indian-institute-of-technology-bombay-iitb",
+    "intake": "2027-29",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-07",
+    "pages": [
+      {
+        "url": "https://www.som.iitb.ac.in/master-of-business-administration-programme/",
+        "selector": "main .mba-schedule > li:has(> h3:-soup-contains(\"Online application\"))",
+        "reason": "SJMSOM has not announced the MBA online application dates for domestic candidates. Check that stage separately from CAT results, payment and interviews.",
+        "textHash": "0f2ad7c1e56549685e0867bedd8e31787825b16c3cca12dae4b57ca9c3b0832c"
+      },
+      {
+        "url": "https://www.som.iitb.ac.in/mba-admission-criteria/",
+        "selector": "main article .callout",
+        "reason": "Cross-check the MBA application period against the admission criteria before reviewing a new window.",
+        "textHash": "8d143f3bd5b12c3815446f3e19d2f30e58c096ead7fe9126cdf8f142e9840226"
+      }
+    ]
+  },
+  {
+    "universityId": "university-of-wollongong",
+    "intake": "2027",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-15",
+    "pages": [
+      {
+        "url": "https://uowji.ccnu.edu.cn/info/1023/23921.htm",
+        "selector": "#vsb_content .v_news_content",
+        "reason": "The CCNU Wollongong Joint Institute accepts rolling pre-registration for its 2027 master's selection. The deadline is pending. Check the exact submission stage, opening and closing dates before proposing any change.",
+        "textHash": "b6116e70f7ebf929963aa03d57b1d4de5029ac10a791554191728237b5c8af6a"
+      }
+    ]
   }
 ]

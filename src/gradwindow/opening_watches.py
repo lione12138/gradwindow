@@ -13,6 +13,16 @@ from .verified_sources import _bound, joint_schedule
 
 WATCHES_PATH = OPS_DIR / "opening-watches.json"
 
+# For change alerts only. A joint institute does not become an official
+# domain for the university's ordinary admissions or reviewed deadlines.
+_JOINT_NOTICES = {
+    (
+        "university-of-wollongong",
+        "2027",
+        "https://uowji.ccnu.edu.cn/info/1023/23921.htm",
+    )
+}
+
 
 def watch_text(html, selector):
     matches = BeautifulSoup(html, "html.parser").select(selector)
@@ -160,7 +170,7 @@ def watch_scope(groups, uid, intake):
 
 
 def check_watches(groups, today, fetcher):
-    """Only defer unchanged reviewed groups. Never modify observations or rules."""
+    """Defer only unchanged reviewed groups. Standalone notices only raise alerts."""
     domains = {
         s["id"]: s["officialDomains"]
         for s in read_json(UNIVERSITIES_PATH)["universities"]
@@ -170,9 +180,10 @@ def check_watches(groups, today, fetcher):
     waiting = set()
     for rule in read_json(WATCHES_PATH):
         uid, intake = rule["universityId"], rule["intake"]
-        keys = watch_scope(groups, uid, intake)
+        notice_only = rule.get("noticeOnly") is True
+        keys = [] if notice_only else watch_scope(groups, uid, intake)
         reasons = []
-        if not keys or _digest(keys) != rule["groupsHash"]:
+        if not notice_only and (not keys or _digest(keys) != rule.get("groupsHash")):
             reasons.append("scope-changed")
         reviewed = date.fromisoformat(rule["reviewedAt"])
         due = date.fromisoformat(rule["recheckOn"])
@@ -183,7 +194,10 @@ def check_watches(groups, today, fetcher):
         sources = []
         for page in rule["pages"]:
             url = page["url"]
-            if not _official(url, domains.get(uid, [])):
+            joint = (
+                notice_only and uid in domains and (uid, intake, url) in _JOINT_NOTICES
+            )
+            if not joint and not _official(url, domains.get(uid, [])):
                 status = "untrusted"
             else:
                 if url not in pages:
@@ -200,7 +214,7 @@ def check_watches(groups, today, fetcher):
             if status != "unchanged":
                 reasons.append(status)
             sources.append({**page, "status": status})
-        if not reasons:
+        if not notice_only and not reasons:
             waiting.update(keys)
         reports.append(
             {
@@ -210,6 +224,7 @@ def check_watches(groups, today, fetcher):
                 "recheckOn": rule["recheckOn"],
                 "reasons": reasons,
                 "groups": len(keys),
+                **({"noticeOnly": True} if notice_only else {}),
             }
         )
         # Locate the changed courses without weakening the all-or-nothing

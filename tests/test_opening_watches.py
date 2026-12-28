@@ -275,3 +275,85 @@ def test_changed_scope_identifies_only_new_or_edited_groups_without_deferring(wa
     assert not waiting
     assert report["scopeChanges"]["newOrChanged"] == []
     assert report["scopeChanges"]["noLongerMatched"] == ["one"]
+
+
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        (f"<main><p>{TEXT}</p></main>", None),
+        ("<main><p>Applications open tomorrow.</p></main>", "changed"),
+        ("<main><p>First</p><p>Second</p></main>", "unavailable"),
+        (None, "unavailable"),
+    ],
+)
+def test_notice_only_never_defers_existing_or_future_groups(watch, content, reason):
+    groups, rule = watch
+    rule.pop("groupsHash")
+    rule.update(noticeOnly=True, pages=rule["pages"][:1])
+    write_json(watches.WATCHES_PATH, [rule])
+
+    def fetch(_):
+        if content is None:
+            raise TimeoutError()
+        return content
+
+    for scope in ([], groups):
+        (report,), waiting = watches.check_watches(scope, TODAY, fetch)
+        assert waiting == []
+        assert report["noticeOnly"] and report["groups"] == 0
+        assert report["reasons"] == ([reason] if reason else [])
+        assert report["pages"][0]["status"] == (reason or "unchanged")
+    (report,), waiting = watches.check_watches(groups, date(2026, 12, 31), fetch)
+    assert "review-due" in report["reasons"]
+    assert not waiting
+
+
+def test_joint_notice_only_permits_the_specific_school_intake_and_url(
+    monkeypatch, tmp_path
+):
+    url = "https://uowji.ccnu.edu.cn/info/1023/23921.htm"
+    rules = watches.read_json(watches.WATCHES_PATH)
+    joint = next(rule for rule in rules if any(p["url"] == url for p in rule["pages"]))
+    assert joint["noticeOnly"] is True
+    page = dict(joint["pages"][0], selector="p", textHash=watches._digest(TEXT))
+    baseline = dict(joint, pages=[page])
+    cases = [
+        baseline,
+        dict(baseline, intake="2028"),
+        dict(baseline, universityId="other"),
+        dict(baseline, pages=[dict(page, url=url + "?other")]),
+        dict(baseline, noticeOnly=False, groupsHash="other"),
+    ]
+    monkeypatch.setattr(watches, "WATCHES_PATH", tmp_path / "rules.json")
+    write_json(watches.WATCHES_PATH, cases)
+    calls = []
+
+    def fetch(link):
+        calls.append(link)
+        return f"<p>{TEXT}</p>"
+
+    reports, waiting = watches.check_watches(
+        [], date.fromisoformat(joint["reviewedAt"]), fetch
+    )
+    assert not waiting
+    assert calls == [url]
+    assert reports[0]["reasons"] == []
+    assert all("untrusted" in row["reasons"] for row in reports[1:])
+
+
+def test_mba_notice_tracks_online_submission_separately_from_payment():
+    url = "https://www.som.iitb.ac.in/master-of-business-administration-programme/"
+    page = next(
+        page
+        for rule in watches.read_json(watches.WATCHES_PATH)
+        if rule.get("noticeOnly") is True
+        for page in rule["pages"]
+        if page["url"] == url
+    )
+    html = """
+        <main><ol class="mba-schedule">
+          <li><h3>Online application</h3><dl>Pending</dl></li>
+          <li><h3>Payment window</h3><dl>Separate dates</dl></li>
+        </ol></main>
+    """
+    assert watches.watch_text(html, page["selector"]) == "Online application Pending"
