@@ -16,7 +16,7 @@
 - 搜索、状态筛选、收藏、提醒和日历导出组成完整申请流程。
 - QS 是默认视图，THE 与软科前 200 视图已经上线；U.S. News 暂不标为已上线。
 
-**当前覆盖：**580 所标准化大学 · 32,835 个项目 · 10,688 条官网精确窗口
+**当前覆盖：**580 所标准化大学 · 32,837 个项目 · 10,692 条官网精确窗口
 
 状态日期：**2026-12-28**
 
@@ -30,7 +30,7 @@
 | =2 | Imperial College London / 帝国理工学院 | 185 个当前开放窗口 | 2027-01-06 | 官网核验 + 预测参考 | [招生官网](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [查看全部项目](https://gradwindow.com/?q=Imperial%20College%20London) |
 | =2 | Stanford University / 斯坦福大学 | 3 个当前开放窗口 | 2027-01-11 | 官网核验 | [招生官网](https://gradadmissions.stanford.edu/apply) · [查看全部项目](https://gradwindow.com/?q=Stanford%20University) |
 | 4 | University of Oxford / 牛津大学 | 1 个当前开放窗口 | 2027-01-07 | 官网核验 | [招生官网](https://www.ox.ac.uk/admissions/graduate/applying-to-oxford) · [查看全部项目](https://gradwindow.com/?q=University%20of%20Oxford) |
-| 6 | University of Cambridge / 剑桥大学 | 148 个当前开放窗口 | 2027-01-06 | 官网核验 + 预测参考 | [招生官网](https://www.postgraduate.study.cam.ac.uk/application-process) · [查看全部项目](https://gradwindow.com/?q=University%20of%20Cambridge) |
+| 6 | University of Cambridge / 剑桥大学 | 146 个当前开放窗口 | 2027-01-06 | 官网核验 + 预测参考 | [招生官网](https://www.postgraduate.study.cam.ac.uk/application-process) · [查看全部项目](https://gradwindow.com/?q=University%20of%20Cambridge) |
 
 [在 GradWindow 查看全部正在开放的窗口 →](https://gradwindow.com/?status=open)
 

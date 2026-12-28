@@ -28,6 +28,7 @@
     <script>
       (() => {
         const root = document.documentElement;
+        /* GRADWINDOW_SEARCH_PART */
         const params = new URLSearchParams(location.search);
         const preload = (name) => {
           const link = document.createElement("link");
@@ -48,15 +49,17 @@
         const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
         const school = (params.get("university") || "").trim();
         const query = (params.get("q") || "").trim();
+        if (query) root.dataset.initialSearch = "true";
         const status = params.get("status");
         const catalogue = status === "all" || Boolean(query || school);
         if (status !== "deadlines" && (catalogue || needsOptions ||
             params.get("saved") === "1" || status === "closed")) {
           preload("frontend-closed");
         }
-        if (status === "deadlines" || catalogue) preload("reviewed-deadlines");
+        const part = !school && status !== "deadlines" && window.gradwindowSearchPart?.(query);
+        if (status === "deadlines" || catalogue) preload(part ? "search-deadlines" : "reviewed-deadlines");
         if (status !== "deadlines" && catalogue) {
-          preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : "programme-search");
+          preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : part || "programme-search");
         }
         if (officialOnly && (needsOptions || params.get("saved") === "1")) {
           preload("frontend-supplement");

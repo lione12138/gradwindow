@@ -1,7 +1,7 @@
 import { acronym } from "./dom.js";
 import { programmeSearchTerms, programmeSearchText } from "./localization.js";
 
-function schoolText(university) {
+export function schoolText(university) {
   return programmeSearchText(
     [
       university.school,

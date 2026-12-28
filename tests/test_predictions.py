@@ -112,17 +112,22 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
     assert {
         item["basedOnRecordId"] for item in payload["predictions"]
     } == expected_sources - old_code - reviewed - superseded - inferred
+    # The renamed main deadline supersedes the old projection for 2027.
+    assert not any(
+        item["basedOnRecordId"] == "cambridge-advanced-computer-science-michaelmas-2026"
+        for item in payload["predictions"]
+    )
     cambridge = next(
         item
         for item in payload["predictions"]
         if item["basedOnRecordId"]
-        == "cambridge-advanced-computer-science-michaelmas-2026"
+        == "cambridge-advanced-computer-science-mphil-2027-main-deadline"
     )
-    assert cambridge["intake"] == "Michaelmas 2027"
-    assert cambridge["opensAt"] == "2026-09-03"
-    assert cambridge["closesAt"] == "2027-02-26"
+    assert cambridge["intake"] == "Michaelmas 2028"
+    assert cambridge["opensAt"] == "2027-09-09"
+    assert cambridge["closesAt"] == "2028-02-25"
     assert cambridge["confidence"] == "low"
-    assert cambridge["evidenceCycleCount"] == 1
+    assert cambridge["evidenceCycleCount"] == 2
     assert cambridge["methodology"] == "calendar-date-shift-plus-one-year"
     assert "not a forecast" in cambridge["disclaimer"]
     tsinghua = next(
@@ -314,17 +319,19 @@ def test_repeated_historical_cycles_raise_prediction_confidence(tmp_path) -> Non
         for item in applications["applications"]
         if item["id"] == "cambridge-advanced-computer-science-michaelmas-2026"
     )
+    # Isolate the two historical observations from live review exclusions.
+    source["id"] = "test-repeated-cycle-2026"
     previous = copy.deepcopy(source)
     previous.update(
         {
-            "id": "cambridge-advanced-computer-science-michaelmas-2025",
+            "id": "test-repeated-cycle-2025",
             "intake": "Michaelmas 2025",
             "opensAt": "2024-09-03",
             "closesAt": "2025-02-26",
             "verifiedAt": "2025-06-14",
         }
     )
-    applications["applications"].append(previous)
+    applications["applications"] = [source, previous]
     applications_path = tmp_path / "applications.json"
     applications_path.write_text(json.dumps(applications), encoding="utf-8")
 

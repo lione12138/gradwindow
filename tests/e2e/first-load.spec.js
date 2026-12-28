@@ -131,8 +131,18 @@ test("global searches and the directory use the compact index", async ({
   await page.goto("/?q=MIT");
   await expectReady(page);
   expect(files).not.toContain("programs.json");
-  expect(files).toContain("programme-search.json");
+  expect(files).not.toContain("programme-search.json");
+  expect(
+    files.filter((name) => /^search\/[a-f0-9]+-\d+\.json$/.test(name)),
+  ).toHaveLength(1);
+  expect(files).toContain("search-deadlines.json");
   expect(files).not.toContain("programme-index.json");
+  expect(files).not.toContain("reviewed-deadlines.json");
+  await page.locator('.status-tab[data-status="deadlines"]').click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-view-status",
+    "deadlines",
+  );
   expect(files).toContain("reviewed-deadlines.json");
 });
 
@@ -174,6 +184,13 @@ test("a missing search index or outdated programme links fall back to verified c
 }) => {
   for (const file of ["programme-search.json", torontoFile]) {
     const files = trackData(page);
+    if (file === "programme-search.json") {
+      await page.route(
+        "**/data/search/*.json",
+        (route) => route.fulfill({ status: 404 }),
+        { times: 1 },
+      );
+    }
     await page.route(
       "**/data/" + file,
       async (route) => {
@@ -324,6 +341,27 @@ test("a Chinese query preloads translations even in the English interface", asyn
     1,
   );
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("mobile search reserves the filter row and keeps lower sections below the fold", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const release = await holdRequest(page, "frontend-index.json");
+  await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
+    waitUntil: "commit",
+  });
+  await expect(page.locator(".tracker-skeleton")).toBeVisible();
+  const results = page.locator("#application-groups");
+  const top = (await results.boundingBox()).y;
+  await expect(page.locator(".seo-discovery")).not.toBeInViewport();
+  release();
+  await expectReady(page);
+  await expect(page.locator(".tracker-loading")).toHaveCount(0);
+  expect(Math.abs((await results.boundingBox()).y - top)).toBeLessThan(8);
 });
 
 test("a saved calendar waits for all requested dates before exporting", async ({
