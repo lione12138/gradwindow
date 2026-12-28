@@ -1,11 +1,15 @@
 """Expose a clock only for the precise round and evidence reviewed together."""
 
+from typing import NamedTuple
+
 from .window_reviews import observation_fingerprint
 
 _KYOTO = "kyoto-university"
 _AALTO = "aalto-university"
 _DELHI = "indian-institute-of-technology-delhi-iitd"
 _ZURICH = "university-of-zurich-uzh"
+_KCL = "king-s-college-london-kcl"
+_UNC = "university-of-north-carolina-chapel-hill"
 _DELHI_MTECH = "iitd-abu-dhabi-energy-transition-sustainability-mtech"
 
 _SOURCES = {
@@ -71,37 +75,134 @@ _SCHEDULES = {
 }
 
 
+class _ProgrammeClock(NamedTuple):
+    excerpt: str
+    offset_time: str
+    evidence_hash: str
+
+
+# Pin the complete ordered evidence (including supplementary URLs) separately
+# from the application's observation. KCL's second source also has a different
+# deadline for Medicine and Dentistry. Only the standard UCAS clause applies.
+_KCL_ADMISSIONS = "https://www.kcl.ac.uk/study/undergraduate/how-to-apply"
+_KCL_NURSING = {
+    "kcl-adult-nursing-registration-msc": (
+        "nursing-with-registration-as-an-adult-nurse-msc",
+        "e5725e7ce08d1d3c5e8a756ffd6b00356e5c768b68c7eec4e1f58b0032724461",
+    ),
+    "kcl-mental-health-nursing-registration-msc": (
+        "nursing-with-registration-as-a-mental-health-nurse-msc",
+        "9464aca6200cd63f8ec60ce8f4a5d87937c1dd0ea7ca623d09d4e1b1539f1638",
+    ),
+    "kcl-dual-nursing-registration-mnurs": (
+        "master-of-nursing-dual-award-with-registration-as-an-adult-nurse-and-a-mental-health-nurse",
+        "b1aadfdb9b2eb41b3070a472757120ff297b2afbebcaaebda62288d58ce71719",
+    ),
+}
+
+
+def _programme_clock(record: dict) -> _ProgrammeClock | None:
+    if record.get("scopeType") != "programme":
+        return None
+    if record.get("applicantCategories") != ["all"]:
+        return None
+    uid, pid = record.get("universityId"), record.get("scopeId")
+    context = (
+        record.get("intake"),
+        record.get("round"),
+        record.get("opensAt"),
+        record.get("closesAt"),
+    )
+    if uid == _KCL and pid in _KCL_NURSING:
+        slug, digest = _KCL_NURSING[pid]
+        if (
+            record.get("id") == f"{pid}-september-2027-all"
+            and context
+            == (
+                "September 2027",
+                "UCAS equal consideration",
+                "2026-09-01",
+                "2027-01-13",
+            )
+            and record.get("sourceUrl")
+            == f"https://www.kcl.ac.uk/study/undergraduate/courses/{slug}/entry-requirements"
+            and record.get("applicationUrl") == _KCL_ADMISSIONS
+        ):
+            return _ProgrammeClock(
+                "The standard deadline for applications is 13 January 2027 18:00 (UK time)",
+                "18:00+00:00",
+                digest,
+            )
+    if (
+        uid == _UNC
+        and pid == "unc-education-school-counseling-m-e"
+        and record.get("id") == f"{pid}-2027-application-deadline"
+        and context
+        == ("Summer 2027", "Application deadline", "2026-08-04", "2027-01-12")
+        and record.get("sourceUrl")
+        == "https://ed.unc.edu/academics/programs/school-counseling/how-to-apply-deadlines/"
+        and record.get("applicationUrl") == "https://applynow.unc.edu/apply/"
+    ):
+        return _ProgrammeClock(
+            "Application Deadline January 12, 2027 (11:59 PM ET)",
+            "23:59-05:00",
+            "bd3ad1868c211da6406c24038f204c6eb4cc1dbdbf0a8992248cb8db71d45f4f",
+        )
+    return None
+
+
 def scoped_schedule(item: dict, proof: dict) -> str:
     """Check the whole schedule before selecting a specific round's excerpt."""
     uid = item.get("universityId")
     expected = _SCHEDULES.get(uid)
-    if not expected:
+    clock = _programme_clock(item)
+    if not expected and not clock:
         return ""
     if (
         proof.get("method") == "reviewed-schedule"
         and proof.get("reviewedBy")
         and proof.get("programmeId") == item.get("scopeId")
         and proof.get("universityId") == uid
-        and proof.get("sourceUrl") == item.get("sourceUrl") == expected[0]["sourceUrl"]
+        and proof.get("sourceUrl") == item.get("sourceUrl")
         and proof.get("observations", {}).get(item.get("id"))
         == observation_fingerprint(item)
-        and proof.get("evidence") == expected
     ):
-        index = 1 if uid == _AALTO and item.get("round") == "Round 2" else 0
-        return expected[index]["excerpt"]
+        evidence = proof.get("evidence")
+        if (
+            clock
+            and observation_fingerprint({"evidence": evidence}) == clock.evidence_hash
+            and any(clock.excerpt in part["excerpt"] for part in evidence)
+        ):
+            return clock.excerpt
+        if (
+            expected
+            and item.get("sourceUrl") == expected[0]["sourceUrl"]
+            and evidence == expected
+        ):
+            index = 1 if uid == _AALTO and item.get("round") == "Round 2" else 0
+            return expected[index]["excerpt"]
     return ""
 
 
 def scoped_cutoff(record: dict) -> str | None:
     uid = record.get("universityId")
     official = record.get("dataStatus") == "official"
-    expected = (_SCHEDULES if official else _PRIMARY).get(uid)
     if (
-        not expected
-        or record.get("sourceUrl") != expected[0]["sourceUrl"]
-        or record.get("trustStatus", "current") != "current"
+        record.get("trustStatus", "current") != "current"
         or record.get("deadlineSemantics", "on") != "on"
     ):
+        return None
+    if official and uid in (_KCL, _UNC):
+        clock = _programme_clock(record)
+        if (
+            clock
+            and record.get("evidence")
+            and record.get("_reviewedSchedule") == clock.excerpt
+        ):
+            return clock.offset_time
+        return None
+    expected = (_SCHEDULES if official else _PRIMARY).get(uid)
+    if not expected or record.get("sourceUrl") != expected[0]["sourceUrl"]:
         return None
     context = (
         record.get("intake"),
