@@ -41,21 +41,34 @@ def test_deadline_semantics_preserve_before_wording_in_both_languages() -> None:
 def test_reviewed_deadline_expires_at_its_recorded_instant_in_all_timezones():
     script = """
         import {deadlineDaysRemaining, formatDeadlineDate} from './web/deadline-semantics.js';
+        import {getApplicationStatus, countUniversitiesByStatus} from './web/status.js';
         import {strict as assert} from 'node:assert';
-        const row = {closesAt: '2027-01-04', cutoffTime: '12:00+08:00'};
+        const row = {universityId: 'a', opensAt: '2026-11-01', closesAt: '2027-01-04', cutoffTime: '12:00+08:00'};
+        const today = new Date('2027-01-04T00:00:00Z');
+        const counts = () => countUniversitiesByStatus([row], r => getApplicationStatus(r, today));
         assert.equal(formatDeadlineDate(row, '4 Jan 2027', 'en'), '4 Jan 2027 12:00 (UTC+8)');
         assert.equal(formatDeadlineDate(row, '2027年1月4日', 'zh'), '2027年1月4日 12:00 (UTC+8)');
         Date.now = () => Date.parse('2027-01-04T03:59:59.999Z');
         assert.equal(deadlineDaysRemaining(row, 0), 0);
+        assert.equal(getApplicationStatus(row, today), 'open');
+        assert.equal(counts().open, 1);
         Date.now = () => Date.parse('2027-01-04T04:00:00Z');
         assert.equal(deadlineDaysRemaining(row, 0), -1);
+        assert.equal(getApplicationStatus(row, today), 'closed');
+        assert.equal(counts().open, 0);
+        assert.equal(counts().closed, 1);
+        assert.equal(getApplicationStatus({...row, cutoffTime: null}, today), 'open');
+        assert.equal(getApplicationStatus(row, new Date('2027-01-03T00:00:00Z')), 'closed');
         // A viewer in the Americas can still be on the preceding calendar day.
         assert.equal(deadlineDaysRemaining(row, 1), -1);
         assert.equal(deadlineDaysRemaining({closesAt: row.closesAt}, 0), 0);
-        const west = {closesAt: '2027-01-04', cutoffTime: '23:59-08:00'};
+        const west = {...row, cutoffTime: '23:59-08:00'};
+        const tomorrow = new Date('2027-01-05T00:00:00Z');
         Date.now = () => Date.parse('2027-01-05T07:58:59Z');
         assert.equal(deadlineDaysRemaining(west, -1), 0);
+        assert.equal(getApplicationStatus(west, tomorrow), 'open');
         Date.now = () => Date.parse('2027-01-05T07:59:00Z');
         assert.equal(deadlineDaysRemaining(west, -1), -1);
+        assert.equal(getApplicationStatus(west, tomorrow), 'closed');
     """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True)

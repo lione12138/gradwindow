@@ -450,7 +450,11 @@ function deadlineNote(record, status) {
     if (openingDays > 1) return `${t("opensIn")} ${openingDays} ${t("days")}`;
   }
   const days = deadlineDaysRemaining(record, daysUntil(record.closesAt));
-  if (status === "closed") return `${Math.abs(days)} ${t("daysAgo")}`;
+  if (status === "closed") {
+    if (record.cutoffTime && daysUntil(record.closesAt) >= 0)
+      return t("statusClosed");
+    return `${Math.abs(days)} ${t("daysAgo")}`;
+  }
   if (days === 0) return t("dueToday");
   if (days === 1) return t("dueTomorrow");
   if (days > 1) return `${days} ${t("daysLeft")}`;

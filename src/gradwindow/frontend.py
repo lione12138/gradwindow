@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -66,6 +66,19 @@ def _application_status(record: dict, today: date) -> str:
     if (opens_at - today).days <= UPCOMING_WINDOW_DAYS:
         return "upcoming"
     return "future"
+
+
+def _in_initial_bundle(record: dict, today: date) -> bool:
+    """Keep late local cutoffs in the board until the browser can check the instant."""
+    if _application_status(record, today) != "closed":
+        return True
+    if date.fromisoformat(record["closesAt"]) != today - timedelta(days=1):
+        return False
+    cutoff = _official_cutoff(record)
+    if not cutoff:
+        return False
+    instant = datetime.fromisoformat(f"{record['closesAt']}T{cutoff}")
+    return instant.astimezone(timezone.utc).date() >= today
 
 
 def _trim_monitor(item: dict | None) -> dict:
@@ -873,16 +886,11 @@ def build_frontend_payloads(
             and _application_status(item, today) == "closed"
         }
     )
-    initial_records = [
-        item
-        for item in enriched_records
-        if _application_status(item, today) != "closed"
-    ]
-    closed_records = [
-        item
-        for item in enriched_records
-        if _application_status(item, today) == "closed"
-    ]
+    initial_records: list[dict] = []
+    closed_records: list[dict] = []
+    for item in enriched_records:
+        bucket = initial_records if _in_initial_bundle(item, today) else closed_records
+        bucket.append(item)
 
     meta = {
         "updatedAt": applications_payload.get("meta", {}).get("updatedAt"),
