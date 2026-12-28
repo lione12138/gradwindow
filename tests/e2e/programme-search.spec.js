@@ -792,12 +792,22 @@ test("deadline-only search respects intake, applicant category, expiry and langu
   await page.goto(
     "/?q=MSc+Social+Work&university=university-of-bristol&status=deadlines&group=deadline&applicant=domestic-students",
   );
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute("data-closes-at", "2027-08-05");
+  await expect(row).toContainText("提前截止");
+  await page.clock.setFixedTime(new Date("2027-06-19T12:00:00Z"));
+  await page.goto(
+    "/?q=MSc+Social+Work&university=university-of-bristol&status=deadlines&group=deadline&applicant=international-students",
+  );
   await expect(page.locator("#empty-state")).toBeVisible();
   await expect(row).toHaveCount(0);
-  await page.clock.setFixedTime(new Date("2027-06-19T12:00:00Z"));
   await page.goto(
     "/?q=MSc+Social+Work&university=university-of-bristol&status=deadlines&group=deadline",
   );
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute("data-closes-at", "2027-08-05");
+  await page.clock.setFixedTime(new Date("2027-08-06T12:00:00Z"));
+  await page.reload();
   await expect(page.locator("#empty-state")).toBeVisible();
   await expect(row).toHaveCount(0);
 });

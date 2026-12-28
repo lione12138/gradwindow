@@ -75,6 +75,9 @@ def schedule_dates_match(text, dates):
     if start.year == end.year:
         patterns.extend(
             [
+                rf"Late applications will be accepted between "
+                rf"{start.day} {MONTH_TOKENS[start.month - 1][0]} and "
+                rf"{end.day} {MONTH_TOKENS[end.month - 1][0]} {end.year}",
                 rf"(?<!\w, ){a}{_LINK}{b}, {end.year}",
                 rf"{w}, {a}{_LINK}{v}, {b}, {end.year}",
                 rf"{a}\s*\({w}\) ~ {b}\s*\({v}\), {end.year}",
