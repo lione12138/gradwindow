@@ -26,6 +26,27 @@ from gradwindow.paths import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_late_eastern_cutoff_remains_available_for_client_filtering_after_utc_midnight():
+    from gradwindow.frontend import _in_initial_bundle
+
+    row = {
+        "universityId": "massachusetts-institute-of-technology-mit",
+        "dataStatus": "official",
+        "opensAt": "2026-12-01",
+        "closesAt": "2027-01-07",
+        "applicantCategories": ["all"],
+        "round": "Main deadline",
+        "evidence": "Application deadline: January 7, 2027 at 11:59 PM Eastern Time.",
+    }
+    assert _in_initial_bundle(row, date(2027, 1, 8))
+    assert not _in_initial_bundle(row, date(2027, 1, 9))
+    assert not _in_initial_bundle(row | {"evidence": ""}, date(2027, 1, 8))
+    assert not _in_initial_bundle(row | {"dataStatus": "predicted"}, date(2027, 1, 8))
+    assert not _in_initial_bundle(
+        row | {"deadlineSemantics": "before"}, date(2027, 1, 7)
+    )
+
+
 def test_official_helsinki_and_delft_cutoffs_require_specific_evidence():
     period = "Application period Begins: 05 Jan 2027 at 08:00 (UTC+02:00) Ends: 19 Jan 2027 at 23:59 (UTC+02:00)"
     helsinki = {

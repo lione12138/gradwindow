@@ -36,6 +36,7 @@ from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
 FULL_WINDOW_TARGET_PERCENT = 75
+CURRENT_WINDOW_TARGET_PERCENT = 80
 
 
 def full_refresh_status(refresh: dict, now: datetime) -> dict:
@@ -150,6 +151,25 @@ def coverage(
             for uid in sorted(later_deadlines, key=opening_priority)
         ],
     }
+
+
+def expiring_school_sources(stats, deadlines, today):
+    """Group later deadlines for each at-risk school by official page, once."""
+    horizon = today + timedelta(days=30)
+    schools = {
+        item["universityId"]: defaultdict(set)
+        for item in stats["openingReviewPriorities"]
+        if item["lastFullSubmissionDay"]
+    }
+    for record in deadlines:
+        uid = record["universityId"]
+        if uid in schools and _last_day(record) >= horizon and record.get("sourceUrl"):
+            schools[uid][record["sourceUrl"]].add(record["id"])
+    return [
+        {"universityId": uid, "sourceUrl": url, "deadlineIds": sorted(ids)}
+        for uid, pages in schools.items()
+        for url, ids in sorted(pages.items())
+    ]
 
 
 def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) -> dict:
@@ -559,6 +579,12 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     reopened = {r["recordId"] for r in followups if r.get("replacementNeedsReview")}
     qs_stats["outlook"] = coverage_outlook(qs_stats, today)
     qs_stats["fullWindowOutlook"] = coverage_outlook(qs_stats, today, full_windows=True)
+    qs_stats["currentFullWindowTarget"] = (
+        qs_stats["schools"] * CURRENT_WINDOW_TARGET_PERCENT + 99
+    ) // 100
+    qs_stats["expiringSchoolSources"] = expiring_school_sources(
+        qs_stats, published.deadlines, today
+    )
     return {
         "asOf": today.isoformat(),
         "renewal": renewal_summary(read_json(MASTERS_RENEWAL_PATH, {})),
@@ -673,6 +699,13 @@ def render_summary(report: dict) -> str:
                 )
             lines.append("")
         if full := qs.get("fullWindowOutlook"):
+            if "currentFullWindowTarget" in qs:
+                lines.append(
+                    f"Current full periods · **{qs['schoolsWithUsableWindows']}/{qs['schools']}** "
+                    f"({CURRENT_WINDOW_TARGET_PERCENT}% target of {qs['currentFullWindowTarget']} schools). "
+                    f"Review {len(qs['expiringSchoolSources'])} pages for expiring schools "
+                    "in qsTop200Coverage.expiringSchoolSources."
+                )
             lines.append(
                 f"With expiry alone, **{full['schoolsAfter30Days']}/{qs['schools']}** "
                 f"schools retain full application periods on {full['through']} "

@@ -105,6 +105,8 @@ const cataloguePageSizes = new Map();
 let reviewedDeadlinePromise = null;
 let viewRequest = 0;
 let trackerReady = false;
+let statusTimer;
+let nextStatusChange = 0;
 const recordDetailPromises = new Map();
 const LIVE_RANKINGS = new Set(["qs", "the", "arwu"]);
 
@@ -171,7 +173,10 @@ function ensureReviewedDeadlines() {
         }
         state.reviewedDeadlines = payload.deadlines || [];
         programmeLookup = null;
-        if (trackerReady) refreshFilterOptions();
+        if (trackerReady) {
+          refreshFilterOptions();
+          scheduleStatusChange();
+        }
       })
       .catch((error) => {
         reviewedDeadlinePromise = null;
@@ -202,7 +207,10 @@ function recordLoader(path, loadedKey) {
           const rows = decodeRecordBundle(records, state.universities);
           state.data = state.data.concat(rows);
           state[loadedKey] = true;
-          if (trackerReady) refreshFilterOptions();
+          if (trackerReady) {
+            refreshFilterOptions();
+            scheduleStatusChange();
+          }
         })
         .catch((error) => {
           pending = null;
@@ -450,7 +458,11 @@ function deadlineNote(record, status) {
     if (openingDays > 1) return `${t("opensIn")} ${openingDays} ${t("days")}`;
   }
   const days = deadlineDaysRemaining(record, daysUntil(record.closesAt));
-  if (status === "closed") return `${Math.abs(days)} ${t("daysAgo")}`;
+  if (status === "closed") {
+    if (record.cutoffTime && daysUntil(record.closesAt) >= 0)
+      return t("statusClosed");
+    return `${Math.abs(days)} ${t("daysAgo")}`;
+  }
   if (days === 0) return t("dueToday");
   if (days === 1) return t("dueTomorrow");
   if (days > 1) return `${days} ${t("daysLeft")}`;
@@ -2752,6 +2764,31 @@ function renderCounts(records, universities) {
   return counts;
 }
 
+// Re-evaluate only at the next local day or reviewed cutoff. Lazy bundles
+// may bring that boundary forward, so replace the previous timer on load.
+function scheduleStatusChange() {
+  clearTimeout(statusTimer);
+  const now = Date.now();
+  nextStatusChange = new Date(now).setHours(24, 0, 0, 0);
+  for (const rows of [state.data, state.reviewedDeadlines]) {
+    for (const row of rows) {
+      if (!row.cutoffTime) continue;
+      const cutoff = Date.parse(`${row.closesAt}T${row.cutoffTime}`);
+      if (cutoff > now && cutoff < nextStatusChange) nextStatusChange = cutoff;
+    }
+  }
+  statusTimer = setTimeout(
+    refreshStatus,
+    Math.max(0, nextStatusChange - Date.now()),
+  );
+}
+
+function refreshStatus() {
+  if (document.hidden) return;
+  if (Date.now() >= nextStatusChange) render();
+  scheduleStatusChange();
+}
+
 function render() {
   const matches = catalogueMatches();
   const baseRecords = filteredRecords(matches);
@@ -3864,6 +3901,8 @@ async function init() {
     setupWindowDetailPanel();
     applyUrlAction();
     trackerReady = true;
+    document.addEventListener("visibilitychange", refreshStatus);
+    scheduleStatusChange();
     render();
   } catch (error) {
     const errorState = makeElement("div", { className: "empty-state" });

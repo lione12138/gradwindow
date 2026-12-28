@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-27T14:46:13.323156+00:00",
+    "generatedAt": "2026-12-28T00:17:20.856143+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -1137,7 +1137,7 @@
       "followUp": {
         "decision": "hold",
         "reason": "For the Michaelmas 2027 MPhil in Multi-disciplinary Gender Studies, the course directory and its application tab show a general application period of 9 September 2026 to 6 January 2027, with funding due 8 December 2026. The Centre for Gender Studies identifies 8 December 2026 as the final 2027/28 application deadline. The selection text also mentions a December deadline. Withhold the January date pending clarification.",
-        "recheckOn": "2026-12-28",
+        "recheckOn": "2027-01-04",
         "evidenceUrls": [
           "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs",
           "https://www.postgraduate.study.cam.ac.uk/courses/directory/pogsmpmgs/apply",
@@ -2875,7 +2875,7 @@
       "followUp": {
         "decision": "wait",
         "reason": "Yonsei's international graduate schedule and both English seasonal calendars disconnected during TLS. The English pages are related official sources but could not be read by the monitor.",
-        "recheckOn": "2026-12-28",
+        "recheckOn": "2026-12-29",
         "evidenceUrls": [
           "https://graduate.yonsei.ac.kr/graduate/admission/forein_schedule.do",
           "https://graduate.yonsei.ac.kr/graduate_en/admission/forein_schedule.do",
@@ -4222,7 +4222,7 @@
       "followUp": {
         "decision": "wait",
         "reason": "The Zurich master's admission page, its .htm variant and the central deadline calendar disconnected during TLS. No complete replacement was fetched.",
-        "recheckOn": "2026-12-28",
+        "recheckOn": "2026-12-29",
         "evidenceUrls": [
           "https://www.uzh.ch/en/studies/application/master.html",
           "https://www.uzh.ch/en/studies/application/master.htm",
@@ -4243,7 +4243,7 @@
       "followUp": {
         "decision": "wait",
         "reason": "SKKU's English portal, portal homepage and international graduate admissions office all disconnected during TLS. No replacement was confirmed.",
-        "recheckOn": "2026-12-28",
+        "recheckOn": "2026-12-29",
         "evidenceUrls": [
           "https://admission-global.skku.edu/eng/",
           "https://admission-global.skku.edu/",
@@ -4263,8 +4263,8 @@
       "status": "pending",
       "followUp": {
         "decision": "wait",
-        "reason": "Geneva's general conditions, enrolment portal and social sciences master's page returned HTML without readable body text. The faculty page would not cover the full university.",
-        "recheckOn": "2026-12-28",
+        "reason": "The Geneva conditions, enrolment and social sciences pages returned HTML without readable main text to the monitor. An independent request to each page returned HTTP 403. Retain the university-wide source pending a readable response.",
+        "recheckOn": "2026-12-29",
         "evidenceUrls": [
           "https://www.unige.ch/immatriculations/en/conditions",
           "https://www.unige.ch/sciences-societe/formations/inscription/masteradmissions/",
@@ -4285,7 +4285,7 @@
       "followUp": {
         "decision": "wait",
         "reason": "The Arizona admissions guide and the Graduate College application and deadline pages disconnected during TLS. The official alternatives were not readable by the monitor.",
-        "recheckOn": "2026-12-28",
+        "recheckOn": "2026-12-29",
         "evidenceUrls": [
           "https://grad.arizona.edu/admissions-guides/",
           "https://grad.arizona.edu/futurestudents/applying-admission",
@@ -4305,8 +4305,8 @@
       "status": "pending",
       "followUp": {
         "decision": "wait",
-        "reason": "The Essex UCAS timeline and undergraduate admissions overview failed certificate verification. Retain HTTPS verification and retry the official source.",
-        "recheckOn": "2026-12-28",
+        "reason": "The Python monitor still fails issuer verification on both pages. System-trusted HTTPS independently confirmed the original undergraduate UCAS timeline and application overview, including 13 January 2027 at 18:00 for equal consideration. Retain the URL and retry without disabling verification.",
+        "recheckOn": "2026-12-29",
         "evidenceUrls": [
           "https://www.essex.ac.uk/undergraduate/applying-to-essex/ucas-timeline",
           "https://www.essex.ac.uk/undergraduate/applying-to-essex"

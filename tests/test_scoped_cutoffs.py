@@ -32,6 +32,10 @@ def test_schedule_fingerprint_and_exact_round_required():
         ("kyoto-environmental-management-general-master-2027-general", "15:00+09:00"),
         (prefix + "1", "13:00+02:00"),
         (prefix + "2", "15:00+03:00"),
+        (
+            "iitd-abu-dhabi-energy-transition-sustainability-mtech-semester-i-2027-28-all",
+            "17:00+04:00",
+        ),
     ):
         raw, proof = records[key], checks[key]
         excerpt = scoped_schedule(raw, proof)
@@ -39,6 +43,9 @@ def test_schedule_fingerprint_and_exact_round_required():
         _check_binding(row, expected, "scopeId")
         assert not scoped_schedule(raw | {"evidence": "changed"}, proof)
         assert not scoped_schedule(raw, proof | {"evidence": proof["evidence"] * 2})
+        assert not scoped_schedule(raw, proof | {"evidence": proof["evidence"][:-1]})
+        assert not scoped_schedule(raw, proof | {"observations": {}})
+        assert not scoped_schedule(raw, proof | {"reviewedBy": ""})
         assert not scoped_schedule(raw, proof | {"sourceUrl": "https://example.org/"})
         assert scoped_cutoff(row | {"_reviewedSchedule": ""}) is None
         if key.startswith(prefix):

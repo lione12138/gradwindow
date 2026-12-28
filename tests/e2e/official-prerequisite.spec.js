@@ -197,6 +197,30 @@ for (const language of ["en", "zh"]) {
   );
 }
 
+test("an open board moves only the timed row at the cutoff without a reload", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2027-01-01T03:58:00Z") });
+  await page.clock.pauseAt(new Date("2027-01-01T03:59:59Z"));
+  await page.route("**/data/frontend-index.json", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    payload.records = bundle(
+      payload.universities.findIndex((u) => u.id === school),
+    );
+    payload.records.rows[0][19] = "12:00+08:00";
+    await route.fulfill({ response, json: payload });
+  });
+  await page.goto("/?university=" + school + "&group=deadline");
+  const open = page.locator(
+    '[data-status="open"][data-provenance="official"] .window-card-row',
+  );
+  await expect(open).toHaveCount(2);
+  await page.clock.fastForward(1000);
+  await expect(open).toHaveCount(1);
+  await expect(open.locator(".window-prerequisite")).toHaveCount(0);
+});
+
 test("all-day reminders retain the study mode, exact time and prerequisite", async ({
   page,
 }) => {

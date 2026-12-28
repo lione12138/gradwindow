@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from .discovery import same_official_domain
 from .io import read_json
 from .paths import OPS_DIR, PROGRAMS_PATH, UNIVERSITIES_PATH
-from .programme_adapters import ucl
+from .programme_adapters import sydney, ucl
 from .programme_adapters.ucl_windows import confirmed_period
 from .schedule_dates import schedule_dates_match
 from .window_reviews import observation_fingerprint
@@ -184,6 +184,10 @@ def _other_periods(record, program, matched, proof):
         or dict(matched) != proof["reviewedCatalogueRows"]
     ):
         return False
+    if program.get("parseStatus") == "incomplete" and len(matched) == 4:
+        return program.get("windowCount") == 4 and sydney.confirmed_next_course_year(
+            record, matched, proof
+        )
     if program.get("parseStatus") == "incomplete" and len(matched) == 1:
         # A yearless table never establishes the cycle. An independently
         # reviewed schedule can survive only this exact, matching row.
@@ -289,7 +293,19 @@ def _catalogue_gap(record, state, monitor, proof, today):
             return (
                 state.get("catalogueStatus") == "ok"
                 and proof.get("reviewedPartialCatalogue") is True
-                and program.get("parseStatus") == "no-deadline"
+                and (
+                    program.get("parseStatus") == "no-deadline"
+                    or (
+                        program.get("parseStatus") == "catalogue-only"
+                        and any(
+                            part["sourceUrl"] == record["sourceUrl"]
+                            and schedule_dates_match(
+                                part["excerpt"], [record["opensAt"], record["closesAt"]]
+                            )
+                            for part in proof["evidence"]
+                        )
+                    )
+                )
                 and program.get("windowCount") == 0
                 and schedule_dates_match(
                     " … ".join(v["excerpt"] for v in proof["evidence"]),

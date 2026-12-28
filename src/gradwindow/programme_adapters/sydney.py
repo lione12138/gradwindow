@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
 
+from ..content import MONTH_TOKENS
 from .base import (
     BaseProgrammeAdapter,
     DeadlineObservation,
@@ -356,6 +357,68 @@ def _specific_deadlines(text: str, source_url: str) -> list[DiscoveredWindow]:
             )
         )
     return _dedupe_windows(windows)
+
+
+def confirmed_next_course_year(record, matched, proof):
+    """Check an explicitly offered course year against earlier general deadlines."""
+    intake = record["intake"]
+    labels = {
+        "domestic-students": "Domestic",
+        "international-students": "International",
+    }
+    if (
+        record["universityId"] != UNIVERSITY_ID
+        or not re.fullmatch(r"20[0-9]{2}", intake)
+        or len(record["applicantCategories"]) != 1
+        or record["applicantCategories"][0] not in labels
+        or record.get("deadlineSemantics", "on") != "on"
+    ):
+        return False
+    year = int(intake) - 1
+    expected = {
+        f"{record['scopeId']}::{term}::General postgraduate deadline::{category}": term
+        for term in (f"Semester 1 {year}", f"Semester 2 {year}")
+        for category in labels
+    }
+    if len(matched) != len(expected) or not all(
+        key in expected
+        and row.get("intake") == expected[key]
+        and row.get("sourceUrl") == DATES_URL
+        and row.get("opensAt") is None
+        and row.get("opensAtBasis") is None
+        and row.get("closesAt")
+        and row["closesAt"] < f"{intake}-01-01"
+        for key, row in matched
+    ):
+        return False
+    prefix = record["sourceUrl"].removesuffix(".html")
+    documents = {v["sourceUrl"]: v["excerpt"] for v in proof["evidence"]}
+    try:
+        fields = documents[prefix + ".coredata.json"].split(" … ")
+        meta = json.loads("{" + ",".join(fields) + "}")
+        table = documents[prefix + ".model.json"]
+        dates = [date.fromisoformat(record[k]) for k in ("opensAt", "closesAt")]
+    except (KeyError, ValueError):
+        return False
+    label = labels[record["applicantCategories"][0]]
+    start, end = [f"{d.day} {MONTH_TOKENS[d.month - 1][0].title()}" for d in dates]
+    period = (
+        rf"{label} applications (?:Application dates )?"
+        rf"Applications open - {start} of the preceding year "
+        rf"Applications? close - {end} of the preceding year\b"
+    )
+    return (
+        dates[0].year == dates[1].year == year
+        and meta.get("title") == proof["title"]
+        and meta.get("active") is True
+        and meta.get("published") is True
+        and all(
+            isinstance(meta.get(key), list) and intake in meta[key]
+            for key in ("offeredYears", "coursePageSupportedYears")
+        )
+        and table.count(label + " applications ") == 1
+        and re.search(period, table) is not None
+    )
 
 
 def _relative_date(value: str, intake: str, intake_year: int) -> str:

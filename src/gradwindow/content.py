@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from datetime import date
 
@@ -73,8 +74,81 @@ def _course_article(soup, article):
     return combined, "section.course__hero, article"
 
 
+def _retain_uva_deadlines(soup):
+    """Keep the international admissions panel, never unrelated Nuxt data."""
+    scripts = soup.select('script#__NUXT_DATA__[type="application/json"]')
+    if len(scripts) != 1 or not soup.main or not soup.title:
+        return
+    title = soup.title.get_text(strip=True)
+    if not (
+        title.startswith("Application and admission - ")
+        and title.endswith(" - University of Amsterdam")
+    ):
+        return
+    try:
+        data = json.loads(scripts[0].string or "")
+    except (ValueError, RecursionError):
+        return
+    if not isinstance(data, list):
+        return
+    labels = [" ".join(x.split()) for x in data if isinstance(x, str)]
+    if not any(
+        x.endswith(
+            "/application-and-admission/international-prior-education-foldout-menu"
+        )
+        for x in labels
+    ):
+        return
+    starts = [
+        i for i, x in enumerate(labels) if x.startswith("Applying is possible from ")
+    ]
+    end = "Deadline with a UvA Scholarship"
+    if len(starts) != 1 or labels.count(end) != 1:
+        return
+    panel = labels[starts[0] : labels.index(end)]
+    if not panel or len(panel) > 64:
+        return
+    # Plain text and rich table cells are both interned strings. Skip internal
+    # identifiers, volatile component keys and the following scholarship rules.
+    words = [x for x in panel if " " in x]
+    if all(
+        any(x.startswith(prefix) for x in words)
+        for prefix in ("EU/EEA students", "Non-EU/EEA students")
+    ):
+        soup.main.append(" ".join(words))
+
+
+def _retain_catalogue_tabs(soup):
+    # The JHU catalogue initially hides every tab, including admissions.
+    # Keep the two panels linked by the tab controls, never hidden descendants.
+    pages = soup.select("main#contentarea")
+    if (
+        len(pages) != 1
+        or not soup.title
+        or not soup.title.get_text(strip=True).endswith(
+            "Johns Hopkins University Academic Catalogue"
+        )
+    ):
+        return
+    main = pages[0]
+    for name in ("text", "admissiontext"):
+        panels = main.select(
+            f'div#{name}container[role=tabpanel][aria-labelledby="{name}tab"]'
+        )
+        tabs = main.select(f'[role=tab][aria-controls="{name}container"]')
+        if len(tabs) == len(panels) == 1:
+            panels[0].attrs.pop("aria-hidden", None)
+    headings = soup.select("header#header .page-title h1")
+    if len(headings) == 1:
+        main.insert(0, headings[0])
+
+
 def _main_node(raw_html: str):
     soup = BeautifulSoup(raw_html, "html.parser")
+    if "Applying is possible from " in raw_html:
+        _retain_uva_deadlines(soup)
+    if "Johns Hopkins University Academic Catalogue" in raw_html:
+        _retain_catalogue_tabs(soup)
     for node in soup.select(NOISE_SELECTOR):
         # A page-wide class such as "no-breadcrumbs" isn't a navigation widget.
         if (

@@ -19,6 +19,79 @@ from gradwindow.monitor import (
 from gradwindow.schedule_dates import schedule_dates_match
 
 
+def test_uva_international_panel_tracks_dates_and_exceptions_only():
+    import json
+
+    def page(
+        rows,
+        title="Application and admission - Master's Logic - University of Amsterdam",
+    ):
+        return (
+            f"<title>{title}</title><main>1. Check the deadlines</main>"
+            '<script id="__NUXT_DATA__" type="application/json">'
+            f"{json.dumps(rows)}</script>"
+        )
+
+    route = "/en/masters/masters-programmes/logic/application-and-admission/international-prior-education-foldout-menu"
+    rows = [
+        route,
+        "Applying is possible from 1 October on.",
+        {"token": 57},
+        "EU/EEA students:",
+        "15 March 23.59 CET",
+        "Non-EU/EEA students:",
+        "15 January 23.59 CET",
+        "Dutch students use the EU/EEA deadline.",
+        "Deadline with a UvA Scholarship",
+        "1 December 2026",
+    ]
+    before = page(rows)
+    assert "1 October" in extract_main_text(before)
+    assert "1 December" not in extract_main_text(before)
+    for field in ("1 October", "15 March", "15 January", "Dutch students"):
+        assert content_fingerprint(before) != content_fingerprint(
+            before.replace(field, "changed")
+        )
+    assert content_fingerprint(before) == content_fingerprint(
+        before.replace("57", "99")
+    )
+    for invalid in (
+        page(rows + rows),
+        page(rows[1:]),
+        page(rows[:-2]),
+        page(rows, "Other university"),
+        before.replace("[", "{", 1),
+        before.replace("Non-EU/EEA students", "unknown"),
+    ):
+        assert extract_main_text(invalid) == "1. Check the deadlines"
+
+
+def test_academic_catalogue_keeps_only_linked_overview_and_admission_tabs():
+    html = """
+    <title>MSc | Johns Hopkins University Academic Catalogue</title>
+    <header id="header"><div class="page-title"><h1>Statistics MSc</h1></div></header>
+    <main id="contentarea">Edition
+      <nav><a role="tab" aria-controls="textcontainer">Overview</a>
+      <a role="tab" aria-controls="admissiontextcontainer">Admission</a></nav>
+      <div role="tabpanel" id="textcontainer" aria-labelledby="texttab" aria-hidden="true">Full time</div>
+      <div role="tabpanel" id="admissiontextcontainer" aria-labelledby="admissiontexttab"
+          aria-hidden="true">Apply in April<span aria-hidden="true">obsolete</span></div>
+      <div role="tabpanel" id="other" aria-hidden="true">Other dates</div>
+    </main>"""
+    text = extract_main_text(html)
+    assert "Statistics MSc" in text and "Full time" in text and "Apply in April" in text
+    assert "obsolete" not in text and "Other dates" not in text
+    assert content_fingerprint(html) != content_fingerprint(
+        html.replace("April", "May")
+    )
+    assert "Apply in April" not in extract_main_text(
+        html.replace("Johns Hopkins", "Other")
+    )
+    assert "Apply in April" not in extract_main_text(
+        html.replace('aria-controls="admissiontextcontainer"', "")
+    )
+
+
 def test_fingerprint_ignores_scripts_comments_and_whitespace() -> None:
     first = """
     <html><body><h1>Graduate Admissions</h1>
@@ -452,6 +525,58 @@ def test_monitor_requires_complete_readable_source_and_keeps_last_success(monkey
         )
         assert result["status"] != "ok" and result["contentHash"] == "known"
         assert "evidenceContext" not in result and "max_bytes" not in calls[-1]
+
+
+def test_reviewed_archive_tracks_only_one_complete_official_pdf(monkeypatch):
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    from gradwindow import monitor
+
+    url = "https://www.law.nagoya-u.ac.jp/_userdata/Oct_General_LLM.zip"
+    member = "Oct_General_LLM/PDF/Application Instruction and Forms_LL.M.general.Oct.2027.pdf"
+
+    def archive(name, content):
+        buf = BytesIO()
+        with ZipFile(buf, "w") as out:
+            out.writestr("ReadMe.pdf", b"%PDF other")
+            out.writestr(name, content)
+        return buf.getvalue()
+
+    class Page:
+        def extract_text(self):
+            return "Applications accepted April 2, 2027 through April 8, 2027."
+
+    class Reader:
+        def __init__(self, stream):
+            assert stream.read() == b"%PDF verified"
+            self.pages = [Page()]
+
+    raw = archive(member, b"%PDF verified")
+    page = FetchedPage("", raw, url, 200, "application/zip", "", len(raw), False)
+
+    def fetch(link, **kwargs):
+        assert link == url and kwargs["max_bytes"] == monitor.MAX_DOCUMENT_BYTES
+        return page
+
+    monkeypatch.setattr(monitor, "fetch_page", fetch)
+    monkeypatch.setattr(monitor, "PdfReader", Reader)
+    result = check_university({"homepageUrl": url}, None, True)
+    assert result["status"] == "ok"
+    assert "April 8, 2027" in result["evidenceContext"]["excerpt"]
+    assert result["contentHash"] == content_fingerprint(Page().extract_text())
+    for data, final, truncated in [
+        (raw, url, True),
+        (raw, url + "?redirected", False),
+        (archive("other.pdf", b"%PDF wrong"), url, False),
+        (archive(member, b"not a PDF"), url, False),
+        (b"not an archive", url, False),
+    ]:
+        page.raw_bytes, page.final_url, page.truncated = data, final, truncated
+        failed = check_university({"homepageUrl": url}, result, True)
+        assert failed["status"] == "error"
+        assert failed["contentHash"] == result["contentHash"]
+        assert "evidenceContext" not in failed
 
 
 def test_non_pdf_fetched_text_uses_decoded_body() -> None:

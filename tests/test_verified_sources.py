@@ -383,6 +383,16 @@ def test_school_missing_openings_requires_an_individually_empty_course_and_both_
     assert not check(catalogueStatus="error")
     assert not check(programmes={PID: course | dict(windowCount=1)})
     assert not check(programmes={PID: course | dict(parseStatus="incomplete")})
+    catalogue = {PID: course | dict(parseStatus="catalogue-only")}
+    assert not check(programmes=catalogue)
+    quote = dict(
+        sourceUrl=URL, excerpt="Apply between 19 October 2026 and 5 January 2027"
+    )
+    assert check(proof | dict(evidence=[quote]), programmes=catalogue)
+    assert not check(
+        proof | dict(evidence=[quote | dict(sourceUrl=URL + "/other")]),
+        programmes=catalogue,
+    )
     assert not check(windows={"new": dict(programmeId=PID, closesAt="2027-01-06")})
     assert not check(windows=None)
     assert not check(programmes=None)
@@ -391,6 +401,76 @@ def test_school_missing_openings_requires_an_individually_empty_course_and_both_
         evidence[1] | dict(excerpt="2026"),
     ]
     assert not check(proof | dict(evidence=split_date))
+
+
+def test_only_reviewed_earlier_general_deadlines_allow_new_sydney_course_year():
+    from gradwindow.programme_adapters import sydney
+    from gradwindow.verified_sources import _other_periods
+
+    root = "https://www.sydney.edu.au/courses/courses/pc/master-of-example"
+    item = dict(
+        universityId=sydney.UNIVERSITY_ID,
+        scopeId=PID,
+        sourceUrl=root + ".html",
+        intake="2028",
+        applicantCategories=["international-students"],
+        opensAt="2027-04-15",
+        closesAt="2027-07-31",
+    )
+    program = dict(parseStatus="incomplete", windowCount=4)
+    rows = {
+        f"{PID}::Semester {i} 2027::General postgraduate deadline::{category}": dict(
+            programmeId=PID,
+            intake=f"Semester {i} 2027",
+            opensAt=None,
+            opensAtBasis=None,
+            closesAt="2027-05-29",
+            sourceUrl=sydney.DATES_URL,
+        )
+        for i in (1, 2)
+        for category in ("international-students", "domestic-students")
+    }
+    table = dict(
+        sourceUrl=root + ".model.json",
+        excerpt=(
+            "International applications Application dates Applications open - 15 April of the preceding year "
+            "Applications close - 31 July of the preceding year"
+        ),
+    )
+    meta = dict(
+        sourceUrl=root + ".coredata.json",
+        excerpt=(
+            '"title":"Example" … "active":true … "published":true … "offeredYears":["2028"] … "coursePageSupportedYears":["2028"]'
+        ),
+    )
+
+    def check(record=item, current=rows, evidence=None):
+        proof = dict(
+            title="Example",
+            reviewedCatalogueRows=rows,
+            evidence=evidence or [table, meta],
+        )
+        return _other_periods(record, program, list(current.items()), proof)
+
+    assert check()
+    assert not check(item | dict(opensAt="2027-04-16"))
+    assert not check(item | dict(intake="2027"))
+    assert not check(item | dict(applicantCategories=["domestic-students"]))
+    assert not check(
+        evidence=[table, meta | dict(excerpt=meta["excerpt"].replace("2028", "2027"))]
+    )
+    key = next(iter(rows))
+    for change in (
+        dict(opensAt="2026-09-01"),
+        dict(intake="Semester 1 2028"),
+        dict(sourceUrl=root),
+    ):
+        mutated = rows[key] | change
+        assert not check(current=rows | {key: mutated})
+        old = rows[key]
+        rows[key] = mutated
+        assert not check()
+        rows[key] = old
 
 
 def test_supplemental_review_rejects_any_unreviewed_or_conflicting_intake():

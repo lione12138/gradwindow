@@ -1,3 +1,5 @@
+import { deadlineDaysRemaining } from "./deadline-semantics.js";
+
 export const UPCOMING_WINDOW_DAYS = 30;
 
 const DAY_MS = 86_400_000;
@@ -20,11 +22,8 @@ export function getApplicationStatus(
 
   const opens = parseUtcDate(record.opensAt);
   const closes = parseUtcDate(record.closesAt);
-  if (
-    today > closes ||
-    (record.deadlineSemantics === "before" && today >= closes)
-  )
-    return "closed";
+  const calendarDays = Math.ceil((closes - today) / DAY_MS);
+  if (deadlineDaysRemaining(record, calendarDays) < 0) return "closed";
   if (today >= opens) return "open";
 
   const daysToOpen = Math.ceil((opens - today) / DAY_MS);
