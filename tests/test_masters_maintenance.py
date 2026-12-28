@@ -300,9 +300,12 @@ def test_source_worklist_groups_surviving_records_only_for_expiring_schools():
         row | dict(id="other", universityId="gap"),
         row | dict(id="stable", universityId="covered"),
     ]
-    assert masters_maintenance.expiring_school_sources(stats, records, TODAY) == [
-        dict(universityId="due", sourceUrl=row["sourceUrl"], deadlineIds=["a", "b"])
-    ]
+    assert masters_maintenance.opening_sources(
+        stats, records, TODAY, expiring=True
+    ) == [dict(universityId="due", sourceUrl=row["sourceUrl"], deadlineIds=["a", "b"])]
+    assert masters_maintenance.opening_sources(
+        stats, records, TODAY, expiring=False
+    ) == [dict(universityId="gap", sourceUrl=row["sourceUrl"], deadlineIds=["other"])]
 
 
 def test_expiries_warn_when_current_target_will_lapse_even_if_30_day_floor_holds():

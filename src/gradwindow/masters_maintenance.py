@@ -14,6 +14,7 @@ from .course_policy import CourseRule, course_rules, policy_scope
 from .deadline_review import review_queue
 from .frontend import _application_status
 from .io import read_json, write_json
+from .opening_leads import daily_pages, scan_pages
 from .opening_watches import check_reviewed_passages, check_watches
 from .paths import (
     APPLICATION_SOURCE_STATE_PATH,
@@ -154,13 +155,13 @@ def coverage(
     }
 
 
-def expiring_school_sources(stats, deadlines, today):
-    """Group later deadlines for each at-risk school by official page, once."""
+def opening_sources(stats, deadlines, today, *, expiring):
+    """Group dates surviving the horizon by school and page for one coverage gap."""
     horizon = today + timedelta(days=30)
     schools = {
         item["universityId"]: defaultdict(set)
         for item in stats["openingReviewPriorities"]
-        if item["lastFullSubmissionDay"]
+        if bool(item["lastFullSubmissionDay"]) == expiring
     }
     for record in deadlines:
         uid = record["universityId"]
@@ -489,7 +490,7 @@ def _active_schedules(applications, today):
             yield row, proof
 
 
-def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
+def snapshot(now: datetime, *, watch_fetcher=None, scan_openings=False) -> dict:
     today = now.date()
     published = load_published_dates(today)
     applications = published.applications
@@ -598,9 +599,19 @@ def snapshot(now: datetime, *, watch_fetcher=None) -> dict:
     qs_stats["currentFullWindowTarget"] = qs_stats["fullWindowOutlook"][
         "currentTargetSchools"
     ]
-    qs_stats["expiringSchoolSources"] = expiring_school_sources(
-        qs_stats, published.deadlines, today
+    qs_stats["expiringSchoolSources"] = opening_sources(
+        qs_stats, published.deadlines, today, expiring=True
     )
+    qs_stats["deadlineOnlySchoolSources"] = opening_sources(
+        qs_stats, published.deadlines, today, expiring=False
+    )
+    if scan_openings:
+        pages = (
+            qs_stats["expiringSchoolSources"] + qs_stats["deadlineOnlySchoolSources"]
+        )
+        qs_stats["openingScan"] = scan_pages(
+            daily_pages(pages, today), published.deadlines, published.universities
+        )
     return {
         "asOf": today.isoformat(),
         "renewal": renewal_summary(read_json(MASTERS_RENEWAL_PATH, {})),
@@ -751,6 +762,20 @@ def render_summary(report: dict) -> str:
                 "period at that horizon but retain a reviewed deadline. "
                 "See qsTop200Coverage.openingReviewPriorities."
             )
+            if "deadlineOnlySchoolSources" in qs:
+                lines.append(
+                    f"Schools without a current period have **{len(qs['deadlineOnlySchoolSources'])}** "
+                    "source pages in qsTop200Coverage.deadlineOnlySchoolSources."
+                )
+            if "openingScan" in qs:
+                scanned = Counter(row["status"] for row in qs["openingScan"])
+                lines.append(
+                    f"Opening date scan · {scanned.total()} pages, **{scanned['review']}** "
+                    f"with possible openings, {scanned['check-deadline']} missing a matching deadline, "
+                    f"{scanned['unavailable'] + scanned['untrusted'] + scanned['non-html']} "
+                    "unavailable or unsupported. Check the intake, route and round in "
+                    "qsTop200Coverage.openingScan before proposing any change."
+                )
             lines.append("")
     # Keep untrusted scraped URLs and error text out of the Markdown summary.
     if renewal := report.get("renewal"):
@@ -929,7 +954,11 @@ def main() -> None:
         from .programme_discovery import fetch_catalog
 
         fetcher = fetch_catalog
-    report = snapshot(datetime.now(timezone.utc), watch_fetcher=fetcher)
+    report = snapshot(
+        datetime.now(timezone.utc),
+        watch_fetcher=fetcher,
+        scan_openings=args.check_notices,
+    )
     for pid in sorted(
         {p["programmeId"] for p in report["passageChecks"] if p["status"] != "matched"}
     ):
