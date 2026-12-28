@@ -201,6 +201,9 @@ test("search and saved views share a pending history load", async ({
   await expect.poll(() => files).toContain("frontend-closed.json");
   await search.fill("MIT");
   await expect(page).toHaveURL(/\?q=MIT/);
+  // The saved view needs the full catalogue, typing a school does not.
+  expect(files).not.toContain("programme-search.json");
+  expect(files).not.toContain("reviewed-deadlines.json");
   await page.locator("#saved-status-tab").click();
   release();
   await expect(page.locator("#saved-status-tab")).toHaveAttribute(
@@ -239,6 +242,10 @@ test("global searches and the directory use the compact index", async ({
   files.length = 0;
   await page.goto("/?q=MIT");
   await expectReady(page);
+  expect(files).toContain("search-board.json");
+  expect(files.filter((f) => f.startsWith("search-windows/"))).toHaveLength(1);
+  expect(files).not.toContain("frontend-start.json");
+  expect(files).not.toContain("frontend-closed.json");
   expect(files).not.toContain("programs.json");
   expect(files).not.toContain("programme-search.json");
   expect(
@@ -435,20 +442,20 @@ test("a school deadline link skips unused history and programme catalogues", asy
   expect(files).not.toContain("programme-search.json");
 });
 
-test("a Chinese query preloads translations even in the English interface", async ({
+test("an English interface gets Chinese query terms in the window partition", async ({
   page,
 }) => {
   const files = trackData(page);
-  const release = await holdRequest(page, "frontend-start.json");
+  const release = await holdRequest(page, "search-board.json");
   await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
     waitUntil: "commit",
   });
-  await expect.poll(() => files).toContain("programme-translations.json");
+  await expect
+    .poll(() => files.some((f) => f.startsWith("search-windows/")))
+    .toBe(true);
   release();
   await expectReady(page);
-  expect(files.filter((f) => f === "programme-translations.json")).toHaveLength(
-    1,
-  );
+  expect(files).not.toContain("programme-translations.json");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
@@ -459,7 +466,7 @@ test("mobile search reserves the filter row and keeps lower sections below the f
   await page.addInitScript(() =>
     localStorage.setItem("gradwindow:language", "zh"),
   );
-  const release = await holdRequest(page, "frontend-start-zh.json");
+  const release = await holdRequest(page, "search-board.json");
   await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
     waitUntil: "commit",
   });
@@ -508,7 +515,7 @@ test("a saved calendar waits for all requested dates before exporting", async ({
 test("a filtered URL skips the default preview while its history is loading", async ({
   page,
 }) => {
-  const release = await holdRequest(page, "frontend-closed.json");
+  const release = await holdRequest(page, "search-board.json");
   await page.goto("/?q=MIT", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".tracker-preview")).toBeHidden();
   await expect(page.locator(".tracker-skeleton")).toBeVisible();

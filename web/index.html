@@ -46,18 +46,28 @@
           // Default to the English preload when the language is unavailable.
         }
         const officialOnly = params.get("dates") === "official";
-        preload(officialOnly ? "frontend-board" : chinese ? "frontend-start-zh" : "frontend-start");
         const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
         const school = (params.get("university") || "").trim();
         const query = (params.get("q") || "").trim();
         if (query) root.dataset.initialSearch = "true";
         const status = params.get("status");
         const catalogue = status === "all" || Boolean(query || school);
-        if (status !== "deadlines" && (catalogue || needsOptions ||
+        const part = !school && status !== "deadlines" && window.gradwindowSearchPart?.(query);
+        // Plain search links can start with just the matching windows. Leave
+        // saved views, other filters and the directory on the complete board.
+        const windows = part && [...params.keys()].every(key => key === "q") &&
+          location.hash !== "#my-account" && window.gradwindowSearchWindows?.(part);
+        if (windows) {
+          root.dataset.searchPart = part;
+          preload("search-board");
+          preload(windows);
+        } else {
+          preload(officialOnly ? "frontend-board" : chinese ? "frontend-start-zh" : "frontend-start");
+        }
+        if (!windows && status !== "deadlines" && (catalogue || needsOptions ||
             params.get("saved") === "1" || status === "closed")) {
           preload("frontend-closed");
         }
-        const part = !school && status !== "deadlines" && window.gradwindowSearchPart?.(query);
         if (status === "deadlines" || catalogue) preload(part ? "search-deadlines" : "reviewed-deadlines");
         if (status !== "deadlines" && catalogue) {
           preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : part || "programme-search");
@@ -71,7 +81,7 @@
             root.dataset.theme = "dark";
           }
           if (chinese) root.lang = "zh-CN";
-          if (chinese ? officialOnly : /\p{Script=Han}/u.test(query)) {
+          if (!windows && (chinese ? officialOnly : /\p{Script=Han}/u.test(query))) {
             preload("programme-translations");
           }
         } catch {

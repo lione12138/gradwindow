@@ -13,6 +13,8 @@ async function openTracker(page, path = "/") {
 }
 
 async function overrideSchoolWindows(page, schoolId, updateRow, fixtureRows) {
+  // Both the normal and search landing pages must use the overridden rows.
+  await page.route("**/data/search-windows/*.json", (route) => route.abort());
   await page.route("**/data/frontend-start*.json", (route) => route.abort());
   const index = await (
     await page.request.get("/data/frontend-index.json")
