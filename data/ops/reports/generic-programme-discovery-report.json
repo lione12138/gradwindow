@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-27T12:39:38.529762+00:00",
+    "updatedAt": "2026-12-28T15:10:51.678166+00:00",
     "dryRun": false,
     "replaceExisting": false,
     "description": "Batch generic programme discovery report. Candidates stay in data/ops/programme-candidates.json until reviewed."
@@ -88,11 +88,11 @@
       "status": "ok",
       "universityId": "university-of-oxford",
       "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
-      "checkedAt": "2026-12-27T12:42:22.951355+00:00",
+      "checkedAt": "2026-12-28T15:13:26.058066+00:00",
       "catalogProgrammes": 2,
-      "previousCatalogProgrammes": 3,
-      "knownProgrammes": 3,
-      "newCandidates": 1,
+      "previousCatalogProgrammes": 2,
+      "knownProgrammes": 5,
+      "newCandidates": 0,
       "newGuidanceCandidates": 0,
       "publishedRecurringPolicyRecords": 0,
       "newWindowCandidates": 0,
@@ -128,7 +128,7 @@
       },
       "recordDiff": {
         "previous": {
-          "programmes": 3,
+          "programmes": 2,
           "windows": 0
         },
         "current": {
@@ -136,13 +136,12 @@
           "windows": 0
         },
         "disappearedProgrammeIds": [
-          "oxford-msc-in-education-higher-education",
-          "oxford-msc-in-law-governance-and-ai",
-          "oxford-msc-in-politics-of-global-challenges"
-        ],
-        "addedProgrammeIds": [
           "oxford-mphil-in-english-studies-medieval-period",
           "oxford-oxford-mba"
+        ],
+        "addedProgrammeIds": [
+          "oxford-msc-in-law-governance-and-ai",
+          "oxford-msc-in-politics-of-global-challenges"
         ],
         "changedProgrammeIds": [],
         "disappearedWindowIds": [],
@@ -152,57 +151,62 @@
       "windowRemovalAssessmentAvailable": true,
       "disappearedWindowDetails": {},
       "disappearedProgrammeDetails": {
-        "oxford-msc-in-education-higher-education": {
-          "name": "MSc in Education (Higher Education)",
-          "degreeType": "MSc",
-          "faculty": "",
-          "department": "",
+        "oxford-mphil-in-english-studies-medieval-period": {
+          "name": "MPhil in English Studies (Medieval Period)",
+          "degreeType": "MPhil",
+          "faculty": "Faculty of English",
+          "department": "Faculty of English",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         },
-        "oxford-msc-in-law-governance-and-ai": {
-          "name": "MSc in Law, Governance and AI",
-          "degreeType": "MSc",
-          "faculty": "",
-          "department": "Department of Politics and International Relations",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
-        },
-        "oxford-msc-in-politics-of-global-challenges": {
-          "name": "MSc in Politics of Global Challenges",
-          "degreeType": "MSc",
-          "faculty": "",
-          "department": "Department of Politics and International Relations",
+        "oxford-oxford-mba": {
+          "name": "Oxford MBA",
+          "degreeType": "MBA",
+          "faculty": "Saïd Business School",
+          "department": "Saïd Business School",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         }
       },
-      "windowFingerprint": "f6dab8f2d79e4d489715fc5f65f1d3ddc3ef668f34bce053c29246acaccd0b22",
+      "windowFingerprint": "3eca0dbd512d453953438c9b3f1ad1bdf2b0771724e605645ee8132043397cbf",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "dryRun": false,
       "assistedDiscovery": true,
-      "searchProvider": "serper+brave",
+      "searchProvider": "serper",
       "searchUsage": {
         "serper": {
           "queries": 2,
-          "results": 17,
+          "results": 18,
           "errors": 0
         },
         "brave": {
           "queries": 2,
-          "results": 20,
-          "errors": 0
+          "results": 0,
+          "errors": 2
         }
       },
-      "searchErrors": [],
-      "searchResults": 20,
+      "searchErrors": [
+        {
+          "provider": "brave",
+          "errorType": "HTTPStatusError",
+          "message": "Client error '402 Payment Required' for url 'https://api.search.brave.com/res/v1/web/search?q=site%3Aox.ac.uk+masters+postgraduate+programmes+2027&count=10&search_lang=en&safesearch=strict&extra_snippets=true'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/402",
+          "statusCode": 402,
+          "responseBody": "{\"type\":\"ErrorResponse\",\"error\":{\"id\":\"2fa9a769-def8-4bc1-b8fc-28381f738cde\",\"status\":402,\"detail\":\"Usage limit exceeded.\",\"meta\":{\"plan\":\"Search\",\"usage_limit_type\":\"monthly\",\"current_spend\":5.0,\"usage_limit\":5.0,\"component\":\"api\"},\"code\":\"USAGE_LIMIT_EXCEEDED\"},\"time\":1798470652}"
+        },
+        {
+          "provider": "brave",
+          "errorType": "HTTPStatusError",
+          "message": "Client error '402 Payment Required' for url 'https://api.search.brave.com/res/v1/web/search?q=site%3Aox.ac.uk+masters+application+opens+deadline+2027&count=10&search_lang=en&safesearch=strict&extra_snippets=true'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/40",
+          "statusCode": 402,
+          "responseBody": "{\"type\":\"ErrorResponse\",\"error\":{\"id\":\"43666627-7b4a-40b4-8aa6-ff488780ffb9\",\"status\":402,\"detail\":\"Usage limit exceeded.\",\"meta\":{\"plan\":\"Search\",\"usage_limit_type\":\"monthly\",\"current_spend\":5.0,\"usage_limit\":5.0,\"component\":\"api\"},\"code\":\"USAGE_LIMIT_EXCEEDED\"},\"time\":1798470653}"
+        }
+      ],
+      "searchResults": 15,
       "documents": [
         {
           "id": "doc-46ce10ae6104",
@@ -226,32 +230,25 @@
           "contentHash": "81b787bf3013a21fa819c6406976a13c38c9869e059a6972fadee6e1b68bb4f3"
         },
         {
+          "id": "doc-29af77f26d9c",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "83bcaf25ef707a396d43f93856d67d9e9e99c283cc0fc7e552dae4d457a461d2"
+        },
+        {
+          "id": "doc-e6d2a0a55cbc",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/taught-courses",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "8b7855378c90df552b5a8ac6c2ee1fff6c25674a6306a3b1be0c9ef2b15c6e03"
+        },
+        {
           "id": "doc-f6a8643162c3",
           "url": "https://www.ox.ac.uk/admissions/graduate",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
           "contentHash": "04799f0b4c41696717c7de7377cfbc47062aa8d03a288e5a837eebca1993741c"
-        },
-        {
-          "id": "doc-ed3dfb076e20",
-          "url": "https://www.sbs.ox.ac.uk/programmes/mbas/oxford-mba",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "ae4730c711b24e2810f0ed49a8d7a4b4e41672365ab97a11a464cbe2aac0acd8"
-        },
-        {
-          "id": "doc-0ed9d46b8ef5",
-          "url": "https://www.sbs.ox.ac.uk/programmes",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "d57b30ca09ff3143bd2a514f6016b57c727768381a42b5c086ea583d71b37bfd"
-        },
-        {
-          "id": "doc-3b79c95fdd98",
-          "url": "https://www.medsci.ox.ac.uk/study/graduateschool",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "70ebd9eda02bd20f97ab7e959f6d5c6686b58d2344cb1adafb92df5ecf4345ff"
         },
         {
           "id": "doc-7accb9d4ae63",
@@ -261,67 +258,25 @@
           "contentHash": "03c248271e46ad130298c2a41d6b48bddc68624b30d0c962a027798191a121b4"
         },
         {
-          "id": "doc-a30a22dd6a97",
-          "url": "https://www.english.ox.ac.uk/masters-programmes",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "6edf336f6c578c78be467b977162f14c9bf94a9266ce851450d00a988658308e"
-        },
-        {
-          "id": "doc-580f5aad1a14",
-          "url": "https://eng.ox.ac.uk/study/postgraduate/courses",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "748a106895756c87b3d6a7f191aaa8776f1a7ea8dc649fa033526f45c0b53eb2"
-        },
-        {
-          "id": "doc-bf6a15f06007",
-          "url": "https://mmathphys.physics.ox.ac.uk/apply",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "7c2b9b61dc311b3eece1b80dfff349d634339095e5bfe87841f837da69fe521c"
-        },
-        {
-          "id": "doc-29af77f26d9c",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses",
+          "id": "doc-5968026508f5",
+          "url": "https://www.ox.ac.uk/students/new/contract/graduate-course-information-sheets/2026-27-entry",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "83bcaf25ef707a396d43f93856d67d9e9e99c283cc0fc7e552dae4d457a461d2"
+          "contentHash": "dc1564103b87d7295a085ea23ddf3736a340aa19fce39b96684a39c556eb2836"
         },
         {
-          "id": "doc-ec9b1d2474e8",
-          "url": "https://www.phc.ox.ac.uk/news/ndpchs-postgraduate-programmes-now-open-to-applications-for-2027-entry",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "70ebd9eda02bd20f97ab7e959f6d5c6686b58d2344cb1adafb92df5ecf4345ff"
-        },
-        {
-          "id": "doc-17186b0fa5b6",
-          "url": "https://lifelong-learning.ox.ac.uk/about/postgraduate-award-courses",
+          "id": "doc-204c7c45122e",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-education-higher-education",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "8fcfadf558e0c66acd95bb756f8d7b0f3d8277e32742dbff4738f216da4cadbd"
+          "contentHash": "37897b54caaacf54caf1b0909f26dfb958658ee9b4ec5f3c2c4fd5ef68d304e9"
         },
         {
-          "id": "doc-43d1373cfe34",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/departments/education",
+          "id": "doc-fb3745d4fe74",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/getting-started",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "6a591e8a82b76372c5ca6813928bab2ada029340cadcd4eb2d809e561615f089"
-        },
-        {
-          "id": "doc-7fb07064a53e",
-          "url": "https://www.wrh.ox.ac.uk/study/msc-how-to-apply",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "70ebd9eda02bd20f97ab7e959f6d5c6686b58d2344cb1adafb92df5ecf4345ff"
-        },
-        {
-          "id": "doc-c2ce17c19ed6",
-          "url": "https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "3e3341b414f754b8b183ad51b96224ee5288e8de4ebe28501bdabfdb5a8ff5de"
+          "contentHash": "fc4b277fcf275a0f28670b125b5e79411478df22a6f99da2fae3d0d842fd0593"
         },
         {
           "id": "doc-174238ebf7bd",
@@ -338,19 +293,33 @@
           "contentHash": "c38407355f605e64f936f6960f200d2ddb6417385d95e30a597aae52e87fa693"
         },
         {
-          "id": "doc-bf8edea15f1c",
-          "url": "https://www.ox.ac.uk/admissions/undergraduate/applying",
+          "id": "doc-c2ce17c19ed6",
+          "url": "https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "cb54fd38dda406a762ef20cd654cc0a4d528b8a340f9554946da4dff74718146"
+          "contentHash": "3e3341b414f754b8b183ad51b96224ee5288e8de4ebe28501bdabfdb5a8ff5de"
+        },
+        {
+          "id": "doc-3d1dd390758e",
+          "url": "https://www.ox.ac.uk/admissions/graduate/international-applicants/guidance-for-applicants",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "85ea8967ccfed44fbdd180f2fda0e4ec759bbb3b5d1c1af855745d7610cd49bf"
+        },
+        {
+          "id": "doc-f52e6da45024",
+          "url": "https://www.bsg.ox.ac.uk/news/applications-now-open-master-public-policy-2027-28",
+          "retrievalMethod": "direct-http",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "05ee3cc3a2eee657808c4e7406a27f32ba48e8a6df24f64202e36507263c1db8"
         }
       ],
-      "documentsConsidered": 20,
-      "documentsSelected": 20,
+      "documentsConsidered": 15,
+      "documentsSelected": 15,
       "validation": {
-        "modelProgrammes": 3,
+        "modelProgrammes": 2,
         "acceptedProgrammes": 2,
-        "rejectedProgrammes": 1,
+        "rejectedProgrammes": 0,
         "acceptedWindows": 0,
         "rejectedWindows": 0
       },
