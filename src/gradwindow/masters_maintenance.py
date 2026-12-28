@@ -35,8 +35,9 @@ from .verified_sources import load_checks
 from .window_reviews import reviewed_replacements, window_reviews
 
 STALE_AFTER = timedelta(hours=48)
-FULL_WINDOW_TARGET_PERCENT = 75
-CURRENT_WINDOW_TARGET_PERCENT = 80
+FULL_WINDOW_TARGET_PERCENT = 80
+CURRENT_WINDOW_TARGET_PERCENT = 85
+OFFICIAL_DATE_TARGET_PERCENT = 95
 
 
 def full_refresh_status(refresh: dict, now: datetime) -> dict:
@@ -182,7 +183,7 @@ def coverage_outlook(stats: dict, today: date, *, full_windows: bool = False) ->
     else:
         remaining = stats["schoolsWithAnyDate"]
         expiries = stats["expiringWithin30Days"]
-        percent = 90
+        percent = OFFICIAL_DATE_TARGET_PERCENT
     target = (stats["schools"] * percent + 99) // 100
     first_shortfall = today.isoformat() if remaining < target else None
     losses = []
@@ -689,7 +690,7 @@ def render_summary(report: dict) -> str:
             lines.append(
                 f"With no changes except deadlines expiring through {outlook['through']}, "
                 f"**{outlook['schoolsAfter30Days']}/{qs['schools']}** schools retain dates "
-                f"(90% target: {outlook['targetSchools']})."
+                f"({OFFICIAL_DATE_TARGET_PERCENT}% target: {outlook['targetSchools']})."
             )
             if first := outlook["firstDayBelowTarget"]:
                 lines.append(
