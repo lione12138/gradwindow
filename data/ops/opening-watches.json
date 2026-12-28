@@ -765,5 +765,117 @@
         "textHash": "b6116e70f7ebf929963aa03d57b1d4de5029ac10a791554191728237b5c8af6a"
       }
     ]
+  },
+  {
+    "universityId": "university-of-york",
+    "intake": "2027",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-08",
+    "pages": [
+      {
+        "url": "https://www.mumbai.york.ac.uk/admissions/",
+        "selector": "div.uoy_block_split_content_main:has(:is(h2,h3,h4):-soup-contains(\"Important dates\")) p:has(strong)",
+        "textHash": "d9f5afcbceebac51a7bbe0604cbd5ae6be1d20ba1a0e95c2bb71906ca625c9cb",
+        "reason": "The Mumbai admissions notice confirms a third-round cutoff for 2027. Check the admissions page and all three MSc pages before adding another round. The opening day is unknown."
+      }
+    ]
+  },
+  {
+    "universityId": "university-of-york",
+    "intake": "2027-28",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-08",
+    "pages": [
+      {
+        "url": "https://www.york.ac.uk/study/postgraduate-taught/apply/",
+        "selector": "main .uoy_block_wrapper:has(:is(h2,h3,h4):-soup-contains(\"Check the application deadline\")) ul:has(li strong)",
+        "textHash": "441e6e1ef0311a8d3b9394c9ebe27c4dfc31276a30fdd73a8c370b148e5106ae",
+        "reason": "York gives different 2027/28 deadlines for international applications and home or online courses. Check exclusions on each course page before extending the policy."
+      }
+    ]
+  },
+  {
+    "universityId": "king-s-college-london-kcl",
+    "intake": "September 2027",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-08",
+    "pages": [
+      {
+        "url": "https://www.kcl.ac.uk/study/postgraduate-taught/how-to-apply/post-application",
+        "selector": "main section:has(h2:-soup-contains(\"Key dates and information\")) ul > li:first-child",
+        "textHash": "a5c26ea7fb44161a635ccdf068f93efd948475c908d13ae4bad7ad6173bb80a0",
+        "reason": "The standard admission calendar gives only mid-October 2026. It does not confirm a first submission date or cover every programme."
+      }
+    ]
+  },
+  {
+    "universityId": "king-s-college-london-kcl",
+    "intake": "January 2028",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-08",
+    "pages": [
+      {
+        "url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses/advanced-clinical-practice-msc-pg-dip-pg-cert/requirements",
+        "selector": "main #dates .richText-content",
+        "textHash": "9db985556a290e3e0c4de0c2319f3d47c3b0c89b0a9df58126d0cfcccf59ed81",
+        "reason": "Advanced Clinical Practice states only that January 2028 applications will open after September entry closes. Do not infer the next day. Confirm dates for each fee status."
+      }
+    ]
+  },
+  {
+    "universityId": "king-s-college-london-kcl",
+    "intake": "May 2027",
+    "noticeOnly": true,
+    "reviewedBy": "codex-official-source-review",
+    "reviewedAt": "2026-12-28",
+    "recheckOn": "2027-01-08",
+    "pages": [
+      {
+        "url": "https://online.kcl.ac.uk/online-masters/apply",
+        "selector": "main .hd-hero .c-cta-double__desc",
+        "textHash": "f2be2195e33048e4c7a04f83d779119a24527273ce62f4d3db49d7579f6cfb5d",
+        "reason": "King’s Online advertises May 2027 applications without stating the opening day. Check individual course dates and intakes before publication."
+      }
+    ]
+  },
+  {
+    "universityId": "hokkaido-university",
+    "intake": "October 2027",
+    "noticeOnly": true,
+    "reviewedAt": "2026-12-28",
+    "reviewedBy": "codex-official-source-review",
+    "recheckOn": "2027-01-26",
+    "pages": [
+      {
+        "url": "https://www.ees.hokudai.ac.jp/?page_id=2720&lang=en",
+        "selector": "h2.wp-block-heading:-soup-contains(\"Master’s Course\") + ul",
+        "reason": "The environmental science guide currently links October 2026 and April 2027. Check the next international call for applicants residing abroad and its separate postal deadlines.",
+        "textHash": "28ca0160cbfa33a9e3dc7d8e3f8b4476d52499e72252e423c30cda17da301448"
+      }
+    ]
+  },
+  {
+    "universityId": "hokkaido-university",
+    "intake": "April 2028",
+    "noticeOnly": true,
+    "reviewedAt": "2026-12-28",
+    "reviewedBy": "codex-official-source-review",
+    "recheckOn": "2027-01-26",
+    "pages": [
+      {
+        "url": "https://www2.sci.hokudai.ac.jp/gs/en/admission-guideline",
+        "selector": "h4:-soup-contains(\"Master’s Course\") + table",
+        "reason": "The science master’s table lists 2027 winter admissions. Confirm new enrolment months, available departments and general or international selection using the next guidelines.",
+        "textHash": "e60532c7910460bd5569918ec791c602c1905a38f40189c7be2c24d42706f81f"
+      }
+    ]
   }
 ]
