@@ -478,17 +478,20 @@ test("Chinese search surfaces scoped rolling policies and time-limited open noti
     x.programmeIds.includes("oxford-social-data-science-msc-full-time"),
   );
   await page.clock.setFixedTime(new Date(notice.verifiedAt + "T12:00:00Z"));
-  await page.route("**/data/programme-search.json", async (route) => {
-    const response = await route.fetch();
-    const payload = await response.json();
-    for (const policy of policies) {
-      for (const id of policy.programmeIds) {
-        if (policy === notice || policy.kind === "rolling-year-round")
-          payload.guidance[id] ??= policy;
+  await page.route(
+    /\/data\/(programme-search|search\/[a-f0-9]+-\d+)\.json$/,
+    async (route) => {
+      const response = await route.fetch();
+      const payload = await response.json();
+      for (const policy of policies) {
+        for (const id of policy.programmeIds) {
+          if (policy === notice || policy.kind === "rolling-year-round")
+            payload.guidance[id] ??= policy;
+        }
       }
-    }
-    await route.fulfill({ response, json: payload });
-  });
+      await route.fulfill({ response, json: payload });
+    },
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() =>
     localStorage.setItem("gradwindow:language", "zh"),

@@ -131,8 +131,18 @@ test("global searches and the directory use the compact index", async ({
   await page.goto("/?q=MIT");
   await expectReady(page);
   expect(files).not.toContain("programs.json");
-  expect(files).toContain("programme-search.json");
+  expect(files).not.toContain("programme-search.json");
+  expect(
+    files.filter((name) => /^search\/[a-f0-9]+-\d+\.json$/.test(name)),
+  ).toHaveLength(1);
+  expect(files).toContain("search-deadlines.json");
   expect(files).not.toContain("programme-index.json");
+  expect(files).not.toContain("reviewed-deadlines.json");
+  await page.locator('.status-tab[data-status="deadlines"]').click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-view-status",
+    "deadlines",
+  );
   expect(files).toContain("reviewed-deadlines.json");
 });
 
@@ -174,6 +184,13 @@ test("a missing search index or outdated programme links fall back to verified c
 }) => {
   for (const file of ["programme-search.json", torontoFile]) {
     const files = trackData(page);
+    if (file === "programme-search.json") {
+      await page.route(
+        "**/data/search/*.json",
+        (route) => route.fulfill({ status: 404 }),
+        { times: 1 },
+      );
+    }
     await page.route(
       "**/data/" + file,
       async (route) => {

@@ -2,11 +2,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { build, transform } from "esbuild";
+import { buildSearchParts } from "./search-parts.mjs";
 
 const output = process.argv[2];
 const app = join(output, "app.js");
 const home = join(output, "index.html");
-const [bundle, css, html] = await Promise.all([
+const [bundle, css, html, routing] = await Promise.all([
   build({
     entryPoints: [app],
     bundle: true,
@@ -18,6 +19,7 @@ const [bundle, css, html] = await Promise.all([
   }),
   readFile(join(output, "styles.css"), "utf8"),
   readFile(home, "utf8"),
+  buildSearchParts(output),
 ]);
 
 // Keep the generated preview readable even when a stylesheet request stalls.
@@ -35,6 +37,8 @@ await Promise.all([
   writeFile(app, bundle.outputFiles[0].contents),
   writeFile(
     home,
-    html.replace(stylesheet, () => `<style>${code}</style>`),
+    html
+      .replace("/* GRADWINDOW_SEARCH_PART */", () => routing)
+      .replace(stylesheet, () => `<style>${code}</style>`),
   ),
 ]);

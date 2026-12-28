@@ -94,12 +94,13 @@ import {
   turnstileToken,
 } from "./turnstile.js";
 
-let recordSearchTextCache = new WeakMap();
+const recordSearchTextCache = new Map();
 const recordIntakeCache = new WeakMap();
 let selectedRankingCache = null;
 let programmeTranslationsPromise = null;
 let programmeCataloguePromise = null;
 let catalogueSchool = "";
+let cataloguePart = "";
 let catalogueLoading = false;
 let programmeIndex = new Map();
 let deadlineIndex = new Map();
@@ -109,6 +110,8 @@ let programmeLookup = null;
 let catalogueExpandedFor = "";
 const cataloguePageSizes = new Map();
 let reviewedDeadlinePromise = null;
+let deadlinePart = "";
+let deadlineFilters = null;
 let viewRequest = 0;
 let trackerReady = false;
 let statusTimer;
@@ -129,7 +132,7 @@ async function ensureProgrammeTranslations() {
     )
       .then((payload) => {
         setProgrammeTranslations(payload);
-        recordSearchTextCache = new WeakMap();
+        recordSearchTextCache.clear();
         programmeTextCache = new WeakMap();
         programmeLookup = null;
       })
@@ -173,7 +176,26 @@ function catalogueFile(school) {
   return catalogueFiles.get(school);
 }
 
-async function fetchCatalogue(school) {
+async function fetchCatalogue(school, part) {
+  if (part) {
+    try {
+      const payload = await fetchRequiredJson("./data/" + part + ".json");
+      if (
+        payload.part !== part ||
+        !Array.isArray(payload.deadlines) ||
+        payload.deadlineCount !== payload.deadlines.length
+      )
+        throw new Error("Invalid search partition");
+      return {
+        programmes: decodeProgrammeSearch(payload),
+        school: "",
+        part,
+        deadlines: payload.deadlines,
+      };
+    } catch (error) {
+      console.warn("Falling back to all search candidates", error);
+    }
+  }
   try {
     if (school) return await catalogueFile(school);
     const payload = await fetchRequiredJson("./data/programme-search.json");
@@ -184,17 +206,23 @@ async function fetchCatalogue(school) {
   }
 }
 
-function ensureCatalogue(school = state.selectedUniversityId) {
+function ensureCatalogue(
+  school = state.selectedUniversityId,
+  part = (!school && window.gradwindowSearchPart?.(state.search)) || "",
+) {
   if (
     !programmeCataloguePromise ||
-    (catalogueSchool && catalogueSchool !== school)
+    (catalogueSchool && catalogueSchool !== school) ||
+    (cataloguePart && cataloguePart !== part)
   ) {
     catalogueSchool = school;
+    cataloguePart = part;
     catalogueLoading = true;
-    const pending = fetchCatalogue(school)
+    const pending = fetchCatalogue(school, part)
       .then((result) => {
         if (pending !== programmeCataloguePromise) return;
         catalogueSchool = result.school;
+        cataloguePart = result.part || "";
         state.programs = result.programmes;
         programmeIndex = indexProgrammes(state.programs);
         pausedProgrammeIds = new Set(
@@ -203,10 +231,13 @@ function ensureCatalogue(school = state.selectedUniversityId) {
             .map((p) => p.id),
         );
         programmeLookup = null;
+        return result;
       })
       .catch((error) => {
         if (pending !== programmeCataloguePromise) return;
         programmeCataloguePromise = null;
+        // If broadening a school link failed, keep the selected school usable.
+        if (!state.selectedUniversityId) programmeIndex = new Map();
         console.warn("Programme catalogue unavailable", error);
       })
       .finally(() => {
@@ -217,17 +248,34 @@ function ensureCatalogue(school = state.selectedUniversityId) {
   }
   return Promise.all([
     programmeCataloguePromise,
-    ensureReviewedDeadlines(),
+    ensureReviewedDeadlines(cataloguePart),
     /\p{Script=Han}/u.test(state.search) && ensureProgrammeTranslations(),
   ]);
 }
 
-function ensureReviewedDeadlines() {
-  if (!reviewedDeadlinePromise) {
-    reviewedDeadlinePromise = fetchRequiredJson(
-      "./data/reviewed-deadlines.json",
-    )
+function ensureReviewedDeadlines(part = "") {
+  if (!reviewedDeadlinePromise || (deadlinePart && deadlinePart !== part)) {
+    deadlinePart = part;
+    const full = () => fetchRequiredJson("./data/reviewed-deadlines.json");
+    const request = part
+      ? Promise.all([
+          programmeCataloguePromise,
+          deadlineFilters || fetchRequiredJson("./data/search-deadlines.json"),
+        ])
+          .then(([result, filters]) =>
+            result?.part === part && Array.isArray(filters)
+              ? { deadlines: result.deadlines, filters }
+              : full(),
+          )
+          .catch(full)
+      : full();
+    const pending = request
       .then((payload) => {
+        if (pending !== reviewedDeadlinePromise) return;
+        if (!Array.isArray(payload.deadlines))
+          throw new Error("Missing deadlines");
+        deadlineFilters = payload.filters || null;
+        if (!deadlineFilters) deadlinePart = "";
         if (payload.programmeIndex) {
           deadlineIndex = indexProgrammes(
             decodeProgrammeIndex(payload.programmeIndex),
@@ -241,9 +289,13 @@ function ensureReviewedDeadlines() {
         }
       })
       .catch((error) => {
+        if (pending !== reviewedDeadlinePromise) return;
         reviewedDeadlinePromise = null;
+        deadlineFilters = null;
+        state.reviewedDeadlines = [];
         console.warn("Reviewed deadlines unavailable", error);
       });
+    reviewedDeadlinePromise = pending;
   }
   return reviewedDeadlinePromise;
 }
@@ -255,7 +307,7 @@ async function ensureDeadlineView() {
   ]);
   // Older deadline files lack the programme search fields.
   if (!deadlineIndex.size && state.reviewedDeadlines.length)
-    await ensureCatalogue("");
+    await ensureCatalogue("", "");
 }
 
 // Share the entire operation. Two keystrokes must never append a bundle twice.
@@ -812,7 +864,7 @@ function populateSelect(elementId, values, labeler, requestedValue) {
 
 function filterOptionRecords() {
   return recordsInSelectedRanking().concat(
-    state.reviewedDeadlines.filter((r) =>
+    (deadlineFilters || state.reviewedDeadlines).filter((r) =>
       selectedRankForUniversity(r.universityId),
     ),
   );
@@ -1075,9 +1127,11 @@ function updateRankRangeOptions() {
 }
 
 function recordSearchText(record) {
-  if (!recordSearchTextCache.has(record)) {
+  // Rounds, applicant categories and closed cycles share one search text.
+  const key = [record.universityId, record.scopeId, record.program].join("\0");
+  if (!recordSearchTextCache.has(key)) {
     recordSearchTextCache.set(
-      record,
+      key,
       programmeSearchText(
         [
           record.school,
@@ -1094,7 +1148,7 @@ function recordSearchText(record) {
       ),
     );
   }
-  return recordSearchTextCache.get(record);
+  return recordSearchTextCache.get(key);
 }
 
 function filteredRecords(matches) {
@@ -1242,6 +1296,13 @@ function syncFilterInputs() {
 }
 
 async function resetFilter(filter) {
+  if (
+    filter === "search" &&
+    state.status === "all" &&
+    cataloguePart &&
+    !(await expandCatalogue())
+  )
+    return;
   if (filter === "dateType" && !(await restoreAllDates())) return;
   if (
     filter === "university" &&
@@ -1271,9 +1332,9 @@ async function resetFilter(filter) {
 }
 
 async function expandCatalogue() {
-  if (!state.selectedUniversityId) return true;
+  if (!state.selectedUniversityId && !cataloguePart) return true;
   const request = beginViewRequest();
-  const ready = await loadForInteraction(ensureCatalogue(""), request);
+  const ready = await loadForInteraction(ensureCatalogue("", ""), request);
   if (!ready || request !== viewRequest) return false;
   if (programmeCataloguePromise) return true;
   render();
@@ -2903,7 +2964,7 @@ function scheduleStatusChange() {
   clearTimeout(statusTimer);
   const now = Date.now();
   nextStatusChange = new Date(now).setHours(24, 0, 0, 0);
-  for (const rows of [state.data, state.reviewedDeadlines]) {
+  for (const rows of [state.data, deadlineFilters || state.reviewedDeadlines]) {
     for (const row of rows) {
       if (!row.cutoffTime) continue;
       const cutoff = Date.parse(`${row.closesAt}T${row.cutoffTime}`);
@@ -2999,9 +3060,14 @@ function render() {
       : "";
   } else if (reviewedDeadlinePromise) {
     const schoolIds = new Set(directory.map(({ id }) => id));
-    const active = state.reviewedDeadlines.filter(
+    const available =
+      !state.search.trim() && deadlineFilters
+        ? deadlineFilters
+        : state.reviewedDeadlines;
+    const active = available.filter(
       (d) =>
         schoolIds.has(d.universityId) &&
+        !d.paused &&
         !pausedProgrammeIds.has(d.programmeId) &&
         (matches.schoolMatches.has(d.universityId) ||
           matches.scopes.get(d.universityId)?.has(d.programmeId)) &&
@@ -3641,7 +3707,7 @@ async function updateProgrammeSearch(query) {
   state.search = query;
   resetPages();
   syncUrl();
-  if (!hasActiveSearch()) {
+  if (!hasActiveSearch() && !(state.status === "all" && cataloguePart)) {
     render();
     return true;
   }
@@ -3686,7 +3752,13 @@ function bindEvents() {
     search.value = search.value.trim();
     return updateProgrammeSearch(search.value);
   });
-  search.addEventListener("input", () => updateProgrammeSearch(search.value));
+  search.addEventListener("input", (event) => {
+    if (!event.isComposing && state.search !== search.value)
+      updateProgrammeSearch(search.value);
+  });
+  search.addEventListener("compositionend", () =>
+    updateProgrammeSearch(search.value),
+  );
   document
     .getElementById("ranking-filter")
     .addEventListener("change", (event) => {
@@ -3985,7 +4057,6 @@ async function init() {
     if (matchingLegacyRecord) {
       state.intake = recordIntake(matchingLegacyRecord).key;
     }
-    populateIntakeSelect();
     const allowedStatuses = new Set([
       "all",
       "open",
