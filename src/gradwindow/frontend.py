@@ -28,7 +28,7 @@ from .paths import (
     UNIVERSITIES_PATH,
     WINDOW_POLICIES_PATH,
 )
-from .programme_adapters import glasgow, tsinghua
+from .programme_adapters import glasgow, kcl, tsinghua
 from .programme_guidance import load_programme_guidance
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import explicit_hk_cutoff
@@ -626,6 +626,121 @@ def _imperial_submission_clock(deadline: dict, passages: list[str]) -> bool:
     )
 
 
+def _oxford_finance_clock(deadline: dict, day: date, passages: list[str]) -> bool:
+    # Saïd repeats the stage numbers and UK clock for Kira and references,
+    # a week after submission. Require the selected line in the continuous
+    # entry schedule, not a disconnected date and a standalone header.
+    programme = deadline.get("programmeId")
+    if programme == "oxford-financial-economics-msc-full-time":
+        route, month, stages = "msc-financial-economics", "September", 3
+    elif programme == "oxford-applied-financial-economics-msc-part-time":
+        route, month, stages = "msc-applied-financial-economics", "August", 5
+    else:
+        return False
+    if len(passages) != 2 or len(deadline["evidence"]) != 2:
+        return False
+    line, schedule = passages
+    year = day.year
+    header = f"{year} entry deadlines (11.59pm UK time):"
+    if not schedule.startswith(header):
+        return False
+    entries = schedule[len(header) :].split(" Stage ")
+    if entries[0] or len(entries) != stages + 1:
+        return False
+    for number, entry in enumerate(entries[1:], 1):
+        if not re.fullmatch(
+            rf"{number}: [A-Za-z]+ \d{{1,2}} [A-Za-z]+ (?:{year - 1}|{year})", entry
+        ):
+            return False
+    return (
+        line == f"{deadline['round']}: {day:%A} {day.day} {day:%B %Y}"
+        and line in {f"Stage {entry}" for entry in entries[1:]}
+        and deadline.get("intake") == f"{month} {year}"
+        and deadline.get("sourceUrl")
+        == f"https://www.sbs.ox.ac.uk/programmes/degrees/{route}"
+        and deadline.get("applicationUrl") == "https://apply.sbs.ox.ac.uk/apply/"
+        and deadline.get("applicantCategories") == ["all"]
+        and deadline.get("dataStatus") == "deadline-only"
+        and deadline.get("deadlineSemantics") == "on"
+        and bool(deadline.get("reviewedBy"))
+    )
+
+
+def _kcl_requirements_clock(deadline: dict, day: date) -> bool:
+    """Match the final submission line to the course, start and delivery mode."""
+    url = deadline["sourceUrl"]
+    course = url.removesuffix("/requirements")
+    match = re.fullmatch(
+        re.escape(kcl.CATALOG_URL)
+        + r"/([a-z0-9]+(?:-[a-z0-9]+)*-msc)(?:-mres|-pg-dip-pg-cert)?/requirements",
+        url,
+    )
+    if (
+        not match
+        or deadline.get("applicationUrl") != "https://apply.kcl.ac.uk/"
+        or deadline.get("dataStatus") != "deadline-only"
+        or deadline.get("deadlineSemantics") != "on"
+        or not deadline.get("reviewedBy")
+    ):
+        return False
+    # Joint course pages may list other awards after MSc. The catalogue
+    # title can use an ampersand where the URL spells out "and".
+    path = course.removeprefix("https://www.kcl.ac.uk")
+    slug = match[1]
+    alias = kcl.PROGRAMME_ID_ALIASES.get(path)
+    ids = {alias} if alias else {f"kcl-{slug}", "kcl-" + slug.replace("-and-", "-")}
+    if deadline.get("programmeId") not in ids:
+        return False
+
+    proof = deadline["evidence"]
+    if len(proof) not in (2, 3) or proof[0]["sourceUrl"] != url:
+        return False
+    # A January start needs its own intake section on the requirements page.
+    # The programme's September entry metadata cannot identify that cohort.
+    intake = deadline.get("intake")
+    entry = (proof[1]["sourceUrl"], proof[1]["excerpt"])
+    if intake == f"September {day.year}" and day.month < 9:
+        allowed = {(course, f'"entryTitle":"{intake}"')}
+    elif intake == f"January {day.year + 1}" and day.month > 9:
+        allowed = set()
+    else:
+        return False
+    allowed.add((url, f"{intake} intake We will open applications for {intake}"))
+    if entry not in allowed:
+        return False
+
+    modes = {
+        "Final application deadline": ("",),
+        "Full-time final application deadline": ("Full-time MSc",),
+        "On-campus final application deadline": (
+            "Face-to-face (Full-time)",
+            "Face-to-face (Full-time/Part-time) – MSc, PGDip and PGCert",
+        ),
+        "Distance learning final application deadline": (
+            "Distance Learning Our first application deadline",
+            "Distance Learning (Full-time/Part-time) – MSc Only Our first application deadline",
+        ),
+    }
+    mode = ""
+    if len(proof) == 3:
+        if proof[2]["sourceUrl"] != url or not proof[2]["excerpt"]:
+            return False
+        mode = proof[2]["excerpt"]
+    if mode not in modes.get(deadline["round"], ()):
+        return False
+    audience = tuple(deadline.get("applicantCategories", ()))
+    if mode.startswith("Distance Learning"):
+        label = "The final application deadline is on" if audience == ("all",) else None
+    else:
+        label = {
+            ("uk-overseas-fee-status",): "Overseas (international) fee status:",
+            ("uk-home-fee-status",): "Home fee status:",
+        }.get(audience)
+    return label is not None and proof[0]["excerpt"] == (
+        f"{label} {day.day} {day:%B %Y} (23:59 UK time)"
+    )
+
+
 def _reviewed_cutoff(deadline: dict) -> str | None:
     """Expose an instant only for unambiguous, reviewed date and zone wording."""
     if deadline.get("deadlineSemantics") == "before" or not deadline.get("evidence"):
@@ -633,6 +748,13 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
     if clock := scoped_cutoff(deadline):
         return clock
     day = date.fromisoformat(deadline["closesAt"])
+    if deadline.get("universityId") == kcl.UNIVERSITY_ID and (
+        deadline["sourceUrl"].endswith("/requirements")
+        or deadline.get("applicationUrl") == "https://apply.kcl.ac.uk/"
+    ):
+        if _kcl_requirements_clock(deadline, day):
+            return _uk_submission_time(day, 23, 59)
+        return None
     target = rf"\b{day:%B} 0?{day.day}, {day.year}\b"
     passages = [
         " ".join(entry["excerpt"].split())
@@ -655,6 +777,10 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
             )
             for p in passages
         )
+    ):
+        return _uk_submission_time(day, 23, 59)
+    if deadline.get("universityId") == "university-of-oxford" and _oxford_finance_clock(
+        deadline, day, passages
     ):
         return _uk_submission_time(day, 23, 59)
     if (

@@ -14,6 +14,35 @@ TOHOKU = "Tuesday, March 23 - Monday, April 12, 2027"
 KAIST = "January 7 - February 5, 2027"
 
 
+def test_hokkaido_general_selection_needs_the_formal_period_and_eligibility_group():
+    text = (
+        "4. Application Period\nApplication Period: January 5 – 8, 2027\n"
+        "Applicants who fall under (1) through (8)"
+    )
+    dates = ["2027-01-05", "2027-01-08"]
+    assert not evidence_matches_target_dates(text, dates)
+    assert schedule_dates_match(text, dates)
+    assert not schedule_dates_match(text, dates[::-1])
+    for near_miss in (
+        "January 5 – 8, 2027",
+        "Application Period: January 5 – 8, 2027",
+        text.replace("4. Application Period", "3. Pre-assessment of Eligibility"),
+        text.replace("4. Application Period", "4. Scholarship Application Period"),
+        text.replace("4. Application Period", "4. Application Documents"),
+        text.replace("Application Period:", "Payment Period:"),
+        text.replace("(1) through (8)", "(9) or (10)"),
+        text.replace(" – ", " … "),
+        text.replace("January", "February"),
+        text.replace("5 – 8", "5 – 18"),
+        text.replace("5 – 8", "6 – 8"),
+        text.replace(", 2027", ""),
+        text.replace("2027", "2028"),
+    ):
+        assert not schedule_dates_match(near_miss, dates)
+    assert not schedule_dates_match(text, ["2026-01-05", dates[1]])
+    assert not schedule_dates_match(text, [dates[0], "2027-02-08"])
+
+
 def test_ucas_following_autumn_requires_the_same_cycle_and_submission_wording():
     text = (
         "You can apply to UCAS from 1 September for entry the following autumn, "

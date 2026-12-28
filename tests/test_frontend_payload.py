@@ -452,6 +452,166 @@ def test_uk_clock_matches_only_the_reviewed_intake_submission_and_round():
         assert _reviewed_cutoff(ox | change) is None
 
 
+@pytest.mark.parametrize(
+    ("applied", "stage", "day", "written", "expected"),
+    [
+        (False, 2, "2027-01-06", "Wednesday 6 January 2027", "23:59+00:00"),
+        (False, 3, "2027-03-03", "Wednesday 3 March 2027", "23:59+00:00"),
+        (True, 2, "2027-01-06", "Wednesday 6 January 2027", "23:59+00:00"),
+        (True, 3, "2027-03-03", "Wednesday 3 March 2027", "23:59+00:00"),
+        (True, 4, "2027-05-19", "Wednesday 19 May 2027", "23:59+01:00"),
+        (True, 5, "2027-07-02", "Friday 2 July 2027", "23:59+01:00"),
+    ],
+)
+def test_oxford_finance_clock_is_scoped_to_reviewed_entry_stages(
+    applied, stage, day, written, expected
+):
+    course = "applied-financial-economics" if applied else "financial-economics"
+    url = f"https://www.sbs.ox.ac.uk/programmes/degrees/msc-{course}"
+    mode = "part-time" if applied else "full-time"
+    line = dict(sourceUrl=url, excerpt=f"Stage {stage}: {written}")
+    schedule = (
+        "2027 entry deadlines (11.59pm UK time): Stage 1: Wednesday 21 October 2026 "
+        "Stage 2: Wednesday 6 January 2027 Stage 3: Wednesday 3 March 2027"
+    )
+    if applied:
+        schedule += " Stage 4: Wednesday 19 May 2027 Stage 5: Friday 2 July 2027"
+    header = dict(sourceUrl=url, excerpt=schedule)
+    item = dict(
+        universityId="university-of-oxford",
+        programmeId=f"oxford-{course}-msc-{mode}",
+        sourceUrl=url,
+        applicationUrl="https://apply.sbs.ox.ac.uk/apply/",
+        intake="August 2027" if applied else "September 2027",
+        applicantCategories=["all"],
+        round=f"Stage {stage}",
+        closesAt=day,
+        deadlineSemantics="on",
+        reviewedBy="reviewer",
+        dataStatus="deadline-only",
+        evidence=[line, header],
+    )
+    assert _reviewed_cutoff(item) == expected
+    kira = "Kira and recommendation deadlines (11.59pm UK time):"
+    other = {"sourceUrl": url + "/other"}
+    assessment = line | {"excerpt": "Stage 3: Wednesday 10 March 2027"}
+    for change in (
+        {"universityId": "other"},
+        {"programmeId": "oxford-other-msc-full-time"},
+        {"applicationUrl": url},
+        {"intake": "September 2027" if applied else "August 2027"},
+        {"applicantCategories": ["international-students"]},
+        {"round": "Stage 1"},
+        {"closesAt": "2027-03-10"},
+        {"deadlineSemantics": "before"},
+        {"dataStatus": "official"},
+        {"reviewedBy": ""},
+        {"evidence": [line]},
+        {"evidence": [header, line]},
+        {"evidence": [line | {"excerpt": line["excerpt"] + " at noon"}, header]},
+        {"evidence": [line, header | {"excerpt": kira}]},
+        {"evidence": [line, header | {"excerpt": schedule.split(" Stage ")[0]}]},
+        {"evidence": [line, header | {"excerpt": schedule + " " + kira}]},
+        {"evidence": [line, header | other]},
+        {"evidence": [line, header, line | other]},
+        other | {"evidence": [line | other, header | other]},
+        # The assessment table uses the same stage labels, one week later.
+        {
+            "round": "Stage 3",
+            "closesAt": "2027-03-10",
+            "evidence": [assessment, header],
+        },
+    ):
+        assert _reviewed_cutoff(item | change) is None
+    if not applied:
+        part_time_only = {
+            "round": "Stage 4",
+            "closesAt": "2027-05-19",
+            "evidence": [line | {"excerpt": "Stage 4: Wednesday 19 May 2027"}, header],
+        }
+        assert _reviewed_cutoff(item | part_time_only) is None
+
+
+def test_kcl_requirements_clock_needs_same_course_intake_fee_status_and_mode():
+    course = "https://www.kcl.ac.uk/study/postgraduate-taught/courses/example-msc"
+    url = course + "/requirements"
+    fee = "Overseas (international) fee status: 16 July 2029 (23:59 UK time)"
+    row = dict(
+        universityId="king-s-college-london-kcl",
+        programmeId="kcl-example-msc",
+        sourceUrl=url,
+        applicationUrl="https://apply.kcl.ac.uk/",
+        intake="September 2029",
+        applicantCategories=["uk-overseas-fee-status"],
+        round="Final application deadline",
+        closesAt="2029-07-16",
+        deadlineSemantics="on",
+        reviewedBy="reviewer",
+        dataStatus="deadline-only",
+    )
+
+    def check(text=fee, mode=None, **changes):
+        intake = changes.get("intake", row["intake"])
+        line = dict(sourceUrl=url, excerpt=text)
+        entry = dict(sourceUrl=course, excerpt='"entryTitle":"September 2029"')
+        if intake.startswith("January"):
+            entry = dict(
+                sourceUrl=url,
+                excerpt=f"{intake} intake We will open applications for {intake}",
+            )
+        evidence = [line, entry]
+        if mode:
+            evidence.append(dict(sourceUrl=url, excerpt=mode))
+        return _reviewed_cutoff(row | {"evidence": evidence} | changes)
+
+    assert check() == "23:59+01:00"
+    full = "Full-time final application deadline"
+    campus = "On-campus final application deadline"
+    assert check(mode="Full-time MSc", round=full) == "23:59+01:00"
+    assert check(mode="Face-to-face (Full-time)", round=campus) == "23:59+01:00"
+    distance = "The final application deadline is on 16 July 2029 (23:59 UK time)"
+    mode = "Distance Learning Our first application deadline"
+    remote = dict(
+        round="Distance learning final application deadline",
+        applicantCategories=["all"],
+    )
+    assert check(distance, mode, **remote) == "23:59+01:00"
+    assert check(distance, **remote) is None
+    assert check(fee, mode, **remote) is None
+    assert check(distance, mode, round="Final application deadline") is None
+    home = dict(
+        intake="January 2030",
+        closesAt="2029-11-15",
+        applicantCategories=["uk-home-fee-status"],
+    )
+    home_text = "Home fee status: 15 November 2029 (23:59 UK time)"
+    assert check(home_text, **home) == "23:59+00:00"
+    assert check(home_text, **(home | {"intake": "January 2031"})) is None
+    for change in (
+        {"applicantCategories": ["uk-home-fee-status"]},
+        {"applicantCategories": ["requires-uk-study-visa"]},
+        {"programmeId": "kcl-other-msc"},
+        {"sourceUrl": url.replace("kcl.ac.uk", "kcl.ac.uk.invalid")},
+        {"intake": "September 2030"},
+        {"round": "First application deadline"},
+        {"round": "Full-time final application deadline"},
+        {"closesAt": "2029-07-17"},
+        {"deadlineSemantics": "before"},
+        {"reviewedBy": ""},
+    ):
+        assert check(**change) is None
+    assert check(fee.split(" (23:")[0]) is None
+    assert check(fee + " or 12:00 UK time") is None
+    assert check(mode="Full-time MSc") is None
+    assert check(fee, "Full-time MSc", round=campus) is None
+    mixed = [
+        dict(sourceUrl=url, excerpt=fee),
+        dict(sourceUrl=course + "-other", excerpt='"entryTitle":"September 2029"'),
+    ]
+    assert check(evidence=mixed) is None
+    assert check(evidence=[*mixed, *mixed]) is None
+
+
 def test_uk_local_cutoff_follows_daylight_saving_and_requires_the_correct_round():
     from gradwindow.frontend import _reviewed_cutoff
 

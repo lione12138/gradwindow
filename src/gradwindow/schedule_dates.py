@@ -92,6 +92,16 @@ def schedule_dates_match(text, dates):
             ]
         )
     value = " ".join(text.split())
+    # Hokkaido Science also labels the earlier eligibility check "Application
+    # Period". Require the formal section and its applicant group together.
+    if start.year == end.year and start.month == end.month:
+        month = MONTH_TOKENS[start.month - 1][0].title()
+        period = (
+            f"4. Application Period Application Period: {month} "
+            f"{start.day} – {end.day}, {end.year} Applicants who fall under (1) through (8)"
+        )
+        if f" {period} " in f" {value} ":
+            return True
     # MIT DEDP names the cohort separately from its single annual period.
     # A yearless rule alone cannot establish an intake or either endpoint.
     if (
