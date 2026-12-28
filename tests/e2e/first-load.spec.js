@@ -343,6 +343,27 @@ test("a Chinese query preloads translations even in the English interface", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("mobile search reserves the filter row and keeps lower sections below the fold", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  const release = await holdRequest(page, "frontend-index.json");
+  await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
+    waitUntil: "commit",
+  });
+  await expect(page.locator(".tracker-skeleton")).toBeVisible();
+  const results = page.locator("#application-groups");
+  const top = (await results.boundingBox()).y;
+  await expect(page.locator(".seo-discovery")).not.toBeInViewport();
+  release();
+  await expectReady(page);
+  await expect(page.locator(".tracker-loading")).toHaveCount(0);
+  expect(Math.abs((await results.boundingBox()).y - top)).toBeLessThan(8);
+});
+
 test("a saved calendar waits for all requested dates before exporting", async ({
   page,
 }) => {

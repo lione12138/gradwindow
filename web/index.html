@@ -49,6 +49,7 @@
         const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
         const school = (params.get("university") || "").trim();
         const query = (params.get("q") || "").trim();
+        if (query) root.dataset.initialSearch = "true";
         const status = params.get("status");
         const catalogue = status === "all" || Boolean(query || school);
         if (status !== "deadlines" && (catalogue || needsOptions ||
