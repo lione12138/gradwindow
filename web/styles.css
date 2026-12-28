@@ -8296,6 +8296,14 @@ body, :root[data-theme="dark"] body {
   .tracker-page .tracker-results .results-toolbar { flex-direction: column-reverse; align-items: start; gap: 8px; }
   .tracker-page .board-mode { display: flex; width: auto; gap: 16px; }
   .tracker-page .tracker-results .results-context { flex-wrap: wrap; }
+  /* A shared search adds a filter row. Keep the sections below the results
+     outside the initial viewport until the loading rows are replaced. */
+  html[data-initial-search] .tracker-results:has(#application-groups[aria-busy="true"]) .results-context {
+    min-height: 3.875rem;
+  }
+  html[data-initial-search] .tracker-loading {
+    min-height: calc(100svh - 16rem);
+  }
   .tracker-page .results-toolbar .active-filter-chips { gap: 8px; }
   .tracker-page .tracker-results .group-heading { padding-block: 4px; }
   .tracker-page .tracker-results .application-table tbody { gap: 0; }
