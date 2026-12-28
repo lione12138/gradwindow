@@ -9,11 +9,12 @@
     "format": "prettier --write \"web/*.js\" \"tests/e2e/*.js\" \"playwright.config.mjs\"",
     "format:check": "prettier --check \"web/*.js\" \"tests/e2e/*.js\" \"playwright.config.mjs\"",
     "test:e2e": "playwright test",
-    "test:e2e:build": "python -m gradwindow.cli build-site && playwright test"
+    "test:e2e:build": "python -m gradwindow.cli build-site --bundle && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",
     "@playwright/test": "^1.62.1",
+    "esbuild": "0.28.2",
     "eslint": "^9.13.0",
     "eslint-config-prettier": "^9.1.0",
     "globals": "^15.11.0",

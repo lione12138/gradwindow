@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { decodeRecordBundle } from "../../web/frontend-data.js";
 
 test("direct personal homepage entry opens login", async ({ page }) => {
   await page.goto("/#my-account");
@@ -50,21 +51,17 @@ async function accountFixture(page) {
       headers: { "Access-Control-Allow-Origin": "*" },
     });
   });
+  const board = page.waitForResponse("**/data/frontend-index.json");
   await page.goto("/");
   await expect(page.locator("#results-school-count")).toHaveAttribute(
     "data-count",
     /\d+/,
   );
-  const saved = await page.evaluate(async () => {
-    const version = new URL(document.querySelector('script[src*="app.js"]').src)
-      .search;
-    const { state } = await import(`/state.js${version}`);
-    const record = state.data.find(
-      (item) =>
-        item.dataStatus === "official" && item.trustStatus === "current",
-    );
-    return [`window:${record.id}`, `university:${record.universityId}`];
-  });
+  const { records, universities } = await (await board).json();
+  const record = decodeRecordBundle(records, universities).find(
+    (item) => item.dataStatus === "official" && item.trustStatus === "current",
+  );
+  const saved = [`window:${record.id}`, `university:${record.universityId}`];
   favorites = saved;
   return { requests, saved };
 }

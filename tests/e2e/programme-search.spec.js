@@ -310,7 +310,7 @@ test("Australian course policies respect study mode and never add an application
     "&status=all&group=deadline&q=" +
     term;
   // Test the catalogue behaviour independently of today's review expiry.
-  await page.route("**/data/programme-index.json*", async (route) => {
+  await page.route("**/data/catalogue/*.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();
     for (const [id, kind, textZh] of [
@@ -326,6 +326,7 @@ test("Australian course policies respect study mode and never add an application
       ],
     ]) {
       const row = payload.rows.find((item) => item[0] === id);
+      if (!row) continue;
       payload.guidance[id] = {
         kind,
         textZh,
@@ -564,13 +565,16 @@ test("conflicting architecture dates show both sources without a bookable deadli
     x.programmeIds.includes("gatech-architecture-march-atlanta-master"),
   );
   await page.clock.setFixedTime(new Date(conflict.verifiedAt + "T12:00:00Z"));
-  await page.route("**/data/programme-index.json", async (route) => {
-    const response = await route.fetch();
-    const payload = await response.json();
-    for (const p of policies.filter((x) => x.kind === "conflicting-sources"))
-      payload.guidance[p.programmeIds[0]] ??= p;
-    await route.fulfill({ response, json: payload });
-  });
+  await page.route(
+    "**/data/catalogue/georgia-institute-of-technology.json",
+    async (route) => {
+      const response = await route.fetch();
+      const payload = await response.json();
+      for (const p of policies.filter((x) => x.kind === "conflicting-sources"))
+        payload.guidance[p.programmeIds[0]] ??= p;
+      await route.fulfill({ response, json: payload });
+    },
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     "/?university=georgia-institute-of-technology&q=Architecture",

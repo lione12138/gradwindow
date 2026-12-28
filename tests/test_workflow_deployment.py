@@ -21,10 +21,18 @@ def test_monitor_status_workflow_deploys_the_status_it_publishes() -> None:
 
     assert "pages: write" in workflow
     assert "id-token: write" in workflow
-    assert "gradwindow build-site" in workflow
+    assert "npm ci" in workflow
+    assert "gradwindow build-site --bundle" in workflow
     assert "actions/upload-pages-artifact@v5" in workflow
     assert "actions/deploy-pages@v5" in workflow
     assert "gh workflow run tests.yml" not in workflow
+
+
+def test_browser_tests_and_pages_build_use_the_same_tracker_bundle() -> None:
+    workflow = Path(".github/workflows/tests.yml").read_text(encoding="utf-8")
+    build, browser = workflow.split("\n  build:\n")[1].split("\n  e2e:\n")
+    for job in (build, browser):
+        assert job.index("npm ci") < job.index("gradwindow build-site --bundle")
 
 
 def test_daily_refresh_waits_for_tests_and_pages_deployment() -> None:

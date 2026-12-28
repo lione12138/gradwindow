@@ -66,6 +66,18 @@ The browser does not download the large normalized source datasets on startup.
 bundle, and small per-university detail files. The original public JSON remains
 available as the auditable source dataset.
 
+School links load a small `data/catalogue/<university-id>.json` from the same
+reviewed catalogue as global search. Removing the school filter during a
+search or opening the full directory loads `programme-index.json` on demand.
+An unavailable or mismatched school file falls back to that same index.
+The deadline-only view uses its own reviewed data.
+
+Production and browser tests run `npm ci` and `gradwindow build-site --bundle`.
+This bundles the master's tracker modules into one script and embeds its
+stylesheet in the homepage before asset versioning. Other pages still share
+the external stylesheet. Plain `gradwindow build-site` remains available for
+Python-only builds and debugging the individual modules.
+
 ## Pipeline
 
 ```text

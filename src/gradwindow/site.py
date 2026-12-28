@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -156,7 +157,7 @@ def _safe_build_output_dir(output_dir: Path) -> Path:
     return resolved_output
 
 
-def build_site(output_dir: Path = SITE_DIR) -> Path:
+def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
     reviewed = load_reviewed_deadlines()
     undergraduate_windows = load_undergraduate_windows()
     guides = json.dumps(
@@ -293,6 +294,12 @@ def build_site(output_dir: Path = SITE_DIR) -> Path:
     (output_dir / "sources.html").write_text(
         render_sources_page(public_site_url), encoding="utf-8"
     )
+    if bundle:
+        # Fingerprint the actual output, including any changes to the bundler.
+        subprocess.run(
+            ["node", str(ROOT / "scripts" / "bundle-tracker.mjs"), str(output_dir)],
+            check=True,
+        )
     # Version the shared stylesheet as nested pages are written, avoiding a
     # second read and rewrite of every university and date listing.
     asset_version = version_public_assets(output_dir)

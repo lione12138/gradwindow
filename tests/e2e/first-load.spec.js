@@ -105,7 +105,7 @@ test("search and saved views share a pending history load", async ({
   expect(files).not.toContain("programme-translations.json");
 });
 
-test("only searches, school links and the full directory need the programme index", async ({
+test("only global searches and the full directory need the full programme index", async ({
   page,
 }) => {
   const files = trackData(page);
@@ -124,14 +124,135 @@ test("only searches, school links and the full directory need the programme inde
   expect(files).not.toContain("programs.json");
   expect(files).toContain("programme-index.json");
   expect(files).toContain("reviewed-deadlines.json");
-  for (const path of ["/?q=MIT", "/?university=university-of-oxford"]) {
+  files.length = 0;
+  await page.goto("/?q=MIT");
+  await expectReady(page);
+  expect(files).not.toContain("programs.json");
+  expect(files).toContain("programme-index.json");
+  expect(files).toContain("reviewed-deadlines.json");
+});
+
+test("a school link loads only its catalogue and can broaden to other schools", async ({
+  page,
+}) => {
+  const files = trackData(page);
+  const school = "catalogue/university-of-oxford.json";
+  const release = await holdRequest(page, "frontend-index.json");
+  await page.goto("/?university=university-of-oxford&q=Computer+Science", {
+    waitUntil: "commit",
+  });
+  await expect.poll(() => files).toContain(school);
+  await expect.poll(() => files).toContain("reviewed-deadlines.json");
+  release();
+  await expectReady(page);
+  expect(files.filter((name) => name === school)).toHaveLength(1);
+  expect(files).not.toContain("programme-index.json");
+  const chip = page
+    .locator(".active-filter-chip")
+    .filter({ hasText: "University of Oxford" });
+  await chip.click();
+  await expect(page).not.toHaveURL(/university=/);
+  await expect(page.locator("#results-school-count")).not.toHaveAttribute(
+    "data-count",
+    "1",
+  );
+  expect(files.filter((name) => name === "programme-index.json")).toHaveLength(
+    1,
+  );
+});
+
+test("a failed expansion retains the school filter and can be retried", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?university=university-of-oxford&status=all&q=Computer+Science",
+  );
+  await expectReady(page);
+  const chip = page
+    .locator(".active-filter-chip")
+    .filter({ hasText: "University of Oxford" });
+  await page.route(
+    "**/data/programme-index.json",
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  );
+  await chip.click();
+  await expect(page.locator("#tracker-load-error")).toBeVisible();
+  await expect(page).toHaveURL(/university=university-of-oxford/);
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    "1",
+  );
+  await chip.click();
+  await expect(page).not.toHaveURL(/university=/);
+  await expect(page.locator("#tracker-load-error")).toBeHidden();
+  await expect(page.locator("#results-school-count")).toHaveAttribute(
+    "data-count",
+    /^[2-9]$|^\d{2,}$/,
+  );
+});
+
+test("the full catalogue covers unavailable and mismatched school files", async ({
+  page,
+}) => {
+  const files = trackData(page);
+  for (const mode of ["missing", "wrong-school"]) {
     files.length = 0;
-    await page.goto(path);
+    await page.route(
+      "**/data/catalogue/university-of-oxford.json",
+      async (route) => {
+        if (mode === "missing") return route.fulfill({ status: 404 });
+        const response = await page.request.get(
+          "/data/catalogue/university-of-reading.json",
+        );
+        return route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    await page.goto(
+      "/?university=university-of-oxford&status=all&q=Computer+Science",
+    );
     await expectReady(page);
-    expect(files).not.toContain("programs.json");
+    await expect(page.locator("#results-school-count")).toHaveAttribute(
+      "data-count",
+      "1",
+    );
     expect(files).toContain("programme-index.json");
-    expect(files).toContain("reviewed-deadlines.json");
+    await expect(page.locator("#tracker-load-error")).toBeHidden();
   }
+});
+
+test("a school deadline link skips unused history and programme catalogues", async ({
+  page,
+}) => {
+  const files = trackData(page);
+  await page.goto(
+    "/?university=university-of-bristol&status=deadlines&q=Immersive+Arts",
+  );
+  await expectReady(page);
+  expect(
+    files.filter((name) => name === "reviewed-deadlines.json"),
+  ).toHaveLength(1);
+  expect(files).not.toContain("frontend-closed.json");
+  expect(files).not.toContain("programme-index.json");
+  expect(files).not.toContain("catalogue/university-of-bristol.json");
+});
+
+test("a Chinese query preloads translations even in the English interface", async ({
+  page,
+}) => {
+  const files = trackData(page);
+  const release = await holdRequest(page, "frontend-index.json");
+  await page.goto("/?q=" + encodeURIComponent("计算机科学"), {
+    waitUntil: "commit",
+  });
+  await expect.poll(() => files).toContain("programme-translations.json");
+  release();
+  await expectReady(page);
+  expect(files.filter((f) => f === "programme-translations.json")).toHaveLength(
+    1,
+  );
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
 test("a saved calendar waits for all requested dates before exporting", async ({
