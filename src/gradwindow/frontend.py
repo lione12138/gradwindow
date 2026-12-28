@@ -612,6 +612,25 @@ def _reviewed_cutoff(deadline: dict) -> str | None:
     # Restrict PT/ET conversion to winter. Never guess whether EST on
     # a summer deadline was intended to mean Eastern daylight time.
     if day.month in (1, 2):
+        if (
+            deadline.get("universityId") == "massachusetts-institute-of-technology-mit"
+            and deadline.get("programmeId")
+            == "mit-sloan-master-of-science-in-management-studies-masters"
+            and deadline["sourceUrl"]
+            == "https://mitsloan.mit.edu/msms/master-science-management-studies/admissions"
+            and deadline.get("dataStatus") == "deadline-only"
+            and deadline.get("reviewedBy")
+            and deadline.get("applicantCategories") == ["mit-sloan-msms-partner"]
+            and deadline["round"] == "Application deadline"
+            and deadline.get("intake") == str(day.year)
+            and len(passages) == 1
+            and re.search(
+                rf"Deadline Decision date {target} April {day.year} "
+                r"All applications should be received by 3:00 pm EST on the deadline date\.",
+                passages[0],
+            )
+        ):
+            return "15:00-05:00"
         if any(
             re.search(r"\b3:00 p\.m\. E(?:S)?T on the deadline date\.", text, re.I)
             for text in passages

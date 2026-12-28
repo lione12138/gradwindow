@@ -23,6 +23,23 @@ class JointAdmission(NamedTuple):
     clock: str
 
 
+# Partner-hosted deadlines are accepted only as reviewed. The fingerprint covers
+# all URLs, submission route, cycle, eligibility and quoted evidence. These pages
+# confer no authority over other programmes or any proposed opening dates.
+_PARTNER_DEADLINES = {
+    "wageningen-european-masters-in-food-studies-msc-september-2027-non-eu-efta": "73f8c637502580f5d7828d4e0142975d15bb976c7d1ff17943d84f18b4f9abab",
+    "wageningen-european-masters-in-food-studies-msc-september-2027-eu-efta": "338768b478f9fa707552bfdc79532ceb0fae4ee39c0fbafe54802f8536945743",
+    "wageningen-masters-in-water-technology-joint-degree-msc-september-2027-non-eu-eea-swiss": "0943457421b7f567236cd365a643ac1c0cc3d978e2f94162f7bab231495e2704",
+    "wageningen-masters-in-water-technology-joint-degree-msc-september-2027-eu-eea-except-dutch": "fc97d67b8b54f5d0867e447357e8e0e094570762cb6f7c515c463652448828d8",
+    "korea-university-education-ntust-dual-master-september-2027": "f417c3acaff2ff63d38002cf5ac8c81cde259e1c0d4bf8005d7925d3064eb88f",
+}
+
+
+def reviewed_partner_deadline(record: dict) -> bool:
+    expected = _PARTNER_DEADLINES.get(record.get("id"))
+    return expected is not None and observation_fingerprint(record) == expected
+
+
 # Joint degrees administered by the awarding partner. A partner URL never
 # becomes an official domain for unrelated courses, policies or future cycles.
 JOINT_ADMISSIONS = {

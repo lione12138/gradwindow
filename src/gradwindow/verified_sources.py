@@ -62,7 +62,11 @@ _JOINT_SCHEDULES = {
         "university-of-exeter",
         "exeter-erasmus-mundus-intellectual-property-and-data-law-mipdal-llm",
         "https://www.exeter.ac.uk/masters-degrees/erasmus-intellectual-property-and-data-law/",
-    ): ("https://mipdal.eu/admission/",),
+    ): (
+        "https://mipdal.eu/admission/",
+        "https://www.ceipi.edu/en/news/inscriptions-ouvertes-pour-le-master-conjoint-erasmus-"
+        "mundus-en-droit-de-la-propriete-intellectuelle-et-des-donnees-mipdal-annee-academique-2027-2028/",
+    ),
     (
         "university-complutense-madrid",
         "complutense-erasmus-mundus-en-fisica-de-plasmas-y-fusion-nuclear-"

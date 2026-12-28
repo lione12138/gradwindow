@@ -14,6 +14,7 @@ from .intakes import parse_intake_details
 from .io import read_json, write_json
 from .models import DataModel
 from .paths import APPLICANT_CATEGORIES_PATH, PROGRAMS_PATH, ROOT, UNIVERSITIES_PATH
+from .reviewed_observations import reviewed_partner_deadline
 
 REVIEWED_DEADLINES_PATH = ROOT / "data" / "reviewed-deadlines.json"
 
@@ -110,7 +111,7 @@ def validate_reviewed_deadlines(payload, universities, programmes, categories):
                 errors.append(f"{label}: incomplete eligibility restriction")
         if any(
             not same_official_domain(url, school["officialDomains"]) for url in urls
-        ):
+        ) and not reviewed_partner_deadline(item):
             errors.append(f"{label}: evidence must use official university domains")
         if str(record.source_url) not in [str(e.source_url) for e in record.evidence]:
             errors.append(f"{label}: deadline source has no evidence")
