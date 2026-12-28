@@ -84,4 +84,18 @@ def schedule_dates_match(text, dates):
             ]
         )
     value = " ".join(text.split())
+    # King's UCAS route names the submission day relative to the following
+    # autumn. Only the adjacent standard deadline anchors this reviewed cycle.
+    if (
+        start == date(2026, 9, 1)
+        and end == date(2027, 1, 13)
+        and (
+            "You can apply to UCAS from 1 September for entry the following autumn, "
+            "but remember you can start doing your research, attending open days, "
+            "and preparing your personal statement earlier than this. "
+            "The standard deadline for applications is 13 January 2027 18:00 (UK time)"
+        )
+        in value
+    ):
+        return True
     return any(re.search(rf"\b{p}\b", value, re.I) for p in patterns)

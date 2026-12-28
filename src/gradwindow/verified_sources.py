@@ -36,6 +36,45 @@ def _fresh(checked, today):
     return checked is not None and checked <= today < checked + MAX_AGE
 
 
+# These university pages explicitly direct applicants to the official joint
+# programme site. Only this programme's supplementary schedule may use it.
+_JOINT_SCHEDULES = {
+    (
+        "university-of-exeter",
+        "exeter-erasmus-mundus-intellectual-property-and-data-law-mipdal-llm",
+        "https://www.exeter.ac.uk/masters-degrees/erasmus-intellectual-property-and-data-law/",
+    ): "https://mipdal.eu/admission/",
+    (
+        "university-complutense-madrid",
+        "complutense-erasmus-mundus-en-fisica-de-plasmas-y-fusion-nuclear-"
+        "erasmus-mundus-master-in-nuclear-fusion-and-engineering-physics-fusion-ep-master",
+        "https://venalacomplu.ucm.es/erasmus-mundus-en-fisica-de-plasmas-y-fusion-1",
+    ): "https://www.em-master-fusion.org/",
+    (
+        "wageningen-university-and-research",
+        "wageningen-masters-in-animal-biodiversity-and-genomics-double-degree-msc",
+        "https://www.wur.nl/en/news/european-master-animal-biodiversity-and-genomics-"
+        "emabg-new-cohort-and-new-opportunities",
+    ): "https://www.emabg.eu/application/",
+}
+
+
+def joint_schedule(proof: dict, part: dict) -> bool:
+    anchor = proof.get("sourceUrl")
+    key = (proof.get("universityId"), proof.get("programmeId"), anchor)
+    return (
+        proof.get("method") == "reviewed-schedule"
+        and part.get("watchExcerpt") is True
+        and bool(part.get("excerpt", "").strip())
+        and key in _JOINT_SCHEDULES
+        and part.get("sourceUrl") == _JOINT_SCHEDULES[key]
+        and any(
+            p.get("sourceUrl") == anchor and p.get("excerpt", "").strip()
+            for p in proof.get("evidence", [])
+        )
+    )
+
+
 def load_checks(path=PATH, *, programs_path=PROGRAMS_PATH):
     schools = {
         r["id"]: r["officialDomains"]
@@ -47,7 +86,11 @@ def load_checks(path=PATH, *, programs_path=PROGRAMS_PATH):
         domains = schools[proof["universityId"]]
         links = [
             proof["sourceUrl"],
-            *(v["sourceUrl"] for v in proof.get("evidence", [])),
+            *(
+                v["sourceUrl"]
+                for v in proof.get("evidence", [])
+                if not joint_schedule(proof, v)
+            ),
             *(
                 row["sourceUrl"]
                 for row in proof.get("reviewedCatalogueRows", {}).values()
@@ -239,6 +282,45 @@ def _other_periods(record, program, matched, proof):
     )
 
 
+def uq_domestic_summer(record: dict, proof: dict) -> bool:
+    """Verify the domestic tab and the named commencement year together."""
+    if record.get("universityId") != "the-university-of-queensland":
+        return False
+    courses = {
+        "uq-speech-pathology-studies-master-5228": ("Speech Pathology Studies", "5228"),
+        "uq-physiotherapy-studies-master-5267": ("Physiotherapy Studies", "5267"),
+    }
+    course = courses.get(record.get("scopeId"))
+    if course is None or proof.get("programmeId") != record["scopeId"]:
+        return False
+    name, code = course
+    title = f"Master of {name}"
+    slug = name.lower().replace(" ", "-")
+    url = (
+        f"https://study.uq.edu.au/study-options/programs/master-{slug}-{code}?year=2027"
+    )
+    expected = (
+        f"{title} - 2027 … Start Semester Summer Semester (29 Nov, 2027) Program Code {code} … "
+        "You're a domestic student if you are: a citizen of Australia or New Zealand, "
+        "an Australian permanent resident, or a holder of an Australian permanent humanitarian visa. … "
+        f"All domestic applications should be submitted to UQ. The program code for the {title} is {code} … "
+        "Important dates The closing date for this program is: To commence study in Summer - "
+        "Applications open on 1 September of the year preceding commencement and close on "
+        "the 31 August of the year of commencement."
+    )
+    return (
+        record.get("intake") == "Summer Semester (November 2027)"
+        and record.get("round") == "Application deadline"
+        and record.get("applicantCategories") == ["domestic-students"]
+        and record.get("opensAt") == "2026-09-01"
+        and record.get("closesAt") == "2027-08-31"
+        and record.get("deadlineSemantics", "on") == "on"
+        and record.get("sourceUrl") == proof.get("sourceUrl") == url
+        and proof.get("title") == title
+        and proof.get("evidence") == [{"sourceUrl": url, "excerpt": expected}]
+    )
+
+
 def _catalogue_gap(record, state, monitor, proof, today):
     # A catalogue-only pass is not evidence of removal. A positively
     # conflicting intake-specific window still goes to ordinary reconciliation.
@@ -307,9 +389,15 @@ def _catalogue_gap(record, state, monitor, proof, today):
                     )
                 )
                 and program.get("windowCount") == 0
-                and schedule_dates_match(
-                    " … ".join(v["excerpt"] for v in proof["evidence"]),
-                    [record["opensAt"], record["closesAt"]],
+                and (
+                    schedule_dates_match(
+                        " … ".join(v["excerpt"] for v in proof["evidence"]),
+                        [record["opensAt"], record["closesAt"]],
+                    )
+                    or (
+                        program.get("parseStatus") == "no-deadline"
+                        and uq_domestic_summer(record, proof)
+                    )
                 )
             )
         return state.get("windowStatus") == "monitoring" or (

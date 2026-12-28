@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 from .io import read_json
 from .paths import OPS_DIR, UNIVERSITIES_PATH
 from .shared_openings import _digest, _normalise, _official
-from .verified_sources import _bound
+from .verified_sources import _bound, joint_schedule
 
 WATCHES_PATH = OPS_DIR / "opening-watches.json"
 
@@ -46,9 +46,17 @@ def check_reviewed_passages(policies, deadlines, today, fetcher, *, schedules=()
     checks = []
 
     def compare(
-        uid, url, excerpt, programme_id, field, deadline_id=None, *, application_id=None
+        uid,
+        url,
+        excerpt,
+        programme_id,
+        field,
+        deadline_id=None,
+        *,
+        application_id=None,
+        joint=False,
     ):
-        if not _official(url, domains.get(uid, [])):
+        if not joint and not _official(url, domains.get(uid, [])):
             status = "untrusted"
         else:
             if url not in pages:
@@ -134,6 +142,7 @@ def check_reviewed_passages(policies, deadlines, today, fetcher, *, schedules=()
                     row["scopeId"],
                     "schedule",
                     application_id=row["id"],
+                    joint=joint_schedule(proof, evidence),
                 )
     return checks
 
