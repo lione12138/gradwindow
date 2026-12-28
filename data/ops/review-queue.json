@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-28T00:17:20.856143+00:00",
+    "generatedAt": "2026-12-28T15:16:45.677139+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -1144,6 +1144,52 @@
           "https://www.gender.cam.ac.uk/mphil/apply"
         ]
       }
+    },
+    {
+      "id": "monitor-error:national-university-of-singapore-nus",
+      "type": "monitor-error",
+      "universityId": "national-university-of-singapore-nus",
+      "school": "National University of Singapore (NUS)",
+      "qsRank": 10,
+      "url": "https://nusgs.nus.edu.sg/admissions/",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-28T13:17:11.727183+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:the-university-of-hong-kong",
+      "type": "monitor-error",
+      "universityId": "the-university-of-hong-kong",
+      "school": "The University of Hong Kong",
+      "qsRank": 11,
+      "url": "https://admissions.hku.hk/tpg/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:17:11.727456+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:hku-the-field-of-applied-geosciences-msc-2027-round-1",
+      "type": "window-source-error",
+      "universityId": "the-university-of-hong-kong",
+      "recordId": "hku-the-field-of-applied-geosciences-msc-2027-round-1",
+      "school": "The University of Hong Kong",
+      "qsRank": 11,
+      "url": "https://portal.hku.hk/tpg-admissions/programme-details?programme=msc-in-the-field-of-applied-geosciences-sci&mode=FT",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-28T13:21:48.749514+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:hku-the-field-of-applied-geosciences-msc-2027-round-2",
+      "type": "window-source-error",
+      "universityId": "the-university-of-hong-kong",
+      "recordId": "hku-the-field-of-applied-geosciences-msc-2027-round-2",
+      "school": "The University of Hong Kong",
+      "qsRank": 11,
+      "url": "https://portal.hku.hk/tpg-admissions/programme-details?programme=msc-in-the-field-of-applied-geosciences-sci&mode=FT",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-28T13:21:48.749514+00:00",
+      "status": "pending"
     },
     {
       "id": "window-source-change:cuhk-information-science-and-technology-management-full-time-mode-only-msc-2026-main-application-period:36b709f16736",
@@ -2298,6 +2344,17 @@
       }
     },
     {
+      "id": "monitor-error:technical-university-of-munich",
+      "type": "monitor-error",
+      "universityId": "technical-university-of-munich",
+      "school": "Technical University of Munich",
+      "qsRank": 25,
+      "url": "https://www.tum.de/en/studies/application/application-info-portal",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:17:12.089130+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:mcgill-medical-sociology-ma-non-thesis-2027-fall-domestic-deadline-domestic-students:1c614ac06621",
       "type": "window-source-change",
       "universityId": "mcgill-university",
@@ -2863,6 +2920,32 @@
       }
     },
     {
+      "id": "window-source-change:edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline:3d6646f3fad1",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/246-clinical-education-online-learning",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-28T13:21:45.621515+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline:da25e2c9336c",
+      "type": "window-source-change",
+      "universityId": "university-of-edinburgh",
+      "recordId": "edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline",
+      "school": "The University of Edinburgh",
+      "qsRank": 35,
+      "url": "https://study.ed.ac.uk/programmes/postgraduate-taught/914-veterinary-anaesthesia-and-analgesia-online-learning",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-28T13:21:45.809890+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:yonsei-university",
       "type": "monitor-error",
       "universityId": "yonsei-university",
@@ -3060,6 +3143,32 @@
           "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-fine-arts-theatre"
         ]
       }
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-hispanic-studies-ma-2027-application-deadline:93c1a80f3050",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-hispanic-studies-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-hispanic-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-28T13:21:25.278244+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-hispanic-studies-ma-2028-application-deadline:93c1a80f3050",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-hispanic-studies-ma-2028-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-hispanic-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-28T13:21:25.278244+00:00",
+      "status": "pending"
     },
     {
       "id": "window-source-change:tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline:e7c8b187c47d",
@@ -4210,6 +4319,50 @@
       }
     },
     {
+      "id": "monitor-error:city-university-of-hong-kong",
+      "type": "monitor-error",
+      "universityId": "city-university-of-hong-kong",
+      "school": "City University of Hong Kong (CityUHK)",
+      "qsRank": 52,
+      "url": "https://www.cityu.edu.hk/pg/taught-postgraduate-programmes/list",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-28T13:17:13.811493+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:kaist",
+      "type": "monitor-error",
+      "universityId": "kaist",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:17:14.803593+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-illinois-at-urbana-champaign",
+      "type": "monitor-error",
+      "universityId": "university-of-illinois-at-urbana-champaign",
+      "school": "University of Illinois Urbana-Champaign",
+      "qsRank": 74,
+      "url": "https://grad.illinois.edu/admissions/apply",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:17:15.867731+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-copenhagen",
+      "type": "monitor-error",
+      "universityId": "university-of-copenhagen",
+      "school": "University of Copenhagen",
+      "qsRank": 90,
+      "url": "https://www.ku.dk/studies/masters/application-and-admission",
+      "reason": "HTTP 503",
+      "detectedAt": "2026-12-28T13:17:17.576171+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:university-of-zurich-uzh",
       "type": "monitor-error",
       "universityId": "university-of-zurich-uzh",
@@ -4252,6 +4405,17 @@
       }
     },
     {
+      "id": "monitor-error:stockholm-university",
+      "type": "monitor-error",
+      "universityId": "stockholm-university",
+      "school": "Stockholm University",
+      "qsRank": 167,
+      "url": "https://www.su.se/english/search-courses-and-programmes",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:17:28.915106+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:university-of-geneva",
       "type": "monitor-error",
       "universityId": "university-of-geneva",
@@ -4271,6 +4435,17 @@
           "https://www.unige.ch/immatriculations/en/"
         ]
       }
+    },
+    {
+      "id": "monitor-error:universit-catholique-de-louvain-ucl",
+      "type": "monitor-error",
+      "universityId": "universit-catholique-de-louvain-ucl",
+      "school": "Université catholique de Louvain (UCLouvain)",
+      "qsRank": 196,
+      "url": "https://uclouvain.be/en/enrolment/uclouvain-application-requirements",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:17:34.366763+00:00",
+      "status": "pending"
     },
     {
       "id": "monitor-error:university-of-arizona",
@@ -4312,16 +4487,252 @@
           "https://www.essex.ac.uk/undergraduate/applying-to-essex"
         ]
       }
+    },
+    {
+      "id": "monitor-error:beijing-institute-of-technology",
+      "type": "monitor-error",
+      "universityId": "beijing-institute-of-technology",
+      "school": "Beijing Institute of Technology",
+      "qsRank": null,
+      "url": "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:17:48.494086+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:berry-college",
+      "type": "monitor-error",
+      "universityId": "berry-college",
+      "school": "Berry College",
+      "qsRank": null,
+      "url": "https://www.berry.edu/admission/how-to-apply/international",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:18:40.850637+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:blekinge-institute-of-technology",
+      "type": "monitor-error",
+      "universityId": "blekinge-institute-of-technology",
+      "school": "Blekinge Institute of Technology",
+      "qsRank": null,
+      "url": "https://www.bth.se/english/education/application-and-admission/apply-to-bth/application-to-bachelors-studies",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:18:24.417658+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:centre-college",
+      "type": "monitor-error",
+      "universityId": "centre-college",
+      "school": "Centre College",
+      "qsRank": null,
+      "url": "https://www.centre.edu/admission-aid/international-applicants",
+      "reason": "No readable content in the official source",
+      "detectedAt": "2026-12-28T13:18:30.321094+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:diaconia-university-of-applied-sciences",
+      "type": "monitor-error",
+      "universityId": "diaconia-university-of-applied-sciences",
+      "school": "Diaconia University of Applied Sciences",
+      "qsRank": null,
+      "url": "https://www.diak.fi/en/education-and-learning/how-to-apply/",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:18:37.179217+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:graz-university-of-technology",
+      "type": "monitor-error",
+      "universityId": "graz-university-of-technology",
+      "school": "Graz University of Technology",
+      "qsRank": null,
+      "url": "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification",
+      "reason": "Server disconnected without sending a response.",
+      "detectedAt": "2026-12-28T13:18:44.612741+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:hebrew-university-of-jerusalem",
+      "type": "monitor-error",
+      "universityId": "hebrew-university-of-jerusalem",
+      "school": "Hebrew University of Jerusalem",
+      "qsRank": null,
+      "url": "https://registration.huji.ac.il/en/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:17:43.910517+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:jamk-university-of-applied-sciences",
+      "type": "monitor-error",
+      "universityId": "jamk-university-of-applied-sciences",
+      "school": "JAMK University of Applied Sciences",
+      "qsRank": null,
+      "url": "https://www.jamk.fi/en/apply-to-jamk/how-to-apply/joint-application-for-bachelors-degrees",
+      "reason": "HTTP 503",
+      "detectedAt": "2026-12-28T13:18:27.973905+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:lulea-university-of-technology",
+      "type": "monitor-error",
+      "universityId": "lulea-university-of-technology",
+      "school": "Luleå University of Technology",
+      "qsRank": null,
+      "url": "https://www.ltu.se/en/education/games-vfx-and-computer-graphics",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:18:34.767550+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:southern-university-of-science-and-technology",
+      "type": "monitor-error",
+      "universityId": "southern-university-of-science-and-technology",
+      "school": "Southern University of Science and Technology",
+      "qsRank": null,
+      "url": "https://med.sustech.edu.cn/en/NewsDetailNE?AID=7174&classIDNow=3451",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:17:45.159724+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-west",
+      "type": "monitor-error",
+      "universityId": "university-west",
+      "school": "University West",
+      "qsRank": null,
+      "url": "https://www.hv.se/en/education/application-process/application-process-and-entry-requirements",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:18:44.460725+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-cologne",
+      "type": "monitor-error",
+      "universityId": "university-of-cologne",
+      "school": "University of Cologne",
+      "qsRank": null,
+      "url": "https://www.uni-koeln.de/en/international/study-in-cologne/international-applications/master-students-prospective",
+      "reason": "HTTP 500",
+      "detectedAt": "2026-12-28T13:17:40.989655+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-gothenburg",
+      "type": "monitor-error",
+      "universityId": "university-of-gothenburg",
+      "school": "University of Gothenburg",
+      "qsRank": null,
+      "url": "https://www.gu.se/en/study-in-gothenburg/apply/apply-for-masters-program",
+      "reason": "[Errno 111] Connection refused",
+      "detectedAt": "2026-12-28T13:17:41.301371+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-hamburg",
+      "type": "monitor-error",
+      "universityId": "university-of-hamburg",
+      "school": "University of Hamburg",
+      "qsRank": null,
+      "url": "https://www.uni-hamburg.de/en/campuscenter/bewerbung/international/master.html",
+      "reason": "[Errno 111] Connection refused",
+      "detectedAt": "2026-12-28T13:17:37.887426+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-north-carolina-at-asheville",
+      "type": "monitor-error",
+      "universityId": "university-of-north-carolina-at-asheville",
+      "school": "University of North Carolina at Asheville",
+      "qsRank": null,
+      "url": "https://www.unca.edu/admission/international-students/",
+      "reason": "HTTP 503",
+      "detectedAt": "2026-12-28T13:18:46.275033+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-richmond",
+      "type": "monitor-error",
+      "universityId": "university-of-richmond",
+      "school": "University of Richmond",
+      "qsRank": null,
+      "url": "https://admission.richmond.edu/process/materials/index.html",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:18:14.754991+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-san-diego",
+      "type": "monitor-error",
+      "universityId": "university-of-san-diego",
+      "school": "University of San Diego",
+      "qsRank": null,
+      "url": "https://www.sandiego.edu/admission-and-aid/undergraduate/apply/",
+      "reason": "Server disconnected without sending a response.",
+      "detectedAt": "2026-12-28T13:18:24.963031+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:universite-paris-cite",
+      "type": "monitor-error",
+      "universityId": "universite-paris-cite",
+      "school": "Université Paris Cité",
+      "qsRank": null,
+      "url": "https://u-paris.fr/language/en/admission-as-an-independent-international-student/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-28T13:17:36.227889+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:bit-international-graduate-admissions-2027-chinese-government-scholarship-type-b-first-round-chinese-government-scholarship",
+      "type": "window-source-error",
+      "universityId": "beijing-institute-of-technology",
+      "recordId": "bit-international-graduate-admissions-2027-chinese-government-scholarship-type-b-first-round-chinese-government-scholarship",
+      "school": "Beijing Institute of Technology",
+      "qsRank": null,
+      "url": "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:21:43.070536+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:bit-international-graduate-admissions-2027-chinese-government-scholarship-type-b-second-round-chinese-government-scholarship",
+      "type": "window-source-error",
+      "universityId": "beijing-institute-of-technology",
+      "recordId": "bit-international-graduate-admissions-2027-chinese-government-scholarship-type-b-second-round-chinese-government-scholarship",
+      "school": "Beijing Institute of Technology",
+      "qsRank": null,
+      "url": "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:21:43.070536+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:bit-international-graduate-admissions-2027-international-graduate-admissions-international-students",
+      "type": "window-source-error",
+      "universityId": "beijing-institute-of-technology",
+      "recordId": "bit-international-graduate-admissions-2027-international-graduate-admissions-international-students",
+      "school": "Beijing Institute of Technology",
+      "qsRank": null,
+      "url": "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2026-12-28T13:21:43.070536+00:00",
+      "status": "pending"
     }
   ],
   "forecastWatches": [
     {
-      "url": "https://www.cs.cmu.edu/education/graduate-admissions",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:29.692082+00:00",
-      "recheckOn": "2026-12-28",
+      "url": "https://isc.bit.edu.cn/aboutbit/faq/b163461.htm",
+      "status": "error",
+      "checkedAt": "2026-12-28T13:21:43.070536+00:00",
+      "recheckOn": "2026-12-30",
       "predictionIds": [
-        "prediction-cmu-scs-graduate-fall-2027-next-cycle"
+        "prediction-bit-international-graduate-admissions-2027-chinese-government-scholarship-type-b-first-round-chinese-government-scholarship-next-cycle",
+        "prediction-bit-international-graduate-admissions-2027-chinese-government-scholarship-type-b-second-round-chinese-government-scholarship-next-cycle",
+        "prediction-bit-international-graduate-admissions-2027-international-graduate-admissions-international-students-next-cycle"
       ]
     },
     {
@@ -4464,8 +4875,8 @@
     {
       "url": "https://oia.hanyang.ac.kr/files/attach/filebox/2026/02/24/9e341959d0a28e0c4ee5b3fb53ef287c.pdf",
       "status": "error",
-      "checkedAt": "2026-12-26T13:36:32.022013+00:00",
-      "recheckOn": "2026-12-28",
+      "checkedAt": "2026-12-28T13:22:03.520946+00:00",
+      "recheckOn": "2026-12-30",
       "predictionIds": [
         "prediction-hanyang-international-graduate-fall-2026-next-cycle"
       ]
@@ -4621,21 +5032,22 @@
       ]
     },
     {
-      "url": "https://adm-g.postech.ac.kr/",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:08.977188+00:00",
-      "recheckOn": "2026-12-28",
+      "url": "https://admission-global.skku.edu/eng/",
+      "status": "http-error",
+      "checkedAt": "2026-12-28T13:22:00.350374+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-postech-general-graduate-2026-27-round-1-next-cycle"
+        "prediction-skku-graduate-fall-2026-round-3-next-cycle"
       ]
     },
     {
-      "url": "https://admission-global.skku.edu/eng/",
+      "url": "https://portal.hku.hk/tpg-admissions/programme-details?programme=msc-in-the-field-of-applied-geosciences-sci&mode=FT",
       "status": "error",
-      "checkedAt": "2026-12-26T13:30:44.477022+00:00",
-      "recheckOn": "2026-12-28",
+      "checkedAt": "2026-12-28T13:21:48.749514+00:00",
+      "recheckOn": "2026-12-30",
       "predictionIds": [
-        "prediction-skku-graduate-fall-2026-round-3-next-cycle"
+        "prediction-hku-the-field-of-applied-geosciences-msc-2027-round-1-next-cycle",
+        "prediction-hku-the-field-of-applied-geosciences-msc-2027-round-2-next-cycle"
       ]
     },
     {
@@ -4822,8 +5234,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/architecture-march",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.288848+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.642665+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-architecture-2027-application-period-next-cycle"
       ]
@@ -4831,8 +5243,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-and-data-engineering-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.297619+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.763183+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-artificial-intelligence-and-data-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-artificial-intelligence-and-data-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4841,8 +5253,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-biomedicine-and-healthcare-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.535804+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.810005+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-artificial-intelligence-biomedicine-and-healthcare-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-artificial-intelligence-biomedicine-and-healthcare-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4851,8 +5263,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-sustainable-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.852930+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.840939+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-artificial-intelligence-sustainable-development-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-artificial-intelligence-sustainable-development-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5021,8 +5433,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/emerging-digital-technologies-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.772277+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:43.554571+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-emerging-digital-technologies-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-emerging-digital-technologies-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5059,12 +5471,52 @@
       ]
     },
     {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/information-security-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-information-security-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-information-security-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/integrated-machine-learning-systems-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-integrated-machine-learning-systems-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-integrated-machine-learning-systems-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/internet-engineering-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-internet-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-internet-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/economics-msc",
       "status": "blocked",
       "checkedAt": "2026-12-27T11:14:54.644439+00:00",
       "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ucl-economics-msc-2027-application-period-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/international-public-policy-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-international-public-policy-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-international-public-policy-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
@@ -5080,8 +5532,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-materials-science-data-driven-innovation-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T11:36:47.706456+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:39.981344+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-advanced-materials-science-data-driven-innovation-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-materials-science-data-driven-innovation-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5090,8 +5542,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-materials-science-energy-storage-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T11:36:48.095659+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:40.040735+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-advanced-materials-science-energy-storage-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-materials-science-energy-storage-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5100,8 +5552,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-materials-science-materials-innovation-and-enterprise-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T11:36:48.096100+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:40.128122+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-advanced-materials-science-materials-innovation-and-enterprise-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-materials-science-materials-innovation-and-enterprise-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5249,8 +5701,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-and-medical-imaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.323524+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.790798+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-artificial-intelligence-and-medical-imaging-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-artificial-intelligence-and-medical-imaging-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5259,8 +5711,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/artificial-intelligence-enabled-healthcare-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.595277+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.810722+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-artificial-intelligence-enabled-healthcare-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-artificial-intelligence-enabled-healthcare-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5269,8 +5721,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/astrophysics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.858737+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:47.974417+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-astrophysics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-astrophysics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5279,8 +5731,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/audio-storytelling-radio-and-podcast-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:07.999201+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:48.037161+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-audio-storytelling-radio-and-podcast-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-audio-storytelling-radio-and-podcast-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5289,8 +5741,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/banking-and-digital-finance-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:08.012535+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:48.083940+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-banking-and-digital-finance-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-banking-and-digital-finance-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5299,8 +5751,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/bioarchaeological-and-forensic-anthropology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:08.202985+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:48.139250+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-bioarchaeological-and-forensic-anthropology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-bioarchaeological-and-forensic-anthropology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5309,8 +5761,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/biodiversity-and-global-change-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:08.245829+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:48.404452+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-biodiversity-and-global-change-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-biodiversity-and-global-change-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5319,8 +5771,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/biodiversity-evolution-and-conservation-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:19:08.267652+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:48.408473+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-biodiversity-evolution-and-conservation-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-biodiversity-evolution-and-conservation-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5759,8 +6211,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/electrochemical-propulsion-engineering-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T11:36:22.875622+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:23.795713+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-electrochemical-propulsion-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-electrochemical-propulsion-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5769,8 +6221,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/engineering-finance-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.772763+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:43.587795+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-engineering-finance-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-engineering-finance-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5779,8 +6231,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/engineering-innovation-and-entrepreneurship-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.773239+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:43.712644+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-engineering-innovation-and-entrepreneurship-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-engineering-innovation-and-entrepreneurship-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5789,8 +6241,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/english-issues-modern-culture-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.773602+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:43.753186+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-english-issues-modern-culture-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-english-issues-modern-culture-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5799,8 +6251,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/english-linguistics-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.774070+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:43.847333+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-english-linguistics-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-english-linguistics-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5809,8 +6261,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/entrepreneurship-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.774359+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.056389+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-entrepreneurship-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-entrepreneurship-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5819,8 +6271,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/environment-politics-and-society-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:25.774813+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.239357+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-environment-politics-and-society-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-environment-politics-and-society-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5829,8 +6281,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/environmental-anthropology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:26.029720+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.327269+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-environmental-anthropology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-environmental-anthropology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5839,8 +6291,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/environmental-archaeology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:26.035344+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.480255+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-environmental-archaeology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-environmental-archaeology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5849,8 +6301,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/environmental-modelling-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:26.104854+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.554763+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-environmental-modelling-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-environmental-modelling-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5859,8 +6311,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/ethnographic-and-documentary-film-practical-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:26.273419+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.582328+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-ethnographic-and-documentary-film-practical-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-ethnographic-and-documentary-film-practical-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5869,8 +6321,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/experimental-pharmacology-and-therapeutics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:26.407751+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.603677+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-experimental-pharmacology-and-therapeutics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-experimental-pharmacology-and-therapeutics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5879,8 +6331,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/finance-data-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-24T13:18:26.563234+00:00",
-      "recheckOn": "2026-12-31",
+      "checkedAt": "2026-12-28T13:21:44.630207+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-ucl-finance-data-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-finance-data-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6077,6 +6529,75 @@
       ]
     },
     {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-rights-ma",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-human-rights-ma-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-human-rights-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-tissue-repair-mres",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-human-tissue-repair-mres-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-human-tissue-repair-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-tissue-repair-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-human-tissue-repair-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-human-tissue-repair-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/immersive-factual-storytelling-ma",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-immersive-factual-storytelling-ma-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-immersive-factual-storytelling-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/implant-dentistry-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-implant-dentistry-msc-2027-application-period-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/international-development-americas-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-international-development-americas-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-international-development-americas-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/international-relations-americas-msc",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-international-relations-americas-msc-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-international-relations-americas-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/law-and-finance-msc",
       "status": "blocked",
       "checkedAt": "2026-12-27T11:14:23.553644+00:00",
@@ -6195,6 +6716,16 @@
       ]
     },
     {
+      "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/jewish-studies-ma",
+      "status": "missing",
+      "checkedAt": null,
+      "recheckOn": "2026-12-28",
+      "predictionIds": [
+        "prediction-ucl-jewish-studies-ma-2027-application-period-requires-uk-study-visa-next-cycle",
+        "prediction-ucl-jewish-studies-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-educational-studies",
       "status": "changed",
       "checkedAt": "2026-12-27T13:04:14.074614+00:00",
@@ -6204,93 +6735,12 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:06.191087+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-llm-master-of-laws-llm-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-counselling-psychology",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:12.699830+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-counselling-psychology-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-curriculum-studies",
       "status": "changed",
       "checkedAt": "2026-12-27T11:15:00.702613+00:00",
       "recheckOn": "2026-12-29",
       "predictionIds": [
         "prediction-ubc-master-of-arts-in-curriculum-studies-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-health-outdoor-physical-education",
-      "status": "changed",
-      "checkedAt": "2026-12-26T11:03:28.466772+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-health-outdoor-and-physical-education-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-human-development-learning-culture",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:10.474903+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-human-development-learning-and-culture-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-interdisciplinary-studies",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:18.749678+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-interdisciplinary-studies-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-mathematics-education",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:01.326476+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-mathematics-education-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-measurement-evaluation-research-methodology",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:11.682189+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-measurement-evaluation-and-research-methodology-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-school-applied-child-psychology",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:13.292125+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-school-and-applied-child-psychology-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-art-education",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:08.980184+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-education-in-art-education-med-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -6339,21 +6789,12 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-special-education",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-music-historical-performance-practice",
       "status": "changed",
-      "checkedAt": "2026-12-26T14:37:14.212539+00:00",
-      "recheckOn": "2026-12-28",
+      "checkedAt": "2026-12-28T13:21:26.931382+00:00",
+      "recheckOn": "2026-12-30",
       "predictionIds": [
-        "prediction-ubc-master-of-education-in-special-education-med-2027-application-deadline-82c07b09-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-music-harpsichord",
-      "status": "changed",
-      "checkedAt": "2026-12-26T11:03:25.869686+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-music-in-harpsichord-mmus-2027-application-deadline-next-cycle"
+        "prediction-ubc-master-of-music-in-historical-performance-practice-mmus-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -6366,48 +6807,12 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-interdisciplinary-studies",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-medical-physics",
       "status": "changed",
-      "checkedAt": "2026-12-26T13:33:56.615663+00:00",
-      "recheckOn": "2026-12-28",
+      "checkedAt": "2026-12-28T13:21:28.475028+00:00",
+      "recheckOn": "2026-12-30",
       "predictionIds": [
-        "prediction-ubc-master-of-science-in-interdisciplinary-studies-msc-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-electrical-computer-engineering",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:46.585761+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-engineering-in-electrical-and-computer-engineering-meng-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-anthropology",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:32:55.918191+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-anthropology-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-religious-studies",
-      "status": "changed",
-      "checkedAt": "2026-12-26T13:33:23.128422+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-religious-studies-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-fine-arts-creative-writing-distance-education",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:18.691868+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-fine-arts-in-creative-writing-distance-education-mfa-2027-application-deadline-next-cycle"
+        "prediction-ubc-master-of-science-in-medical-physics-msc-2028-application-deadline-next-cycle"
       ]
     },
     {
@@ -6420,12 +6825,12 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-population-public-health",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-hispanic-studies",
       "status": "changed",
-      "checkedAt": "2026-12-26T14:37:15.829175+00:00",
-      "recheckOn": "2026-12-28",
+      "checkedAt": "2026-12-28T13:21:25.278244+00:00",
+      "recheckOn": "2026-12-30",
       "predictionIds": [
-        "prediction-ubc-master-of-science-in-population-and-public-health-msc-2027-application-deadline-next-cycle"
+        "prediction-ubc-master-of-arts-in-hispanic-studies-ma-2028-application-deadline-next-cycle"
       ]
     },
     {
@@ -6456,39 +6861,12 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-geological-engineering",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:16.528913+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-engineering-in-geological-engineering-meng-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-occupational-therapy",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:08.979185+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-occupational-therapy-mot-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-chemical-biological-engineering",
       "status": "changed",
       "checkedAt": "2026-12-27T11:15:09.276856+00:00",
       "recheckOn": "2026-12-29",
       "predictionIds": [
         "prediction-ubc-master-of-applied-science-in-chemical-and-biological-engineering-masc-2027-application-deadline-1cbe26d4-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-literacy-education",
-      "status": "changed",
-      "checkedAt": "2026-12-26T11:03:24.837367+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-education-in-literacy-education-med-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -6519,16 +6897,6 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-health-administration",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:16.887991+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-health-administration-mha-2027-international-applicant-deadline-international-students-next-cycle",
-        "prediction-ubc-master-of-health-administration-mha-2027-canadian-applicant-deadline-domestic-students-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-applied-animal-biology",
       "status": "changed",
       "checkedAt": "2026-12-27T13:04:07.491074+00:00",
@@ -6544,15 +6912,6 @@
       "recheckOn": "2026-12-29",
       "predictionIds": [
         "prediction-ubc-master-of-science-in-food-science-msc-2027-application-deadline-4c8c1849-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-soil-science",
-      "status": "changed",
-      "checkedAt": "2026-12-26T14:37:09.728087+00:00",
-      "recheckOn": "2026-12-28",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-soil-science-msc-2027-application-deadline-4c8c1849-next-cycle"
       ]
     },
     {
@@ -6625,6 +6984,123 @@
       "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-cambridge-history-edx-mst-2027-main-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://graduate.yonsei.ac.kr/graduate/admission/schedule.do",
+      "status": "error",
+      "checkedAt": "2026-12-28T13:21:50.686244+00:00",
+      "recheckOn": "2026-12-30",
+      "predictionIds": [
+        "prediction-yonsei-international-campus-industrial-pharmaceutical-sciences-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-innovation-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-integrated-science-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-integrated-technology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-integrative-biotechnology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-pharmaceutical-medicine-regulatory-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-pharmacy-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-international-campus-quantum-information-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-computer-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-ai-semiconductor-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-bio-ai-convergence-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-biological-science-and-technology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-biomedical-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-biomedical-laboratory-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-business-administration-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-chemistry-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-computer-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-dental-hygiene-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-design-management-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-digital-healthcare-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-economics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-english-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-environmental-and-energy-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-environmental-finance-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-global-medical-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-health-administration-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-history-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-industrial-design-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-information-and-statistics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-international-relations-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-korean-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-medical-informatics-and-biostatistics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-medicine-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-nursing-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-occupational-therapy-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-packaging-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-philosophy-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-physical-therapy-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-physics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-public-administration-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-radiation-convergence-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-visual-communication-design-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-wellness-and-healthy-aging-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-mirae-campus-ym-kist-bio-health-convergence-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-applied-life-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-architecture-architectural-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-area-studies-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-artificial-intelligence-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-bioindustrial-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-biostatistics-and-computing-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-business-administration-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-chemical-and-biomolecular-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-chemistry-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-child-and-family-studies-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-chinese-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-civil-and-environmental-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-clothing-and-textiles-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-cognitive-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-communication-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-comparative-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-cultural-anthropology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-dentistry-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-earth-system-sciences-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-economics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-education-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-electrical-and-electronic-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-english-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-food-and-nutrition-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-french-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-german-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-history-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-industrial-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-integrated-design-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-integrated-omics-biomedical-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-integrative-medicine-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-interior-architecture-built-environment-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-korean-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-korean-studies-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-korean-unification-studies-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-law-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-library-and-information-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-life-sciences-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-linguistics-and-informatics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-materials-science-and-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-mathematics-and-computing-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-mechanical-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-medical-device-engineering-and-management-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-medical-humanities-and-social-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-medical-law-ethics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-medical-sciences-bk21-project-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-medicine-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-music-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-nano-biomedical-engineering-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-nursing-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-philosophy-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-physical-education-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-physics-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-political-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-psychology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-public-health-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-public-policy-and-management-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-russian-language-and-literature-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-sociology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-speech-pathology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-sport-industry-studies-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-statistics-and-data-science-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-technology-and-business-administration-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-theology-master-2027-international-student-track-international-students-next-cycle",
+        "prediction-yonsei-sinchon-campus-urban-planning-engineering-master-2027-international-student-track-international-students-next-cycle"
       ]
     }
   ]

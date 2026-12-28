@@ -16,7 +16,7 @@
 - Search, status filters, saved universities, alerts, and calendar export form one application workflow.
 - QS is the default view; THE and ARWU top-200 views are live. U.S. News coverage is not presented as live yet.
 
-**Coverage:** 580 canonical universities · 32,828 programmes · 10,657 verified exact windows
+**Coverage:** 580 canonical universities · 32,835 programmes · 10,688 verified exact windows
 
 Status date: **2026-12-28**
 
@@ -26,7 +26,7 @@ Status date: **2026-12-28**
 
 | QS | University | Coverage | Next deadline | Data | Links |
 |---:|---|---|---|---|---|
-| 1 | Massachusetts Institute of Technology (MIT) | 8 open windows | 2027-01-07 | Official | [Admissions](https://oge.mit.edu/graduate-admissions/) · [All programme details](https://gradwindow.com/?q=Massachusetts%20Institute%20of%20Technology%20%28MIT%29) |
+| 1 | Massachusetts Institute of Technology (MIT) | 9 open windows | 2027-01-07 | Official | [Admissions](https://oge.mit.edu/graduate-admissions/) · [All programme details](https://gradwindow.com/?q=Massachusetts%20Institute%20of%20Technology%20%28MIT%29) |
 | =2 | Imperial College London | 185 open windows | 2027-01-06 | Official + Estimate | [Admissions](https://www.imperial.ac.uk/study/apply/postgraduate-taught/) · [All programme details](https://gradwindow.com/?q=Imperial%20College%20London) |
 | =2 | Stanford University | 3 open windows | 2027-01-11 | Official | [Admissions](https://gradadmissions.stanford.edu/apply) · [All programme details](https://gradwindow.com/?q=Stanford%20University) |
 | 4 | University of Oxford | 1 open window | 2027-01-07 | Official | [Admissions](https://www.ox.ac.uk/admissions/graduate/applying-to-oxford) · [All programme details](https://gradwindow.com/?q=University%20of%20Oxford) |

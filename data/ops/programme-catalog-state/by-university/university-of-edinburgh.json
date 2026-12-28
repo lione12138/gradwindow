@@ -2,14 +2,14 @@
   "universities": {
     "university-of-edinburgh": {
       "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught-a-z",
-      "checkedAt": "2026-12-27T11:22:17.885472+00:00",
+      "checkedAt": "2026-12-28T13:32:48.873578+00:00",
       "itemCount": 224,
       "applicationOpensAt": null,
-      "catalogHash": "b51c1cc229383f870cee0b972f7729d2a68133e6558730e0b6b126efc5f0423f",
+      "catalogHash": "b7f471512577aa7b794a89012137569b8438ae1e26a443c8c5bfad5218c4691d",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "needs-opening-date",
-      "observedWindowCount": 28,
+      "observedWindowCount": 29,
       "exactWindowCount": 0,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
@@ -20,14 +20,22 @@
           "observedWindowCount": 28,
           "exactWindowCount": 0,
           "recurringPolicyWindowCount": 0
+        },
+        "2028:other:01": {
+          "intakes": [
+            "January 2028"
+          ],
+          "observedWindowCount": 1,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 28,
-      "programmesWithoutDeadlines": 210,
+      "missingOpeningDateCount": 29,
+      "programmesWithoutDeadlines": 204,
       "programmesNeedingReview": 224,
-      "limitationReason": "28 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-27T11:22:17.885472+00:00",
-      "windowFingerprint": "4dc7395e8948584eae53efa04e8230af99cf6f49ee30b65bfd08936118b59608",
+      "limitationReason": "29 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-28T13:32:48.873578+00:00",
+      "windowFingerprint": "5e1da3ffb82d51d5a3be54b95990fa79af6aabcd775cc8f919d6a56b9c8c6d05",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -36,10 +44,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Business School",
-          "parseStatus": "incomplete",
-          "deadlineHash": "c4c95633b20b396fd87360eb91abed5ceb27360279f76430109db305194c2e4b",
-          "windowCount": 5,
-          "latestClosesAt": "2027-06-09"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-acoustics-and-music-technology-msc": {
           "name": "MSc Acoustics and Music Technology",
@@ -106,10 +114,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Business School",
-          "parseStatus": "incomplete",
-          "deadlineHash": "d401b659549966b8c3d848708a49aeecdd1f186edf67971d284a503acffbf29a",
-          "windowCount": 5,
-          "latestClosesAt": "2027-06-09"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-analytical-chemistry-msc": {
           "name": "MSc Analytical Chemistry",
@@ -156,7 +164,7 @@
           "degreeType": "MSc",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -176,7 +184,7 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Health in Social Science",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -236,7 +244,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Physics and Astronomy",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -286,7 +294,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Biological Sciences",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -296,7 +304,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Engineering",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -356,30 +364,30 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "incomplete",
-          "deadlineHash": "f21fea29cf62454c09090d04ed16caee59bd110c9618bbaa1c88891ac8ef2a63",
-          "windowCount": 2,
-          "latestClosesAt": "2027-05-31"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-classical-art-and-archaeology-msc": {
           "name": "MSc Classical Art and Archaeology",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of History, Classics and Archaeology",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "92aecedfe2399ba97e811f67582851f41eeae06856164f572a5a21f48cacc927",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-classics-msc": {
           "name": "MSc Classics",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of History, Classics and Archaeology",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "fd5390790bc6924006e3b657a6255c87713b4c412fdcf32a039fff9d6d4f93dc",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-climate-change-finance-and-investment-msc": {
           "name": "MSc Climate Change Finance and Investment",
@@ -446,7 +454,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Informatics",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -456,10 +464,10 @@
           "degreeType": "LLM",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Law School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "3c7fa676039b5ca0d2d211a334d60da3a3a6adf43a151bd9724e94092db43ea3",
+          "windowCount": 1,
+          "latestClosesAt": "2027-06-30"
         },
         "edinburgh-comparative-education-and-international-development-ceid-msc": {
           "name": "MSc Comparative Education and International Development (CEID)",
@@ -476,10 +484,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Literatures, Languages and Cultures",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "75b226a2f9c0e3f8315cc69cfa2044eba7d3daa144f44ecbcefb9b0214a53298",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-comparative-private-law-llm": {
           "name": "LLM Comparative Private Law",
@@ -506,10 +514,10 @@
           "degreeType": "MMus",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh College of Art",
-          "parseStatus": "incomplete",
-          "deadlineHash": "db467c061d22e4ba5b7ef3f8628ebef8496d2f61224a51e022c0e691c1b4d200",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-computational-applied-mathematics-msc": {
           "name": "MSc Computational Applied Mathematics",
@@ -536,7 +544,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Informatics",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -596,30 +604,30 @@
           "degreeType": "MCouns",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Health in Social Science",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "f024cb998b8aa7052d022316fdd84004635edba2623f3c49cd130d919a1661c3",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-counselling-studies-msc": {
           "name": "MSc Counselling Studies",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Health in Social Science",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "c5045c9f0a7a0c22fa7cbff50b6a4b4ec12241415f023fab842d49fd7c512c6e",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-craft-ma": {
           "name": "MA Craft",
           "degreeType": "MA",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh College of Art",
-          "parseStatus": "incomplete",
-          "deadlineHash": "80e7a06cfe0b881fdbf334e6770e6f401dca50b3034156a67c8df10a41cbb040",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-creative-industries-msc": {
           "name": "MSc Creative Industries",
@@ -636,10 +644,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Literatures, Languages and Cultures",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "1a3e617121b2930f7164233cdba4d118a8b0d179d3191d8d8865cfe720f4590e",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-criminal-law-and-criminal-justice-llm": {
           "name": "LLM Criminal Law and Criminal Justice",
@@ -656,10 +664,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Law School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "6ce106b4c1ac4570dc32e98bc41a9e160c0e2c25020f354044621b347ce3c4c2",
+          "windowCount": 1,
+          "latestClosesAt": "2027-06-30"
         },
         "edinburgh-critical-care-online-learning-msc": {
           "name": "MSc Critical Care (Online Learning)",
@@ -676,10 +684,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of History, Classics and Archaeology",
-          "parseStatus": "incomplete",
-          "deadlineHash": "3a973be9014721d7db46e1e66a1c28194180c6a740b7687d3a21040657fe2787",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-cyber-security-privacy-and-trust-msc": {
           "name": "MSc Cyber Security, Privacy and Trust",
@@ -706,20 +714,20 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "incomplete",
-          "deadlineHash": "cc0b0dbf96f294936c217c3246fdf91ff5c4742d3d68c9de0848883e2b5882bc",
-          "windowCount": 2,
-          "latestClosesAt": "2027-05-31"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-data-driven-breeding-and-genetics-online-learning-msc": {
           "name": "MSc Data-Driven Breeding and Genetics (Online Learning)",
           "degreeType": "MSc",
           "faculty": "College of Medicine and Veterinary Medicine",
           "department": "Royal (Dick) School of Veterinary Studies",
-          "parseStatus": "incomplete",
-          "deadlineHash": "17742774c6cc920545b6894c614cc4e76b6c50a5e92040e2e5269664af5014bb",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-20"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-data-inequality-and-society-msc": {
           "name": "MSc Data, Inequality and Society",
@@ -736,7 +744,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Biological Sciences",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -766,7 +774,7 @@
           "degreeType": "MSc",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -876,10 +884,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Literatures, Languages and Cultures",
-          "parseStatus": "incomplete",
-          "deadlineHash": "97d97ba72e961ed39fb3983b056ca699e630787df8e42950cab8dc6e73af7fca",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-ecological-economics-msc": {
           "name": "MSc Ecological Economics",
@@ -896,7 +904,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Biological Sciences",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -956,10 +964,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Literatures, Languages and Cultures",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "b0779ff0b2fc81775ff684c78a49ad89bba2456316e7b99ce1af1ff7bbdfdee7",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-english-literature-literature-and-society-enlightenment-romantic-and-victorian-msc": {
           "name": "MSc English Literature: Literature and Society: Enlightenment, Romantic and Victorian",
@@ -1046,10 +1054,10 @@
           "degreeType": "LLM",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Law School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "c64dbf4d6ce5ea225cdef35905b96583e5b932fbf76e7d1dbffed2316d7ef730",
+          "windowCount": 1,
+          "latestClosesAt": "2027-06-30"
         },
         "edinburgh-evolution-of-language-and-cognition-msc": {
           "name": "MSc Evolution of Language and Cognition",
@@ -1066,10 +1074,10 @@
           "degreeType": "MFA",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh College of Art",
-          "parseStatus": "incomplete",
-          "deadlineHash": "23c0930e5e40f8c4d0312060f37966fa537dfab0d1a565c99e7c29f595d85ab9",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-film-directing-ma": {
           "name": "MA Film Directing",
@@ -1096,20 +1104,20 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Literatures, Languages and Cultures",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "67c0093aea338c9f6f683fb413f807fc7cf08ac0b79316c963d7ca4fa8fe5d16",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-finance-and-investment-msc": {
           "name": "MSc Finance and Investment",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Business School",
-          "parseStatus": "incomplete",
-          "deadlineHash": "e36fd9d627192351110d6228cfdc9892dcaf710a50a06feff069f6cb6664ff03",
-          "windowCount": 5,
-          "latestClosesAt": "2027-06-09"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-finance-technology-and-policy-msc": {
           "name": "MSc Finance, Technology and Policy",
@@ -1146,10 +1154,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Futures Institute",
-          "parseStatus": "incomplete",
-          "deadlineHash": "27e028f9f1a41401ee56db535af1618e1c54367afa0a5c1f9e3db06094f62091",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-geoenergy-msc": {
           "name": "MSc GeoEnergy",
@@ -1166,10 +1174,10 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of GeoSciences",
-          "parseStatus": "incomplete",
-          "deadlineHash": "3194fce95f74c3d506d9d32a6e3cf5f61850ab3a707b51cd2d69da9d10660a9f",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-30"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-global-crime-justice-and-security-msc": {
           "name": "MSc Global Crime, Justice and Security",
@@ -1276,10 +1284,10 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Informatics",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "0a0562a32061a31c821b08614bf6422d160a9058d89d523a177f0a4ca6784ebd",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-16"
         },
         "edinburgh-high-performance-computing-online-learning-msc": {
           "name": "MSc High Performance Computing (Online Learning)",
@@ -1406,7 +1414,7 @@
           "degreeType": "MSc",
           "faculty": "",
           "department": "",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -1436,10 +1444,10 @@
           "degreeType": "LLM",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Law School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "216444b0f0cfb25b6a51a2594f185b6f07aba9dd1259de6d0678102ad41a54ef",
+          "windowCount": 2,
+          "latestClosesAt": "2027-11-03"
         },
         "edinburgh-intellectual-property-law-llm": {
           "name": "LLM Intellectual Property Law",
@@ -1476,10 +1484,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Health in Social Science",
-          "parseStatus": "incomplete",
-          "deadlineHash": "aad4937cda9be0f7f92c974b173114c8ef3eb4efebadf48fd9c9116b686cac37",
-          "windowCount": 1,
-          "latestClosesAt": "2027-08-02"
+          "parseStatus": "catalogue-only",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
         },
         "edinburgh-international-and-european-politics-msc": {
           "name": "MSc International and European Politics",
@@ -1556,10 +1564,10 @@
           "degreeType": "LLM",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Law School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "2601bf7c445e3d12a0154819ab6a10ed2a2c5fa7034e13f4b373de1c3cfc4073",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-international-master": {
           "name": "Master International",
@@ -1586,10 +1594,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Literatures, Languages and Cultures",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "72f988d3ef2e363462dafb41ee0d75820e5babc8517a9ceafdd17b8f056c4fb9",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-landscape-and-wellbeing-msc": {
           "name": "MSc Landscape and Wellbeing",
@@ -1626,10 +1634,10 @@
           "degreeType": "LLM",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Edinburgh Law School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "a833fee20c5803ab620e1418222fd2d4570680aeffde81eff0ee118c94b787ba",
+          "windowCount": 2,
+          "latestClosesAt": "2027-05-31"
         },
         "edinburgh-law-online-learning-llm": {
           "name": "LLM Law (Online Learning)",
@@ -1836,7 +1844,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Mathematics",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -2116,10 +2124,10 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Moray House School of Education and Sport",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "6a98b76cbbff3c4561516a60c686ca6168f0c064eed56c10ea82813b7ede5ec2",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-sport-policy-management-and-international-development-msc": {
           "name": "MSc Sport Policy, Management and International Development",
@@ -2146,7 +2154,7 @@
           "degreeType": "MSc",
           "faculty": "College of Science and Engineering",
           "department": "School of Mathematics",
-          "parseStatus": "no-deadline",
+          "parseStatus": "catalogue-only",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -2166,20 +2174,20 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Moray House School of Education and Sport",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "6933c0f6ee020dd8fef9c2ba3e8a7ddf837ab85b07893700a7b30550c0710afe",
+          "windowCount": 1,
+          "latestClosesAt": "2027-07-30"
         },
         "edinburgh-supply-chain-management-msc": {
           "name": "MSc Supply Chain Management",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Business School",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "44bb8561998292560da27e213ef3d8a9f1c0a3d92c63b028b934279bc126958a",
+          "windowCount": 5,
+          "latestClosesAt": "2027-06-09"
         },
         "edinburgh-surgical-sciences-online-learning-msc": {
           "name": "MSc Surgical Sciences (Online Learning)",
@@ -2216,17 +2224,17 @@
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "Moray House School of Education and Sport",
-          "parseStatus": "catalogue-only",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "08dea0ca06613e7c5ca22f120611b31bf654b696db343f2cbb281baf3465bca9",
+          "windowCount": 1,
+          "latestClosesAt": "2027-08-02"
         },
         "edinburgh-theology-and-religion-msc": {
           "name": "MSc Theology and Religion",
           "degreeType": "MSc",
           "faculty": "College of Arts, Humanities and Social Sciences",
           "department": "School of Divinity",
-          "parseStatus": "catalogue-only",
+          "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
@@ -2273,232 +2281,472 @@
         }
       },
       "windows": {
-        "edinburgh-accounting-and-financial-management-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-accounting-and-financial-management-msc",
+        "edinburgh-classical-art-and-archaeology-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-classical-art-and-archaeology-msc",
           "intake": "September 2027",
           "opensAt": null,
-          "closesAt": "2026-10-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management",
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/141-classical-art-and-archaeology",
           "opensAtBasis": null
         },
-        "edinburgh-accounting-and-financial-management-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-accounting-and-financial-management-msc",
+        "edinburgh-classics-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-classics-msc",
           "intake": "September 2027",
           "opensAt": null,
-          "closesAt": "2026-12-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management",
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/140-classics",
           "opensAtBasis": null
         },
-        "edinburgh-accounting-and-financial-management-msc::September 2027::Round 3::all": {
-          "programmeId": "edinburgh-accounting-and-financial-management-msc",
+        "edinburgh-commercial-law-llm::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-commercial-law-llm",
           "intake": "September 2027",
           "opensAt": null,
-          "closesAt": "2027-02-10",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management",
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/161-commercial-law",
           "opensAtBasis": null
         },
-        "edinburgh-accounting-and-financial-management-msc::September 2027::Round 4::all": {
-          "programmeId": "edinburgh-accounting-and-financial-management-msc",
+        "edinburgh-comparative-literature-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-comparative-literature-msc",
           "intake": "September 2027",
           "opensAt": null,
-          "closesAt": "2027-04-21",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management",
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/173-comparative-literature",
           "opensAtBasis": null
         },
-        "edinburgh-accounting-and-financial-management-msc::September 2027::Round 5::all": {
-          "programmeId": "edinburgh-accounting-and-financial-management-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management",
-          "opensAtBasis": null
-        },
-        "edinburgh-ai-for-business-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-ai-for-business-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-10-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
-          "opensAtBasis": null
-        },
-        "edinburgh-ai-for-business-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-ai-for-business-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
-          "opensAtBasis": null
-        },
-        "edinburgh-ai-for-business-msc::September 2027::Round 3::all": {
-          "programmeId": "edinburgh-ai-for-business-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-10",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
-          "opensAtBasis": null
-        },
-        "edinburgh-ai-for-business-msc::September 2027::Round 4::all": {
-          "programmeId": "edinburgh-ai-for-business-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-21",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
-          "opensAtBasis": null
-        },
-        "edinburgh-ai-for-business-msc::September 2027::Round 5::all": {
-          "programmeId": "edinburgh-ai-for-business-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1138-ai-for-business",
-          "opensAtBasis": null
-        },
-        "edinburgh-circular-economy-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-circular-economy-msc",
+        "edinburgh-counselling-mcouns::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-counselling-mcouns",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1091-circular-economy",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling",
           "opensAtBasis": null
         },
-        "edinburgh-circular-economy-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-circular-economy-msc",
+        "edinburgh-counselling-mcouns::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-counselling-mcouns",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1091-circular-economy",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling",
           "opensAtBasis": null
         },
-        "edinburgh-composition-mmus::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-composition-mmus",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1095-composition",
-          "opensAtBasis": null
-        },
-        "edinburgh-craft-ma::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-craft-ma",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1131-craft",
-          "opensAtBasis": null
-        },
-        "edinburgh-cultural-heritage-futures-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-cultural-heritage-futures-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1106-cultural-heritage-futures",
-          "opensAtBasis": null
-        },
-        "edinburgh-data-and-artificial-intelligence-ethics-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-data-and-artificial-intelligence-ethics-msc",
+        "edinburgh-counselling-studies-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-counselling-studies-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1092-data-and-artificial-intelligence-ethics",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies",
           "opensAtBasis": null
         },
-        "edinburgh-data-and-artificial-intelligence-ethics-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-data-and-artificial-intelligence-ethics-msc",
+        "edinburgh-counselling-studies-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-counselling-studies-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1092-data-and-artificial-intelligence-ethics",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies",
           "opensAtBasis": null
         },
-        "edinburgh-data-driven-breeding-and-genetics-online-learning-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-data-driven-breeding-and-genetics-online-learning-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-20",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1134-data-driven-breeding-and-genetics-online-learning",
-          "opensAtBasis": null
-        },
-        "edinburgh-east-asian-studies-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-east-asian-studies-msc",
+        "edinburgh-creative-writing-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-creative-writing-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1114-east-asian-studies",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/175-creative-writing",
           "opensAtBasis": null
         },
-        "edinburgh-film-art-mfa::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-film-art-mfa",
+        "edinburgh-criminology-and-criminal-justice-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-criminology-and-criminal-justice-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/162-criminology-and-criminal-justice",
+          "opensAtBasis": null
+        },
+        "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1148-film-art",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/177-english-literature-literature-and-modernity-1900-to-the-present",
           "opensAtBasis": null
         },
-        "edinburgh-finance-and-investment-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-finance-and-investment-msc",
+        "edinburgh-european-and-transnational-law-llm::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-european-and-transnational-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1154-european-and-transnational-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-film-studies-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-film-studies-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/179-film-studies",
+          "opensAtBasis": null
+        },
+        "edinburgh-high-performance-computing-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-high-performance-computing-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-16",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/187-high-performance-computing",
+          "opensAtBasis": null
+        },
+        "edinburgh-innovation-technology-and-the-law-online-learning-llm::January 2028::Main application deadline::all": {
+          "programmeId": "edinburgh-innovation-technology-and-the-law-online-learning-llm",
+          "intake": "January 2028",
+          "opensAt": null,
+          "closesAt": "2027-11-03",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-innovation-technology-and-the-law-online-learning-llm::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-innovation-technology-and-the-law-online-learning-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-international-law-llm::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-international-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-international-law-llm::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-international-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-islamic-and-middle-eastern-studies-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-islamic-and-middle-eastern-studies-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/181-islamic-and-middle-eastern-studies",
+          "opensAtBasis": null
+        },
+        "edinburgh-law-llm::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-law-llm::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-sport-and-performance-psychology-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-sport-and-performance-psychology-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/117-sport-and-performance-psychology",
+          "opensAtBasis": null
+        },
+        "edinburgh-strength-and-conditioning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-strength-and-conditioning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-07-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/127-strength-and-conditioning",
+          "opensAtBasis": null
+        },
+        "edinburgh-supply-chain-management-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2026-10-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
           "opensAtBasis": null
         },
-        "edinburgh-finance-and-investment-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-finance-and-investment-msc",
+        "edinburgh-supply-chain-management-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2026-12-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
           "opensAtBasis": null
         },
-        "edinburgh-finance-and-investment-msc::September 2027::Round 3::all": {
-          "programmeId": "edinburgh-finance-and-investment-msc",
+        "edinburgh-supply-chain-management-msc::September 2027::Round 3::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-02-10",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
           "opensAtBasis": null
         },
-        "edinburgh-finance-and-investment-msc::September 2027::Round 4::all": {
-          "programmeId": "edinburgh-finance-and-investment-msc",
+        "edinburgh-supply-chain-management-msc::September 2027::Round 4::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-04-21",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
           "opensAtBasis": null
         },
-        "edinburgh-finance-and-investment-msc::September 2027::Round 5::all": {
-          "programmeId": "edinburgh-finance-and-investment-msc",
+        "edinburgh-supply-chain-management-msc::September 2027::Round 5::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-06-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
           "opensAtBasis": null
         },
-        "edinburgh-future-infrastructure-climate-change-and-sustainability-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-future-infrastructure-climate-change-and-sustainability-msc",
+        "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1110-future-infrastructure-climate-change-and-sustainability",
-          "opensAtBasis": null
-        },
-        "edinburgh-geographical-information-science-and-earth-observation-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-geographical-information-science-and-earth-observation-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1146-geographical-information-science-and-earth-observation",
-          "opensAtBasis": null
-        },
-        "edinburgh-international-and-cross-cultural-counselling-studies-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-international-and-cross-cultural-counselling-studies-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1113-international-and-cross-cultural-counselling-studies",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/128-teaching-english-to-speakers-of-other-languages-tesol",
           "opensAtBasis": null
         }
       },
       "windowBaseline": {
+        "edinburgh-classical-art-and-archaeology-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-classical-art-and-archaeology-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/141-classical-art-and-archaeology",
+          "opensAtBasis": null
+        },
+        "edinburgh-classics-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-classics-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/140-classics",
+          "opensAtBasis": null
+        },
+        "edinburgh-commercial-law-llm::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-commercial-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/161-commercial-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-comparative-literature-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-comparative-literature-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/173-comparative-literature",
+          "opensAtBasis": null
+        },
+        "edinburgh-counselling-mcouns::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-counselling-mcouns",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling",
+          "opensAtBasis": null
+        },
+        "edinburgh-counselling-mcouns::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-counselling-mcouns",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling",
+          "opensAtBasis": null
+        },
+        "edinburgh-counselling-studies-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-counselling-studies-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies",
+          "opensAtBasis": null
+        },
+        "edinburgh-counselling-studies-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-counselling-studies-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies",
+          "opensAtBasis": null
+        },
+        "edinburgh-creative-writing-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-creative-writing-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/175-creative-writing",
+          "opensAtBasis": null
+        },
+        "edinburgh-criminology-and-criminal-justice-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-criminology-and-criminal-justice-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/162-criminology-and-criminal-justice",
+          "opensAtBasis": null
+        },
+        "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/177-english-literature-literature-and-modernity-1900-to-the-present",
+          "opensAtBasis": null
+        },
+        "edinburgh-european-and-transnational-law-llm::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-european-and-transnational-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1154-european-and-transnational-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-film-studies-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-film-studies-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/179-film-studies",
+          "opensAtBasis": null
+        },
+        "edinburgh-high-performance-computing-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-high-performance-computing-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-16",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/187-high-performance-computing",
+          "opensAtBasis": null
+        },
+        "edinburgh-innovation-technology-and-the-law-online-learning-llm::January 2028::Main application deadline::all": {
+          "programmeId": "edinburgh-innovation-technology-and-the-law-online-learning-llm",
+          "intake": "January 2028",
+          "opensAt": null,
+          "closesAt": "2027-11-03",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-innovation-technology-and-the-law-online-learning-llm::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-innovation-technology-and-the-law-online-learning-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning",
+          "opensAtBasis": null
+        },
+        "edinburgh-international-law-llm::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-international-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-international-law-llm::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-international-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-islamic-and-middle-eastern-studies-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-islamic-and-middle-eastern-studies-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/181-islamic-and-middle-eastern-studies",
+          "opensAtBasis": null
+        },
+        "edinburgh-law-llm::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-law-llm::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-law-llm",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-05-31",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law",
+          "opensAtBasis": null
+        },
+        "edinburgh-sport-and-performance-psychology-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-sport-and-performance-psychology-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/117-sport-and-performance-psychology",
+          "opensAtBasis": null
+        },
+        "edinburgh-strength-and-conditioning-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-strength-and-conditioning-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-07-30",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/127-strength-and-conditioning",
+          "opensAtBasis": null
+        },
+        "edinburgh-supply-chain-management-msc::September 2027::Round 1::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-10-14",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
+          "opensAtBasis": null
+        },
+        "edinburgh-supply-chain-management-msc::September 2027::Round 2::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-09",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
+          "opensAtBasis": null
+        },
+        "edinburgh-supply-chain-management-msc::September 2027::Round 3::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-02-10",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
+          "opensAtBasis": null
+        },
+        "edinburgh-supply-chain-management-msc::September 2027::Round 4::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-04-21",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
+          "opensAtBasis": null
+        },
+        "edinburgh-supply-chain-management-msc::September 2027::Round 5::all": {
+          "programmeId": "edinburgh-supply-chain-management-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-06-09",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
+          "opensAtBasis": null
+        },
+        "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc::September 2027::Main application deadline::all": {
+          "programmeId": "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc",
+          "intake": "September 2027",
+          "opensAt": null,
+          "closesAt": "2027-08-02",
+          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/128-teaching-english-to-speakers-of-other-languages-tesol",
+          "opensAtBasis": null
+        },
         "edinburgh-accounting-and-financial-management-msc::September 2027::Round 1::all": {
           "programmeId": "edinburgh-accounting-and-financial-management-msc",
           "intake": "September 2027",
@@ -3163,22 +3411,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/929-business-analytics",
           "opensAtBasis": null
         },
-        "edinburgh-classical-art-and-archaeology-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-classical-art-and-archaeology-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/141-classical-art-and-archaeology",
-          "opensAtBasis": null
-        },
-        "edinburgh-classics-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-classics-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/140-classics",
-          "opensAtBasis": null
-        },
         "edinburgh-climate-change-finance-and-investment-msc::September 2027::Round 1::all": {
           "programmeId": "edinburgh-climate-change-finance-and-investment-msc",
           "intake": "September 2027",
@@ -3233,22 +3465,6 @@
           "opensAt": null,
           "closesAt": "2027-08-20",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/246-clinical-education-online-learning",
-          "opensAtBasis": null
-        },
-        "edinburgh-commercial-law-llm::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-commercial-law-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/161-commercial-law",
-          "opensAtBasis": null
-        },
-        "edinburgh-comparative-literature-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-comparative-literature-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/173-comparative-literature",
           "opensAtBasis": null
         },
         "edinburgh-comparative-private-law-llm::September 2027::Main application deadline::all": {
@@ -3307,60 +3523,12 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/520-counselling-interpersonal-dialogue",
           "opensAtBasis": null
         },
-        "edinburgh-counselling-mcouns::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-counselling-mcouns",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling",
-          "opensAtBasis": null
-        },
-        "edinburgh-counselling-mcouns::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-counselling-mcouns",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling",
-          "opensAtBasis": null
-        },
-        "edinburgh-counselling-studies-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-counselling-studies-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies",
-          "opensAtBasis": null
-        },
-        "edinburgh-counselling-studies-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-counselling-studies-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies",
-          "opensAtBasis": null
-        },
-        "edinburgh-creative-writing-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-creative-writing-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/175-creative-writing",
-          "opensAtBasis": null
-        },
         "edinburgh-criminal-law-and-criminal-justice-llm::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-criminal-law-and-criminal-justice-llm",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-06-30",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/772-criminal-law-and-criminal-justice",
-          "opensAtBasis": null
-        },
-        "edinburgh-criminology-and-criminal-justice-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-criminology-and-criminal-justice-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/162-criminology-and-criminal-justice",
           "opensAtBasis": null
         },
         "edinburgh-critical-care-online-learning-msc::September 2027::Main application deadline::all": {
@@ -3475,14 +3643,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/934-energy-society-and-sustainability",
           "opensAtBasis": null
         },
-        "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/177-english-literature-literature-and-modernity-1900-to-the-present",
-          "opensAtBasis": null
-        },
         "edinburgh-english-literature-literature-and-society-enlightenment-romantic-and-victorian-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-english-literature-literature-and-society-enlightenment-romantic-and-victorian-msc",
           "intake": "September 2027",
@@ -3571,14 +3731,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/239-equine-science-online-learning",
           "opensAtBasis": null
         },
-        "edinburgh-european-and-transnational-law-llm::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-european-and-transnational-law-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1154-european-and-transnational-law",
-          "opensAtBasis": null
-        },
         "edinburgh-film-directing-ma::September 2027::Round 1::all": {
           "programmeId": "edinburgh-film-directing-ma",
           "intake": "September 2027",
@@ -3601,14 +3753,6 @@
           "opensAt": null,
           "closesAt": "2027-08-02",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/658-film-exhibition-and-curation",
-          "opensAtBasis": null
-        },
-        "edinburgh-film-studies-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-film-studies-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/179-film-studies",
           "opensAtBasis": null
         },
         "edinburgh-finance-technology-and-policy-msc::September 2027::Round 1::all": {
@@ -3737,14 +3881,6 @@
           "opensAt": null,
           "closesAt": "2027-05-31",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/735-graphic-design",
-          "opensAtBasis": null
-        },
-        "edinburgh-high-performance-computing-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-high-performance-computing-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-16",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/187-high-performance-computing",
           "opensAtBasis": null
         },
         "edinburgh-high-performance-computing-online-learning-msc::September 2027::Main application deadline::all": {
@@ -3891,22 +4027,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/503-innovation-technology-and-the-law",
           "opensAtBasis": null
         },
-        "edinburgh-innovation-technology-and-the-law-online-learning-llm::January 2028::Main application deadline::all": {
-          "programmeId": "edinburgh-innovation-technology-and-the-law-online-learning-llm",
-          "intake": "January 2028",
-          "opensAt": null,
-          "closesAt": "2027-11-03",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning",
-          "opensAtBasis": null
-        },
-        "edinburgh-innovation-technology-and-the-law-online-learning-llm::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-innovation-technology-and-the-law-online-learning-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning",
-          "opensAtBasis": null
-        },
         "edinburgh-intellectual-property-law-llm::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-intellectual-property-law-llm",
           "intake": "September 2027",
@@ -4019,22 +4139,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/880-international-human-resource-management",
           "opensAtBasis": null
         },
-        "edinburgh-international-law-llm::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-international-law-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law",
-          "opensAtBasis": null
-        },
-        "edinburgh-international-law-llm::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-international-law-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law",
-          "opensAtBasis": null
-        },
         "edinburgh-international-relations-msc::September 2027::Round 1::all": {
           "programmeId": "edinburgh-international-relations-msc",
           "intake": "September 2027",
@@ -4051,14 +4155,6 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/687-international-relations",
           "opensAtBasis": null
         },
-        "edinburgh-islamic-and-middle-eastern-studies-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-islamic-and-middle-eastern-studies-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/181-islamic-and-middle-eastern-studies",
-          "opensAtBasis": null
-        },
         "edinburgh-landscape-and-wellbeing-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-landscape-and-wellbeing-msc",
           "intake": "September 2027",
@@ -4073,22 +4169,6 @@
           "opensAt": null,
           "closesAt": "2027-08-02",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/285-language-education",
-          "opensAtBasis": null
-        },
-        "edinburgh-law-llm::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-law-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law",
-          "opensAtBasis": null
-        },
-        "edinburgh-law-llm::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-law-llm",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-05-31",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law",
           "opensAtBasis": null
         },
         "edinburgh-law-online-learning-llm::January 2028::Main application deadline::all": {
@@ -4459,68 +4539,12 @@
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/51-sound-design",
           "opensAtBasis": null
         },
-        "edinburgh-sport-and-performance-psychology-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-sport-and-performance-psychology-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/117-sport-and-performance-psychology",
-          "opensAtBasis": null
-        },
         "edinburgh-sport-policy-management-and-international-development-msc::September 2027::Main application deadline::all": {
           "programmeId": "edinburgh-sport-policy-management-and-international-development-msc",
           "intake": "September 2027",
           "opensAt": null,
           "closesAt": "2027-08-02",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/828-sport-policy-management-and-international-development",
-          "opensAtBasis": null
-        },
-        "edinburgh-strength-and-conditioning-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-strength-and-conditioning-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-07-30",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/127-strength-and-conditioning",
-          "opensAtBasis": null
-        },
-        "edinburgh-supply-chain-management-msc::September 2027::Round 1::all": {
-          "programmeId": "edinburgh-supply-chain-management-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-10-14",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
-          "opensAtBasis": null
-        },
-        "edinburgh-supply-chain-management-msc::September 2027::Round 2::all": {
-          "programmeId": "edinburgh-supply-chain-management-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2026-12-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
-          "opensAtBasis": null
-        },
-        "edinburgh-supply-chain-management-msc::September 2027::Round 3::all": {
-          "programmeId": "edinburgh-supply-chain-management-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-02-10",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
-          "opensAtBasis": null
-        },
-        "edinburgh-supply-chain-management-msc::September 2027::Round 4::all": {
-          "programmeId": "edinburgh-supply-chain-management-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-04-21",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
-          "opensAtBasis": null
-        },
-        "edinburgh-supply-chain-management-msc::September 2027::Round 5::all": {
-          "programmeId": "edinburgh-supply-chain-management-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-06-09",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management",
           "opensAtBasis": null
         },
         "edinburgh-surgical-sciences-online-learning-msc::September 2027::Main application deadline::all": {
@@ -4537,14 +4561,6 @@
           "opensAt": null,
           "closesAt": "2027-08-30",
           "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/22-sustainable-energy-systems",
-          "opensAtBasis": null
-        },
-        "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc::September 2027::Main application deadline::all": {
-          "programmeId": "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc",
-          "intake": "September 2027",
-          "opensAt": null,
-          "closesAt": "2027-08-02",
-          "sourceUrl": "https://study.ed.ac.uk/programmes/postgraduate-taught/128-teaching-english-to-speakers-of-other-languages-tesol",
           "opensAtBasis": null
         },
         "edinburgh-translation-studies-msc::September 2027::Main application deadline::all": {
@@ -4596,92 +4612,97 @@
           }
         },
         "detailSucceededProgrammeIds": [
-          "edinburgh-accounting-and-financial-management-msc",
-          "edinburgh-ai-for-business-msc",
-          "edinburgh-applied-data-science-online-learning-msc",
-          "edinburgh-astrobiology-and-planetary-sciences-msc",
-          "edinburgh-biomedical-engineering-msc",
-          "edinburgh-circular-economy-msc",
-          "edinburgh-cognitive-science-msc",
-          "edinburgh-composition-mmus",
-          "edinburgh-computer-science-msc",
-          "edinburgh-craft-ma",
-          "edinburgh-cultural-heritage-futures-msc",
-          "edinburgh-data-and-artificial-intelligence-ethics-msc",
-          "edinburgh-data-driven-breeding-and-genetics-online-learning-msc",
-          "edinburgh-data-science-for-biology-msc",
-          "edinburgh-data-science-technologies-online-learning-msc",
-          "edinburgh-east-asian-studies-msc",
-          "edinburgh-ecology-evolution-and-biodiversity-msc",
-          "edinburgh-film-art-mfa",
-          "edinburgh-finance-and-investment-msc",
-          "edinburgh-future-infrastructure-climate-change-and-sustainability-msc",
-          "edinburgh-geographical-information-science-and-earth-observation-msc",
-          "edinburgh-imaging-vision-and-high-performance-computing-msc",
-          "edinburgh-international-and-cross-cultural-counselling-studies-msc",
-          "edinburgh-statistics-with-artificial-intelligence-msc"
+          "edinburgh-applied-psychology-healthcare-for-children-and-young-people-msc",
+          "edinburgh-bioinformatics-msc",
+          "edinburgh-classical-art-and-archaeology-msc",
+          "edinburgh-classics-msc",
+          "edinburgh-commercial-law-llm",
+          "edinburgh-comparative-literature-msc",
+          "edinburgh-counselling-mcouns",
+          "edinburgh-counselling-studies-msc",
+          "edinburgh-creative-writing-msc",
+          "edinburgh-criminology-and-criminal-justice-msc",
+          "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc",
+          "edinburgh-european-and-transnational-law-llm",
+          "edinburgh-film-studies-msc",
+          "edinburgh-high-performance-computing-msc",
+          "edinburgh-innovation-technology-and-the-law-online-learning-llm",
+          "edinburgh-international-law-llm",
+          "edinburgh-islamic-and-middle-eastern-studies-msc",
+          "edinburgh-law-llm",
+          "edinburgh-operational-research-msc",
+          "edinburgh-sport-and-performance-psychology-msc",
+          "edinburgh-strength-and-conditioning-msc",
+          "edinburgh-supply-chain-management-msc",
+          "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc",
+          "edinburgh-theology-and-religion-msc"
         ],
         "detailFailedProgrammeIds": [],
         "detailUnvisitedProgrammeIds": [
+          "edinburgh-accounting-and-financial-management-msc",
           "edinburgh-acoustics-and-music-technology-msc",
           "edinburgh-advanced-chemical-engineering-msc",
           "edinburgh-advanced-clinical-practice-online-learning-mvetsci",
           "edinburgh-advanced-nursing-msc",
           "edinburgh-advanced-power-engineering-msc",
           "edinburgh-advanced-sustainable-design-msc",
+          "edinburgh-ai-for-business-msc",
           "edinburgh-analytical-chemistry-msc",
           "edinburgh-ancient-history-msc",
           "edinburgh-ancient-worlds-archaeology-and-classics-online-learning-msc",
           "edinburgh-applied-animal-behaviour-and-animal-welfare-msc",
+          "edinburgh-applied-data-science-online-learning-msc",
           "edinburgh-applied-linguistics-msc",
-          "edinburgh-applied-psychology-healthcare-for-children-and-young-people-msc",
           "edinburgh-archaeology-msc",
           "edinburgh-architectural-and-urban-design-msc",
           "edinburgh-architectural-conservation-msc",
           "edinburgh-architecture-master",
           "edinburgh-artificial-intelligence-msc",
+          "edinburgh-astrobiology-and-planetary-sciences-msc",
           "edinburgh-banking-innovation-and-risk-analytics-msc",
           "edinburgh-biochemistry-msc",
           "edinburgh-biodiversity-and-taxonomy-of-plants-msc",
           "edinburgh-biodiversity-wildlife-and-ecosystem-health-online-learning-pgcert-pgdip-msc",
-          "edinburgh-bioinformatics-msc",
+          "edinburgh-biomedical-engineering-msc",
           "edinburgh-biotechnology-msc",
           "edinburgh-business-administration-master",
           "edinburgh-business-administration-online-learning-master",
           "edinburgh-business-analytics-msc",
           "edinburgh-cancer-biology-and-precision-oncology-online-learning-msc",
-          "edinburgh-classical-art-and-archaeology-msc",
-          "edinburgh-classics-msc",
+          "edinburgh-circular-economy-msc",
           "edinburgh-climate-change-finance-and-investment-msc",
           "edinburgh-climate-change-management-msc",
           "edinburgh-climate-change-management-online-learning-msc",
           "edinburgh-clinical-anatomy-msc",
           "edinburgh-clinical-animal-behaviour-online-learning-msc",
           "edinburgh-clinical-education-online-learning-msc",
-          "edinburgh-commercial-law-llm",
+          "edinburgh-cognitive-science-msc",
           "edinburgh-comparative-education-and-international-development-ceid-msc",
-          "edinburgh-comparative-literature-msc",
           "edinburgh-comparative-private-law-llm",
           "edinburgh-comparative-public-policy-msc",
+          "edinburgh-composition-mmus",
           "edinburgh-computational-applied-mathematics-msc",
           "edinburgh-computational-mathematical-finance-msc",
+          "edinburgh-computer-science-msc",
           "edinburgh-conservation-medicine-online-learning-mvetsci",
           "edinburgh-contemporary-art-practice-ma",
           "edinburgh-contemporary-art-theory-ma",
           "edinburgh-corporate-law-llm",
           "edinburgh-counselling-interpersonal-dialogue-mcouns",
-          "edinburgh-counselling-mcouns",
-          "edinburgh-counselling-studies-msc",
+          "edinburgh-craft-ma",
           "edinburgh-creative-industries-msc",
-          "edinburgh-creative-writing-msc",
           "edinburgh-criminal-law-and-criminal-justice-llm",
-          "edinburgh-criminology-and-criminal-justice-msc",
           "edinburgh-critical-care-online-learning-msc",
+          "edinburgh-cultural-heritage-futures-msc",
           "edinburgh-cyber-security-privacy-and-trust-msc",
           "edinburgh-dance-science-and-education-msc",
+          "edinburgh-data-and-artificial-intelligence-ethics-msc",
+          "edinburgh-data-driven-breeding-and-genetics-online-learning-msc",
           "edinburgh-data-inequality-and-society-msc",
+          "edinburgh-data-science-for-biology-msc",
           "edinburgh-data-science-for-health-and-social-care-online-learning-msc",
           "edinburgh-data-science-msc",
+          "edinburgh-data-science-technologies-online-learning-msc",
           "edinburgh-design-and-digital-media-msc",
           "edinburgh-design-for-change-ma",
           "edinburgh-design-informatics-ma",
@@ -4692,13 +4713,14 @@
           "edinburgh-digital-education-online-learning-msc",
           "edinburgh-digital-sociology-msc",
           "edinburgh-drug-discovery-and-translational-biology-msc",
+          "edinburgh-east-asian-studies-msc",
           "edinburgh-ecological-economics-msc",
+          "edinburgh-ecology-evolution-and-biodiversity-msc",
           "edinburgh-economics-economics-econometrics-economics-finance-msc",
           "edinburgh-education-msc",
           "edinburgh-electrical-power-engineering-msc",
           "edinburgh-electronics-msc",
           "edinburgh-energy-society-and-sustainability-msc",
-          "edinburgh-english-literature-literature-and-modernity-1900-to-the-present-msc",
           "edinburgh-english-literature-literature-and-society-enlightenment-romantic-and-victorian-msc",
           "edinburgh-entrepreneurship-and-innovation-msc",
           "edinburgh-environment-and-development-msc",
@@ -4707,15 +4729,17 @@
           "edinburgh-environmental-sustainability-msc",
           "edinburgh-epistemology-ethics-and-mind-online-learning-msc",
           "edinburgh-equine-science-online-learning-msc",
-          "edinburgh-european-and-transnational-law-llm",
           "edinburgh-evolution-of-language-and-cognition-msc",
+          "edinburgh-film-art-mfa",
           "edinburgh-film-directing-ma",
           "edinburgh-film-exhibition-and-curation-msc",
-          "edinburgh-film-studies-msc",
+          "edinburgh-finance-and-investment-msc",
           "edinburgh-finance-technology-and-policy-msc",
           "edinburgh-financial-modelling-and-optimization-msc",
           "edinburgh-food-security-msc",
+          "edinburgh-future-infrastructure-climate-change-and-sustainability-msc",
           "edinburgh-geoenergy-msc",
+          "edinburgh-geographical-information-science-and-earth-observation-msc",
           "edinburgh-global-crime-justice-and-security-msc",
           "edinburgh-global-environment-and-climate-change-law-llm",
           "edinburgh-global-environment-politics-and-society-msc",
@@ -4726,7 +4750,6 @@
           "edinburgh-global-premodern-art-history-heritage-and-curation-msc",
           "edinburgh-global-strategy-and-sustainability-msc",
           "edinburgh-graphic-design-ma",
-          "edinburgh-high-performance-computing-msc",
           "edinburgh-high-performance-computing-online-learning-msc",
           "edinburgh-high-performance-computing-with-data-science-msc",
           "edinburgh-high-performance-computing-with-data-science-online-learning-msc",
@@ -4739,12 +4762,13 @@
           "edinburgh-human-resource-management-msc",
           "edinburgh-human-rights-llm",
           "edinburgh-illustration-ma",
+          "edinburgh-imaging-vision-and-high-performance-computing-msc",
           "edinburgh-information-technology-law-online-learning-llm",
           "edinburgh-innovation-technology-and-the-law-llm",
-          "edinburgh-innovation-technology-and-the-law-online-learning-llm",
           "edinburgh-intellectual-property-law-llm",
           "edinburgh-interior-architectural-and-spatial-design-ma",
           "edinburgh-intermediality-literature-film-and-the-arts-in-dialogue-msc",
+          "edinburgh-international-and-cross-cultural-counselling-studies-msc",
           "edinburgh-international-and-european-politics-msc",
           "edinburgh-international-animal-welfare-ethics-and-law-online-learning-msc",
           "edinburgh-international-banking-law-and-finance-llm",
@@ -4752,14 +4776,11 @@
           "edinburgh-international-development-online-learning-msc",
           "edinburgh-international-economic-law-llm",
           "edinburgh-international-human-resource-management-msc",
-          "edinburgh-international-law-llm",
           "edinburgh-international-master",
           "edinburgh-international-relations-msc",
-          "edinburgh-islamic-and-middle-eastern-studies-msc",
           "edinburgh-landscape-and-wellbeing-msc",
           "edinburgh-language-and-intercultural-communication-msc",
           "edinburgh-language-education-msc",
-          "edinburgh-law-llm",
           "edinburgh-law-online-learning-llm",
           "edinburgh-linguistics-msc",
           "edinburgh-management-msc",
@@ -4780,7 +4801,6 @@
           "edinburgh-musicology-mmus",
           "edinburgh-narrative-futures-art-data-society-msc",
           "edinburgh-one-health-online-learning-msc",
-          "edinburgh-operational-research-msc",
           "edinburgh-operational-research-with-computational-optimization-msc",
           "edinburgh-operational-research-with-data-science-msc",
           "edinburgh-operational-research-with-risk-msc",
@@ -4808,17 +4828,13 @@
           "edinburgh-sociology-and-global-change-msc",
           "edinburgh-sound-design-msc",
           "edinburgh-speech-and-language-processing-msc",
-          "edinburgh-sport-and-performance-psychology-msc",
           "edinburgh-sport-policy-management-and-international-development-msc",
           "edinburgh-statistics-and-operational-research-msc",
+          "edinburgh-statistics-with-artificial-intelligence-msc",
           "edinburgh-statistics-with-data-science-msc",
-          "edinburgh-strength-and-conditioning-msc",
-          "edinburgh-supply-chain-management-msc",
           "edinburgh-surgical-sciences-online-learning-msc",
           "edinburgh-sustainable-energy-systems-msc",
           "edinburgh-synthetic-biology-and-biotechnology-msc",
-          "edinburgh-teaching-english-to-speakers-of-other-languages-tesol-msc",
-          "edinburgh-theology-and-religion-msc",
           "edinburgh-theoretical-physics-msc",
           "edinburgh-translation-studies-msc",
           "edinburgh-urban-strategies-and-design-msc",
@@ -5310,7 +5326,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/129-applied-psychology-healthcare-for-children-and-young-people": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Health in Social Science",
@@ -5318,7 +5334,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "aeac85c4f3822d54a1fcc1bb2a96a3cf35335b2caab33e67fe812250a0af1c4a",
+              "evidenceDocumentHash": "296758bf49825e5eee233bdb4b49e77173c6776a6b1ada99ed79f0a59eed34b3",
               "windows": []
             }
           },
@@ -5617,7 +5633,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/2-bioinformatics": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Biological Sciences",
@@ -5833,7 +5849,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/141-classical-art-and-archaeology": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of History, Classics and Archaeology",
@@ -5841,7 +5857,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "4d221c1921c6d99d269290c63592c3067c8ccb4ccdbbfc64632727b69cdf580d",
+              "evidenceDocumentHash": "263da3e2d8e616f3af2a0717b3418ed37ecf5dc26ef25dc18245ff9623ddf186",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -5859,7 +5875,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/140-classics": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of History, Classics and Archaeology",
@@ -6076,7 +6092,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/161-commercial-law": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Law School",
@@ -6128,7 +6144,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/173-comparative-literature": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Literatures, Languages and Cultures",
@@ -6401,7 +6417,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Health in Social Science",
@@ -6439,7 +6455,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Health in Social Science",
@@ -6541,7 +6557,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/175-creative-writing": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Literatures, Languages and Cultures",
@@ -6549,7 +6565,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "da589428f28fbbcbda4f5b86192ba494ce79bb0aed24f6b56b06b2974e96d4b6",
+              "evidenceDocumentHash": "b11629080cbe5b59e6d797c1932977ca8136056e1628e79599347b7d80152b7d",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -6593,7 +6609,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/162-criminology-and-criminal-justice": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Law School",
@@ -7303,7 +7319,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/177-english-literature-literature-and-modernity-1900-to-the-present": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Literatures, Languages and Cultures",
@@ -7572,7 +7588,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1154-european-and-transnational-law": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Law School",
@@ -7580,7 +7596,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "62b1f5ca79aa280e4879182bc1527524a4fd720c7888824fb1d0ec2cacc5462b",
+              "evidenceDocumentHash": "1d42b8db4180e2ed1dfbd1331c7dfd168930b7ca3fc7083adc3b5df8745b5ea9",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -7701,7 +7717,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/179-film-studies": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Literatures, Languages and Cultures",
@@ -8312,7 +8328,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/187-high-performance-computing": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Informatics",
@@ -8761,7 +8777,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Law School",
@@ -9133,7 +9149,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Law School",
@@ -9222,7 +9238,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/181-islamic-and-middle-eastern-studies": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Literatures, Languages and Cultures",
@@ -9230,7 +9246,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "7eb1b44ec8168f4491bfbf73fe229be6bee06a9cbe52036d07b3938adbedbef5",
+              "evidenceDocumentHash": "49a638ba555d74ad34ef6adf835de72c614961bde2298de6b78cc22c4743fa7a",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -9326,7 +9342,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Edinburgh Law School",
@@ -10014,7 +10030,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/116-operational-research": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Science and Engineering",
               "department": "School of Mathematics",
@@ -10022,7 +10038,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "02dbc476db6268113658f1771a8deed47a07fa5cf7ab7d83d5519ebf6d756a2b",
+              "evidenceDocumentHash": "62ee483e49443932be910d5e805958b899a002c06571ba3cbbb45afd26c7298a",
               "windows": []
             }
           },
@@ -10643,7 +10659,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/117-sport-and-performance-psychology": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Moray House School of Education and Sport",
@@ -10651,7 +10667,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "004da3c87bb6244d3dce50163b62fc4bc95437e74d123c457ce8ce39089284ac",
+              "evidenceDocumentHash": "8e4339fa6d7961ee201689edf9f369132f2a93606c6768b390556f5364891c19",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -10734,7 +10750,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/127-strength-and-conditioning": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Moray House School of Education and Sport",
@@ -10742,7 +10758,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "03648cc90494e5ded9ceeabe224abba37dc6c3a59d7b992c72430239622558f4",
+              "evidenceDocumentHash": "9dce747542b63fb183905d2c6f14feaf1f610b4713dfbdb8a027c91aaf2cea69",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -10760,7 +10776,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Business School",
@@ -10768,7 +10784,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "5c215fadb11cc822359b75f614d25c02aaf87338fcea98166540f7795b8405ec",
+              "evidenceDocumentHash": "e75f307bdd5d9ad460f74d9400ffe90eacc7e3ba347344206a06e1b17531c267",
               "windows": [
                 {
                   "round": "Round 1",
@@ -10899,7 +10915,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/128-teaching-english-to-speakers-of-other-languages-tesol": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "Moray House School of Education and Sport",
@@ -10907,7 +10923,7 @@
               "parseStatus": "incomplete",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "88e1ab42f0cb3b05f291d262ebd09345d14123ce1c270cb3cd5e496f9c59bb74",
+              "evidenceDocumentHash": "42f305de950451621ac3aadde3a9e51e8fdfb88db04f77fada984823eaa542b9",
               "windows": [
                 {
                   "round": "Main application deadline",
@@ -10925,7 +10941,7 @@
             }
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1160-theology-and-religion": {
-            "fetchedAt": "2026-12-24T12:57:32.470145+08:00",
+            "fetchedAt": "2026-12-28T13:33:21.969012+00:00",
             "detail": {
               "faculty": "College of Arts, Humanities and Social Sciences",
               "department": "School of Divinity",
@@ -10933,7 +10949,7 @@
               "parseStatus": "no-deadline",
               "retrievalMethod": "official-html",
               "evidenceQuality": "official-full-text",
-              "evidenceDocumentHash": "02159a84cff5b62297dd625c57d9598fc5d38f53452393b3c8a4eb5b23492add",
+              "evidenceDocumentHash": "725c85b83cd5738134bb84ab64fc3f52162b58dd263f679bb35a7095c6ff837f",
               "windows": []
             }
           },
@@ -15859,11 +15875,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/129-applied-psychology-healthcare-for-children-and-young-people": {
             "fingerprint": "73e7272d842c0073bf78ecc4761ffdd46f7ccd0e05c124ecadfa8775876d8bf1",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/34-archaeology": {
             "fingerprint": "95748f63e11d227338f76f6a2ea9fd2167a29f30ba82f3f72dbb7f57a6f4c9cf",
@@ -15947,11 +15963,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/2-bioinformatics": {
             "fingerprint": "36e60cb7fb7afe1d2fe5f63d2652a25b583bbd321c3cfd1d5c230b9cb6e5ed15",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1135-biomedical-engineering": {
             "fingerprint": "e45c39b2e25eba19f1477d272ab471cb8a9ee6137172ca50f21586e6db580fd3",
@@ -16011,19 +16027,19 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/141-classical-art-and-archaeology": {
             "fingerprint": "4e752dcd4dc34706dadb60dbefee51190e3272910e85990ab908bb7b7a21630a",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/140-classics": {
             "fingerprint": "2ab0ef23a70f80447cab78eebf4f4d2dea349193a19d52db3be82ff83cdb8260",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/671-climate-change-finance-and-investment": {
             "fingerprint": "edc67ff96846bfc1ac038073fe2e1c7ad8021a6f405db6b0effbf25249e55bbf",
@@ -16083,11 +16099,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/161-commercial-law": {
             "fingerprint": "0995202dea5c57127db9379fd2362fd1f8043d5655e0b4094edc3d7ccf1ad761",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1045-comparative-education-and-international-development-ceid": {
             "fingerprint": "d8682276aa0dc715382f1361507f310a70c1cf5312dfd662662d3a23a314f28d",
@@ -16099,11 +16115,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/173-comparative-literature": {
             "fingerprint": "3221b6972c83321fbf87130973bbf506ec7033e1adc63d87822cd1ca2a4c48f2",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/684-comparative-private-law": {
             "fingerprint": "6fc452ef307773c8aabb66b1bab0fc508bfbbf31dcdc098c23902fd4592c527d",
@@ -16195,19 +16211,19 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/130-counselling": {
             "fingerprint": "85774c2360cdcd9f77b3240893c054887c33befd795168ba2c6074d8bc81a263",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/131-counselling-studies": {
             "fingerprint": "8c0cb20c22d99308730632710013cc901ea5e4d8c8bc9ecdafd05734fbd8bb0e",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1131-craft": {
             "fingerprint": "0e06e909b00cfa2744aa598defd8644801592b503aa14a5cc188693d32c3307c",
@@ -16227,11 +16243,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/175-creative-writing": {
             "fingerprint": "c63db8db33f9ed935dceb6c8be1b54f3214a6d0b96ba0ddeebdfb8ca390ae244",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/772-criminal-law-and-criminal-justice": {
             "fingerprint": "3f0dff94d035ef20cb391752d4a724e1e04ce96efc4bbb060bb5c57355b71735",
@@ -16243,11 +16259,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/162-criminology-and-criminal-justice": {
             "fingerprint": "9e862cd302191649616a0c3289dae5f429d4b06e3694056ca50a6bfff58068af",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/975-critical-care-online-learning": {
             "fingerprint": "03596b3443d1d4dadccae694d68f55604f48000d4bca8eb94c4acb9b1963a839",
@@ -16483,11 +16499,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/177-english-literature-literature-and-modernity-1900-to-the-present": {
             "fingerprint": "ff9877c9f0c865784c1dcb53ac8bdf49ff36046ff054c8fba04b1af306ade1cf",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/426-english-literature-literature-and-society-enlightenment-romantic": {
             "fingerprint": "cf9b5f8339766beed08c1feed3f3d2c01e29ef57c6a77b0865b05f04af99ddb1",
@@ -16555,11 +16571,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1154-european-and-transnational-law": {
             "fingerprint": "21a5b2c77929422316128db992635a35dd35a41a0548a21e3e757ab05f3d9c51",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/283-evolution-of-language-and-cognition": {
             "fingerprint": "ab9f9d927092bb25a876441db94e27932058b909d18f39afbbc6c79661e4c0bf",
@@ -16595,11 +16611,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/179-film-studies": {
             "fingerprint": "184711eb9e60960d88e6b51c7d0331847ef30dad843cc20660d6f00659ee92ec",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment": {
             "fingerprint": "86b3506b519c9d22f8287a958fb94e5a70d6b9246cecdcea3e43e74de62eb4e5",
@@ -16739,11 +16755,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/187-high-performance-computing": {
             "fingerprint": "bd52cf50638e639ef596830ed1bd9b4ffea601d4f2229a4bae504bb2c6e6fd13",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/997-high-performance-computing-online-learning": {
             "fingerprint": "b6d15426be081967c51dd58753a3cd00d8a39d585db132050abce421dd5e7826",
@@ -16867,11 +16883,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/164-innovation-technology-and-the-law-online-learning": {
             "fingerprint": "46e733264e5f1c4c5d8ccca73afd6035943b4eb8ddbd8407734041f1bb752b35",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/641-intellectual-property-law": {
             "fingerprint": "2855f6a6c2841a76aef8b6a198d34dc1dff80d04f13138834c97ebc1ac0b0559",
@@ -16963,11 +16979,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/166-international-law": {
             "fingerprint": "5f04d59fe88129e3c5348b1a6f3e2bcd0e6d4baed71f441ebb25476b485584a8",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/806-international-master-of-science-in-fire-safety-engineering": {
             "fingerprint": "4897db0336d6bafe767f7c8ba6ef7aa4e139e6c3fcddb0de12c57739b6eafea8",
@@ -16987,11 +17003,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/181-islamic-and-middle-eastern-studies": {
             "fingerprint": "7622c97e2790b8057c1badb49a598c09551ea9fad31a18e4b8aec8cbdb81e89d",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/920-landscape-and-wellbeing": {
             "fingerprint": "fc051406d4ededbe6c677f72f1f196b19e55f6b17c6876aa399b9f9807628035",
@@ -17019,11 +17035,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/167-law": {
             "fingerprint": "b893c2a6f2f97ea383f77a9ab61088a66b9ec451a23d371078a9fd3c9653cc0f",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/767-law-online-learning": {
             "fingerprint": "52c0e819aa996914afd219438c0277b29ed5f36ac2e23900f474c3136b1ae47c",
@@ -17187,11 +17203,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/116-operational-research": {
             "fingerprint": "dd650d0145654d058c59cd85109534f7b5077c4909c5642966b585d7cc3384ab",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/499-operational-research-with-computational-optimization": {
             "fingerprint": "729eb1c2ec9e963e69c607790aed25d88551adb8a326f4c08a8999a128712464",
@@ -17411,11 +17427,11 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/117-sport-and-performance-psychology": {
             "fingerprint": "79e6f916e88d37626d9e4af7b40bd57ce7bf9b5e41761b848e27ee541928d0a3",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/828-sport-policy-management-and-international-development": {
             "fingerprint": "79b551e0bb5a6ed47f5ca1b27beba54c487c5960a5712a4c6b7b5c0e9263b2af",
@@ -17451,19 +17467,19 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/127-strength-and-conditioning": {
             "fingerprint": "aacc6d871999afe8f2f42d9c413a2b676af298e82e4c25df1d68d0e4dd17bcbe",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1155-supply-chain-management": {
             "fingerprint": "da964b0e8085096829b1b15811e4890d511ccedc48e62d5a45ca3391c8b1869e",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/404-surgical-sciences-online-learning": {
             "fingerprint": "7c2fa3fb77f99b83705fefacfaaa5cc49f4786089a341a8f66a8cb498d34afc5",
@@ -17491,19 +17507,19 @@
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/128-teaching-english-to-speakers-of-other-languages-tesol": {
             "fingerprint": "c697caed18738d463e1772e49696cb9da325cfb7fed8079137e4aa096399316a",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/1160-theology-and-religion": {
             "fingerprint": "e73f864114d87418e2412c9d6f680db45961098dbbef38e25c63bd7b3aae2ffa",
-            "attemptedAt": "2026-12-24T04:57:07.555210+00:00",
+            "attemptedAt": "2026-12-28T13:32:49.014712+00:00",
             "status": "checked",
-            "checkedAt": "2026-12-24T04:57:07.555210+00:00",
+            "checkedAt": "2026-12-28T13:32:49.014712+00:00",
             "failures": 0,
-            "nextAttemptAt": "2026-12-25T04:57:07.555210+00:00"
+            "nextAttemptAt": "2026-12-29T13:32:49.014712+00:00"
           },
           "https://study.ed.ac.uk/programmes/postgraduate-taught/818-theoretical-physics": {
             "fingerprint": "b22bd5612bb3cec1b2e10d30dda0244b01061fd0b29fab3696bf4c8a57228747",
