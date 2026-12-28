@@ -192,9 +192,19 @@ await DB.prepare("UPDATE auth_login_codes SET created_at='2020-01-01T00:00:00Z'"
 await request('/auth/request', {email:'repair@example.com'});
 assert.equal((await request('/auth/verify', {email:'repair@example.com', code, password:secondPassword})).status, 409);
 assert.equal(identities.get(authIdentityId(repaired.data.user.id)).password, password);
-// Rate limits count failed attempts, including unknown accounts.
-for (let i=0; i<10; i++) await request('/auth/login', {email:'missing@example.com',password});
-assert.equal((await request('/auth/login', {email:'missing@example.com',password})).status, 429);
+// SQLite subprocesses can straddle a real 15-minute boundary during these requests.
+const realNow = Date.now;
+let now = Date.UTC(2026, 11, 28, 4, 44, 59, 999);
+const unknownLogin = () => request('/auth/login', {email:'missing@example.com',password});
+try {
+  Date.now = () => now;
+  for (let i=0; i<10; i++) assert.equal((await unknownLogin()).status, 401);
+  assert.equal((await unknownLogin()).status, 429);
+  now += 1;
+  assert.equal((await unknownLogin()).status, 401);
+} finally {
+  Date.now = realNow;
+}
 const hash = await hmacHex(env.EMAIL_INDEX_KEY, 'expired@example.com');
 await DB.prepare(`INSERT INTO auth_login_codes(id,email_hash,code_hash,expires_at,created_at)
   VALUES('expired',?1,?2,'2020-01-01','2019-01-01')`).bind(hash, await hmacHex(env.AUTH_SECRET_KEY, hash+':123456')).run();
