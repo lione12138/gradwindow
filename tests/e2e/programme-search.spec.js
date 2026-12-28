@@ -478,7 +478,7 @@ test("Chinese search surfaces scoped rolling policies and time-limited open noti
     x.programmeIds.includes("oxford-social-data-science-msc-full-time"),
   );
   await page.clock.setFixedTime(new Date(notice.verifiedAt + "T12:00:00Z"));
-  await page.route("**/data/programme-index.json", async (route) => {
+  await page.route("**/data/programme-search.json", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();
     for (const policy of policies) {
@@ -796,6 +796,7 @@ test("reviewed dates can be browsed by school and deadline without fetching the 
   await page.reload();
   await expect(rows.first()).toBeVisible();
   expect(files).not.toContain("programme-index.json");
+  expect(files).not.toContain("programme-search.json");
   expect(files).not.toContain("frontend-closed.json");
   await page.locator('.status-tab[data-status="open"]').click();
   await expect(rows).toHaveCount(0);

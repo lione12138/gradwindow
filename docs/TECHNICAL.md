@@ -67,10 +67,16 @@ bundle, and small per-university detail files. The original public JSON remains
 available as the auditable source dataset.
 
 School links load a small `data/catalogue/<university-id>.json` from the same
-reviewed catalogue as global search. Removing the school filter during a
-search or opening the full directory loads `programme-index.json` on demand.
-An unavailable or mismatched school file falls back to that same index.
-The deadline-only view uses its own reviewed data.
+reviewed catalogue as global search. Cross-school search and the directory
+use `programme-search.json` for names, exact IDs, shared scopes, admission
+status and reviewed guidance. The builder encodes IDs containing a literal
+title slug as a prefix and suffix. Other IDs are stored verbatim. Potential
+aliases retain the fields used by `removeEmptyAliases` to avoid false merges.
+
+Expanding a programme group retrieves that school's catalogue for its links.
+The browser checks school, ID, title, status and scope before joining rows.
+An unavailable search index or incompatible school file falls back to
+`programme-index.json`. The deadline-only view uses its own reviewed data.
 
 Production and browser tests run `npm ci` and `gradwindow build-site --bundle`.
 This bundles the master's tracker modules into one script and embeds its
