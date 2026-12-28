@@ -95,6 +95,8 @@ const recordIntakeCache = new WeakMap();
 let selectedRankingCache = null;
 let programmeTranslationsPromise = null;
 let programmeCataloguePromise = null;
+let catalogueSchool = "";
+let catalogueLoading = false;
 let programmeIndex = new Map();
 let deadlineIndex = new Map();
 let pausedProgrammeIds = new Set();
@@ -135,11 +137,40 @@ async function ensureProgrammeTranslations() {
   await programmeTranslationsPromise;
 }
 
-function ensureCatalogue() {
-  if (!programmeCataloguePromise) {
-    programmeCataloguePromise = fetchRequiredJson("./data/programme-index.json")
-      .then((payload) => {
-        state.programs = decodeProgrammeIndex(payload);
+async function fetchCatalogue(school) {
+  if (school) {
+    try {
+      const payload = await fetchRequiredJson(
+        "./data/catalogue/" + encodeURIComponent(school) + ".json",
+      );
+      const programmes = decodeProgrammeIndex(payload);
+      if (
+        payload.universityId !== school ||
+        programmes.some((p) => p.universityId !== school)
+      )
+        throw new Error("Unexpected school catalogue");
+      return { programmes, school };
+    } catch (error) {
+      // The HTML, board and catalogue may be from different deployments.
+      console.warn("Falling back to the full programme catalogue", error);
+    }
+  }
+  const payload = await fetchRequiredJson("./data/programme-index.json");
+  return { programmes: decodeProgrammeIndex(payload), school: "" };
+}
+
+function ensureCatalogue(school = state.selectedUniversityId) {
+  if (
+    !programmeCataloguePromise ||
+    (catalogueSchool && catalogueSchool !== school)
+  ) {
+    catalogueSchool = school;
+    catalogueLoading = true;
+    const pending = fetchCatalogue(school)
+      .then((result) => {
+        if (pending !== programmeCataloguePromise) return;
+        catalogueSchool = result.school;
+        state.programs = result.programmes;
         programmeIndex = indexProgrammes(state.programs);
         pausedProgrammeIds = new Set(
           state.programs
@@ -149,9 +180,15 @@ function ensureCatalogue() {
         programmeLookup = null;
       })
       .catch((error) => {
+        if (pending !== programmeCataloguePromise) return;
         programmeCataloguePromise = null;
         console.warn("Programme catalogue unavailable", error);
+      })
+      .finally(() => {
+        if (!programmeCataloguePromise || pending === programmeCataloguePromise)
+          catalogueLoading = false;
       });
+    programmeCataloguePromise = pending;
   }
   return Promise.all([
     programmeCataloguePromise,
@@ -193,7 +230,7 @@ async function ensureDeadlineView() {
   ]);
   // An older cached deadline file still needs the full programme catalogue.
   if (!deadlineIndex.size && state.reviewedDeadlines.length)
-    await ensureCatalogue();
+    await ensureCatalogue("");
 }
 
 // Share the entire operation. Two keystrokes must never append a bundle twice.
@@ -1181,6 +1218,13 @@ function syncFilterInputs() {
 
 async function resetFilter(filter) {
   if (filter === "dateType" && !(await restoreAllDates())) return;
+  if (
+    filter === "university" &&
+    (state.status === "all" ||
+      (state.status !== "deadlines" && state.search.trim())) &&
+    !(await expandCatalogue())
+  )
+    return;
   if (filter === "search") state.search = "";
   if (filter === "university") state.selectedUniversityId = "";
   if (filter === "ranking") {
@@ -1201,6 +1245,16 @@ async function resetFilter(filter) {
   render();
 }
 
+async function expandCatalogue() {
+  if (!state.selectedUniversityId) return true;
+  const request = beginViewRequest();
+  const ready = await loadForInteraction(ensureCatalogue(""), request);
+  if (!ready || request !== viewRequest) return false;
+  if (programmeCataloguePromise) return true;
+  render();
+  return false;
+}
+
 async function restoreAllDates() {
   const request = beginViewRequest();
   if (
@@ -1213,6 +1267,7 @@ async function restoreAllDates() {
 }
 
 async function clearFilters() {
+  if (state.status === "all" && !(await expandCatalogue())) return;
   if (!(await restoreAllDates())) return;
   state.search = "";
   state.selectedUniversityId = "";
@@ -3041,8 +3096,7 @@ function render() {
   }
 
   const noFavorites = state.favoritesOnly && !state.favorites.size;
-  const loadingProgrammes =
-    showCatalogue && programmeCataloguePromise && !programmeIndex.size;
+  const loadingProgrammes = showCatalogue && catalogueLoading;
   emptyState.querySelector("span").hidden = Boolean(loadingProgrammes);
   emptyState.querySelector("strong").textContent = t(
     noFavorites
@@ -3454,6 +3508,7 @@ function updateMobileFilterToggle() {
 }
 
 async function showSavedApplications() {
+  if (state.search.trim() && !(await expandCatalogue())) return;
   const request = beginViewRequest();
   if (
     !(await loadForInteraction(ensureSavedRecords())) ||

@@ -6,6 +6,8 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from gradwindow.frontend import (
     _glasgow_round_condition,
     _last_reviewed_deadlines,
@@ -14,6 +16,7 @@ from gradwindow.frontend import (
     build_deadline_index,
     build_frontend_payloads,
     build_programme_index,
+    write_programme_indexes,
 )
 from gradwindow.io import read_json
 from gradwindow.paths import (
@@ -563,6 +566,40 @@ def test_reviewed_cutoff_requires_one_primary_matching_round_and_date():
     for same_day in ([row, untimed], [untimed, row]):
         assert _last_reviewed_deadlines(same_day, programs)[uid] == "2027-01-04"
     assert _last_reviewed_deadlines([other_round, row], programs)[uid] == "2027-04-09"
+
+
+def test_school_catalogues_share_full_index_rows_and_isolate_guidance(tmp_path):
+    first = {
+        "id": "alpha-msc",
+        "universityId": "alpha",
+        "name": "Computer Science",
+        "sourceUrl": "https://example.edu/msc",
+        "applicationUrl": "https://example.edu/apply",
+        "programmeGroupId": "stem",
+        "inheritsWindowFrom": "stem",
+        "admissionStatus": "paused",
+    }
+    second = {**first, "id": "beta-msc", "universityId": "beta"}
+    rows = [first, second]
+    guidance = {p["id"]: {"kind": "general-calendar"} for p in rows}
+    write_programme_indexes(tmp_path, ["alpha", "beta", "empty"], rows, guidance)
+    assert read_json(tmp_path / "programme-index.json") == {
+        **build_programme_index(rows),
+        "guidance": guidance,
+    }
+    for uid in ["alpha", "beta", "empty"]:
+        school_rows = [p for p in rows if p["universityId"] == uid]
+        assert read_json(tmp_path / "catalogue" / f"{uid}.json") == {
+            **build_programme_index(school_rows),
+            "universityId": uid,
+            "guidance": {p["id"]: guidance[p["id"]] for p in school_rows},
+        }
+
+
+def test_school_catalogue_rejects_invalid_paths(tmp_path):
+    with pytest.raises(ValueError, match="Invalid school catalogue"):
+        write_programme_indexes(tmp_path, ["../other"], [], {})
+    assert not (tmp_path / "other.json").exists()
 
 
 def test_programme_index_round_trips_public_records_only():

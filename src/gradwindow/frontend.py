@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -501,6 +502,29 @@ def build_programme_index(programmes: list[dict]) -> dict:
     }
 
 
+def write_programme_indexes(
+    tracker_dir: Path, schools: Iterable[str], programmes: list[dict], guidance: dict
+) -> None:
+    """Build full and single-school search from the same reviewed rows."""
+    by_school = defaultdict(list)
+    for programme in programmes:
+        by_school[programme["universityId"]].append(programme)
+    for uid in schools:
+        if not re.fullmatch(r"[a-z0-9-]+", uid):
+            raise ValueError(f"Invalid school catalogue identifier: {uid}")
+        rows = by_school[uid]
+        index = build_programme_index(rows)
+        index["universityId"] = uid
+        index["guidance"] = {
+            p["id"]: guidance[p["id"]] for p in rows if p["id"] in guidance
+        }
+        write_compact_json(tracker_dir / "catalogue" / f"{uid}.json", index)
+    write_compact_json(
+        tracker_dir / "programme-index.json",
+        {**build_programme_index(programmes), "guidance": guidance},
+    )
+
+
 def _uk_submission_time(day: date, hour: int, minute: int) -> str | None:
     try:
         zone = ZoneInfo("Europe/London")
@@ -958,17 +982,17 @@ def build_frontend_payloads(
         ),
     }
     if tracker_dir is not None:
-        catalogue = build_programme_index(
-            visible_programmes(programs, catalogue_reviews(), today)
+        guidance = load_programme_guidance(today=today)
+        write_programme_indexes(
+            tracker_dir,
+            university_indexes,
+            visible_programmes(programs, catalogue_reviews(), today),
+            guidance,
         )
-        catalogue["guidance"] = load_programme_guidance(today=today)
-        write_compact_json(tracker_dir / "programme-index.json", catalogue)
         if reviewed_deadlines is not None:
             write_compact_json(
                 tracker_dir / "reviewed-deadlines.json",
-                build_deadline_index(
-                    reviewed_deadlines, programs, catalogue["guidance"]
-                ),
+                build_deadline_index(reviewed_deadlines, programs, guidance),
             )
         # The default tracker and calendar share the full active index.
         # Official-only links can defer the recurring and forecast dictionaries.

@@ -65,12 +65,18 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -e ".[dev]"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install frontend tooling
+        run: npm ci
       - name: Build deployable site
         env:
           GRADWINDOW_SUBSCRIBE_URL: ${{ vars.GRADWINDOW_SUBSCRIBE_URL }}
           GRADWINDOW_TURNSTILE_SITE_KEY: ${{ vars.GRADWINDOW_TURNSTILE_SITE_KEY }}
           GRADWINDOW_ROADMAP_URL: ${{ vars.GRADWINDOW_ROADMAP_URL }}
-        run: gradwindow build-site
+        run: gradwindow build-site --bundle
       - name: Upload site artifact
         uses: actions/upload-artifact@v7
         with:
@@ -100,7 +106,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Build deployable site
-        run: gradwindow build-site
+        run: gradwindow build-site --bundle
       - name: Run browser smoke tests
         run: npm run test:e2e
       - name: Upload browser traces on failure

@@ -62,13 +62,23 @@ jobs:
           git push
           echo "published=true" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v6
+        if: steps.publish.outputs.published == 'true'
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install frontend tooling
+        if: steps.publish.outputs.published == 'true'
+        run: npm ci
+
       - name: Build the published status
         if: steps.publish.outputs.published == 'true'
         env:
           GRADWINDOW_SUBSCRIBE_URL: ${{ vars.GRADWINDOW_SUBSCRIBE_URL }}
           GRADWINDOW_TURNSTILE_SITE_KEY: ${{ vars.GRADWINDOW_TURNSTILE_SITE_KEY }}
           GRADWINDOW_ROADMAP_URL: ${{ vars.GRADWINDOW_ROADMAP_URL }}
-        run: gradwindow build-site
+        run: gradwindow build-site --bundle
 
       - name: Configure Pages
         if: steps.publish.outputs.published == 'true'

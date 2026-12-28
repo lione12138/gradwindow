@@ -13,7 +13,6 @@
     <meta name="theme-color" content="#121a2c" media="(prefers-color-scheme: dark)" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="style" href="./styles.css" />
     <link
       rel="alternate"
       type="application/json"
@@ -25,13 +24,7 @@
       href="https://gradwindow.com/"
     />
 
-    <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin />
-    <link rel="dns-prefetch" href="https://static.cloudflareinsights.com" />
-    <link rel="modulepreload" href="./i18n.js" />
-    <link rel="modulepreload" href="./app.js" />
-    <link rel="modulepreload" href="./status.js" />
-    <link rel="modulepreload" href="./intake-filter.js" />
-    <link rel="modulepreload" href="./localization.js" />
+    <link rel="modulepreload" href="./app.js" fetchpriority="high" />
     <script>
       (() => {
         const root = document.documentElement;
@@ -53,9 +46,17 @@
           root.dataset.preview = "open";
         }
         const needsOptions = ["applicant", "intake"].some((name) => params.get(name) && params.get(name) !== "all");
-        if (needsOptions || params.get("q")?.trim() || params.get("university") ||
-            params.get("saved") === "1" || ["all", "closed"].includes(params.get("status"))) {
+        const school = (params.get("university") || "").trim();
+        const query = (params.get("q") || "").trim();
+        const status = params.get("status");
+        const catalogue = status === "all" || Boolean(query || school);
+        if (status !== "deadlines" && (catalogue || needsOptions ||
+            params.get("saved") === "1" || status === "closed")) {
           preload("frontend-closed");
+        }
+        if (status === "deadlines" || catalogue) preload("reviewed-deadlines");
+        if (status !== "deadlines" && catalogue) {
+          preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : "programme-index");
         }
         if (officialOnly && (needsOptions || params.get("saved") === "1")) {
           preload("frontend-supplement");
@@ -65,8 +66,9 @@
           if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches)) {
             root.dataset.theme = "dark";
           }
-          if (localStorage.getItem("gradwindow:language") === "zh") {
-            root.lang = "zh-CN";
+          const chinese = localStorage.getItem("gradwindow:language") === "zh";
+          if (chinese) root.lang = "zh-CN";
+          if (chinese || /\p{Script=Han}/u.test(query)) {
             preload("programme-translations");
           }
         } catch {
@@ -75,10 +77,6 @@
       })();
     </script>
     <link rel="stylesheet" href="./styles.css" />
-    <script type="module">
-      import { translateTracker } from "./i18n.js";
-      if (document.documentElement.lang === "zh-CN") translateTracker("zh");
-    </script>
 
     <meta property="og:title" content="{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow" />
     <meta
@@ -700,6 +698,6 @@
     </div>
 
     <script src="./app.js" type="module"></script>
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"02939949076c423f953d11db0caade78"}'></script>
+    <script async fetchpriority="low" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"02939949076c423f953d11db0caade78"}'></script>
   </body>
 </html>

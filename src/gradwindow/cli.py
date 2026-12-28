@@ -69,6 +69,11 @@ def main() -> None:
     )
     build = subparsers.add_parser("build-site", help="Build the deployable site")
     build.add_argument("--output", type=Path, default=SITE_DIR)
+    build.add_argument(
+        "--bundle",
+        action="store_true",
+        help="Optimize the master's board (requires npm ci)",
+    )
     monitor = subparsers.add_parser("monitor", help="Check university pages")
     monitor.add_argument("--workers", type=int, default=16)
     source_monitor = subparsers.add_parser(
@@ -240,7 +245,7 @@ def main() -> None:
         _validate_or_exit()
         generate_coverage()
         generate_published_data_audit()
-        print(f"Wrote site: {build_site(args.output)}")
+        print(f"Wrote site: {build_site(args.output, bundle=args.bundle)}")
     elif args.command == "monitor":
         print_summary(monitor_universities(workers=args.workers))
     elif args.command == "monitor-sources":
