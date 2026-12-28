@@ -10,7 +10,7 @@ from .io import read_json
 from .paths import OPS_DIR, PROGRAMS_PATH, UNIVERSITIES_PATH
 from .programme_adapters import sydney, ucl
 from .programme_adapters.ucl_windows import confirmed_period
-from .reviewed_observations import joint_proof
+from .reviewed_observations import REVIEWED_INTAKES, joint_proof
 from .schedule_dates import schedule_dates_match
 from .window_reviews import observation_fingerprint
 
@@ -252,6 +252,22 @@ def _other_periods(record, program, matched, proof):
         or dict(matched) != proof["reviewedCatalogueRows"]
     ):
         return False
+    review = REVIEWED_INTAKES.get(record.get("id"))
+    if review:
+        return (
+            program.get("parseStatus") == review.status
+            and program.get("windowCount") == len(matched)
+            and observation_fingerprint(dict(matched)) == review.catalogue_hash
+            and observation_fingerprint(record) == review.fingerprint
+            and observation_fingerprint({"evidence": proof["evidence"]})
+            == review.evidence_hash
+            and any(
+                schedule_dates_match(
+                    part["excerpt"], [record["opensAt"], record["closesAt"]]
+                )
+                for part in proof["evidence"]
+            )
+        )
     if program.get("parseStatus") == "incomplete" and len(matched) == 4:
         return program.get("windowCount") == 4 and sydney.confirmed_next_course_year(
             record, matched, proof

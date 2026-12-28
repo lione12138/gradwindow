@@ -19,8 +19,8 @@ class JointAdmission(NamedTuple):
     source: str
     fingerprint: str
     evidence_hash: str
-    clock_excerpt: str
-    clock: str
+    clock_excerpt: str | None = None
+    clock: str | None = None
 
 
 # Partner-hosted deadlines are accepted only as reviewed. The fingerprint covers
@@ -43,6 +43,20 @@ def reviewed_partner_deadline(record: dict) -> bool:
 # Joint degrees administered by the awarding partner. A partner URL never
 # becomes an official domain for unrelated courses, policies or future cycles.
 JOINT_ADMISSIONS = {
+    "reading-hainan-fintech-msc-september-2027-rolling": JointAdmission(
+        "university-of-reading",
+        "reading-hainan-fintech-msc",
+        "https://come.tju.edu.cn/info/1013/19533.htm",
+        "690eb3fc18015bb25eb175cf5dd4fe308bf2fa589e2f12132deaa36d5a2a026d",
+        "8d306aa7c57b64e9b22076fd7f382a0e74ba79410ac7a06b18aa742fb69e1ff0",
+    ),
+    "reading-hainan-green-finance-msc-september-2027-rolling": JointAdmission(
+        "university-of-reading",
+        "reading-hainan-green-finance-msc",
+        "https://come.tju.edu.cn/info/1013/19533.htm",
+        "b8701b84b2ed542943dc9491f069429c8ebed56d8dd6136076913969ed7e2941",
+        "4711903a172408a0f9e8155e8aba6998dd0f1295699293053005e87df2d99560",
+    ),
     "geneva-international-dispute-settlement-mids-llm-2027-28-round-2": JointAdmission(
         "university-of-geneva",
         "geneva-international-dispute-settlement-mids-llm",
@@ -60,6 +74,40 @@ JOINT_ADMISSIONS = {
         "6f4d0c1eafd97047c897b12cb10b3486f8899529edce3f6093bb7afda21b4efb",
         "Friday, 30 April 2027 11:59AM Central European Summer Time (CEST)",
         "11:59+02:00",
+    ),
+}
+
+
+class ReviewedIntake(NamedTuple):
+    status: str
+    catalogue_hash: str
+    fingerprint: str
+    evidence_hash: str
+    clock_excerpt: str
+    clock: str
+
+
+# These catalogues contain a different intake. The department separately
+# confirmed the new intake, route and submission dates. Bind the exact row we
+# examined too, so a later correction cannot inherit this decision.
+REVIEWED_INTAKES = {
+    # MIT's estimated label names the deadline year, a year before enrolment.
+    "mit-data-economics-and-design-of-policy-masters-spring-2028-all": ReviewedIntake(
+        "incomplete",
+        "8515a40c8e2272c30794b170cd7dcdba2eddeb4a15c3bc8a1c54be406a675420",
+        "ad83c378cbeb1b77bb826a291de384d1f35182eb7c97fbeacf2583f566fbac37",
+        "53e0585607c0f4aedb9e2804e76d057e86820b6aa074385180c55f516ad7818b",
+        "The application deadline is January 15, 2027, at 11:59 PM ET.",
+        "23:59-05:00",
+    ),
+    # The expired spring international round is separate from fall general entry.
+    "yonsei-sinchon-campus-education-master-fall-2027-general": ReviewedIntake(
+        "parsed",
+        "445711a27be8d2bc976a1f74695e9493e375f66c92b08b62f032f3d712060d89",
+        "045e56b1b52fa1301dae6a0e8c2d1254caddfbaddd6eb627cba35e07c60a52d2",
+        "bca69bc7df5e045f39bac31ef157648102c7a5d4ff15f6578aab297a13086cc3",
+        "2027. 4. 6.(화) ~ 4. 13.(화) 17:00마감",
+        "17:00+09:00",
     ),
 }
 

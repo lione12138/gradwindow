@@ -6,19 +6,44 @@ import { programmeSearchText, roundLabel } from "../../web/localization.js";
 test("deadline rows link to their own intake and preserve the source", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z"));
   await page.goto(
-    "/?university=yonsei-university&status=deadlines&group=deadline&q=Education",
+    "/?university=university-of-bristol&status=deadlines&group=deadline&q=Immersive+Arts",
   );
   const row = page.locator(
-    '[data-deadline-only="yonsei-sinchon-campus-education-master-2027-reviewed-deadline"]',
+    '[data-deadline-only="bristol-mumbai-ma-immersive-arts-2027-round-3-deadline"]',
   );
   await expect(row.locator(".program-link")).toHaveAttribute(
     "href",
-    "https://research.yonsei.ac.kr/edu/graduate/grad_admission.do",
+    "https://application.mumbai.bristol.ac.uk/BristolSignUp",
   );
   await expect(row.locator(".source-link")).toHaveAttribute(
     "href",
-    /^https:\/\/wjdorm\.yonsei\.ac\.kr\//,
+    "https://www.mumbai.bristol.ac.uk/programmes/ma-immersive-arts/",
+  );
+});
+
+test("Yonsei general entry has one complete window and a Korean cutoff", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2027-04-07T12:00:00Z"));
+  await page.addInitScript(() =>
+    localStorage.setItem("gradwindow:language", "zh"),
+  );
+  await page.goto(
+    "/?university=yonsei-university&status=open&dates=official&group=deadline&q=Education",
+  );
+  const row = page.locator(
+    '[data-status="open"][data-provenance="official"] .window-card-row',
+  );
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("2027年4月6日");
+  await expect(row).toContainText("2027年4月13日");
+  await expect(row).toContainText("17:00 (UTC+9)");
+  await expect(row).toContainText("普通选拔");
+  await expect(row.locator(".program-link")).toHaveAttribute(
+    "href",
+    "https://research.yonsei.ac.kr/edu/graduate/grad_admission.do",
   );
 });
 

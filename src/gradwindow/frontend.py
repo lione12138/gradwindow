@@ -810,19 +810,7 @@ def build_frontend_payloads(
 
     enriched_records: list[dict] = []
     reviews = window_reviews(applications_payload.get("applications", []))
-    schedule_checks = None
-    schedule_readers = {
-        "the-university-of-tokyo": _japan_schedule,
-        "nagoya-university": _japan_schedule,
-        "kyoto-university": scoped_schedule,
-        "aalto-university": scoped_schedule,
-        "indian-institute-of-technology-delhi-iitd": scoped_schedule,
-        "king-s-college-london-kcl": scoped_schedule,
-        "university-of-geneva": scoped_schedule,
-        "universiti-kebangsaan-malaysia-ukm": scoped_schedule,
-        "university-of-zurich-uzh": scoped_schedule,
-        "university-of-north-carolina-chapel-hill": scoped_schedule,
-    }
+    schedule_checks = load_checks() if applications_payload.get("applications") else {}
     detail_records: dict[str, list[dict]] = defaultdict(list)
     collections = (
         (applications_payload.get("applications", []), "official"),
@@ -841,13 +829,16 @@ def build_frontend_payloads(
                 ),
             }
             review = reviews.get(item["id"])
-            reader = schedule_readers.get(item["universityId"])
-            if data_status == "official" and reader:
-                if schedule_checks is None:
-                    schedule_checks = load_checks()
-                record["_reviewedSchedule"] = reader(
-                    item, schedule_checks.get(item["id"], {})
+            # Let the reviewed observation select its clock. A second school
+            # list here could silently drop valid times from both board files.
+            if data_status == "official" and (check := schedule_checks.get(item["id"])):
+                reader = (
+                    _japan_schedule
+                    if item["universityId"]
+                    in {"the-university-of-tokyo", "nagoya-university"}
+                    else scoped_schedule
                 )
+                record["_reviewedSchedule"] = reader(item, check)
             if data_status == "official" and review and review.prerequisite:
                 record["prerequisite"] = review.prerequisite.model_dump(
                     mode="json", by_alias=True

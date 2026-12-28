@@ -5,9 +5,14 @@ import pytest
 from gradwindow.frontend import _official_cutoff
 from gradwindow.io import read_json, write_json
 from gradwindow.paths import APPLICATIONS_PATH
-from gradwindow.reviewed_observations import JOINT_ADMISSIONS, joint_proof, joint_source
+from gradwindow.reviewed_observations import (
+    JOINT_ADMISSIONS,
+    REVIEWED_INTAKES,
+    joint_proof,
+    joint_source,
+)
 from gradwindow.scoped_cutoffs import scoped_schedule
-from gradwindow.verified_sources import _bound, load_checks
+from gradwindow.verified_sources import _bound, _other_periods, load_checks
 from gradwindow.window_reviews import observation_fingerprint, window_reviews
 
 
@@ -16,6 +21,23 @@ def records():
     return {
         row["id"]: row for row in read_json(APPLICATIONS_PATH)["applications"]
     }, load_checks()
+
+
+@pytest.mark.parametrize("key", sorted(REVIEWED_INTAKES))
+def test_different_intake_requires_the_exact_catalogue_and_schedule(records, key):
+    rows, checks = records
+    row, proof = rows[key], checks[key]
+    catalog = proof["reviewedCatalogueRows"]
+    program = {"parseStatus": REVIEWED_INTAKES[key].status, "windowCount": len(catalog)}
+    matched = list(catalog.items())
+    assert _other_periods(row, program, matched, proof)
+    assert not _other_periods(dict(row, intake="Fall 2029"), program, matched, proof)
+    assert not _other_periods(row, program, matched, dict(proof, evidence=[]))
+    assert not _other_periods(row, dict(program, windowCount=2), matched, proof)
+    other = {k: dict(v, closesAt="2027-04-30") for k, v in matched}
+    assert not _other_periods(
+        row, program, list(other.items()), dict(proof, reviewedCatalogueRows=other)
+    )
 
 
 @pytest.mark.parametrize("key", sorted(JOINT_ADMISSIONS))
@@ -52,6 +74,11 @@ def test_partner_source_is_scoped_to_one_approved_observation(records, key, tmp_
 @pytest.mark.parametrize(
     ("key", "clock"),
     [
+        ("yonsei-sinchon-campus-education-master-fall-2027-general", "17:00+09:00"),
+        (
+            "mit-data-economics-and-design-of-policy-masters-spring-2028-all",
+            "23:59-05:00",
+        ),
         (
             "geneva-international-dispute-settlement-mids-llm-2027-28-round-2",
             "23:59+01:00",

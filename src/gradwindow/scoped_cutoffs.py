@@ -2,7 +2,11 @@
 
 from typing import NamedTuple
 
-from .reviewed_observations import JOINT_ADMISSIONS, observation_fingerprint
+from .reviewed_observations import (
+    JOINT_ADMISSIONS,
+    REVIEWED_INTAKES,
+    observation_fingerprint,
+)
 
 _KYOTO = "kyoto-university"
 _AALTO = "aalto-university"
@@ -106,7 +110,8 @@ _REVIEWED_CLOCKS = {
         host.fingerprint,
         _ProgrammeClock(host.clock_excerpt, host.clock, host.evidence_hash),
     )
-    for key, host in JOINT_ADMISSIONS.items()
+    for key, host in (JOINT_ADMISSIONS | REVIEWED_INTAKES).items()
+    if host.clock_excerpt and host.clock
 }
 _REVIEWED_CLOCKS.update(
     {

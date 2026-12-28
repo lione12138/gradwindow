@@ -73,8 +73,13 @@ def schedule_dates_match(text, dates):
     )
     # The final year scopes both endpoints only in an explicit, ordered range.
     if start.year == end.year:
+        weekdays = "월화수목금토일"
         patterns.extend(
             [
+                rf"{a} \({w}\) to {b} \({v}\) {end.year}",
+                rf"온라인 입학원서 접수 (?:… )?{start.year}\. {start.month}\. "
+                rf"{start.day}\.\({weekdays[start.weekday()]}\) ~ {end.month}\. "
+                rf"{end.day}\.\({weekdays[end.weekday()]}\) (?:[01]\d|2[0-3]):[0-5]\d *마감",
                 rf"Late applications will be accepted between "
                 rf"{start.day} {MONTH_TOKENS[start.month - 1][0]} and "
                 rf"{end.day} {MONTH_TOKENS[end.month - 1][0]} {end.year}",
@@ -87,6 +92,18 @@ def schedule_dates_match(text, dates):
             ]
         )
     value = " ".join(text.split())
+    # MIT DEDP names the cohort separately from its single annual period.
+    # A yearless rule alone cannot establish an intake or either endpoint.
+    if (
+        start == date(2026, 11, 1)
+        and end == date(2027, 1, 15)
+        and "for the Spring 2028 cohort is now open. The application deadline "
+        "is January 15, 2027, at 11:59 PM ET."
+        in value
+        and "The master’s application is open from November 1 to January 15 each year."
+        in value
+    ):
+        return True
     # King's UCAS route names the submission day relative to the following
     # autumn. Only the adjacent standard deadline anchors this reviewed cycle.
     if (
