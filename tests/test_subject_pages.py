@@ -82,17 +82,102 @@ def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
             assert "Form & fee" in page.get_text()
         elif url.endswith("/subjects/"):
             assert page.select_one('a[href="./data-science/"]')
+            jump = page.select_one('a[href="./data-science/#round-c"]')
+            assert "Before February 12, 2030" in jump.get_text()
+            assert "Applicants: International" in jump.parent.get_text()
+            assert "c & College" in jump.parent.get_text()
         else:
             assert [
                 a["href"].split("#window-")[1]
                 for a in page.select('a[href*="#window-"]')
             ] == ["c", "b", "a"]
             item = page.select_one(".month-deadlines li")
+            assert item["id"] == "round-c"
+            assert item["data-university"] == "c"
+            assert item["data-intake"] == "Fall 2030"
+            assert item["data-applicants"] == "abroad"
+            assert item.select_one("b time")["datetime"] == "2030-02-12"
+            assert item.select_one("b time").get_text() == "Before February 12, 2030"
+            assert page.select_one("form.subject-filters[hidden]")
+            assert page.select_one(
+                'script[defer][src="../../subject-filters.js?v=abc123"]'
+            )
             assert "Before February 12, 2030" in item.get_text()
             assert "Applicants: International" in item.get_text()
             assert "c & College" in item.get_text()
             assert item.select_one('a[href="https://example.edu/fee"]')
             assert item.select_one('a[href="https://example.edu/source?a=1&b=2"]')
+
+
+def test_subject_filters_preserve_sessions_categories_and_verified_links(tmp_path):
+    sessions = ["February & July", "Fall 2030", 'Term "2"']
+    rows = [
+        window(
+            key,
+            intake=label,
+            intakeDetails={"cycleYear": year},
+            applicantCategories=groups,
+            opensAt="2030-02-01",
+            applicationUrl="https://example.edu/apply?a=1&b=2",
+        )
+        for key, label, year, groups in zip(
+            "abc",
+            sessions,
+            (2030, 2030, 2031),
+            (["all"], ["domestic"], ["domestic", "abroad"]),
+            strict=True,
+        )
+    ]
+    rows[0]["applicationUrl"] = rows[0]["sourceUrl"]
+    site.generate_subject_pages(
+        tmp_path,
+        BASE,
+        site.subject_windows(rows, PROGRAMMES, DAY),
+        {"a": "A & B", "b": "B", "c": "C"},
+        PROGRAMMES,
+        {
+            "all": "All applicants",
+            "domestic": "Applicants with a local degree",
+            "abroad": "Other & abroad",
+        },
+        {},
+        DAY,
+        None,
+    )
+    folder = tmp_path / "subjects"
+    hub = BeautifulSoup(
+        (folder / "index.html").read_text(encoding="utf8"), "html.parser"
+    )
+    assert "Next opening" in hub.select_one('a[href$="#round-a"]').get_text()
+    page = BeautifulSoup(
+        (folder / "data-science/index.html").read_text(encoding="utf8"), "html.parser"
+    )
+    assert "2030 and 2031 Entry" in page.h1.get_text()
+    assert (
+        "2030 and 2031 entry" in page.select_one('meta[name="description"]')["content"]
+    )
+    assert (
+        page.select_one("select[name=university] option[value=a]").get_text() == "A & B"
+    )
+    assert {o["value"] for o in page.select("select[name=intake] option")} == {
+        "",
+        *sessions,
+    }
+    assert {o["value"] for o in page.select("select[name=applicant] option")} == {
+        "",
+        "domestic",
+        "abroad",
+        "all",
+    }
+    assert page.select_one("#round-c")["data-applicants"] == "domestic abroad"
+    assert page.select_one("#round-c")["data-intake"] == sessions[2]
+    assert "Applicants with a local degree" in page.select_one("#round-b").get_text()
+    assert "Applicants: Applicants" not in page.get_text()
+    assert page.select_one('#round-b a[href="https://example.edu/apply?a=1&b=2"]')
+    assert (
+        len(page.select('#round-a a[href="https://example.edu/source?a=1&b=2"]')) == 1
+    )
+    assert site.subject_entry_years([*rows, window("unknown")]) == ""
 
 
 def test_empty_subject_directory_stays_out_of_sitemap(tmp_path):

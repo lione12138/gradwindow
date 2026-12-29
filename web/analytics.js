@@ -10,7 +10,7 @@
   }
   if (
     location.hash &&
-    !/^#(application-board|methodology|next-deadline|window-[\w-]+)$/.test(
+    !/^#(application-board|methodology|next-deadline|(?:window|round)-[\w-]+)$/.test(
       location.hash,
     )
   )

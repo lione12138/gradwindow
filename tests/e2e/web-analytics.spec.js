@@ -48,6 +48,7 @@ test("public production pages load one configured analytics script", async ({
       "https://gradwindow.com/?utm_source=google",
       "https://gradwindow.com/calendar.html",
       "https://gradwindow.com/deadline/2026-02/#next-deadline",
+      "https://gradwindow.com/subjects/#round-example",
       "https://gradwindow.com/university/university-of-cambridge/#window-example",
       "https://gradwindow.com/?university=example&group=deadline",
     ],
