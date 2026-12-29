@@ -212,7 +212,9 @@ export const I18N = {
     heroSearchLabel: "Search application windows",
     heroSearchPlaceholder: "School or programme",
     heroSearchButton: "Search",
-    seoDiscoveryTitle: "Browse by intake and opening month",
+    seoDiscoveryTitle: "Browse by subject, intake and opening month",
+    deadlinesBySubject: "Deadlines by subject",
+    applicationWindowGuide: "Application window guide",
     seoDiscoveryDescription:
       "Browse universities accepting applications now, opening soon, or grouped by opening month and intake.",
     seoOpenNowTitle: "Open now",
@@ -909,7 +911,9 @@ export const I18N = {
     heroSearchLabel: "搜索申请窗口",
     heroSearchPlaceholder: "搜索学校或硕士项目",
     heroSearchButton: "搜索",
-    seoDiscoveryTitle: "按入学季和开放月份浏览",
+    seoDiscoveryTitle: "按专业、入学季和开放月份浏览",
+    deadlinesBySubject: "按专业比较截止日期",
+    applicationWindowGuide: "申请时间与轮次指南",
     seoDiscoveryDescription:
       "查看正在开放、即将开放的大学，或按开放月份和入学季浏览申请时间。",
     seoOpenNowTitle: "正在开放",
