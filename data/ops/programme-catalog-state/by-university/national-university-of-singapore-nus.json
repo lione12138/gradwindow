@@ -2,32 +2,40 @@
   "universities": {
     "national-university-of-singapore-nus": {
       "sourceUrl": "https://study.nus.edu.sg/programme",
-      "checkedAt": "2026-12-28T13:58:25.735980+00:00",
+      "checkedAt": "2026-12-29T13:25:52.442482+00:00",
       "itemCount": 167,
       "applicationOpensAt": null,
-      "catalogHash": "4a41d5928680f995960b3710a2a83a27630c282e7485d9f27ba89ed4c1e1d4ea",
+      "catalogHash": "c944873b09c06a2157cc80a321987bdadd099b5cd00edde0b6d47267449bbcdc",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
-      "observedWindowCount": 6,
-      "exactWindowCount": 6,
+      "observedWindowCount": 23,
+      "exactWindowCount": 13,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
+        "2027:other:01": {
+          "intakes": [
+            "January 2027"
+          ],
+          "observedWindowCount": 5,
+          "exactWindowCount": 0,
+          "recurringPolicyWindowCount": 0
+        },
         "2027:other:08": {
           "intakes": [
             "August 2027"
           ],
-          "observedWindowCount": 6,
-          "exactWindowCount": 6,
+          "observedWindowCount": 18,
+          "exactWindowCount": 13,
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 161,
-      "programmesNeedingReview": 161,
-      "limitationReason": "Observed dates are incomplete or not safe for automatic publication. 161 programme(s) expose no parsed deadline.",
-      "lastSuccessfulAt": "2026-12-28T13:58:25.735980+00:00",
-      "windowFingerprint": "f7bf7338f860511c7ea44a6577da6b13cc942e84398657c5901d6fc694599e8e",
+      "missingOpeningDateCount": 10,
+      "programmesWithoutDeadlines": 150,
+      "programmesNeedingReview": 155,
+      "limitationReason": "10 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-29T13:25:52.442482+00:00",
+      "windowFingerprint": "863fec06779342b334ad95f6778ed00b7e470dc38f1414aeb1929f1a03ebf62d",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "programmes": {
@@ -406,10 +414,10 @@
           "degreeType": "Master",
           "faculty": "PUBLIC POLICY",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "227f56b7bee4207f2fa53826e306044b0aab0ad2b964a7263f61e63bb078c1f4",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-15"
         },
         "nus-master-in-patient-safety-and-healthcare-quality-coursework": {
           "name": "Master in Patient Safety and Healthcare Quality",
@@ -436,20 +444,20 @@
           "degreeType": "Master",
           "faculty": "PUBLIC POLICY",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "e5fb32aa0eccea7ff9d77bf7bbb42d97e1877717cb1a4ff63af09636b58c1e71",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-31"
         },
         "nus-master-in-public-policy-coursework": {
           "name": "Master in Public Policy",
           "degreeType": "Master",
           "faculty": "PUBLIC POLICY",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "227f56b7bee4207f2fa53826e306044b0aab0ad2b964a7263f61e63bb078c1f4",
+          "windowCount": 1,
+          "latestClosesAt": "2026-12-15"
         },
         "nus-master-of-architecture-coursework": {
           "name": "Master of Architecture",
@@ -656,10 +664,10 @@
           "degreeType": "MPH",
           "faculty": "PUBLIC HEALTH",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "b5d9033a37c38413cf28f505714cd6d285376e83b8eb580ddd277775f6364d6e",
+          "windowCount": 1,
+          "latestClosesAt": "2026-11-01"
         },
         "nus-master-of-social-work-coursework": {
           "name": "Master of Social Work",
@@ -846,10 +854,10 @@
           "degreeType": "MSc",
           "faculty": "MEDICINE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "fdb8c10250d8256f0c144767632d2ee7c7ea10b25bd9b35ee7e7d83a53f29ae8",
+          "windowCount": 1,
+          "latestClosesAt": "2027-02-02"
         },
         "nus-msc-biostatistics-biomedical-data-science-coursework": {
           "name": "MSc (Biostatistics & Biomedical Data Science)",
@@ -916,10 +924,10 @@
           "degreeType": "MSc",
           "faculty": "SCIENCE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "c77c5f7c43d936d6169db1ce2fe5636ae1b69b4d1260e063b88d45a416ddb06f",
+          "windowCount": 2,
+          "latestClosesAt": "2026-11-15"
         },
         "nus-msc-by-research-dentistry-research": {
           "name": "MSc by Research (Dentistry)",
@@ -946,40 +954,40 @@
           "degreeType": "MSc",
           "faculty": "MEDICINE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "39ba2595f9da333d395f7ddb025b1fa29e2f0c201d630eecf1915369b9db5afb",
+          "windowCount": 2,
+          "latestClosesAt": "2026-12-31"
         },
         "nus-msc-by-research-nursing-research": {
           "name": "MSc by Research (Nursing)",
           "degreeType": "MSc",
           "faculty": "MEDICINE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "39ba2595f9da333d395f7ddb025b1fa29e2f0c201d630eecf1915369b9db5afb",
+          "windowCount": 2,
+          "latestClosesAt": "2026-12-31"
         },
         "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research": {
           "name": "MSc by Research (Pharmacy and Pharmaceutical Sciences)",
           "degreeType": "MSc",
           "faculty": "SCIENCE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "c77c5f7c43d936d6169db1ce2fe5636ae1b69b4d1260e063b88d45a416ddb06f",
+          "windowCount": 2,
+          "latestClosesAt": "2026-11-15"
         },
         "nus-msc-by-research-physics-research": {
           "name": "MSc by Research (Physics)",
           "degreeType": "MSc",
           "faculty": "SCIENCE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "incomplete",
+          "deadlineHash": "c77c5f7c43d936d6169db1ce2fe5636ae1b69b4d1260e063b88d45a416ddb06f",
+          "windowCount": 2,
+          "latestClosesAt": "2026-11-15"
         },
         "nus-msc-by-research-public-health-research": {
           "name": "MSc by Research (Public Health)",
@@ -1056,10 +1064,10 @@
           "degreeType": "MSc",
           "faculty": "SCIENCE",
           "department": "",
-          "parseStatus": "no-deadline",
-          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "windowCount": 0,
-          "latestClosesAt": null
+          "parseStatus": "parsed",
+          "deadlineHash": "668101ea11c777c2dcceef2e1dc7b11b5876118eb32042e64c924120465a972e",
+          "windowCount": 2,
+          "latestClosesAt": "2027-01-31"
         },
         "nus-msc-data-science-for-sustainability-coursework": {
           "name": "MSc (Data Science for Sustainability)",
@@ -1703,6 +1711,30 @@
         }
       },
       "windows": {
+        "nus-master-in-international-affairs-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-in-international-affairs-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-12-15",
+          "sourceUrl": "https://lkyspp.nus.edu.sg/graduate-admissions/admission-guide/how-to-apply",
+          "opensAtBasis": null
+        },
+        "nus-master-in-public-administration-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-in-public-administration-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://lkyspp.nus.edu.sg/graduate-admissions/admission-guide/how-to-apply",
+          "opensAtBasis": null
+        },
+        "nus-master-in-public-policy-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-in-public-policy-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-12-15",
+          "sourceUrl": "https://lkyspp.nus.edu.sg/graduate-admissions/admission-guide/how-to-apply",
+          "opensAtBasis": null
+        },
         "nus-master-of-cities-coursework::August 2027::Main::all": {
           "programmeId": "nus-master-of-cities-coursework",
           "intake": "August 2027",
@@ -1719,12 +1751,124 @@
           "sourceUrl": "https://cde.nus.edu.sg/graduate/graduate-programmes-by-coursework/application-period/",
           "opensAtBasis": null
         },
+        "nus-master-of-public-health-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-of-public-health-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-11-01",
+          "sourceUrl": "https://sph.nus.edu.sg/education/mph/",
+          "opensAtBasis": null
+        },
         "nus-msc-biomedical-engineering-coursework::August 2027::Main::all": {
           "programmeId": "nus-msc-biomedical-engineering-coursework",
           "intake": "August 2027",
           "opensAt": "2026-10-01",
           "closesAt": "2027-02-28",
           "sourceUrl": "https://cde.nus.edu.sg/graduate/graduate-programmes-by-coursework/application-period/",
+          "opensAtBasis": null
+        },
+        "nus-msc-biomedical-informatics-coursework::August 2027::Main::all": {
+          "programmeId": "nus-msc-biomedical-informatics-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://medicine.nus.edu.sg/dbmi/education-3/msc-in-biomedical-informatics-coursework/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-chemistry-research::August 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-chemistry-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-11-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-chemistry-research::January 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-chemistry-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-05-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-medicine-research::August 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-medicine-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-medicine-research::January 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-medicine-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-06-30",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-nursing-research::August 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-nursing-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-nursing-research::January 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-nursing-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-06-30",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research::August 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-11-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research::January 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-05-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-physics-research::August 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-physics-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-11-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-physics-research::January 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-physics-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-05-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-data-science-and-machine-learning-coursework::August 2027::Early admission::all": {
+          "programmeId": "nus-msc-data-science-and-machine-learning-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-05-16",
+          "closesAt": "2026-07-15",
+          "sourceUrl": "https://www.math.nus.edu.sg/cdsml/ms-dsml/dsml-prospective-students/",
+          "opensAtBasis": null
+        },
+        "nus-msc-data-science-and-machine-learning-coursework::August 2027::Regular admission::all": {
+          "programmeId": "nus-msc-data-science-and-machine-learning-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-01-31",
+          "sourceUrl": "https://www.math.nus.edu.sg/cdsml/ms-dsml/dsml-prospective-students/",
           "opensAtBasis": null
         },
         "nus-msc-energy-systems-coursework::August 2027::Main::all": {
@@ -1753,6 +1897,30 @@
         }
       },
       "windowBaseline": {
+        "nus-master-in-international-affairs-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-in-international-affairs-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-12-15",
+          "sourceUrl": "https://lkyspp.nus.edu.sg/graduate-admissions/admission-guide/how-to-apply",
+          "opensAtBasis": null
+        },
+        "nus-master-in-public-administration-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-in-public-administration-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://lkyspp.nus.edu.sg/graduate-admissions/admission-guide/how-to-apply",
+          "opensAtBasis": null
+        },
+        "nus-master-in-public-policy-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-in-public-policy-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-12-15",
+          "sourceUrl": "https://lkyspp.nus.edu.sg/graduate-admissions/admission-guide/how-to-apply",
+          "opensAtBasis": null
+        },
         "nus-master-of-cities-coursework::August 2027::Main::all": {
           "programmeId": "nus-master-of-cities-coursework",
           "intake": "August 2027",
@@ -1769,12 +1937,124 @@
           "sourceUrl": "https://cde.nus.edu.sg/graduate/graduate-programmes-by-coursework/application-period/",
           "opensAtBasis": null
         },
+        "nus-master-of-public-health-coursework::August 2027::Main::all": {
+          "programmeId": "nus-master-of-public-health-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-08-01",
+          "closesAt": "2026-11-01",
+          "sourceUrl": "https://sph.nus.edu.sg/education/mph/",
+          "opensAtBasis": null
+        },
         "nus-msc-biomedical-engineering-coursework::August 2027::Main::all": {
           "programmeId": "nus-msc-biomedical-engineering-coursework",
           "intake": "August 2027",
           "opensAt": "2026-10-01",
           "closesAt": "2027-02-28",
           "sourceUrl": "https://cde.nus.edu.sg/graduate/graduate-programmes-by-coursework/application-period/",
+          "opensAtBasis": null
+        },
+        "nus-msc-biomedical-informatics-coursework::August 2027::Main::all": {
+          "programmeId": "nus-msc-biomedical-informatics-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-02-02",
+          "sourceUrl": "https://medicine.nus.edu.sg/dbmi/education-3/msc-in-biomedical-informatics-coursework/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-chemistry-research::August 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-chemistry-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-11-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-chemistry-research::January 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-chemistry-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-05-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-medicine-research::August 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-medicine-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-medicine-research::January 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-medicine-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-06-30",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-nursing-research::August 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-nursing-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-12-31",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-nursing-research::January 2027::Full-time::all": {
+          "programmeId": "nus-msc-by-research-nursing-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-06-30",
+          "sourceUrl": "https://medicine.nus.edu.sg/graduatestudies/application-procedures/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research::August 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-11-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research::January 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-pharmacy-and-pharmaceutical-sciences-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-05-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-physics-research::August 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-physics-research",
+          "intake": "August 2027",
+          "opensAt": null,
+          "closesAt": "2026-11-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-by-research-physics-research::January 2027::Main deadline::all": {
+          "programmeId": "nus-msc-by-research-physics-research",
+          "intake": "January 2027",
+          "opensAt": null,
+          "closesAt": "2026-05-15",
+          "sourceUrl": "https://www.science.nus.edu.sg/graduates/msc-by-research/application-information/",
+          "opensAtBasis": null
+        },
+        "nus-msc-data-science-and-machine-learning-coursework::August 2027::Early admission::all": {
+          "programmeId": "nus-msc-data-science-and-machine-learning-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-05-16",
+          "closesAt": "2026-07-15",
+          "sourceUrl": "https://www.math.nus.edu.sg/cdsml/ms-dsml/dsml-prospective-students/",
+          "opensAtBasis": null
+        },
+        "nus-msc-data-science-and-machine-learning-coursework::August 2027::Regular admission::all": {
+          "programmeId": "nus-msc-data-science-and-machine-learning-coursework",
+          "intake": "August 2027",
+          "opensAt": "2026-10-01",
+          "closesAt": "2027-01-31",
+          "sourceUrl": "https://www.math.nus.edu.sg/cdsml/ms-dsml/dsml-prospective-students/",
           "opensAtBasis": null
         },
         "nus-msc-energy-systems-coursework::August 2027::Main::all": {
@@ -1806,17 +2086,15 @@
       "adapterDiagnostics": {
         "transport": {
           "requests": 22,
-          "directSuccesses": 12,
-          "directFailures": 10,
+          "directSuccesses": 22,
+          "directFailures": 0,
           "fallbackEnabled": false,
           "fallbackLimit": 3,
           "fallbackAttempts": 0,
           "fallbackSuccesses": 0,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {
-            "blocked": 10
-          }
+          "failureKinds": {}
         }
       }
     }

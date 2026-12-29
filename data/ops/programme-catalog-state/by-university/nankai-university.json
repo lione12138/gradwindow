@@ -2,7 +2,7 @@
   "universities": {
     "nankai-university": {
       "sourceUrl": "https://ensie.nankai.edu.cn/DEGREE_PROGRAMS/mas.htm",
-      "checkedAt": "2026-12-28T13:57:09.164730+00:00",
+      "checkedAt": "2026-12-29T13:19:40.109267+00:00",
       "itemCount": 171,
       "applicationOpensAt": "2026-10-20",
       "catalogHash": "3288fc40c818c9fb68048527e8acd8ab5e8cabaf3ea2f921a5ea694bc988d13a",
@@ -1767,15 +1767,17 @@
         "catalogueDeferred": true,
         "transport": {
           "requests": 3,
-          "directSuccesses": 3,
-          "directFailures": 0,
+          "directSuccesses": 0,
+          "directFailures": 3,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 0,
-          "fallbackSuccesses": 0,
+          "fallbackAttempts": 3,
+          "fallbackSuccesses": 3,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "failureKinds": {
+            "network": 3
+          }
         },
         "catalogueComplete": false,
         "retainedProgrammeCount": 170,
