@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-29T14:41:56.081097+00:00",
+    "generatedAt": "2026-12-29T15:04:58.883812+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -99,6 +99,18 @@
           "https://www.uzh.ch/en/studies/application/master.html"
         ]
       }
+    },
+    {
+      "id": "content-change:pohang-university-of-science-and-technology-postech:c9a6fe1b93d7",
+      "type": "content-change",
+      "universityId": "pohang-university-of-science-and-technology-postech",
+      "school": "Pohang University of Science And Technology (POSTECH)",
+      "qsRank": 106,
+      "url": "https://adm-g.postech.ac.kr/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-29T15:01:18.837829+00:00",
+      "status": "pending"
     },
     {
       "id": "content-change:sungkyunkwan-university:4f1f1d25196c",
@@ -239,6 +251,18 @@
           "https://acad.iitb.ac.in/admissions/masters/mtech"
         ]
       }
+    },
+    {
+      "id": "content-change:national-tsing-hua-university:ca77a6ac6109",
+      "type": "content-change",
+      "universityId": "national-tsing-hua-university",
+      "school": "National Tsing Hua University - NTHU",
+      "qsRank": 142,
+      "url": "https://apply.nthu.edu.tw/en/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-29T15:01:24.039521+00:00",
+      "status": "pending"
     },
     {
       "id": "content-change:university-of-cape-town:e8868ee93bbb",
@@ -454,6 +478,30 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-29T12:38:26.718674+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:university-of-chichester:0b9e4b75c17f",
+      "type": "content-change",
+      "universityId": "university-of-chichester",
+      "school": "University of Chichester",
+      "qsRank": null,
+      "url": "https://www.chi.ac.uk/blogs/how-to-prepare-for-the-ucas-deadline-over-christmas/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-29T15:02:25.327755+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:wentworth-institute-of-technology:31c54723b4eb",
+      "type": "content-change",
+      "universityId": "wentworth-institute-of-technology",
+      "school": "Wentworth Institute of Technology",
+      "qsRank": null,
+      "url": "https://wit.edu/admissions/undergraduate/international",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-29T15:02:24.008206+00:00",
       "status": "pending"
     },
     {
@@ -4449,6 +4497,17 @@
       }
     },
     {
+      "id": "monitor-error:university-of-st-andrews",
+      "type": "monitor-error",
+      "universityId": "university-of-st-andrews",
+      "school": "University of St Andrews",
+      "qsRank": 115,
+      "url": "https://www.st-andrews.ac.uk/study/postgraduate/apply/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-29T15:01:20.034996+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:university-of-geneva",
       "type": "monitor-error",
       "universityId": "university-of-geneva",
@@ -4552,6 +4611,17 @@
       "url": "https://www.uea.ac.uk/study/undergraduate/apply",
       "reason": "HTTP 405",
       "detectedAt": "2026-12-29T12:38:16.268998+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:roskilde-university",
+      "type": "monitor-error",
+      "universityId": "roskilde-university",
+      "school": "Roskilde University",
+      "qsRank": null,
+      "url": "https://ruc.dk/en/step-1-application-deadlines-bachelor",
+      "reason": "Server disconnected without sending a response.",
+      "detectedAt": "2026-12-29T15:02:07.200873+00:00",
       "status": "pending"
     }
   ],
@@ -4716,8 +4786,8 @@
     {
       "url": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2026/computational-methods-ecology-evolution-mres/",
       "status": "http-error",
-      "checkedAt": "2026-12-26T11:03:20.144259+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:01.206119+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-imperial-living-planet-with-computational-methods-in-ecology-and-evolution-mres-2027-round-2-next-cycle",
         "prediction-imperial-living-planet-with-computational-methods-in-ecology-and-evolution-mres-2027-round-3-next-cycle",
@@ -4729,8 +4799,8 @@
     {
       "url": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2026/ecosystems/",
       "status": "http-error",
-      "checkedAt": "2026-12-26T11:03:20.519415+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:01.457473+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-imperial-living-planet-with-ecosystems-and-environmental-change-mres-2026-round-2-next-cycle",
         "prediction-imperial-living-planet-with-ecosystems-and-environmental-change-mres-2026-round-3-next-cycle",
@@ -4742,8 +4812,8 @@
     {
       "url": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2026/security-resilience-science-technology/",
       "status": "http-error",
-      "checkedAt": "2026-12-26T11:03:20.522009+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:01.526616+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-imperial-security-and-resilience-science-and-technology-msc-msc-2026-round-2-next-cycle",
         "prediction-imperial-security-and-resilience-science-and-technology-msc-msc-2026-round-3-next-cycle",
@@ -4755,8 +4825,8 @@
     {
       "url": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2026/statistics-biostatistics/",
       "status": "http-error",
-      "checkedAt": "2026-12-26T11:03:20.589461+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:01.768203+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-imperial-statistics-biostatistics-msc-2026-round-2-next-cycle",
         "prediction-imperial-statistics-biostatistics-msc-2026-round-3-next-cycle",
@@ -4766,8 +4836,8 @@
     {
       "url": "https://oge.mit.edu/graduate-admissions/programs/masters-degrees/",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:23.811236+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:04.356099+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-mit-aeronautics-and-astronautics-masters-2027-main-deadline-next-cycle",
         "prediction-mit-chemical-engineering-masters-2027-main-deadline-next-cycle",
@@ -4977,8 +5047,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/brain-sciences-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:27.937455+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:11.137214+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-brain-sciences-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-brain-sciences-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4987,8 +5057,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-neuroscience-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:20.710179+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:01.935518+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-neuroscience-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-neuroscience-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -4997,8 +5067,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-neuroscience-neuromuscular-disease-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:20.853947+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.231697+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-neuroscience-neuromuscular-disease-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-neuroscience-neuromuscular-disease-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5007,8 +5077,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-neuroscience-neuromuscular-disease-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:20.900259+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.556042+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-neuroscience-neuromuscular-disease-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-neuroscience-neuromuscular-disease-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5017,8 +5087,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-neuroscience-stroke-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:20.909774+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.623772+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-neuroscience-stroke-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-neuroscience-stroke-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5027,8 +5097,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/cognitive-and-decision-sciences-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.397583+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.742577+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-cognitive-and-decision-sciences-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-cognitive-and-decision-sciences-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5037,8 +5107,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/cognitive-neuroscience-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.433104+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.776789+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-cognitive-neuroscience-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-cognitive-neuroscience-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5047,8 +5117,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/cognitive-neuroscience-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.461333+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.780618+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-cognitive-neuroscience-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-cognitive-neuroscience-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5057,8 +5127,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/computational-finance-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.851344+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:03.191826+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-computational-finance-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-computational-finance-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5067,8 +5137,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/computational-statistics-and-machine-learning-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.991012+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:03.342189+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-computational-statistics-and-machine-learning-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-computational-statistics-and-machine-learning-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5077,8 +5147,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/computer-graphics-vision-and-imaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:22.156424+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:03.497277+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-computer-graphics-vision-imaging-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-computer-graphics-vision-imaging-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5495,8 +5565,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/biosciences-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:27.590491+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:10.209922+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-biosciences-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-biosciences-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5505,8 +5575,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/brain-and-mind-sciences-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:27.639691+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:10.725785+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-brain-and-mind-sciences-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-brain-and-mind-sciences-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5515,8 +5585,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/built-environment-environmental-design-and-engineering-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:28.260179+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:11.138477+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-built-environment-environmental-design-and-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-built-environment-environmental-design-and-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5525,8 +5595,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/business-analytics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:28.352699+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:11.797463+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-business-analytics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-business-analytics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5535,8 +5605,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/cancer-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:28.356303+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:11.956911+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-cancer-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-cancer-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5635,8 +5705,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-paediatric-neuropsychology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.161440+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.624820+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-paediatric-neuropsychology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-paediatric-neuropsychology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5645,8 +5715,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-pharmacy-international-practice-and-policy-extended-placement-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.161562+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.632888+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-pharmacy-international-practice-and-policy-extended-placement-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-pharmacy-international-practice-and-policy-extended-placement-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5655,8 +5725,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-pharmacy-international-practice-and-policy-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.243266+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.647662+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-clinical-pharmacy-international-practice-and-policy-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-clinical-pharmacy-international-practice-and-policy-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5665,8 +5735,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/comparative-business-economics-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.479246+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.785403+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-comparative-business-economics-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-comparative-business-economics-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5675,8 +5745,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/comparative-economics-and-policy-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.539377+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.793947+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-comparative-economics-and-policy-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-comparative-economics-and-policy-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5685,8 +5755,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/computational-cancer-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.703596+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:03.044521+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-computational-cancer-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-computational-cancer-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6303,9 +6373,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/landscape-architecture-mla",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-29",
+      "status": "blocked",
+      "checkedAt": "2026-12-29T15:02:57.749787+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-landscape-architecture-mla-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-landscape-architecture-mla-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6313,9 +6383,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/latin-american-studies-history-politics-and-society-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-29",
+      "status": "blocked",
+      "checkedAt": "2026-12-29T15:02:57.750925+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-latin-american-studies-history-politics-and-society-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-latin-american-studies-history-politics-and-society-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6392,8 +6462,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/comparative-literature-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-26T11:03:21.552352+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2026-12-29T15:04:02.890789+00:00",
+      "recheckOn": "2027-01-05",
       "predictionIds": [
         "prediction-ucl-comparative-literature-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-comparative-literature-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
