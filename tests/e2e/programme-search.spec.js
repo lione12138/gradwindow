@@ -208,10 +208,21 @@ test("a common opening keeps exclusive local and non-local cutoffs separate", as
     await expect(rows).toContainText(label);
     await expect(rows).toContainText("2026年9月1日");
     await expect(rows).toContainText(cutoff);
-    const google = new URL(
-      await rows.locator(".calendar-menu-item").first().getAttribute("href"),
-    );
+    const trigger = rows.locator(".calendar-menu-trigger");
+    const actions = rows.locator(".calendar-menu-item");
+    await expect(actions).toHaveCount(0);
+    await trigger.press("Enter");
+    await expect(actions).toHaveCount(5);
+    const google = new URL(await actions.first().getAttribute("href"));
     expect(google.searchParams.get("dates").split("/")[0]).toBe(reminder);
+    await trigger.press("Enter");
+    await trigger.click();
+    await expect(actions).toHaveCount(5);
+    await expect(actions.last()).toBeVisible();
+    const download = page.waitForEvent("download");
+    await actions.last().click();
+    expect((await download).suggestedFilename()).toMatch(/-deadline\.ics$/);
+    await expect(trigger).toBeFocused();
     await expect(rows.locator(".calendar-menu")).toHaveCount(1);
     await expect(rows.locator(".program-link")).toHaveAttribute(
       "href",

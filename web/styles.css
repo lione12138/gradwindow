@@ -7507,6 +7507,19 @@ body, :root[data-theme="dark"] body {
 .tracker-results .group-heading h3 { font-size: 15px; }
 .tracker-results .group-heading p { font-size: 12px; }
 .tracker-results .application-groups { margin-top: 0; }
+
+/* Keep all matches in the document for find, keyboard and print. Estimate
+   space for later groups until the browser measures them. Open menus must
+   escape the section, especially the fixed calendar sheet on small screens. */
+@media screen {
+  .masters-page .search-window-group:not(:first-child):not(:focus-within):not(:has(.calendar-menu[open])) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(140px + var(--window-rows) * var(--window-row-height, 150px));
+  }
+}
+@media screen and (max-width: 720px) {
+  .masters-page .search-window-group { --window-row-height: 180px; }
+}
 .tracker-results .application-table th { font-size: 11px; background: transparent; }
 .tracker-results .application-table td { font-size: 13px; }
 .tracker-results .application-table .school-link { font-size: 15px; color: var(--ink); }
