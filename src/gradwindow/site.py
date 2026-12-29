@@ -74,6 +74,7 @@ PUBLIC_FILES = (
     "programme-search.js",
     "deadline-semantics.js",
     "status.js",
+    "subject-filters.js",
     "tracker-table.js",
     "intake-filter.js",
     "ranking-filter.js",
@@ -1476,6 +1477,47 @@ def subject_windows(
     }
 
 
+def subject_filters(
+    rows: list[dict], schools: dict[str, str], categories: dict[str, str]
+) -> str:
+    """Offer exact source labels, including distinct terms within the same year."""
+
+    def select(name: str, label: str, options: dict[str, str]) -> str:
+        choices = "".join(
+            f'<option value="{html.escape(key, quote=True)}">{html.escape(value)}</option>'
+            for key, value in sorted(
+                options.items(), key=lambda pair: pair[1].casefold()
+            )
+        )
+        return (
+            f'<label>{label}<select name="{name}">'
+            f'<option value="">Any {label.lower()}</option>{choices}</select></label>'
+        )
+
+    universities = {r["universityId"]: schools[r["universityId"]] for r in rows}
+    intakes = {r["intake"]: r["intake"] for r in rows}
+    groups = {
+        key: categories.get(key, key)
+        for row in rows
+        for key in row["applicantCategories"]
+    }
+    return (
+        '<form class="subject-filters" aria-label="Filter application windows" hidden>'
+        + select("university", "University", universities)
+        + select("intake", "Intake", intakes)
+        + select("applicant", "Applicant group", groups)
+        + '<output aria-live="polite"></output>'
+        '<button type="reset">Clear filters</button></form>'
+    )
+
+
+def subject_entry_years(rows: list[dict]) -> str:
+    years = {(r.get("intakeDetails") or {}).get("cycleYear") for r in rows}
+    if None in years or not 1 <= len(years) <= 2:
+        return ""
+    return " for " + " and ".join(map(str, sorted(years))) + " Entry"
+
+
 def generate_subject_pages(
     output: Path,
     base: str,
@@ -1525,22 +1567,38 @@ def generate_subject_pages(
         if indexable:
             urls.append((canonical, modified))
 
-    def entry(item: dict) -> str:
+    def entry(item: dict, *, filterable: bool = False) -> str:
         school = html.escape(schools[item["universityId"]])
         name = html.escape(programmes[item["scopeId"]])
         link = html.escape(
             f"../../university/{item['universityId']}/#window-{item['id']}", quote=True
         )
         evidence = window_evidence(item, "official", prerequisites.get(item["id"]))
+        attributes = ""
+        if filterable:
+            attributes = (
+                f' id="round-{html.escape(item["id"], quote=True)}"'
+                f' data-university="{html.escape(item["universityId"], quote=True)}"'
+                f' data-intake="{html.escape(item["intake"], quote=True)}"'
+                f' data-applicants="{html.escape(" ".join(item["applicantCategories"]), quote=True)}"'
+            )
+            application = item.get("applicationUrl")
+            if application and application != item["sourceUrl"]:
+                evidence += f' · <a href="{html.escape(application, quote=True)}">Application page</a>'
         return (
-            f"<li><strong>{school} · {html.escape(item['intake'])}</strong>"
+            f'<li class="subject-entry"{attributes}><div class="subject-programme">'
+            f"<strong>{school} · {html.escape(item['intake'])}</strong>"
             f'<a href="{link}">{name}</a>'
-            f"<br>Opens {human_date(item['opensAt'])} · Deadline: {deadline_text(item, human=True)}"
-            f"<br>{window_context(item, categories)}<br><small>{evidence}</small></li>"
+            f"<br>{window_context(item, categories)}</div>"
+            '<div class="subject-dates">'
+            f'<b>Deadline · <time datetime="{item["closesAt"]}">{deadline_text(item, human=True)}</time></b>'
+            f'<span>Opens <time datetime="{item["opensAt"]}">{human_date(item["opensAt"])}</time></span></div>'
+            f"<small>{evidence}</small></li>"
         )
 
     cards = []
     all_rows = []
+    cache_key = f"?v={asset_version}" if asset_version else ""
     for slug, rows in subjects.items():
         name = TOPICS[slug]
         all_rows.extend(rows)
@@ -1550,30 +1608,40 @@ def generate_subject_pages(
             (r for r in rows if r["opensAt"] > today.isoformat()),
             key=lambda r: r["opensAt"],
         )
+        featured = opened[0] if opened else later[0]
+        action = (
+            f"Next deadline · {deadline_text(featured, human=True)}"
+            if opened
+            else f"Next opening · {human_date(featured['opensAt'])}"
+        )
         cards.append(
             f'<section class="landing-card"><h2><a href="./{slug}/">{name}</a></h2>'
-            f"<p>{count} universities · {len(opened)} of {len(rows)} windows open</p></section>"
+            f"<p>{count} universities · {len(opened)} of {len(rows)} windows open</p>"
+            f'<p><a href="./{slug}/#round-{html.escape(featured["id"], quote=True)}">{action}</a>'
+            f"<br>{html.escape(schools[featured['universityId']])} · {html.escape(featured['intake'])}"
+            f"<br><small>{window_context(featured, categories)}</small></p></section>"
         )
         sections = []
         for label, items in (("Open now", opened), ("Opening later", later)):
             if items:
                 sections.append(
-                    f"<section><h2>{label} ({len(items)})</h2>"
-                    f'<ul class="month-deadlines">{"".join(entry(row) for row in items)}</ul></section>'
+                    f"<section data-rounds><h2>{label} (<span>{len(items)}</span>)</h2>"
+                    f'<ul class="month-deadlines">{"".join(entry(row, filterable=True) for row in items)}</ul></section>'
                 )
+        years = subject_entry_years(rows)
         publish(
             f"subjects/{slug}",
             name,
-            f"{name} Master's Application Deadlines",
-            f"Compare verified {name} master's application dates at {count} universities. "
-            "Check openings, deadlines, applicant groups and rounds against official sources.",
-            f"<p>As of {stamp}, {len(opened)} of {len(rows)} verified application windows "
-            f"are open across {count} universities. Open rounds are ordered by deadline, "
-            "then future rounds by opening date.</p>"
-            f'<p class="trust-note">Only programmes named {name} are included. '
-            f'Check the <a href="../../{guide}/">round and applicant rules</a> '
-            "and confirm the local cutoff time with the university.</p>"
-            + "".join(sections),
+            f"{name} Master's Application Deadlines{years}",
+            f"Compare verified {name} master's deadlines{years.lower()} at {count} universities. "
+            "Check each intake, applicant group, round and official source before applying.",
+            f"<p>As of {stamp}, {len(opened)} of {len(rows)} verified windows are open "
+            f"across {count} universities offering {name}.</p>"
+            f'<p class="trust-note">Applicant groups use each university’s rules. '
+            f'<a href="../../{guide}/">Check eligibility and local cutoff times</a>.</p>'
+            + subject_filters(rows, schools, categories)
+            + "".join(sections)
+            + f'<script defer src="../../subject-filters.js{cache_key}"></script>',
             rows,
         )
 
@@ -2046,9 +2114,9 @@ def window_context(item: dict, category_names: dict[str, str]) -> str:
     applicants = ", ".join(
         category_names.get(key, key) for key in item["applicantCategories"]
     )
-    return (
-        f"Round: {html.escape(item['round'])} · Applicants: {html.escape(applicants)}"
-    )
+    if not applicants.startswith("Applicants "):
+        applicants = f"Applicants: {applicants}"
+    return f"Round: {html.escape(item['round'])} · {html.escape(applicants)}"
 
 
 def window_evidence(item: dict, status: str, condition: dict | None = None) -> str:

@@ -59,8 +59,8 @@ html:has(.static-page) { scroll-behavior: auto; }
 .static-page .window-highlight { max-width: 74ch; padding-block: 6px; }
 .static-page .window-rounds { margin-block: 6px; }
 .static-page li[id^="window-"] { padding-block: 3px; }
-.static-page li:is([id^="window-"], #next-deadline) { scroll-margin-top: 7rem; }
-.static-page li:is([id^="window-"], #next-deadline):target { box-shadow: -4px 0 var(--accent); padding-left: 12px; }
+.static-page li:is([id^="window-"], [id^="round-"], #next-deadline) { scroll-margin-top: 7rem; }
+.static-page li:is([id^="window-"], [id^="round-"], #next-deadline):target { box-shadow: -4px 0 var(--accent); padding-left: 12px; }
 .static-page .intake-links { margin-top: 12px; gap: 8px 14px; }
 .static-page :is(.country-schools, .month-deadlines, section:not(.record-summary) > ul) > li {
   padding: 14px 0;
@@ -82,6 +82,55 @@ html:has(.static-page) { scroll-behavior: auto; }
 .static-page .landing-card { border-top: 1px solid var(--line); padding: 16px 0; }
 .static-page .landing-card h2 { margin-bottom: 8px; }
 .static-page .landing-card p { margin: 4px 0; }
+.static-page .subject-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+}
+.static-page .subject-entry > small { grid-column: 1 / -1; }
+.static-page .subject-dates { text-align: right; font-variant-numeric: tabular-nums; }
+.static-page .subject-dates span { display: block; color: var(--muted); }
+.static-page .subject-dates b { font-weight: 600; }
+.static-page .subject-programme a { display: inline-block; max-width: 100%; margin-bottom: 4px; }
+.static-page .subject-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 20px;
+  padding-block: 16px 4px;
+  border-block: 1px solid var(--line);
+}
+.static-page .subject-filters label { display: grid; min-width: 0; gap: 4px; }
+.static-page .subject-filters select {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding-inline: 8px;
+  border: 1px solid var(--control-edge);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+  text-overflow: ellipsis;
+}
+.static-page .subject-filters output { grid-column: 1 / -2; color: var(--muted); }
+.static-page .subject-filters button {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .static-page .subject-entry { grid-template-columns: minmax(0, 1fr); }
+  .static-page .subject-dates { text-align: left; }
+  .static-page .subject-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .static-page .subject-filters label:last-of-type { grid-column: 1 / -1; }
+}
 .static-page .browse-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(28rem,100%), 1fr));
