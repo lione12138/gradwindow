@@ -194,6 +194,35 @@ for (const recover of [true, false]) {
   });
 }
 
+test("only the inlined board omits styles reserved for other pages", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  const shared = await (await request.get("/styles.css")).text();
+  const inline = html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+  expect(inline).toBeTruthy();
+  for (const selector of [
+    "article.business-school",
+    ".calendar-list-item.deadline",
+    ".admin-table-card",
+    ".calendar-page .calendar-page-panel",
+    ".static-page",
+    ".medical-page",
+    ".support-nav",
+  ]) {
+    expect(shared).toContain(selector);
+    expect(inline).not.toContain(selector);
+  }
+  for (const selector of [
+    ".tracker-preview",
+    ".search-window-group",
+    ".calendar-menu-options",
+    ".account-calendar-grid",
+    ".review-drawer",
+  ])
+    expect(inline).toContain(selector);
+});
+
 test("both compact indexes restore every field in the public board", async ({
   request,
 }) => {

@@ -26,6 +26,54 @@
 
     <link rel="modulepreload" href="./app.js" fetchpriority="high" />
     <script>
+      // Run before the large inline stylesheet. If HTML stops there, the
+      // module and data recovery code at the end of the page cannot run.
+      (() => {
+        let notice;
+        function recover() {
+          if (document.readyState !== "loading") return;
+          if (document.hidden) {
+            document.addEventListener("visibilitychange", recover, { once: true });
+            return;
+          }
+          // A reload has its own navigation type. Never restart a reload,
+          // history traversal, or a document that can already accept input.
+          const navigation = performance.getEntriesByType?.("navigation")[0];
+          if (!document.body && navigation?.type === "navigate" && /^https?:$/.test(location.protocol)) {
+            location.reload();
+            return;
+          }
+          let zh = document.documentElement.lang === "zh-CN";
+          try {
+            zh ||= localStorage.getItem("gradwindow:language") === "zh";
+          } catch {
+            // The page language is sufficient when storage is unavailable.
+          }
+          notice = document.createElement("div");
+          notice.id = "document-retry";
+          notice.lang = zh ? "zh-CN" : "en";
+          notice.setAttribute("role", "status");
+          notice.style.cssText = "position:fixed;inset:auto 12px 16px;z-index:1000;margin:auto;width:fit-content;max-width:calc(100% - 24px);padding:10px 14px;border:1px solid;border-radius:8px;background:Canvas;color:CanvasText;font:15px/1.5 system-ui";
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.style.cssText = "margin-inline-start:10px;padding:6px 10px;font:inherit;cursor:pointer";
+          retry.textContent = zh ? "重新加载" : "Reload";
+          retry.onclick = () => location.reload();
+          notice.append(zh ? "页面加载时间较长" : "The page is taking a while to load.", retry);
+          (document.body || document.documentElement).append(notice);
+        }
+        const timer = setTimeout(recover, 5000);
+        function done() {
+          clearTimeout(timer);
+          document.removeEventListener("visibilitychange", recover);
+          notice?.remove();
+          window.removeEventListener("pagehide", done);
+        }
+        document.addEventListener("readystatechange", done, { once: true });
+        window.addEventListener("pagehide", done, { once: true });
+      })();
+    </script>
+    <script>
       (() => {
         const root = document.documentElement;
         /* GRADWINDOW_SEARCH_PART */
