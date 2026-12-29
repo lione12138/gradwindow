@@ -82,10 +82,16 @@ function startupControls(packed, schools, dictionaries) {
 // Restore the same rows as frontend-index before applying normal trust, date,
 // filtering and display rules. Optional clock/condition fields are at the end.
 export function unpackTrackerIndex(payload) {
-  const { records, labels: packed, searchControls, ...board } = payload;
+  const {
+    records,
+    labels: packed,
+    searchControls,
+    rankingCounts,
+    ...board
+  } = payload;
   const { version, columns, count, dictionaries, prerequisites } = records;
   if (
-    version !== 6 ||
+    (version !== 6 && version !== 7) ||
     !Number.isSafeInteger(count) ||
     count < 0 ||
     !Array.isArray(columns) ||
@@ -95,6 +101,23 @@ export function unpackTrackerIndex(payload) {
     columns.some((column) => !Array.isArray(column) || column.length !== count)
   )
     throw new Error("Invalid startup index");
+  // Unbundled and cached v6 indexes still contain complete ranking rows.
+  // A partial v7 ranking must trigger the full-board fallback, not an
+  // incomplete list of schools.
+  if (version === 7) {
+    const rankings = board.rankings.rankings;
+    if (
+      !rankingCounts ||
+      Object.keys(rankingCounts).length !== Object.keys(rankings).length ||
+      Object.entries(rankings).some(
+        ([key, ranking]) => ranking.rows.length !== rankingCounts[key],
+      )
+    )
+      throw new Error("Incomplete startup rankings");
+    board.rankings = unpackSchoolRows(board).rankings;
+  } else if (rankingCounts !== undefined) {
+    throw new Error("Unexpected packed rankings");
+  }
   const scopes = dictionaries.scopes.map(([key, kind, name]) => [
     expandId(key, name),
     kind,
@@ -135,24 +158,30 @@ export function unpackTrackerIndex(payload) {
   };
 }
 
-export function unpackSearchBoard(payload) {
-  const { searchVersion, rankings, optionRows, ...board } = payload;
-  if (searchVersion !== 1 || !Array.isArray(board.deadlineFilters))
-    throw new Error("Invalid search board");
-  const unpack = ([index, values, shared]) => {
-    if (index === null && values && shared?.length === 0) return values;
-    const school = board.universities[index];
+function unpackSchoolRows({ universities, rankings }) {
+  const unpack = (packed) => {
+    if (!Array.isArray(packed) || packed.length !== 3)
+      throw new Error("Invalid search board row");
+    const [index, values, shared] = packed;
     if (
-      !Number.isInteger(index) ||
-      !school ||
       !values ||
+      typeof values !== "object" ||
+      Array.isArray(values) ||
       !Array.isArray(shared)
     )
       throw new Error("Invalid search board row");
+    if (index === null && !shared.length) return values;
+    const school = universities[index];
+    if (!Number.isInteger(index) || !school || "universityId" in values)
+      throw new Error("Invalid search board school");
     const row = { universityId: school.id, ...values };
     for (const key of shared) {
-      if (!Object.hasOwn(school, key))
-        throw new Error("Missing search board field");
+      if (
+        typeof key !== "string" ||
+        !Object.hasOwn(school, key) ||
+        Object.hasOwn(row, key)
+      )
+        throw new Error("Invalid shared school field");
       row[key] = school[key];
     }
     return row;
@@ -160,9 +189,17 @@ export function unpackSearchBoard(payload) {
   const restored = {};
   for (const [key, ranking] of Object.entries(rankings.rankings))
     restored[key] = { ...ranking, rows: ranking.rows.map(unpack) };
+  return { rankings: { ...rankings, rankings: restored }, unpack };
+}
+
+export function unpackSearchBoard(payload) {
+  const { searchVersion, optionRows, ...board } = payload;
+  if (searchVersion !== 1 || !Array.isArray(board.deadlineFilters))
+    throw new Error("Invalid search board");
+  const { rankings, unpack } = unpackSchoolRows(board);
   return {
     ...board,
-    rankings: { ...rankings, rankings: restored },
+    rankings,
     options: optionRows.map(unpack),
   };
 }
