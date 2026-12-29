@@ -42,6 +42,7 @@ test("both compact indexes restore every field in the public board", async ({
   const get = async (name) =>
     (await request.get("/data/" + name + ".json")).json();
   const original = await get("frontend-index");
+  const expected = await get("search-controls");
   const translations = (await get("programme-translations")).translations;
   const size = (value) => gzipSync(JSON.stringify(value)).length;
   for (const zh of [false, true]) {
@@ -49,8 +50,9 @@ test("both compact indexes restore every field in the public board", async ({
     expect(size(packed)).toBeLessThan(
       (size(original) + (zh ? size(translations) : 0)) * 0.85,
     );
-    const { index, labels } = unpackTrackerIndex(packed);
+    const { index, labels, controls } = unpackTrackerIndex(packed);
     assert.deepEqual(index, original);
+    assert.deepEqual(controls, expected);
     if (zh) {
       assert.deepEqual(
         Object.keys(labels).sort(),
@@ -63,6 +65,28 @@ test("both compact indexes restore every field in the public board", async ({
       }
     } else expect(labels).toBeUndefined();
   }
+});
+
+test("legacy and broken search menus leave the startup data intact", async ({
+  request,
+}) => {
+  const packed = await (
+    await request.get("/data/frontend-start-zh.json")
+  ).json();
+  const { searchControls: menu, ...legacy } = packed;
+  const baseline = unpackTrackerIndex(legacy);
+  expect(baseline.controls).toBeUndefined();
+  for (const searchControls of [
+    { ...menu, version: 0 },
+    { ...menu, universityIds: [...menu.universityIds].reverse() },
+    { ...menu, deadlineFilters: menu.deadlineFilters.slice(1) },
+    { ...menu, options: [[-1, 0, 0, 0], ...menu.options.slice(1)] },
+    { ...menu, extra: null },
+  ])
+    assert.deepEqual(
+      unpackTrackerIndex({ ...legacy, searchControls }),
+      baseline,
+    );
 });
 
 test("a broken compact board retries the public index once and restores Chinese labels", async ({

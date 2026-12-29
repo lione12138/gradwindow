@@ -11,6 +11,24 @@ function requests(page) {
 
 const results = "#results-school-count[data-count]";
 const input = "#hero-search-input";
+const searchPattern = "**/data/search/*.json";
+
+function expectSearchFiles(files, count) {
+  expect(files.filter((file) => file.startsWith("search/"))).toHaveLength(
+    count,
+  );
+  expect(files.some((file) => file.startsWith("search-windows/"))).toBe(false);
+  expect(files).not.toContain("search-controls.json");
+}
+
+async function useLegacyStartup(page) {
+  await page.route("**/data/frontend-start*.json", async (route) => {
+    const payload = await (await route.fetch()).json();
+    delete payload.searchControls;
+    await route.fulfill({ json: payload });
+  });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
     route.abort(),
@@ -30,8 +48,7 @@ test("fast typing avoids an intermediate full catalogue and reuses candidate fil
   await expect(
     page.locator(".active-filter-chip").filter({ hasText: "Computer Science" }),
   ).toBeVisible();
-  expect(files.filter((f) => f.startsWith("search/"))).toHaveLength(1);
-  expect(files.filter((f) => f === "search-controls.json")).toHaveLength(1);
+  expectSearchFiles(files, 1);
   expect(files).not.toContain("programme-search.json");
   expect(files).not.toContain("reviewed-deadlines.json");
   await page.locator(input).fill("M");
@@ -75,11 +92,14 @@ test("home searches match the full board and clearing reuses the home data", asy
   const files = requests(page);
   const search = page.locator(input);
   await search.focus();
-  await expect.poll(() => files).toContain("search-controls.json");
+  expectSearchFiles(files, 0);
   await search.fill("MIT");
   await expect.poll(() => snapshot(page)).toEqual(mit);
   await search.fill("计算机科学");
   await expect.poll(() => snapshot(page)).toEqual(cs);
+  await search.fill("MIT");
+  await expect.poll(() => snapshot(page)).toEqual(mit);
+  expect(files).not.toContain("programme-translations.json");
   await search.clear();
   await expect(page).not.toHaveURL(/q=/);
   await expect.poll(async () => (await snapshot(page)).rows).toEqual(home.rows);
@@ -87,8 +107,7 @@ test("home searches match the full board and clearing reuses the home data", asy
     "data-count",
     home.schools,
   );
-  for (const prefix of ["search/", "search-windows/"])
-    expect(files.some((file) => file.startsWith(prefix))).toBe(true);
+  expectSearchFiles(files, 2);
   for (const file of [
     "frontend-start.json",
     "frontend-index.json",
@@ -100,14 +119,44 @@ test("home searches match the full board and clearing reuses the home data", asy
     expect(files).not.toContain(file);
 });
 
-test("a broken window file on the home board recovers all matching history", async ({
+test("returning to the first of five searches reuses its entire result", async ({
   page,
 }) => {
   const expected = await fullSearch(page, "MIT");
   await page.goto("/");
   await expect(page.locator(results)).toBeVisible();
   const files = requests(page);
-  await page.route("**/data/search-windows/*.json", (route) => route.abort());
+  const search = page.locator(input);
+  for (const q of ["MIT", "NUS", "NYU", "HKU", "UCL"]) {
+    await search.fill(q);
+    await expect(
+      page.locator(".active-filter-chip").filter({ hasText: q }),
+    ).toBeVisible();
+    if (q === "MIT") await expect.poll(() => snapshot(page)).toEqual(expected);
+  }
+  expectSearchFiles(files, 5);
+  expect(new Set(files.filter((f) => f.startsWith("search/"))).size).toBe(5);
+  await page.route(searchPattern, (route) => route.abort());
+  await search.fill("MIT");
+  await expect.poll(() => snapshot(page)).toEqual(expected);
+  expectSearchFiles(files, 5);
+  expect(files).not.toContain("frontend-closed.json");
+  expect(files).not.toContain("programme-search.json");
+  expect(files).not.toContain("reviewed-deadlines.json");
+});
+
+test("a missing window section on the home board recovers all matching history", async ({
+  page,
+}) => {
+  const expected = await fullSearch(page, "MIT");
+  await page.goto("/");
+  await expect(page.locator(results)).toBeVisible();
+  const files = requests(page);
+  await page.route(searchPattern, async (route) => {
+    const payload = await (await route.fetch()).json();
+    delete payload.windows;
+    await route.fulfill({ json: payload });
+  });
   await page.locator(input).fill("MIT");
   await expect.poll(() => snapshot(page)).toEqual(expected);
   expect(files).toContain("frontend-closed.json");
@@ -122,12 +171,11 @@ test("backspacing to a pending query still renders its complete results", async 
   await expect(page.locator(results)).toBeVisible();
   let release;
   const gate = new Promise((resolve) => (release = resolve));
-  const pattern = "**/data/search/*.json";
-  await page.route(pattern, async (route) => {
+  await page.route(searchPattern, async (route) => {
     await gate;
     await route.continue();
   });
-  const pending = page.waitForRequest(pattern);
+  const pending = page.waitForRequest(searchPattern);
   const search = page.locator(input);
   await search.fill("MIT");
   await pending;
@@ -141,21 +189,37 @@ test("backspacing to a pending query still renders its complete results", async 
   await expect(page).toHaveURL(/q=MIT$/);
 });
 
+test("older startup data gets matching controls without the entire archive", async ({
+  page,
+}) => {
+  const expected = await fullSearch(page, "MIT");
+  await useLegacyStartup(page);
+  const files = requests(page);
+  await page.goto("/");
+  await expect(page.locator(results)).toBeVisible();
+  await page.locator(input).fill("MIT");
+  await expect.poll(() => snapshot(page)).toEqual(expected);
+  expect(files.filter((f) => f === "search-controls.json")).toHaveLength(1);
+  expect(files).not.toContain("frontend-closed.json");
+});
+
 test("a stale directory cannot associate dates with different schools", async ({
   page,
 }) => {
   const expected = await fullSearch(page, "MIT");
+  await useLegacyStartup(page);
   await page.route("**/data/search-controls.json", async (route) => {
     const response = await route.fetch();
     const data = await response.json();
     data.universityIds.reverse();
     await route.fulfill({ json: data });
   });
+  const files = requests(page);
   await page.goto("/");
   await expect(page.locator(results)).toBeVisible();
-  const files = requests(page);
   await page.locator(input).fill("MIT");
   await expect.poll(() => snapshot(page)).toEqual(expected);
+  expect(files).toContain("search-controls.json");
   expect(files).toContain("frontend-closed.json");
 });
 
@@ -166,14 +230,13 @@ test("a small school hint can be reused but never submits a partial word", async
   await expect(page.locator(results)).toBeVisible();
   const files = requests(page);
   const search = page.locator(input);
-  const hint = page.waitForRequest("**/data/search/*.json");
+  const hint = page.waitForRequest(searchPattern);
   await search.pressSequentially("MI");
   await hint;
   await expect(page).not.toHaveURL(/q=MIT/);
   await search.press("T");
   await expect(page).toHaveURL(/q=MIT$/);
-  for (const prefix of ["search/", "search-windows/"])
-    expect(files.filter((file) => file.startsWith(prefix))).toHaveLength(1);
+  expectSearchFiles(files, 1);
   expect(files).not.toContain("frontend-closed.json");
 });
 
@@ -206,7 +269,7 @@ test("switching search slices and clearing restores the complete board just once
   await expect(
     page.locator(".active-filter-chip").filter({ hasText: "MIT Physics" }),
   ).toBeVisible();
-  expect(files.filter((f) => f.startsWith("search-windows/"))).toHaveLength(1);
+  expectSearchFiles(files, 1);
   await search.fill("Accounting and Finance (MAccFin)");
   await expect(
     page.locator(
@@ -215,7 +278,7 @@ test("switching search slices and clearing restores the complete board just once
   ).toHaveAttribute("href", /utoronto\.ca/);
   expect(files).not.toContain("frontend-closed.json");
   expect(files).not.toContain("frontend-start.json");
-  expect(files.filter((f) => f.startsWith("search-windows/"))).toHaveLength(2);
+  expectSearchFiles(files, 2);
   await search.fill("");
   await expect(page).not.toHaveURL(/q=/);
   await expect(page.locator("#applicant-filter")).toHaveText(options);
@@ -225,7 +288,7 @@ test("switching search slices and clearing restores the complete board just once
   await expect(page.locator(results)).toHaveAttribute("data-count", "200");
 });
 
-test("missing window partitions fall back without changing results or dates", async ({
+test("mismatched nested windows fall back without changing results or dates", async ({
   page,
 }) => {
   await page.goto("/?q=MIT");
@@ -238,16 +301,11 @@ test("missing window partitions fall back without changing results or dates", as
       .allTextContents();
   const original = await counts();
   const files = requests(page);
-  await page.route("**/data/search-windows/*.json", (route) =>
-    route.fulfill({
-      json: {
-        part: "search/other",
-        count: 0,
-        records: { rows: [] },
-        labels: {},
-      },
-    }),
-  );
+  await page.route(searchPattern, async (route) => {
+    const payload = await (await route.fetch()).json();
+    payload.windows.part = "search/other";
+    await route.fulfill({ json: payload });
+  });
   await page.reload();
   await expect(page.locator(results)).toBeVisible();
   expect(await counts()).toEqual(original);
@@ -264,14 +322,14 @@ test("a late window partition cannot replace a newer search", async ({
   let release;
   const gate = new Promise((resolve) => (release = resolve));
   await page.route(
-    "**/data/search-windows/*.json",
+    searchPattern,
     async (route) => {
       await gate;
       await route.continue();
     },
     { times: 1 },
   );
-  const pending = page.waitForRequest("**/data/search-windows/*.json");
+  const pending = page.waitForRequest(searchPattern);
   await page.locator(input).fill("Accounting and Finance (MAccFin)");
   const url = (await pending).url();
   await page.locator(input).fill("MIT Physics");
