@@ -429,7 +429,9 @@ def assert_monthly_applicant_rows(output: Path) -> None:
     actual = {}
     for path in (output / "deadline").glob("*/index.html"):
         for row in re.findall(
-            r"<li><strong>.*?</li>", path.read_text(encoding="utf-8"), re.S
+            r'<li(?: id="next-deadline")?><strong>.*?</li>',
+            path.read_text(encoding="utf-8"),
+            re.S,
         ):
             if "Verified official deadline" not in row:
                 continue

@@ -312,7 +312,8 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
     # university calendars. Missing audit entries are not verified windows.
     excluded_ids = seo_excluded_record_ids(published_audit, applications)
     (output_dir / "sources.html").write_text(
-        render_sources_page(public_site_url, excluded_ids), encoding="utf-8"
+        render_sources_page(public_site_url, excluded_ids, today=build_date),
+        encoding="utf-8",
     )
     if bundle:
         # Fingerprint the actual output, including any changes to the bundler.
@@ -897,6 +898,44 @@ def university_links(university: dict) -> str:
     return links
 
 
+def deadline_month_title(month: str, *, archived: bool, estimates_only: bool) -> str:
+    kind = "Deadline Estimates" if estimates_only else "Deadlines"
+    suffix = " (Archive)" if archived else ""
+    return f"{month_label(month)} Master's Application {kind}{suffix}"
+
+
+def deadline_navigation(month: str, active_months: list[str]) -> str:
+    """Link to actual remaining official or policy rows, never inferred cycles."""
+    if not active_months:
+        return ""
+    links = []
+    if month in active_months:
+        links.append('<a href="#next-deadline">Jump to the next deadline</a>')
+        later = next((key for key in active_months if key > month), None)
+        if later:
+            links.append(
+                f'<a href="../{later}/#next-deadline">Next month with dates · {month_label(later)}</a>'
+            )
+    else:
+        nearest = active_months[0]
+        links.append(
+            f'<a href="../{nearest}/#next-deadline">Nearest deadlines · {month_label(nearest)}</a>'
+        )
+        same_month = next(
+            (key for key in active_months if key > month and key[5:] == month[5:]),
+            None,
+        )
+        if same_month and same_month != nearest:
+            links.append(
+                f'<a href="../{same_month}/#next-deadline">Compare {month_label(same_month)}</a>'
+            )
+    return (
+        '<nav class="intake-links" aria-label="Upcoming deadlines">'
+        + "".join(links)
+        + "</nav>"
+    )
+
+
 def generate_index_pages(
     output_dir: Path,
     public_site_url: str,
@@ -1243,12 +1282,47 @@ def generate_index_pages(
         by_month.setdefault(item["closesAt"][:7], []).append((item, "recurring"))
     for item in aggregate_predictions:
         by_month.setdefault(item["closesAt"][:7], []).append((item, "predicted"))
+    remaining = {
+        month: {
+            row["id"]
+            for row, status in items
+            if status != "predicted" and application_status(row, today) != "closed"
+        }
+        for month, items in by_month.items()
+    }
+    active_months = sorted(month for month, ids in remaining.items() if ids)
     for month, items in by_month.items():
         month_dir = output_dir / "deadline" / month
         month_dir.mkdir(parents=True, exist_ok=True)
         label = month_label(month)
         rows = []
         counts = Counter(status for _, status in items)
+        estimates_only = counts["predicted"] == len(items)
+        archived = all(application_status(row, today) == "closed" for row, _ in items)
+        title = deadline_month_title(
+            month, archived=archived, estimates_only=estimates_only
+        )
+        if archived:
+            summary = (
+                f"All listed dates for {label} have passed. "
+                "Use this archive to compare earlier application rounds, applicant groups and sources."
+            )
+        elif estimates_only:
+            summary = (
+                f"All dates for {label} are unofficial estimates based on earlier cycles. "
+                "Check the university website for a confirmed deadline before applying."
+            )
+        elif not remaining[month]:
+            summary = (
+                f"Only unofficial estimates remain for {label}. "
+                "The verified deadlines and dates based on recurring university policies have passed."
+            )
+        else:
+            summary = (
+                f"Compare master's application deadlines in {label}. "
+                "Check the programme, intake, round, applicant group and official source for each date."
+            )
+        target_set = False
         schools = len({row["universityId"] for row, _ in items})
         for item, status in sorted(
             items,
@@ -1264,8 +1338,12 @@ def generate_index_pages(
             }[status]
             evidence = window_evidence(item, status, prerequisites.get(item["id"]))
             scope = html.escape(scope_name(item, program_names, group_names))
+            target = ""
+            if not target_set and item["id"] in remaining[month]:
+                target = ' id="next-deadline"'
+                target_set = True
             rows.append(
-                f"<li><strong>{html.escape(deadline_text(item, human=True))} · {source_type}</strong>"
+                f"<li{target}><strong>{html.escape(deadline_text(item, human=True))} · {source_type}</strong>"
                 f'<a href="../../university/{school_id}/#window-{anchor}">{school} — {scope}</a>'
                 f"<br>{html.escape(item['intake'])} · {window_context(item, applicant_category_names)}"
                 f"<br><small>{evidence}</small></li>"
@@ -1274,21 +1352,18 @@ def generate_index_pages(
         modified = records_lastmod([item for item, _ in items])
         body = (
             '<p class="back"><a href="../../">Back to tracker</a></p>'
-            f"<p>GradWindow tracks {len(items)} application windows for {label} across "
-            f"{schools} {'universities' if schools != 1 else 'university'}. "
-            f"{counts['official']} verified deadlines · {counts['recurring']} recurring policies · "
-            f"{counts['predicted']} unofficial estimates.</p>"
-            '<p class="trust-note">Check the intake, round and applicant group for each date. '
-            "An estimate is not an official deadline.</p>"
+            f"<p>{summary}</p>"
+            f"{deadline_navigation(month, active_months)}"
+            f"<p>{schools} {'universities' if schools != 1 else 'university'} · "
+            f"{counts['official']} verified · {counts['recurring']} recurring · "
+            f"{counts['predicted']} unofficial estimates</p>"
+            f'<p class="trust-note">As of {human_date(today.isoformat())}</p>'
             f'<ul class="month-deadlines">{"".join(rows)}</ul>'
         )
         (month_dir / "index.html").write_text(
             render_static_page(
-                f"{label} Master's Application Deadlines",
-                (
-                    f"Compare {len(items)} master's application windows closing in {label}. "
-                    "Check programme, intake, applicant group, round, date type and source before applying."
-                ),
+                title,
+                summary,
                 body,
                 canonical,
                 [
@@ -2194,8 +2269,12 @@ def render_sitemap(urls: list[str | tuple[str, str | None]]) -> str:
 
 
 def render_sources_page(
-    public_site_url: str, excluded_ids: set[str] | None = None
+    public_site_url: str,
+    excluded_ids: set[str] | None = None,
+    *,
+    today: date | None = None,
 ) -> str:
+    today = today or date.today()
     universities = read_json(UNIVERSITIES_PATH)["universities"]
     applications, predictions = filter_seo_aggregate_records(
         read_json(APPLICATIONS_PATH)["applications"],
@@ -2212,13 +2291,16 @@ def render_sources_page(
             if university.get("qsPosition") is not None
         }
     )
-    deadline_months = sorted(
-        {
-            item["closesAt"][:7]
-            for item in [*applications, *predictions, *recurring_windows]
-        }
-    )
     all_window_records = [*applications, *predictions, *recurring_windows]
+    deadline_months = sorted({item["closesAt"][:7] for item in all_window_records})
+    sourced_months = {
+        item["closesAt"][:7] for item in [*applications, *recurring_windows]
+    }
+    remaining_months = {
+        item["closesAt"][:7]
+        for item in all_window_records
+        if application_status(item, today) != "closed"
+    }
     opening_counts = Counter(item["opensAt"][:7] for item in all_window_records)
     opening_months = sorted(
         month
@@ -2239,7 +2321,8 @@ def render_sources_page(
         for country in countries
     )
     deadline_links = "".join(
-        f'<li><a href="deadline/{month}/">{month} master\'s application deadlines</a></li>'
+        f'<li><a href="deadline/{month}/">'
+        f"{deadline_month_title(month, archived=month not in remaining_months, estimates_only=month not in sourced_months)}</a></li>"
         for month in deadline_months
     )
     opening_links = "".join(
