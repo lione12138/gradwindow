@@ -82,6 +82,61 @@ html:has(.static-page) { scroll-behavior: auto; }
 .static-page .landing-card { border-top: 1px solid var(--line); padding: 16px 0; }
 .static-page .landing-card h2 { margin-bottom: 8px; }
 .static-page .landing-card p { margin: 4px 0; }
+.static-page .subject-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  margin: 20px 0 10px;
+}
+.static-page .subject-search label { font-weight: 600; }
+.static-page .subject-search input {
+  grid-column: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--control-edge);
+  border-radius: 5px;
+}
+.static-page .subject-search button {
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.static-page .subject-search output {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  color: var(--muted);
+}
+.static-page .subject-search:has(+ nav[hidden]) output {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.static-page .subject-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.static-page .subject-areas a, .static-page .area-heading a { padding-block: 8px; }
+.static-page [data-area], .static-page #browse-subjects { scroll-margin-top: 16px; }
+.static-page .area-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.static-page .area-heading a { flex-shrink: 0; color: var(--muted); }
+.static-page [data-area] .landing-grid { margin-top: 0; }
+.static-page .landing-card h3 { margin: 0 0 6px; font-size: var(--type-lead); }
 .static-page .subject-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

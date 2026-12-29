@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
+from urllib.parse import quote
 
 from .business_schools import render_business_schools
 from .deadline_guide import render_deadline_guide
@@ -46,7 +47,7 @@ from .paths import (
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
-from .subject_topics import TOPICS, topic_for_programme
+from .subject_topics import SUBJECT_AREAS, TOPICS, topic_for_programme
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 PUBLIC_FILES = (
@@ -74,6 +75,7 @@ PUBLIC_FILES = (
     "programme-search.js",
     "deadline-semantics.js",
     "status.js",
+    "subject-directory.js",
     "subject-filters.js",
     "tracker-table.js",
     "intake-filter.js",
@@ -1518,6 +1520,41 @@ def subject_entry_years(rows: list[dict]) -> str:
     return " for " + " and ".join(map(str, sorted(years))) + " Entry"
 
 
+def subject_directory(cards: dict[str, str], cache_key: str) -> str:
+    if not cards:
+        return (
+            "<p>No subjects currently have enough verified windows for comparison.</p>"
+        )
+    links = []
+    sections = []
+    for area, (label, topics) in SUBJECT_AREAS.items():
+        entries = [cards[slug] for slug in topics if slug in cards]
+        if not entries:
+            continue
+        title = html.escape(label)
+        links.append(f'<a href="#area-{area}">{title}</a>')
+        sections.append(
+            f'<section data-area id="area-{area}" aria-labelledby="heading-{area}">'
+            f'<div class="area-heading"><h2 id="heading-{area}">{title}</h2>'
+            '<a href="#browse-subjects">Back to top</a></div>'
+            f'<div class="landing-grid">{"".join(entries)}</div></section>'
+        )
+    return (
+        '<div id="browse-subjects">'
+        '<form class="subject-search" role="search" hidden>'
+        '<label for="find-subject">Find a subject</label>'
+        '<input type="search" id="find-subject" autocomplete="off" '
+        'placeholder="Try finance, AI or physics">'
+        '<button type="reset">Clear</button>'
+        '<output aria-live="polite"></output></form>'
+        '<nav class="subject-areas" aria-label="Browse by area">'
+        + "".join(links)
+        + "</nav></div>"
+        + "".join(sections)
+        + f'<script type="module" src="../subject-directory.js{cache_key}"></script>'
+    )
+
+
 def generate_subject_pages(
     output: Path,
     base: str,
@@ -1596,7 +1633,7 @@ def generate_subject_pages(
             f"<small>{evidence}</small></li>"
         )
 
-    cards = []
+    cards = {}
     all_rows = []
     cache_key = f"?v={asset_version}" if asset_version else ""
     for slug, rows in subjects.items():
@@ -1614,12 +1651,12 @@ def generate_subject_pages(
             if opened
             else f"Next opening · {human_date(featured['opensAt'])}"
         )
-        cards.append(
-            f'<section class="landing-card"><h2><a href="./{slug}/">{name}</a></h2>'
+        cards[slug] = (
+            f'<article class="landing-card"><h3><a href="./{slug}/">{name}</a></h3>'
             f"<p>{count} universities · {len(opened)} of {len(rows)} windows open</p>"
             f'<p><a href="./{slug}/#round-{html.escape(featured["id"], quote=True)}">{action}</a>'
             f"<br>{html.escape(schools[featured['universityId']])} · {html.escape(featured['intake'])}"
-            f"<br><small>{window_context(featured, categories)}</small></p></section>"
+            f"<br><small>{window_context(featured, categories)}</small></p></article>"
         )
         sections = []
         for label, items in (("Open now", opened), ("Opening later", later)):
@@ -1629,12 +1666,15 @@ def generate_subject_pages(
                     f'<ul class="month-deadlines">{"".join(entry(row, filterable=True) for row in items)}</ul></section>'
                 )
         years = subject_entry_years(rows)
+        heading = "TESOL" if slug == "tesol" else name
         publish(
             f"subjects/{slug}",
             name,
-            f"{name} Master's Application Deadlines{years}",
-            f"Compare verified {name} master's deadlines{years.lower()} at {count} universities. "
-            "Check each intake, applicant group, round and official source before applying.",
+            f"{heading} Master's Application Deadlines{years}",
+            trim_description(
+                f"Compare verified {heading} master's deadlines{years.lower()} at {count} universities. "
+                "Check each intake, round, applicant group and official source."
+            ),
             f"<p>As of {stamp}, {len(opened)} of {len(rows)} verified windows are open "
             f"across {count} universities offering {name}.</p>"
             f'<p class="trust-note">Applicant groups use each university’s rules. '
@@ -1645,18 +1685,35 @@ def generate_subject_pages(
             rows,
         )
 
+    # Preserve old bookmarks as coverage changes. Only active comparisons
+    # appear in the directory, the sitemap and university cross-links.
+    for slug in sorted(TOPICS.keys() - subjects.keys()):
+        name = TOPICS[slug]
+        publish(
+            f"subjects/{slug}",
+            name,
+            f"{name} Master's Applications",
+            f"Find {name} programmes and official sources in the application tracker.",
+            "<p>Fewer than three universities have verified, unexpired windows "
+            "for this subject. Applications may still be open.</p>"
+            f'<p><a href="../../?q={quote(name)}#application-board">Search the tracker for {name}</a>'
+            ' · <a href="../">Browse available comparisons</a></p>',
+            [],
+            indexable=False,
+        )
+
     publish(
         "subjects",
         "Subjects",
         "Master’s Application Deadlines by Subject",
         "Find verified master’s application windows by subject and compare open and upcoming "
         "rounds across universities, with applicant requirements and links to official sources.",
-        f"<p>As of {stamp}, compare {len(all_rows)} verified application windows at "
-        f"{len({r['universityId'] for r in all_rows})} universities. "
-        "Each subject covers at least three universities with matching programme titles. "
-        "Joint degrees, specialisations, university-wide dates and estimates are excluded.</p>"
-        f'<div class="landing-grid">{"".join(cards)}</div>'
-        '<p>For other titles, <a href="../#application-board">search all programmes</a>.</p>',
+        f"<p>As of {stamp}, compare {len(all_rows)} verified application windows across "
+        f"{len(subjects)} subjects and {len({r['universityId'] for r in all_rows})} universities.</p>"
+        '<p class="trust-note">Each subject includes matching programme titles at three or more '
+        "universities. Combined titles are listed separately. Estimates are excluded.</p>"
+        + subject_directory(cards, cache_key)
+        + '<p>For other titles, <a href="../#application-board">search all programmes</a>.</p>',
         all_rows,
         indexable=bool(subjects),
     )
