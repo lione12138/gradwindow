@@ -1,7 +1,7 @@
 import { countUniversitiesByStatus, getApplicationStatus } from "./status.js";
 import { state } from "./state.js";
 import { setupAccount, openAccountHome } from "./account.js";
-import { t } from "./strings.js";
+import { applicantCategoryText, roundContext, t } from "./strings.js";
 import { translateTracker } from "./i18n.js";
 import {
   icsEventLines,
@@ -12,7 +12,7 @@ import {
   initAuth,
   loadInitialFavorites,
   openAuthPanel,
-  persistFavorites,
+  setFavorite,
   setupAuthPanel,
   updateAuthUi,
 } from "./auth.js";
@@ -841,14 +841,8 @@ function favoriteKey(type, id) {
   return `${type}:${id}`;
 }
 
-function saveFavorites() {
-  persistFavorites();
-}
-
 function toggleFavorite(key) {
-  if (state.favorites.has(key)) state.favorites.delete(key);
-  else state.favorites.add(key);
-  saveFavorites();
+  setFavorite(key, !state.favorites.has(key));
   render();
 }
 
@@ -955,39 +949,6 @@ function deadlineNote(record, status) {
   return windowIntakeLabel(record, state.language);
 }
 
-const APPLICANT_CATEGORY_LABELS = {
-  all: { en: "All applicants", zh: "所有申请人" },
-  "international-bachelors": {
-    en: "International bachelor's degree",
-    zh: "境外本科申请人",
-  },
-  esop: { en: "ESOP scholarship applicants", zh: "ESOP 奖学金申请人" },
-  "direct-doctorate": { en: "Direct doctorate applicants", zh: "直博申请人" },
-  "swiss-bachelors": {
-    en: "Swiss bachelor's degree",
-    zh: "瑞士高校本科申请人",
-  },
-  "requires-uk-study-visa": {
-    en: "UK Student visa required",
-    zh: "需要英国学生签证",
-  },
-  "does-not-require-uk-study-visa": {
-    en: "No UK Student visa required",
-    zh: "无需英国学生签证",
-  },
-};
-
-function applicantCategoryText(categories = []) {
-  return categories
-    .map(
-      (category) =>
-        state.applicantCategoryLabels[category]?.[state.language] ||
-        APPLICANT_CATEGORY_LABELS[category]?.[state.language] ||
-        category,
-    )
-    .join("、");
-}
-
 function sourceMonitorDescription(record) {
   const monitor = record.sourceMonitor || {};
   if (monitor.changed) return [t("sourceChanged"), "candidate"];
@@ -1035,10 +996,24 @@ function sourceLinkLabel(record) {
   return t("viewOfficial");
 }
 
-function closeWindowDetail() {
+let detailRequest = 0;
+
+function hideWindowDetail() {
+  detailRequest++;
   const panel = document.getElementById("window-detail-panel");
   if (panel) panel.hidden = true;
   document.body.classList.remove("window-detail-open");
+}
+
+function closeWindowDetail() {
+  hideWindowDetail();
+  if (location.hash.startsWith("#round-")) {
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
+  }
 }
 
 function detailField(label, value) {
@@ -1051,7 +1026,9 @@ function detailField(label, value) {
 }
 
 async function openWindowDetail(record, status = getStatus(record)) {
+  const request = ++detailRequest;
   await hydrateRecordDetails(record);
+  if (request !== detailRequest) return;
   const panel = document.getElementById("window-detail-panel");
   const body = document.getElementById("window-detail-body");
   const actions = document.getElementById("window-detail-header-actions");
@@ -1172,12 +1149,33 @@ async function openWindowDetail(record, status = getStatus(record)) {
   body.replaceChildren(heading, deadline, info, source);
 
   actions.replaceChildren(
-    makeCalendarMenu(record),
+    makeCalendarMenu(record, { notes: [roundContext(record)] }),
     makeFavoriteButton(favoriteKey("window", record.id)),
   );
   panel.hidden = false;
   document.body.classList.add("window-detail-open");
   panel.querySelector("[data-window-detail-close]")?.focus();
+}
+
+function showLinkedRound() {
+  if (!location.hash.startsWith("#round-")) return;
+  const id = location.hash.slice("#round-".length);
+  // IDs are unique across the tracker. Do not guess by school or programme,
+  // or fetch the archive for an expired bookmark.
+  const record = state.data.find((item) => item.id === id);
+  const notice = document.getElementById("tracker-load-error");
+  if (
+    record?.dataStatus !== "official" ||
+    !isCurrentRecord(record) ||
+    !["open", "upcoming", "future"].includes(getStatus(record))
+  ) {
+    notice.textContent = t("roundUnavailable");
+    notice.hidden = false;
+    notice.scrollIntoView({ block: "center" });
+    return;
+  }
+  notice.hidden = true;
+  return openWindowDetail(record);
 }
 
 function setupWindowDetailPanel() {
@@ -1186,6 +1184,12 @@ function setupWindowDetailPanel() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeWindowDetail();
+  });
+  window.addEventListener("hashchange", (event) => {
+    if (new URL(event.oldURL).hash.startsWith("#round-")) {
+      hideWindowDetail();
+    }
+    showLinkedRound();
   });
 }
 
@@ -1198,7 +1202,9 @@ async function downloadFavoriteCalendars() {
       state.favorites.has(favoriteKey("window", record.id)),
   );
   if (!records.length) return;
-  const events = records.flatMap((record) => icsEventLines(record));
+  const events = records.flatMap((record) =>
+    icsEventLines(record, undefined, { notes: [roundContext(record)] }),
+  );
   const body = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -2069,7 +2075,10 @@ function createRow(record, status, windowGroup = null) {
     deadlineNote(record, status),
     `date-primary ${deadlineClass}`.trim(),
   );
-  const calendar = makeCalendarMenu(record, { deferOptions: true });
+  const calendar = makeCalendarMenu(record, {
+    deferOptions: true,
+    notes: [roundContext(record)],
+  });
   const favorite = makeFavoriteButton(favoriteKey("window", record.id));
 
   const openDetails = (event) => {
@@ -3758,9 +3767,8 @@ function applyUrlAction() {
   );
   if (deepLink.action !== "save" || !deepLink.universityId) return;
   const key = favoriteKey("university", deepLink.universityId);
-  if (!state.favorites.has(key)) {
-    state.favorites.add(key);
-    persistFavorites();
+  if (!location.hash.startsWith("#round-") && !state.favorites.has(key)) {
+    setFavorite(key, true);
   }
   history.replaceState(
     null,
@@ -3891,30 +3899,48 @@ function setupSubscription() {
   const form = document.getElementById("subscribe-form");
   const button = document.getElementById("subscribe-button");
   const status = document.getElementById("subscribe-status");
-  if (!form || !button || !status) return;
+  if (!form || !button || !status || form.dataset.bound === "true") return;
+  form.dataset.bound = "true";
+  const disclosure = form.closest("details");
+  const section = document.getElementById("subscribe");
+  const result = document.getElementById("subscription-result");
+  const subscriptionState = new URLSearchParams(location.search).get(
+    "subscription",
+  );
+  const confirmed = subscriptionState === "confirmed";
+  const hasResult = confirmed || subscriptionState === "invalid";
+  if (result && hasResult) {
+    result.classList.add(confirmed ? "success" : "error");
+    result.dataset.i18n = confirmed
+      ? "subscriptionConfirmed"
+      : "subscriptionInvalid";
+    result.textContent = t(result.dataset.i18n);
+  }
+  function showSubscriptionLink(openForm) {
+    if (location.hash !== "#subscribe") return;
+    if (openForm && disclosure) disclosure.open = true;
+    // The board above the anchor can grow during the first render.
+    requestAnimationFrame(() => {
+      if (location.hash === "#subscribe") section?.scrollIntoView();
+    });
+  }
+  window.addEventListener("hashchange", () => showSubscriptionLink(true));
+  // Confirmation links also end in #subscribe but need no second challenge.
+  showSubscriptionLink(!hasResult);
+  function showStatus(key, kind = "") {
+    status.className = kind ? `subscribe-status ${kind}` : "subscribe-status";
+    status.dataset.i18n = key;
+    status.textContent = t(key);
+  }
   const config = window.GRADWINDOW_CONFIG || {};
   const endpoint = String(config.subscribeUrl || "").replace(/\/$/, "");
   if (!endpoint) {
     button.disabled = true;
-    status.textContent = t("subscribeUnavailable");
+    showStatus("subscribeUnavailable");
     return;
   }
-  const subscriptionState = new URLSearchParams(window.location.search).get(
-    "subscription",
-  );
-  if (subscriptionState === "confirmed") {
-    status.className = "subscribe-status success";
-    status.textContent = t("subscriptionConfirmed");
-  } else if (subscriptionState === "invalid") {
-    status.className = "subscribe-status error";
-    status.textContent = t("subscriptionInvalid");
-  }
   button.disabled = false;
-  if (!subscriptionState) status.textContent = "";
-  if (form.dataset.bound === "true") return;
-  form.dataset.bound = "true";
   // A visitor can open the native disclosure before the board finishes loading.
-  const disclosure = form.closest("details");
   let widget;
   const ensureWidget = () =>
     (widget ??= ensureTurnstileWidget(
@@ -3923,19 +3949,16 @@ function setupSubscription() {
     ));
   function prepareChallenge() {
     if (disclosure && !disclosure.open) return;
-    ensureWidget().catch(() => {
-      status.className = "subscribe-status error";
-      status.textContent = t("subscribeError");
-    });
+    ensureWidget().catch(() => showStatus("subscribeError", "error"));
   }
   disclosure?.addEventListener("toggle", prepareChallenge);
   prepareChallenge();
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    result?.remove();
     const email = document.getElementById("subscribe-email").value.trim();
     button.disabled = true;
-    status.className = "subscribe-status";
-    status.textContent = t("subscribeSending");
+    showStatus("subscribeSending");
     try {
       await ensureWidget();
       const challengeToken = turnstileToken("turnstile-container");
@@ -3953,12 +3976,10 @@ function setupSubscription() {
       });
       if (!response.ok) throw new Error("subscribe failed");
       form.reset();
-      status.className = "subscribe-status success";
-      status.textContent = t("subscribeSuccess");
+      showStatus("subscribeSuccess", "success");
       resetTurnstileWidget("turnstile-container");
     } catch {
-      status.className = "subscribe-status error";
-      status.textContent = t("subscribeError");
+      showStatus("subscribeError", "error");
     } finally {
       button.disabled = false;
     }
@@ -4603,6 +4624,7 @@ async function init() {
     if (search.value !== state.search)
       await updateProgrammeSearch(search.value);
     else render();
+    await showLinkedRound();
   } catch (error) {
     const errorState = makeElement("div", { className: "empty-state" });
     errorState.append(

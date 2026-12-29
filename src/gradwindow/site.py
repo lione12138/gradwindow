@@ -1624,6 +1624,7 @@ def generate_subject_pages(
             application = item.get("applicationUrl")
             if application and application != item["sourceUrl"]:
                 evidence += f' · <a href="{html.escape(application, quote=True)}">Application page</a>'
+            evidence += track_round_link(item["id"])
         return (
             f'<li class="subject-entry"{attributes}><div class="subject-programme">'
             f"<strong>{school} · {html.escape(item['intake'])}</strong>"
@@ -1818,6 +1819,19 @@ def university_page_title(school: str, target_cycle_year: int | None) -> str:
     return f"{school} Master's Deadlines{year}"
 
 
+def track_round_link(record_id: str) -> str:
+    # Preserve the comparison and its filters. The tracker only opens the
+    # details, so following a shared link never changes someone's favourites.
+    # The favourites API accepts identifiers up to 220 characters.
+    if len(record_id) > 220:
+        return ""
+    return (
+        f' · <a class="track-round" href="../../#round-{html.escape(record_id, quote=True)}" '
+        'target="_blank" rel="noopener" title="Open this round in a new tab">'
+        'Save or add to calendar <span aria-hidden="true">↗</span></a>'
+    )
+
+
 def render_university_product_actions(
     university_id: str,
     school: str,
@@ -1842,7 +1856,7 @@ def render_university_product_actions(
         '<div class="secondary-actions">'
         f"{calendar_action}"
         f'<a href="../../?university={escaped_id}&amp;action=save#application-board">Save university</a>'
-        f'<a href="../../?university={escaped_id}#subscribe">Get opening alerts</a>'
+        '<a href="../../#subscribe">Get sitewide opening alerts</a>'
         "</div></section>"
     )
 
@@ -2438,17 +2452,18 @@ def render_window_list(
         )
         groups[key].append(row)
 
-    def comparison(row: dict) -> str:
-        if status != "official" or not round_topics or timing[row["id"]] == "closed":
+    def round_actions(row: dict) -> str:
+        if status != "official" or timing[row["id"]] == "closed":
             return ""
-        topic = round_topics.get(row["id"])
+        track = track_round_link(row["id"])
+        topic = (round_topics or {}).get(row["id"])
         if not topic:
-            return ""
+            return track
         slug, count = topic
         anchor = html.escape(row["id"], quote=True)
         return (
             f' · <a class="compare-round" href="../../subjects/{slug}/#round-{anchor}">'
-            f"Compare {html.escape(TOPICS[slug])} at {count} universities</a>"
+            f"Compare {html.escape(TOPICS[slug])} at {count} universities</a>{track}"
         )
 
     large = len(groups) >= 50
@@ -2465,7 +2480,7 @@ def render_window_list(
             f"<span>{labels[timing[row['id']]]}</span> · "
             f'<a href="../../deadline/{html.escape(row["closesAt"][:7])}/">'
             f"{html.escape(row['opensAt'])} to {html.escape(deadline_text(row))}</a>"
-            f" · Round: {html.escape(row['round'])}{comparison(row)}</li>"
+            f" · Round: {html.escape(row['round'])}{round_actions(row)}</li>"
             for row in group
         )
         size = (

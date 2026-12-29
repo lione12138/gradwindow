@@ -98,6 +98,10 @@ def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
             ] == ["c", "b", "a"]
             item = page.select_one(".month-deadlines li")
             assert item["id"] == "round-c"
+            tracking = item.select_one("a.track-round")
+            assert tracking["href"] == "../../#round-c"
+            assert tracking["target"] == "_blank"
+            assert "noopener" in tracking["rel"]
             assert item["data-university"] == "c"
             assert item["data-intake"] == "Fall 2030"
             assert item["data-applicants"] == "abroad"

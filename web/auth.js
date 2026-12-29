@@ -19,6 +19,14 @@ const AUTH_TURNSTILE_ACTION = "auth-login";
 let authMode = "password";
 let favoriteSyncInFlight = false;
 
+// The API replaces the whole list. Sequence reads and writes across tracker
+// tabs so a slower response cannot roll back a more recent selection.
+function withFavoritesLock(task) {
+  return navigator.locks
+    ? navigator.locks.request("gradwindow:favorites", task)
+    : task();
+}
+
 function pendingFavorites(user = state.user) {
   try {
     const value = JSON.parse(
@@ -92,15 +100,16 @@ export function loadInitialFavorites() {
   return favoriteSetFromStorage(GUEST_FAVORITES_KEY);
 }
 
-export function persistFavorites() {
+export function setFavorite(item, saved) {
   const key = userFavoritesKey() || GUEST_FAVORITES_KEY;
+  // A comparison can open several tracker tabs. Apply only this click to
+  // the latest list, even if this tab has not seen the storage event yet.
+  state.favorites = favoriteSetFromStorage(key);
+  if (saved) state.favorites.add(item);
+  else state.favorites.delete(item);
   if (state.user) {
-    const previous = favoriteSetFromStorage(key);
     const pending = pendingFavorites();
-    for (const item of new Set([...previous, ...state.favorites])) {
-      if (previous.has(item) !== state.favorites.has(item))
-        pending[item] = state.favorites.has(item);
-    }
+    pending[item] = saved;
     localStorage.setItem(`${key}:pending`, JSON.stringify(pending));
   }
   localStorage.setItem(key, JSON.stringify([...state.favorites]));
@@ -220,12 +229,15 @@ function closeAuthPanel() {
 
 async function refreshMe() {
   if (!state.authToken) return;
+  const token = state.authToken;
   const base = authApiBase();
   if (!base) return;
   try {
     const response = await fetch(`${base}/me`, {
       headers: authHeaders(false),
+      signal: AbortSignal.timeout(15000),
     });
+    if (state.authToken !== token) return;
     if (response.status === 401) {
       saveAuthToken("");
       useGuestFavorites();
@@ -248,9 +260,18 @@ async function refreshMe() {
 export function scheduleFavoriteSync() {
   if (!state.authToken || !state.user) return;
   clearTimeout(state.favoriteSyncTimer);
+  if (!Object.keys(pendingFavorites()).length) {
+    state.favoriteSyncStatus = "synced";
+    deps.updateFavoriteControls();
+    window.dispatchEvent(new Event("accountchange"));
+    return;
+  }
   state.favoriteSyncStatus = "pending";
   deps.updateFavoriteControls();
-  state.favoriteSyncTimer = setTimeout(syncFavorites, 400);
+  state.favoriteSyncTimer = setTimeout(
+    () => withFavoritesLock(syncFavorites),
+    400,
+  );
 }
 
 async function syncFavorites() {
@@ -261,17 +282,20 @@ async function syncFavorites() {
   }
   const base = authApiBase();
   if (!base) return;
-  favoriteSyncInFlight = true;
   const token = state.authToken;
   const storageKey = userFavoritesKey();
   const pendingSnapshot = pendingFavorites();
+  if (!Object.keys(pendingSnapshot).length) return;
+  favoriteSyncInFlight = true;
+  const favorites = [...favoriteSetFromStorage(storageKey)];
   state.favoriteSyncStatus = "syncing";
   deps.updateFavoriteControls();
   try {
     const response = await fetch(`${base}/me/favorites`, {
       method: "PUT",
       headers: authHeaders(),
-      body: JSON.stringify({ favorites: [...state.favorites] }),
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ favorites }),
     });
     if (state.authToken !== token) return;
     if (response.status === 401) {
@@ -288,7 +312,9 @@ async function syncFavorites() {
       if (pending[key] === saved) delete pending[key];
     }
     localStorage.setItem(`${storageKey}:pending`, JSON.stringify(pending));
-    state.favoriteSyncStatus = "synced";
+    state.favoriteSyncStatus = Object.keys(pending).length
+      ? "pending"
+      : "synced";
   } catch {
     if (state.authToken === token) state.favoriteSyncStatus = "error";
   } finally {
@@ -445,12 +471,6 @@ async function signOut() {
       // Local sign-out still clears the session from this browser.
     }
   }
-  if (state.user) {
-    localStorage.setItem(
-      userFavoritesKey(),
-      JSON.stringify([...state.favorites]),
-    );
-  }
   saveAuthToken("");
   useGuestFavorites();
   setAuthStatus("");
@@ -461,6 +481,18 @@ async function signOut() {
 }
 
 export function setupAuthPanel() {
+  window.addEventListener("storage", (event) => {
+    const key = userFavoritesKey() || GUEST_FAVORITES_KEY;
+    if (event.storageArea !== localStorage) return;
+    if (state.user && event.key === `${key}:pending`) {
+      scheduleFavoriteSync();
+      return;
+    }
+    if (event.key !== key) return;
+    state.favorites = favoriteSetFromStorage(key);
+    deps.render();
+    window.dispatchEvent(new Event("accountchange"));
+  });
   document.querySelectorAll("[data-auth-mode]").forEach((button) => {
     button.addEventListener("click", () =>
       setAuthMode(button.dataset.authMode),
@@ -590,5 +622,5 @@ export function setupAuthPanel() {
   state.authToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
   setAuthMode("password");
   updateAuthUi();
-  refreshMe();
+  if (state.authToken) withFavoritesLock(refreshMe);
 }

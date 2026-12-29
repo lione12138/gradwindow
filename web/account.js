@@ -1,10 +1,10 @@
 import { state } from "./state.js";
-import { openAuthPanel, persistFavorites } from "./auth.js";
+import { openAuthPanel, scheduleFavoriteSync, setFavorite } from "./auth.js";
 import { makeElement, makeLink } from "./dom.js";
 import { programmeLabel, schoolLabels } from "./localization.js";
 import { recordProvenance } from "./window-provenance.js";
 import { makeCalendarMenu } from "./calendar-export.js";
-import { windowIntakeLabel } from "./intake-filter.js";
+import { roundContext } from "./strings.js";
 import { formatDeadlineDate } from "./deadline-semantics.js";
 
 const copy = {
@@ -135,8 +135,7 @@ function button(label, action, className = "toolbar-button") {
 }
 
 function remove(key) {
-  state.favorites.delete(key);
-  persistFavorites();
+  setFavorite(key, false);
   renderAccount();
 }
 
@@ -324,7 +323,7 @@ export function renderAccount() {
   sync.setAttribute("role", "status");
   root.append(sync);
   if (state.favoriteSyncStatus === "error")
-    root.append(button(text("retry"), persistFavorites));
+    root.append(button(text("retry"), scheduleFavoriteSync));
   if (loading) root.append(el("p", text("loading"), "muted"));
   if (loadError)
     root.append(
@@ -378,6 +377,7 @@ export function renderAccount() {
     const record = recordMap.get(key.slice(7));
     const item = el("article", undefined, "account-saved-project");
     if (record) {
+      const context = roundContext(record);
       item.append(
         el("span", text(recordProvenance(record)), "account-provenance"),
         makeLink(
@@ -386,7 +386,7 @@ export function renderAccount() {
           "account-programme-title",
         ),
         schoolLink(record),
-        el("p", windowIntakeLabel(record, state.language), "muted"),
+        el("p", context, "muted"),
         el(
           "p",
           `${text("open")}: ${record.opensAt || "—"} · ${text("deadline")}: ${formatDeadlineDate(record, record.closesAt || "—", state.language)}`,
@@ -394,7 +394,7 @@ export function renderAccount() {
       );
       const controls = el("div", undefined, "account-tabs");
       if (recordProvenance(record) === "official")
-        controls.append(makeCalendarMenu(record));
+        controls.append(makeCalendarMenu(record, { notes: [context] }));
       controls.append(
         makeLink(text("source"), record.sourceUrl),
         button(text("remove"), () => remove(key), "text-button"),
