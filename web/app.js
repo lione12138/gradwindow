@@ -135,16 +135,19 @@ async function readJsonResponse(path, signal, onHeaders) {
   return response.json();
 }
 
-// Bound startup, including a stalled body or an already pending HTML preload.
-// User-triggered downloads after initialization keep their normal lifetime.
-async function fetchRequiredJson(path, headerTimeout = 12000) {
-  if (trackerReady) return readJsonResponse(path);
+// Bound startup and partitioned searches, including stalled response bodies.
+// Other user-triggered downloads keep their normal lifetime.
+async function fetchRequiredJson(
+  path,
+  headerTimeout = trackerReady ? 0 : 12000,
+) {
+  if (!headerTimeout) return readJsonResponse(path);
   const controller = new AbortController();
   let timer;
   let onHeaders;
   const deadline = new Promise((_, reject) => {
     const expire = () => {
-      reject(new Error(`${path}: startup timed out`));
+      reject(new DOMException(`${path}: timed out`, "TimeoutError"));
       controller.abort();
     };
     timer = setTimeout(expire, headerTimeout);
@@ -190,6 +193,23 @@ function searchRows(windows, part, universities) {
   return rows;
 }
 
+async function fetchSearchPart(part) {
+  const path = "./data/" + part + ".json";
+  try {
+    return await fetchRequiredJson(path, 4000);
+  } catch (error) {
+    // A prefetch can outlive its query. Only retry an active match, never
+    // a speculative prefix, an abandoned query, or an invalid response.
+    const query = document.getElementById("hero-search-input").value;
+    if (
+      error.name !== "TimeoutError" ||
+      window.gradwindowSearchPart?.(query, part) !== part
+    )
+      throw error;
+    return fetchRequiredJson(path + "?retry=1", 4000);
+  }
+}
+
 // Each entry serves both the programme lookup and dated matches. Promote
 // a hit so a frequently repeated search survives one-off queries.
 const searchFiles = new Map();
@@ -200,7 +220,7 @@ function searchFile(part) {
     searchFiles.set(part, cached);
     return cached;
   }
-  const request = fetchRequiredJson("./data/" + part + ".json")
+  const request = fetchSearchPart(part)
     .then((file) => {
       if (
         file.part !== part ||
