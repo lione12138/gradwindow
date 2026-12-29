@@ -2,15 +2,15 @@
   "universities": {
     "the-university-of-hong-kong": {
       "sourceUrl": "https://portal.hku.hk/tpg-admissions/programme-listing",
-      "checkedAt": "2026-12-28T13:39:09.482284+00:00",
+      "checkedAt": "2026-12-29T12:57:06.011651+00:00",
       "itemCount": 158,
       "applicationOpensAt": null,
-      "catalogHash": "f51f50e7ead6193bb14bb62f37385d0a8c38471940006c475be10c07d2f446f2",
+      "catalogHash": "6720fb322511f8e256cd5b146b5ecef59e4faabfeaeace706c626ec827d5e739",
       "catalogueStatus": "ok",
       "catalogueGranularity": "programme-level",
       "windowStatus": "partial",
       "observedWindowCount": 92,
-      "exactWindowCount": 6,
+      "exactWindowCount": 8,
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {
         "2027:fall:09": {
@@ -18,7 +18,7 @@
             "September 2027"
           ],
           "observedWindowCount": 91,
-          "exactWindowCount": 6,
+          "exactWindowCount": 8,
           "recurringPolicyWindowCount": 0
         },
         "2027:other:08": {
@@ -30,13 +30,13 @@
           "recurringPolicyWindowCount": 0
         }
       },
-      "missingOpeningDateCount": 86,
+      "missingOpeningDateCount": 84,
       "programmesWithoutDeadlines": 113,
-      "programmesNeedingReview": 155,
-      "limitationReason": "86 parsed deadline(s) lack an official exact opening date.",
-      "lastSuccessfulAt": "2026-12-28T13:39:09.482284+00:00",
-      "windowFingerprint": "93174aae757264dfd8dbb09f78dfc3a2f38361f6dc32d6bc290080f60b39465a",
-      "watchedWindowSourceHash": "e98d47065b17b1ee784e264ce3f0756792cce17a98ac9d6772cd2287c956e73a",
+      "programmesNeedingReview": 154,
+      "limitationReason": "84 parsed deadline(s) lack an official exact opening date.",
+      "lastSuccessfulAt": "2026-12-29T12:57:06.011651+00:00",
+      "windowFingerprint": "3fb2eaf432228ca730644a7fd3ba4abd5be34d8fa5810db5a9e262b523f84dd3",
+      "watchedWindowSourceHash": "50733a632ab5ea79226d3817c4f2afaa4ae03684d6f39fc5da9e5e91cb8b8141",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "hku-accounting-analytics-master": {
@@ -1484,8 +1484,8 @@
           "degreeType": "MSc",
           "faculty": "Faculty of Science",
           "department": "",
-          "parseStatus": "incomplete",
-          "deadlineHash": "db203690794abd15412cf297a16a277d77fdc130199c96366f56c2d1599c0850",
+          "parseStatus": "parsed",
+          "deadlineHash": "6770aa3400d72b78fd9a9ad03ee32d05156b461bf96c2ae8dd9cadb9e8cfcdef",
           "windowCount": 2,
           "latestClosesAt": "2027-06-30"
         },
@@ -2328,18 +2328,18 @@
         "hku-the-field-of-physics-msc::September 2027::Local students::hku-local": {
           "programmeId": "hku-the-field-of-physics-msc",
           "intake": "September 2027",
-          "opensAt": null,
+          "opensAt": "2026-11-02",
           "closesAt": "2027-06-30",
           "sourceUrl": "https://portal.hku.hk/tpg-admissions/programme-details?programme=master-of-science-in-the-field-of-physics-sci&mode=FT",
-          "opensAtBasis": "missing"
+          "opensAtBasis": "official"
         },
         "hku-the-field-of-physics-msc::September 2027::Non-local students::hku-non-local": {
           "programmeId": "hku-the-field-of-physics-msc",
           "intake": "September 2027",
-          "opensAt": null,
+          "opensAt": "2026-11-02",
           "closesAt": "2027-04-30",
           "sourceUrl": "https://portal.hku.hk/tpg-admissions/programme-details?programme=master-of-science-in-the-field-of-physics-sci&mode=FT",
-          "opensAtBasis": "missing"
+          "opensAtBasis": "official"
         },
         "hku-the-field-of-translation-ma::September 2027::Round 1::all": {
           "programmeId": "hku-the-field-of-translation-ma",
@@ -3066,18 +3066,18 @@
         "hku-the-field-of-physics-msc::September 2027::Local students::hku-local": {
           "programmeId": "hku-the-field-of-physics-msc",
           "intake": "September 2027",
-          "opensAt": null,
+          "opensAt": "2026-11-02",
           "closesAt": "2027-06-30",
           "sourceUrl": "https://portal.hku.hk/tpg-admissions/programme-details?programme=master-of-science-in-the-field-of-physics-sci&mode=FT",
-          "opensAtBasis": "missing"
+          "opensAtBasis": "official"
         },
         "hku-the-field-of-physics-msc::September 2027::Non-local students::hku-non-local": {
           "programmeId": "hku-the-field-of-physics-msc",
           "intake": "September 2027",
-          "opensAt": null,
+          "opensAt": "2026-11-02",
           "closesAt": "2027-04-30",
           "sourceUrl": "https://portal.hku.hk/tpg-admissions/programme-details?programme=master-of-science-in-the-field-of-physics-sci&mode=FT",
-          "opensAtBasis": "missing"
+          "opensAtBasis": "official"
         },
         "hku-the-field-of-translation-ma::September 2027::Round 1::all": {
           "programmeId": "hku-the-field-of-translation-ma",
@@ -3098,25 +3098,19 @@
       },
       "adapterWarnings": [],
       "adapterDiagnostics": {
-        "officialOpeningSourceFailures": {
-          "hku-the-field-of-physics-msc": "network"
-        },
-        "detailFailedProgrammeIds": [
-          "hku-the-field-of-physics-msc"
-        ],
+        "officialOpeningSourceFailures": {},
+        "detailFailedProgrammeIds": [],
         "transport": {
           "requests": 170,
-          "directSuccesses": 168,
-          "directFailures": 2,
+          "directSuccesses": 170,
+          "directFailures": 0,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 1,
-          "fallbackSuccesses": 1,
+          "fallbackAttempts": 0,
+          "fallbackSuccesses": 0,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {
-            "network": 2
-          }
+          "failureKinds": {}
         }
       }
     }

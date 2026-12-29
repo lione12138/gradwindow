@@ -2,7 +2,7 @@
   "universities": {
     "johannes-gutenberg-university-mainz": {
       "sourceUrl": "https://www.studium.uni-mainz.de/en/wp-json/jgu-study-finder/v1/courses-of-study?lang=en",
-      "checkedAt": "2026-12-28T13:54:04.035018+00:00",
+      "checkedAt": "2026-12-29T13:09:46.550796+00:00",
       "itemCount": 140,
       "applicationOpensAt": "2026-11-09",
       "catalogHash": "0d2a66cbd8fb2b19dd8b7ba6640a86c0b2970861d9d48f9579acfb7da83e5db7",
@@ -26,9 +26,9 @@
       "programmesWithoutDeadlines": 138,
       "programmesNeedingReview": 138,
       "limitationReason": "JGU's official API enumerates master's programmes. Its exact summer 2027 periods differ by restricted and unrestricted routes; other cycles and programme exceptions remain route-specific. Observed dates are incomplete or not safe for automatic publication. 138 programme(s) expose no parsed deadline.",
-      "lastSuccessfulAt": "2026-12-28T13:54:04.035018+00:00",
+      "lastSuccessfulAt": "2026-12-29T13:09:46.550796+00:00",
       "windowFingerprint": "6c624900d6a01eb00e58baae5ae631b55bc1f77910ea68f9183d731d67fd134a",
-      "watchedWindowSourceHash": "6aa005a01c4235211fa0af85a467bc3fde801a472cdbff86588b858829f98d9b",
+      "watchedWindowSourceHash": "bcb458a2e31d3f52c1a50547a68467afa53d682f7e10db5c04ba58e9e1b83b2a",
       "watchedWindowSourceFingerprintVersion": 3,
       "programmes": {
         "mainz-w60638-master-of-science": {
@@ -1472,15 +1472,17 @@
       "adapterDiagnostics": {
         "transport": {
           "requests": 2,
-          "directSuccesses": 2,
-          "directFailures": 0,
+          "directSuccesses": 1,
+          "directFailures": 1,
           "fallbackEnabled": true,
           "fallbackLimit": 3,
-          "fallbackAttempts": 0,
-          "fallbackSuccesses": 0,
+          "fallbackAttempts": 1,
+          "fallbackSuccesses": 1,
           "fallbackFailures": 0,
           "fallbackBudgetExhausted": 0,
-          "failureKinds": {}
+          "failureKinds": {
+            "network": 1
+          }
         }
       }
     }
