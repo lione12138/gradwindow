@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { indexWindows, windowPart } from "./search-windows.mjs";
+import { addSearchControls } from "./startup-controls.mjs";
 
 // Every alphanumeric trigram or Han pair in a match occurs in either
 // the school prefix or the programme. Hash collisions only fetch extra
@@ -97,9 +98,7 @@ function searchPart(parts, routing, prefix, sizes, query, preferredPart) {
 function searchWindows(prefix, available, part) {
   if (!part?.startsWith(prefix)) return "";
   const key = part.slice(prefix.length);
-  return /^\d+$/.test(key) && available[key] === "1"
-    ? "search-windows/" + part.slice("search/".length)
-    : "";
+  return /^\d+$/.test(key) && available[key] === "1" ? part : "";
 }
 
 // Reference the directory only for fields actually present and identical.
@@ -217,7 +216,7 @@ export async function buildSearchParts(output) {
           index,
           translations,
           reviewed,
-          "search-windows-v2",
+          "search-with-windows-v3",
           routing,
           board,
           closed,
@@ -302,15 +301,16 @@ export async function buildSearchParts(output) {
     }
   }
   await mkdir(resolve(data, "search"), { recursive: true });
-  await mkdir(resolve(data, "search-windows"), { recursive: true });
   const deadlineFilters = [...filters.values()];
   await write("search-board", packSearchBoard(windows.board, deadlineFilters));
-  await write("search-controls", {
+  const controls = {
     prefix,
     universityIds: board.universities.map((school) => school.id),
     options: windows.board.options,
     deadlineFilters,
-  });
+  };
+  await write("search-controls", controls);
+  await addSearchControls(output, controls);
   // Very broad searches reuse the full index. Bound the extra site size
   // and let the head preload choose the smallest available candidate set.
   const sizes = [];
@@ -333,16 +333,13 @@ export async function buildSearchParts(output) {
     file.deadlineCount = file.deadlines.length;
     const subset =
       file.count < maxRows && windowPart(api, file, windows, sizes.length);
-    if (file.count < maxRows) await write(file.part, file);
+    // The browser needs both lists to resolve inherited windows and counts.
+    // Publish one versioned response for each eligible search.
+    const payload = subset ? { ...file, windows: subset } : file;
+    if (file.count < maxRows) await write(file.part, payload);
     if (subset) {
-      await write(file.part.replace("search/", "search-windows/"), subset);
       const pair = smallNames.get(sizes.length);
-      if (
-        pair &&
-        gzipSync(JSON.stringify(file)).length +
-          gzipSync(JSON.stringify(subset)).length <=
-          24000
-      )
+      if (pair && gzipSync(JSON.stringify(payload)).length <= 24000)
         hints[pair] = file.part;
     }
     available += subset ? "1" : "0";

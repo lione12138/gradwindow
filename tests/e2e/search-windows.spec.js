@@ -132,12 +132,15 @@ test("search windows preserve full board matches, order and translations", async
     const benchmark = query === "MIT" || query === "麻省理工";
     if (routed.includes(query)) assert.ok(path, query);
     if (!path) continue;
-    const payload = await data(path);
+    assert.equal(path, part);
+    const file = await data(part);
+    const payload = file.windows;
+    assert.equal(file.part, part);
     assert.ok(part.startsWith(prefix));
     assert.equal(payload.part, part);
     const subset = decodeRecordBundle(payload.records, universities);
     assert.equal(subset.length, payload.count);
-    const programmes = decodeProgrammeSearch(await data(part));
+    const programmes = decodeProgrammeSearch(file);
     const ids = new Set([
       ...subset.map((r) => r.scopeId),
       ...programmes.map((p) => p.id),

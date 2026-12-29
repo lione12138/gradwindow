@@ -23,10 +23,66 @@ function expandId(key, name) {
   );
 }
 
+// The optional menu is independently recoverable. Reject a partial menu or a
+// different school order, leaving the board and its translations usable.
+function startupControls(packed, schools, dictionaries) {
+  if (!packed) return;
+  try {
+    const { prefix, universityIds, extra, options, deadlineFilters } = packed;
+    if (
+      packed.version !== 1 ||
+      typeof prefix !== "string" ||
+      !prefix ||
+      !Array.isArray(universityIds) ||
+      schools.length !== universityIds.length ||
+      schools.some((u, i) => u.id !== universityIds[i]) ||
+      options.length !== packed.optionCount ||
+      deadlineFilters.length !== packed.deadlineCount
+    )
+      return;
+    const column = (key) => [...dictionaries[key], ...extra[key]];
+    const intakes = column("intakes");
+    const categories = column("categorySets");
+    const statuses = column("statuses");
+    const decode = (rows, dated) =>
+      rows.map((row) => {
+        const [school, term, group, status, deadline] = row;
+        if (
+          !Array.isArray(row) ||
+          row.length !== (dated ? 5 : 4) ||
+          !row.slice(0, 4).every(Number.isInteger) ||
+          !universityIds[school] ||
+          !Array.isArray(intakes[term]) ||
+          !Array.isArray(categories[group]) ||
+          !statuses[status] ||
+          (dated && !deadline?.closesAt)
+        )
+          throw new Error("Invalid search option");
+        const [intake, intakeDetails] = intakes[term];
+        return {
+          ...deadline,
+          universityId: universityIds[school],
+          intake,
+          intakeDetails,
+          applicantCategories: categories[group],
+          dataStatus: statuses[status],
+        };
+      });
+    return {
+      prefix,
+      universityIds,
+      options: decode(options, false),
+      deadlineFilters: decode(deadlineFilters, true),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 // Restore the same rows as frontend-index before applying normal trust, date,
 // filtering and display rules. Optional clock/condition fields are at the end.
 export function unpackTrackerIndex(payload) {
-  const { records, labels: packed, ...board } = payload;
+  const { records, labels: packed, searchControls, ...board } = payload;
   const { version, columns, count, dictionaries, prerequisites } = records;
   if (
     version !== 6 ||
@@ -75,6 +131,7 @@ export function unpackTrackerIndex(payload) {
       },
     },
     labels,
+    controls: startupControls(searchControls, board.universities, dictionaries),
   };
 }
 

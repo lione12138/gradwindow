@@ -198,9 +198,9 @@ test("search defers complete history until the saved view opens", async ({
   expect(files).not.toContain("frontend-closed.json");
   const search = page.locator("#hero-search-input");
   await search.fill("MI");
-  await expect.poll(() => files).toContain("search-controls.json");
   await search.fill("MIT");
   await expect(page).toHaveURL(/\?q=MIT/);
+  expect(files).not.toContain("search-controls.json");
   // The saved view needs the full catalogue, typing a school does not.
   expect(files).not.toContain("programme-search.json");
   expect(files).not.toContain("reviewed-deadlines.json");
@@ -245,7 +245,7 @@ test("global searches and the directory use the compact index", async ({
   await page.goto("/?q=MIT");
   await expectReady(page);
   expect(files).toContain("search-board.json");
-  expect(files.filter((f) => f.startsWith("search-windows/"))).toHaveLength(1);
+  expect(files.filter((f) => f.startsWith("search-windows/"))).toHaveLength(0);
   expect(files).not.toContain("frontend-start.json");
   expect(files).not.toContain("frontend-closed.json");
   expect(files).not.toContain("programs.json");
@@ -303,10 +303,10 @@ test("a missing search index or outdated programme links fall back to verified c
   for (const file of ["programme-search.json", torontoFile]) {
     const files = trackData(page);
     if (file === "programme-search.json") {
-      await page.route(
-        "**/data/search/*.json",
-        (route) => route.fulfill({ status: 404 }),
-        { times: 1 },
+      // The initial board and the catalogue now share the same file. Keep
+      // it unavailable even if the catalogue retries after a failed fetch.
+      await page.route("**/data/search/*.json", (route) =>
+        route.fulfill({ status: 404 }),
       );
     }
     await page.route(
@@ -331,6 +331,8 @@ test("a missing search index or outdated programme links fall back to verified c
       /utoronto\.ca/,
     );
     expect(files.filter((f) => f === "programme-index.json")).toHaveLength(1);
+    if (file === "programme-search.json")
+      await page.unroute("**/data/search/*.json");
     await expect(page.locator("#tracker-load-error")).toBeHidden();
   }
 });
@@ -453,7 +455,7 @@ test("an English interface gets Chinese query terms in the window partition", as
     waitUntil: "commit",
   });
   await expect
-    .poll(() => files.some((f) => f.startsWith("search-windows/")))
+    .poll(() => files.some((f) => f.startsWith("search/")))
     .toBe(true);
   release();
   await expectReady(page);

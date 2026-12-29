@@ -117,6 +117,7 @@ let deadlineFilters = null;
 let deadlineFilterRequest;
 let searchBoard;
 let inputSlice;
+let inputLabels;
 let inputPart = "";
 let controlsRequest;
 let fullBoardRequest;
@@ -134,37 +135,56 @@ async function fetchRequiredJson(path) {
 }
 
 function useTranslations(payload) {
+  inputLabels = null;
   setProgrammeTranslations(payload);
   recordSearchTextCache.clear();
   programmeTextCache = new WeakMap();
   programmeLookup = null;
 }
 
+const decodedWindows = new WeakMap();
 function searchRows(windows, part, universities) {
   if (
-    windows.part !== part ||
+    windows?.part !== part ||
     !windows.labels ||
     !Array.isArray(windows.records?.rows) ||
     windows.records.rows.length !== windows.count
   )
     throw new Error("Incomplete search windows");
-  return decodeRecordBundle(windows.records, universities);
+  const cached = decodedWindows.get(windows);
+  if (cached?.universities === universities) return cached.rows;
+  const rows = decodeRecordBundle(windows.records, universities);
+  decodedWindows.set(windows, { universities, rows });
+  return rows;
 }
 
-// Share in-flight requests across keystrokes, including backspacing. Only
-// cache a few versioned files, never a failed fetch or a fallback catalogue.
+// Each entry serves both the programme lookup and dated matches. Promote
+// a hit so a frequently repeated search survives one-off queries.
 const searchFiles = new Map();
-function searchFile(path) {
-  if (searchFiles.has(path)) return searchFiles.get(path);
-  const request = fetchRequiredJson("./data/" + path + ".json").catch(
-    (error) => {
-      if (searchFiles.get(path) === request) searchFiles.delete(path);
+function searchFile(part) {
+  const cached = searchFiles.get(part);
+  if (cached) {
+    searchFiles.delete(part);
+    searchFiles.set(part, cached);
+    return cached;
+  }
+  const request = fetchRequiredJson("./data/" + part + ".json")
+    .then((file) => {
+      if (
+        file.part !== part ||
+        !Array.isArray(file.deadlines) ||
+        file.deadlineCount !== file.deadlines.length
+      )
+        throw new Error("Invalid search partition");
+      return file;
+    })
+    .catch((error) => {
+      if (searchFiles.get(part) === request) searchFiles.delete(part);
       throw error;
-    },
-  );
+    });
   if (searchFiles.size >= 8)
     searchFiles.delete(searchFiles.keys().next().value);
-  searchFiles.set(path, request);
+  searchFiles.set(part, request);
   return request;
 }
 
@@ -190,7 +210,7 @@ function warmSchoolSearch(value) {
   if (path) {
     // This hint never selects a school or commits the query. A later input
     // still goes through the normal matching and recovery paths.
-    Promise.all([searchFile(part), searchFile(path)]).catch(() => {});
+    searchFile(part).catch(() => {});
   }
 }
 
@@ -200,9 +220,9 @@ async function loadInitialIndex(officialOnly) {
   const path = part && window.gradwindowSearchWindows?.(part);
   if (path && !officialOnly && window.gradwindowSearchPart(query) === part) {
     try {
-      const [board, windows] = await Promise.all([
+      const [board, { windows }] = await Promise.all([
         fetchRequiredJson("./data/search-board.json").then(unpackSearchBoard),
-        searchFile(path),
+        searchFile(part),
       ]);
       if (
         !board.prefix ||
@@ -272,7 +292,7 @@ async function loadTrackerIndex(officialOnly) {
   const chinese = state.language === "zh";
   if (!officialOnly) {
     try {
-      const { index, labels } = unpackTrackerIndex(
+      const { index, labels, controls } = unpackTrackerIndex(
         await fetchRequiredJson(
           chinese
             ? "./data/frontend-start-zh.json"
@@ -284,6 +304,7 @@ async function loadTrackerIndex(officialOnly) {
         useTranslations({ translations: labels });
         programmeTranslationsPromise = Promise.resolve();
       }
+      if (controls) controlsRequest = Promise.resolve(controls);
       return index;
     } catch (error) {
       console.warn("Retrying with the public board", error);
@@ -359,24 +380,30 @@ function catalogueFile(school) {
   return catalogueFiles.get(school);
 }
 
+// Guidance may expire at midnight UTC. Only reuse decoded programmes for
+// the day they were read. Language-specific matches are computed separately.
+const decodedCatalogues = new WeakMap();
 async function fetchCatalogue(school, part) {
   if (part) {
+    const request = searchFile(part);
     try {
-      const payload = await searchFile(part);
-      if (
-        payload.part !== part ||
-        !Array.isArray(payload.deadlines) ||
-        payload.deadlineCount !== payload.deadlines.length
-      )
-        throw new Error("Invalid search partition");
-      return {
-        programmes: decodeProgrammeSearch(payload),
+      const payload = await request;
+      const today = new Date().toISOString().slice(0, 10);
+      const cached = decodedCatalogues.get(payload);
+      if (cached?.today === today) return cached;
+      const programmes = decodeProgrammeSearch(payload, today);
+      const result = {
+        today,
+        programmes,
+        index: indexProgrammes(programmes),
         school: "",
         part,
         deadlines: payload.deadlines,
       };
+      decodedCatalogues.set(payload, result);
+      return result;
     } catch (error) {
-      searchFiles.delete(part);
+      if (searchFiles.get(part) === request) searchFiles.delete(part);
       console.warn("Falling back to all search candidates", error);
     }
   }
@@ -390,11 +417,26 @@ async function fetchCatalogue(school, part) {
   }
 }
 
+// A Chinese term entered on the English home page already has all of its
+// translations in the matching windows. Keep subsequent searches consistent
+// with the translated vocabulary, including when widening to the full board.
+function searchTranslations(labels) {
+  if (searchBoard || (!inputLabels && !/\p{Script=Han}/u.test(state.search)))
+    return;
+  if (!labels || programmeTranslationsPromise)
+    return ensureProgrammeTranslations();
+  if (inputLabels !== labels) {
+    useTranslations({ translations: labels });
+    inputLabels = labels;
+  }
+}
+
 function ensureCatalogue(
   school = state.selectedUniversityId,
   part = (!school &&
     window.gradwindowSearchPart?.(state.search, cataloguePart)) ||
     "",
+  labels,
 ) {
   if (
     !programmeCataloguePromise ||
@@ -410,7 +452,7 @@ function ensureCatalogue(
         catalogueSchool = result.school;
         cataloguePart = result.part || "";
         state.programs = result.programmes;
-        programmeIndex = indexProgrammes(state.programs);
+        programmeIndex = result.index || indexProgrammes(state.programs);
         pausedProgrammeIds = new Set(
           state.programs
             .filter((p) => p.admissionStatus === "paused")
@@ -435,9 +477,7 @@ function ensureCatalogue(
   return Promise.all([
     programmeCataloguePromise,
     ensureReviewedDeadlines(cataloguePart),
-    !searchBoard &&
-      /\p{Script=Han}/u.test(state.search) &&
-      ensureProgrammeTranslations(),
+    searchTranslations(labels),
   ]);
 }
 
@@ -500,7 +540,8 @@ function ensureReviewedDeadlines(part = "") {
 async function ensureDeadlineView() {
   await Promise.all([
     ensureReviewedDeadlines(),
-    /\p{Script=Han}/u.test(state.search) && ensureProgrammeTranslations(),
+    (inputLabels || /\p{Script=Han}/u.test(state.search)) &&
+      ensureProgrammeTranslations(),
   ]);
   // Older deadline files lack the programme search fields.
   if (!deadlineIndex.size && state.reviewedDeadlines.length)
@@ -569,7 +610,7 @@ async function prepareSearch(query, request) {
   const changed = part !== searchBoard.part;
   if (changed) {
     try {
-      const [windows] = await Promise.all([searchFile(path), searchFile(part)]);
+      const { windows } = await searchFile(part);
       if (request !== viewRequest) return false;
       if (!searchBoard || fullBoardRequest) return restoreSearchBoard(request);
       state.data = searchRows(windows, part, state.universities);
@@ -577,7 +618,6 @@ async function prepareSearch(query, request) {
       searchBoard.labels = windows.labels;
       scheduleStatusChange();
     } catch (error) {
-      searchFiles.delete(path);
       if (request !== viewRequest) return false;
       console.warn("Retrying search with the complete tracker", error);
       return restoreSearchBoard(request);
@@ -599,13 +639,12 @@ async function prepareSearch(query, request) {
 // Searches that start on the home board can use the same dated candidates
 // as a shared link. Keep the home data intact for clearing, export and saved
 // views. Full history remains the fallback if any file is missing or stale.
-async function prepareInputSlice(part, path, request) {
+async function prepareInputSlice(part, request) {
   if (inputSlice?.part === part) return true;
   try {
-    const [windows, controls] = await Promise.all([
-      searchFile(path),
-      searchControls(),
+    const [{ windows }, controls] = await Promise.all([
       searchFile(part),
+      searchControls(),
     ]);
     if (request !== viewRequest || state.closedLoaded) return false;
     if (
@@ -618,12 +657,16 @@ async function prepareInputSlice(part, path, request) {
     )
       throw new Error("Incomplete search controls");
     const rows = searchRows(windows, part, state.universities);
-    inputSlice = { part, rows, options: controls.options };
+    inputSlice = {
+      part,
+      rows,
+      options: controls.options,
+      labels: windows.labels,
+    };
     deadlineFilterRequest = Promise.resolve(controls.deadlineFilters);
     scheduleStatusChange();
     return true;
   } catch (error) {
-    searchFiles.delete(path);
     console.warn("Retrying search with the full history", error);
     return false;
   }
@@ -4034,7 +4077,7 @@ async function applyProgrammeSearch(query, request) {
     window.gradwindowSearchPart?.(query, inputPart || cataloguePart);
   const path = part && window.gradwindowSearchWindows?.(part);
   inputPart = path ? part : "";
-  const sliced = path && (await prepareInputSlice(part, path, request));
+  const sliced = path && (await prepareInputSlice(part, request));
   if (request !== viewRequest) return false;
   if (
     searchBoard &&
@@ -4055,7 +4098,7 @@ async function applyProgrammeSearch(query, request) {
       : searchBoard
         ? ensureCatalogue("", searchBoard.part)
         : sliced
-          ? ensureCatalogue("", part)
+          ? ensureCatalogue("", part, inputSlice.labels)
           : Promise.all([ensureClosedRecords(), ensureCatalogue()]);
   if (!searchBoard && !sliced && (!programmeIndex.size || !state.closedLoaded))
     render();
@@ -4092,11 +4135,12 @@ function bindEvents() {
     });
   const search = document.getElementById("hero-search-input");
   let searchTimer;
-  // Warm the small filter menu. Never request the entire catalogue for
+  // Warm the filter menu only for older startup files. Avoid a full load for
   // a transient M or MI on the way to MIT. Short queries still work on their
   // own and form submission always runs immediately.
   search.addEventListener("focus", () => {
     if (
+      !controlsRequest &&
       !searchBoard &&
       !state.closedLoaded &&
       state.supplementLoaded &&
