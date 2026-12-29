@@ -12,6 +12,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .business_schools import render_business_schools
+from .deadline_guide import render_deadline_guide
 from .frontend import (
     LIVE_RANKINGS,
     build_frontend_payloads,
@@ -44,6 +45,7 @@ from .paths import (
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
+from .subject_topics import TOPICS, topic_for_programme
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
 PUBLIC_FILES = (
@@ -924,6 +926,26 @@ def generate_index_pages(
                 scope_name(row, program_names, group_names)
             )
     generated_urls: list[tuple[str, str | None]] = []
+    subjects = subject_windows(aggregate_applications, program_names, today)
+    generated_urls.extend(
+        generate_subject_pages(
+            output_dir,
+            public_site_url,
+            subjects,
+            university_names,
+            program_names,
+            applicant_category_names,
+            prerequisites,
+            today,
+            asset_version,
+        )
+    )
+    comparisons: dict[str, list[str]] = defaultdict(list)
+    for slug, windows in subjects.items():
+        for school_id in {item["universityId"] for item in windows}:
+            comparisons[school_id].append(
+                f'<a href="../../subjects/{slug}/">{TOPICS[slug]}</a>'
+            )
     all_records = [
         *aggregate_applications,
         *recurring_windows,
@@ -1038,6 +1060,13 @@ def generate_index_pages(
                 group_names,
                 applicant_category_names,
                 prerequisites,
+            )
+            + (
+                '<p class="intake-links"><strong>Compare deadlines</strong>'
+                + "".join(comparisons[university_id])
+                + "</p>"
+                if university_id in comparisons
+                else ""
             )
             + render_window_list(
                 official,
@@ -1319,6 +1348,168 @@ def generate_index_pages(
         )
         generated_urls.append((canonical, records_lastmod([item for item, _ in items])))
     return generated_urls
+
+
+def subject_windows(
+    reviewed: list[dict], names: dict[str, str], today: date
+) -> dict[str, list[dict]]:
+    """Keep individual, verified programme rounds with enough schools to compare."""
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for row in reviewed:
+        if (
+            row["scopeType"] != "programme"
+            or application_status(row, today) == "closed"
+        ):
+            continue
+        slug = topic_for_programme(names.get(row["scopeId"], ""))
+        if slug:
+            groups[slug].append(row)
+    return {
+        slug: sorted(rows, key=lambda r: (_deadline_sort_key(r), r["id"]))
+        for slug, rows in sorted(groups.items())
+        if len({r["universityId"] for r in rows}) >= 3
+    }
+
+
+def generate_subject_pages(
+    output: Path,
+    base: str,
+    subjects: dict[str, list[dict]],
+    schools: dict[str, str],
+    programmes: dict[str, str],
+    categories: dict[str, str],
+    prerequisites: dict[str, dict],
+    today: date,
+    asset_version: str | None,
+) -> list[tuple[str, str | None]]:
+    """Link exact dates back to the same rounds and evidence as school pages."""
+    urls = []
+    root = ("GradWindow", f"{base}/")
+    hub = ("Subjects", f"{base}/subjects/")
+    guide = "guides/masters-application-deadlines"
+    stamp = human_date(today.isoformat())
+
+    def publish(
+        path: str,
+        label: str,
+        title: str,
+        description: str,
+        content: str,
+        records: list[dict],
+        *,
+        indexable: bool = True,
+    ) -> None:
+        canonical = f"{base}/{path}/"
+        folder = output / path
+        folder.mkdir(parents=True, exist_ok=True)
+        parents = [root, hub] if path.startswith("subjects/") else [root]
+        modified = records_lastmod(records)
+        page = render_static_page(
+            title,
+            description,
+            content,
+            canonical,
+            [*parents, (label, canonical)],
+            indexable=indexable,
+            page_type="WebPage" if path == guide else "CollectionPage",
+            date_modified=modified,
+            asset_version=asset_version,
+            asset_root="../" if path == "subjects" else "../../",
+        )
+        (folder / "index.html").write_text(page, encoding="utf-8")
+        if indexable:
+            urls.append((canonical, modified))
+
+    def entry(item: dict) -> str:
+        school = html.escape(schools[item["universityId"]])
+        name = html.escape(programmes[item["scopeId"]])
+        link = html.escape(
+            f"../../university/{item['universityId']}/#window-{item['id']}", quote=True
+        )
+        evidence = window_evidence(item, "official", prerequisites.get(item["id"]))
+        return (
+            f"<li><strong>{school} · {html.escape(item['intake'])}</strong>"
+            f'<a href="{link}">{name}</a>'
+            f"<br>Opens {human_date(item['opensAt'])} · Deadline: {deadline_text(item, human=True)}"
+            f"<br>{window_context(item, categories)}<br><small>{evidence}</small></li>"
+        )
+
+    cards = []
+    all_rows = []
+    for slug, rows in subjects.items():
+        name = TOPICS[slug]
+        all_rows.extend(rows)
+        count = len({row["universityId"] for row in rows})
+        opened = [r for r in rows if application_status(r, today) == "open"]
+        later = sorted(
+            (r for r in rows if r["opensAt"] > today.isoformat()),
+            key=lambda r: r["opensAt"],
+        )
+        cards.append(
+            f'<section class="landing-card"><h2><a href="./{slug}/">{name}</a></h2>'
+            f"<p>{count} universities · {len(opened)} of {len(rows)} windows open</p></section>"
+        )
+        sections = []
+        for label, items in (("Open now", opened), ("Opening later", later)):
+            if items:
+                sections.append(
+                    f"<section><h2>{label} ({len(items)})</h2>"
+                    f'<ul class="month-deadlines">{"".join(entry(row) for row in items)}</ul></section>'
+                )
+        publish(
+            f"subjects/{slug}",
+            name,
+            f"{name} Master's Application Deadlines",
+            f"Compare verified {name} master's application dates at {count} universities. "
+            "Check openings, deadlines, applicant groups and rounds against official sources.",
+            f"<p>As of {stamp}, {len(opened)} of {len(rows)} verified application windows "
+            f"are open across {count} universities. Open rounds are ordered by deadline, "
+            "then future rounds by opening date.</p>"
+            f'<p class="trust-note">Only programmes named {name} are included. '
+            f'Check the <a href="../../{guide}/">round and applicant rules</a> '
+            "and confirm the local cutoff time with the university.</p>"
+            + "".join(sections),
+            rows,
+        )
+
+    publish(
+        "subjects",
+        "Subjects",
+        "Master’s Application Deadlines by Subject",
+        "Find verified master’s application windows by subject and compare open and upcoming "
+        "rounds across universities, with applicant requirements and links to official sources.",
+        f"<p>As of {stamp}, compare {len(all_rows)} verified application windows at "
+        f"{len({r['universityId'] for r in all_rows})} universities. "
+        "Each subject covers at least three universities with matching programme titles. "
+        "Joint degrees, specialisations, university-wide dates and estimates are excluded.</p>"
+        f'<div class="landing-grid">{"".join(cards)}</div>'
+        '<p>For other titles, <a href="../#application-board">search all programmes</a>.</p>',
+        all_rows,
+        indexable=bool(subjects),
+    )
+    examples = [
+        row
+        for row in all_rows
+        if row["id"] in prerequisites and application_status(row, today) == "open"
+    ]
+    example = min(examples, key=_deadline_sort_key, default=None)
+    body = render_deadline_guide()
+    if example:
+        body += (
+            "<section><h2>Example of a submission requirement</h2>"
+            f"<p>As of {stamp}, check what this round requires alongside the form.</p>"
+            f'<ul class="month-deadlines">{entry(example)}</ul></section>'
+        )
+    publish(
+        guide,
+        "Application window guide",
+        "What Is a Master’s Application Window?",
+        "Learn how to check a master’s application deadline, match the intake and round "
+        "to your applicant group, and confirm which documents and fees must arrive on time.",
+        body,
+        [example] if example else [],
+    )
+    return urls
 
 
 def filter_seo_aggregate_records(
@@ -1848,6 +2039,7 @@ def render_static_page(
     breadcrumbs: list[tuple[str, str]],
     *,
     indexable: bool = True,
+    page_type: str = "CollectionPage",
     about: dict[str, str] | None = None,
     date_modified: str | None = None,
     asset_root: str = "../../",
@@ -1875,7 +2067,7 @@ def render_static_page(
     }
     web_page_schema = {
         "@context": "https://schema.org",
-        "@type": "CollectionPage",
+        "@type": page_type,
         "name": title,
         "description": description,
         "url": canonical,
@@ -1949,6 +2141,8 @@ def render_static_page(
   <nav class="site-links" aria-label="GradWindow pages">
     <a href="{asset_root}">Application tracker</a>
     <a href="{asset_root}calendar.html">Application calendar</a>
+    <a href="{asset_root}subjects/">Deadlines by subject</a>
+    <a href="{asset_root}guides/masters-application-deadlines/">Application window guide</a>
     <a href="{asset_root}sources.html">Sources and coverage</a>
   </nav>
 </main></div>{CLOUDFLARE_ANALYTICS}</body>
