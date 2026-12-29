@@ -128,10 +128,42 @@ let nextStatusChange = 0;
 const recordDetailPromises = new Map();
 const LIVE_RANKINGS = new Set(["qs", "the", "arwu"]);
 
-async function fetchRequiredJson(path) {
-  const response = await fetch(path);
+async function readJsonResponse(path, signal, onHeaders) {
+  const response = await fetch(path, { signal });
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  onHeaders?.();
   return response.json();
+}
+
+// Bound startup, including a stalled body or an already pending HTML preload.
+// User-triggered downloads after initialization keep their normal lifetime.
+async function fetchRequiredJson(path, headerTimeout = 12000) {
+  if (trackerReady) return readJsonResponse(path);
+  const controller = new AbortController();
+  let timer;
+  let onHeaders;
+  const deadline = new Promise((_, reject) => {
+    const expire = () => {
+      reject(new Error(`${path}: startup timed out`));
+      controller.abort();
+    };
+    timer = setTimeout(expire, headerTimeout);
+    // A slow transfer that has started should be allowed to finish instead
+    // of re-downloading the board on a low-bandwidth connection.
+    onHeaders = () => {
+      if (controller.signal.aborted) return;
+      clearTimeout(timer);
+      timer = setTimeout(expire, 12000);
+    };
+  });
+  try {
+    return await Promise.race([
+      readJsonResponse(path, controller.signal, onHeaders),
+      deadline,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function useTranslations(payload) {
@@ -297,6 +329,7 @@ async function loadTrackerIndex(officialOnly) {
           chinese
             ? "./data/frontend-start-zh.json"
             : "./data/frontend-start.json",
+          4000,
         ),
       );
       if (chinese) {
@@ -1291,10 +1324,6 @@ function rankingForUniversity(universityId) {
   );
 }
 
-function selectedRankingRows() {
-  return selectedRankingContext().index.rows;
-}
-
 function selectedRankByUniversityId() {
   return selectedRankingContext().index.byUniversityId;
 }
@@ -1325,7 +1354,11 @@ function recordsInSelectedRanking() {
 }
 
 function selectedDirectoryUniversities() {
-  return selectedRankingRows().map((rankingRow) => {
+  const context = selectedRankingContext();
+  if (context.directory && context.directorySource === state.universityById)
+    return context.directory;
+  context.directorySource = state.universityById;
+  context.directory = context.index.rows.map((rankingRow) => {
     const university = rankingRow.universityId
       ? state.universityById.get(rankingRow.universityId)
       : null;
@@ -1357,6 +1390,7 @@ function selectedDirectoryUniversities() {
       coverage: null,
     };
   });
+  return context.directory;
 }
 
 function rankingShortLabel() {
@@ -2015,7 +2049,7 @@ function createRow(record, status, windowGroup = null) {
     deadlineNote(record, status),
     `date-primary ${deadlineClass}`.trim(),
   );
-  const calendar = makeCalendarMenu(record);
+  const calendar = makeCalendarMenu(record, { deferOptions: true });
   const favorite = makeFavoriteButton(favoriteKey("window", record.id));
 
   const openDetails = (event) => {
@@ -2094,10 +2128,11 @@ function createUniversityGroupRow(universityGroup, status) {
     event.stopPropagation();
     toggleGroup();
   });
+  const provenance = groupRecordsByProvenance(records);
   programmeSummary.appendChild(
     makeElement("span", {
       className: "application-trust-summary school-group-trust",
-      text: groupRecordsByProvenance(records)
+      text: provenance
         .map(
           ({ kind, records }) => `${records.length} ${provenanceLabel(kind)}`,
         )
@@ -2151,9 +2186,7 @@ function createUniversityGroupRow(universityGroup, status) {
   }
   const source = makeElement("span", {
     className: `source-badge ${isPredictedRecord(records[0]) ? "predicted" : isRecurringPolicyRecord(records[0]) ? "recurring" : "discovered"} school-group-source`,
-    text: groupRecordsByProvenance(records)
-      .map(({ kind }) => provenanceLabel(kind))
-      .join(" · "),
+    text: provenance.map(({ kind }) => provenanceLabel(kind)).join(" · "),
   });
 
   row.append(
@@ -2317,6 +2350,10 @@ function createGroup(status, records, kind) {
     else appendUniversityRows(tbody, group, status);
     tbody.children[rowStart].dataset.universityId = universityId;
   });
+  if (hasActiveSearch()) {
+    section.classList.add("search-window-group");
+    section.style.setProperty("--window-rows", tbody.rows.length);
+  }
   section.appendChild(
     createPagination(groupKey, { start, end, total, page, totalPages }),
   );
@@ -3423,22 +3460,17 @@ function render() {
   container.replaceChildren();
   const allByDeadline =
     state.status === "all" && state.boardMode === "deadline";
-  ["open", "upcoming", "future", "closed"].forEach((status) => {
-    if (state.status === "all" && !allByDeadline) return;
-    if (
-      !allByDeadline &&
-      !hasActiveSearch() &&
-      !state.favoritesOnly &&
-      state.status !== status
-    )
-      return;
-    const groupRecords = records
-      .filter((record) => statusForRecord(record) === status)
-      .sort(compareRecords);
-    groupRecordsByProvenance(groupRecords).forEach(({ kind, records }) => {
-      container.appendChild(createGroup(status, records, kind));
-    });
-  });
+  if (state.status !== "all" || allByDeadline) {
+    // recordsForCurrentView already selects the active tab when no search
+    // is present. Bucket a cross-tab result once, preserving display order.
+    const groups = { open: [], upcoming: [], future: [], closed: [] };
+    for (const record of records) groups[statusForRecord(record)]?.push(record);
+    for (const [status, rows] of Object.entries(groups)) {
+      if (!rows.length) continue;
+      for (const group of groupRecordsByProvenance(rows.sort(compareRecords)))
+        container.appendChild(createGroup(status, group.records, group.kind));
+    }
+  }
   if (deadlineView && catalogueSchools.length) {
     container.appendChild(
       createReviewedGroup(catalogueSchools, catalogue, catalogueCount),
@@ -3618,7 +3650,8 @@ function render() {
   updateMobileFilterToggle();
   container.removeAttribute("aria-busy");
   delete document.documentElement.dataset.preview;
-  updateFavoriteControls();
+  // makeFavoriteButton has already applied the current state to every result.
+  updateFavoriteControls({ skipResults: true });
   updateApplicationTimeline();
   if (state.favorites.size && !state.supplementLoaded) {
     // A signed-in user's favorites can arrive after the first render.
@@ -3716,7 +3749,7 @@ function applyUrlAction() {
   );
 }
 
-function updateFavoriteControls() {
+function updateFavoriteControls({ skipResults = false } = {}) {
   const count = state.favorites.size;
   document.getElementById("favorite-count").textContent = count;
   document.getElementById("favorite-tab-count").textContent = count;
@@ -3732,7 +3765,11 @@ function updateFavoriteControls() {
           state.favorites.has(favoriteKey("window", record.id)),
       );
   document
-    .querySelectorAll(".favorite-button[data-favorite-key]")
+    .querySelectorAll(
+      skipResults
+        ? ".favorite-button[data-favorite-key]:not(#application-groups *)"
+        : ".favorite-button[data-favorite-key]",
+    )
     .forEach((button) => {
       const active = state.favorites.has(button.dataset.favoriteKey);
       button.classList.toggle("active", active);
@@ -4557,15 +4594,21 @@ async function init() {
     const container = document.getElementById("application-groups");
     container.removeAttribute("aria-busy");
     const preview = container.querySelector(".tracker-preview:not(:empty)");
-    if (preview && document.documentElement.dataset.preview) {
+    if (location.protocol !== "file:") {
       const retry = document.createElement("a");
       retry.href = location.href;
       retry.textContent = state.language === "zh" ? "重新加载" : "Retry";
+      retry.onclick = (event) => {
+        event.preventDefault();
+        location.reload();
+      };
       errorState.replaceChildren(errorState.firstChild, retry);
+    }
+    if (preview && document.documentElement.dataset.preview) {
       container.replaceChildren(errorState, preview);
     } else container.replaceChildren(errorState);
     console.error(error);
   }
 }
 
-init();
+if (window.gradwindowClaimTracker?.() !== false) init();

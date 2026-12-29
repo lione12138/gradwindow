@@ -156,7 +156,10 @@ function downloadIcs(record, content) {
   URL.revokeObjectURL(url);
 }
 
-export function makeCalendarMenu(record, { translate = t, ...content } = {}) {
+export function makeCalendarMenu(
+  record,
+  { translate = t, deferOptions = false, ...content } = {},
+) {
   const menu = makeElement("details", { className: "calendar-menu" });
   const summary = makeElement("summary", {
     className: "calendar-menu-trigger",
@@ -170,6 +173,17 @@ export function makeCalendarMenu(record, { translate = t, ...content } = {}) {
       text: translate("addCalendar"),
     }),
   );
+  menu.append(summary);
+  const populate = () =>
+    appendCalendarOptions(menu, summary, record, translate, content);
+  // A broad search can show hundreds of rows. Generate calendar URLs and
+  // download handlers only for the menus that the visitor actually opens.
+  if (deferOptions) menu.addEventListener("toggle", populate, { once: true });
+  else populate();
+  return menu;
+}
+
+function appendCalendarOptions(menu, summary, record, translate, content) {
   const options = makeElement("div", { className: "calendar-menu-options" });
   const makeDownloadOption = (label) => {
     const button = makeElement("button", {
@@ -200,6 +214,5 @@ export function makeCalendarMenu(record, { translate = t, ...content } = {}) {
     makeDownloadOption(translate("androidCalendar")),
     makeDownloadOption(translate("downloadIcs")),
   );
-  menu.append(summary, options);
-  return menu;
+  menu.append(options);
 }

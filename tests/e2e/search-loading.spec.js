@@ -35,6 +35,42 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+for (const width of [390, 1440]) {
+  test(`later search groups support keyboard and calendar actions at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/?q=Computer+Science");
+    await expect(page.locator(results)).toBeVisible();
+    const count = await page.locator(results).getAttribute("data-count");
+    const group = page
+      .locator(".search-window-group:not(:first-child)")
+      .filter({
+        has: page.locator(".calendar-menu-trigger"),
+      })
+      .last();
+    await expect(group).toHaveCSS("content-visibility", "auto");
+    const trigger = group.locator(".calendar-menu-trigger").first();
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    await trigger.press("Enter");
+    const actions = group.locator(
+      ".calendar-menu[open] .calendar-menu-options",
+    );
+    await expect(actions).toBeVisible();
+    await expect(group).toHaveCSS("content-visibility", "visible");
+    if (width === 390) await expect(actions).toBeInViewport({ ratio: 1 });
+    await trigger.press("Tab");
+    await expect(actions.locator("a").first()).toBeFocused();
+    await expect(page.locator(results)).toHaveAttribute("data-count", count);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".search-window-group").nth(1)).toHaveCSS(
+      "content-visibility",
+      "visible",
+    );
+  });
+}
+
 test("fast typing avoids an intermediate full catalogue and reuses candidate files", async ({
   page,
 }) => {
