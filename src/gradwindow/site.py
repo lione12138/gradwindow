@@ -999,8 +999,14 @@ def generate_index_pages(
         )
     )
     comparisons: dict[str, list[str]] = defaultdict(list)
+    # Index the exact same verified rounds published on the subject pages.
+    # A programme or even a deadline can be shared by multiple applicant groups.
+    round_topics: dict[str, tuple[str, int]] = {}
     for slug, windows in subjects.items():
-        for school_id in {item["universityId"] for item in windows}:
+        participating = {item["universityId"] for item in windows}
+        for item in windows:
+            round_topics[item["id"]] = (slug, len(participating))
+        for school_id in participating:
             comparisons[school_id].append(
                 f'<a href="../../subjects/{slug}/">{TOPICS[slug]}</a>'
             )
@@ -1128,6 +1134,7 @@ def generate_index_pages(
                 valid_intake_slugs,
                 prerequisites=prerequisites,
                 today=today,
+                round_topics=round_topics,
             )
             + render_window_list(
                 recurring,
@@ -1473,6 +1480,11 @@ def subject_filters(
     """Offer exact source labels, including distinct terms within the same year."""
 
     def select(name: str, label: str, options: dict[str, str]) -> str:
+        empty = (
+            "Choose a second university"
+            if name == "compare"
+            else f"Any {label.lower()}"
+        )
         choices = "".join(
             f'<option value="{html.escape(key, quote=True)}">{html.escape(value)}</option>'
             for key, value in sorted(
@@ -1481,7 +1493,7 @@ def subject_filters(
         )
         return (
             f'<label>{label}<select name="{name}">'
-            f'<option value="">Any {label.lower()}</option>{choices}</select></label>'
+            f'<option value="">{empty}</option>{choices}</select></label>'
         )
 
     universities = {r["universityId"]: schools[r["universityId"]] for r in rows}
@@ -1494,6 +1506,7 @@ def subject_filters(
     return (
         '<form class="subject-filters" aria-label="Filter application windows" hidden>'
         + select("university", "University", universities)
+        + select("compare", "Compare with", universities)
         + select("intake", "Intake", intakes)
         + select("applicant", "Applicant group", groups)
         + '<output aria-live="polite"></output>'
@@ -1595,6 +1608,7 @@ def generate_subject_pages(
     def entry(item: dict, *, filterable: bool = False) -> str:
         school = html.escape(schools[item["universityId"]])
         name = html.escape(programmes[item["scopeId"]])
+        opening = "Opened" if item["opensAt"] < today.isoformat() else "Opens"
         link = html.escape(
             f"../../university/{item['universityId']}/#window-{item['id']}", quote=True
         )
@@ -1617,7 +1631,7 @@ def generate_subject_pages(
             f"<br>{window_context(item, categories)}</div>"
             '<div class="subject-dates">'
             f'<b>Deadline · <time datetime="{item["closesAt"]}">{deadline_text(item, human=True)}</time></b>'
-            f'<span>Opens <time datetime="{item["opensAt"]}">{human_date(item["opensAt"])}</time></span></div>'
+            f'<span>{opening} <time datetime="{item["opensAt"]}">{human_date(item["opensAt"])}</time></span></div>'
             f"<small>{evidence}</small></li>"
         )
 
@@ -2312,13 +2326,19 @@ def scope_name(
     return "Institution-level window"
 
 
-def window_context(item: dict, category_names: dict[str, str]) -> str:
+def applicant_text(item: dict, category_names: dict[str, str]) -> str:
     applicants = ", ".join(
         category_names.get(key, key) for key in item["applicantCategories"]
     )
     if not applicants.startswith("Applicants "):
         applicants = f"Applicants: {applicants}"
-    return f"Round: {html.escape(item['round'])} · {html.escape(applicants)}"
+    return html.escape(applicants)
+
+
+def window_context(item: dict, category_names: dict[str, str]) -> str:
+    return (
+        f"Round: {html.escape(item['round'])} · {applicant_text(item, category_names)}"
+    )
 
 
 def window_evidence(item: dict, status: str, condition: dict | None = None) -> str:
@@ -2368,6 +2388,7 @@ def render_window_list(
     *,
     prerequisites: dict[str, dict] | None = None,
     today: date | None = None,
+    round_topics: dict[str, tuple[str, int]] | None = None,
 ) -> str:
     if not items:
         return ""
@@ -2416,6 +2437,21 @@ def render_window_list(
             condition.get("sourceUrl"),
         )
         groups[key].append(row)
+
+    def comparison(row: dict) -> str:
+        if status != "official" or not round_topics or timing[row["id"]] == "closed":
+            return ""
+        topic = round_topics.get(row["id"])
+        if not topic:
+            return ""
+        slug, count = topic
+        anchor = html.escape(row["id"], quote=True)
+        return (
+            f' · <a class="compare-round" href="../../subjects/{slug}/#round-{anchor}">'
+            f"Compare {html.escape(TOPICS[slug])} at {count} universities</a>"
+        )
+
+    large = len(groups) >= 50
     rows = []
     for group in groups.values():
         item = group[0]
@@ -2423,27 +2459,28 @@ def render_window_list(
         if (slug := intake_slug(item)) in valid_intake_slugs:
             intake = f'<a href="../../intake/{slug}/">{intake}</a>'
         evidence = window_evidence(item, status, requirements.get(item["id"]))
-        applicants = ", ".join(
-            applicant_category_names.get(key, key)
-            for key in item["applicantCategories"]
-        )
+        applicants = applicant_text(item, applicant_category_names)
         rounds = "".join(
             f'<li id="window-{html.escape(row["id"], quote=True)}" data-status="{timing[row["id"]]}">'
             f"<span>{labels[timing[row['id']]]}</span> · "
             f'<a href="../../deadline/{html.escape(row["closesAt"][:7])}/">'
             f"{html.escape(row['opensAt'])} to {html.escape(deadline_text(row))}</a>"
-            f" · Round: {html.escape(row['round'])}</li>"
+            f" · Round: {html.escape(row['round'])}{comparison(row)}</li>"
             for row in group
         )
+        size = (
+            f' style="--round-count:{len(group)}"' if large and len(group) > 1 else ""
+        )
         rows.append(
-            f"<li><strong>{html.escape(scope_name(item, program_names, group_names))}</strong> "
-            f"· {intake} · Applicants: {html.escape(applicants)}{note}"
+            f"<li{size}><strong>{html.escape(scope_name(item, program_names, group_names))}</strong> "
+            f"· {intake} · {applicants}{note}"
             f'<ul class="window-rounds">{rounds}</ul>'
             f'<a href="{html.escape(item["applicationUrl"], quote=True)}">Application page</a> · '
             f"{evidence}</li>"
         )
+    layout = " data-long-list" if large else ""
     return (
-        f'<section data-windows="{status}"><h2>{html.escape(heading)}</h2>'
+        f'<section data-windows="{status}"{layout}><h2>{html.escape(heading)}</h2>'
         f"<ul>{''.join(rows)}</ul></section>"
     )
 

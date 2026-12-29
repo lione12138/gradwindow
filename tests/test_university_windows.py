@@ -86,3 +86,38 @@ def test_finder_waits_for_script_and_uses_versioned_asset():
         "future",
         "closed",
     ]
+
+
+def test_round_comparison_never_leaks_to_a_sibling_or_unofficial_window():
+    topic = ("data-science", 3)
+    mapping = {"same-day": topic, "exclusive": topic}
+    rows = [
+        window("exclusive", deadlineSemantics="before"),
+        window("same-day"),
+        window("another"),
+    ]
+    page = render(*rows, round_topics=mapping)
+    assert len(page.select(".window-rounds")) == 1
+    assert len(page.select(".compare-round")) == 1
+    link = page.select_one("#window-same-day .compare-round")
+    assert link["href"] == "../../subjects/data-science/#round-same-day"
+    assert "Data Science at 3 universities" in link.text
+    assert "Applicants: All applicants" in page.text
+    assert site.applicant_text(window("visa"), {"all": "Applicants with A & B"}) == (
+        "Applicants with A &amp; B"
+    )
+    assert not render(*rows, round_topics=mapping, predicted=True).select(
+        ".compare-round"
+    )
+    assert not render(*rows, round_topics=mapping, recurring=True).select(
+        ".compare-round"
+    )
+
+
+def test_large_list_layout_counts_distinct_evidence_groups_not_rounds():
+    rows = [window(str(i)) for i in range(50)]
+    assert not render(*rows).select("[data-long-list]")
+    distinct = [dict(r, intake=r["id"]) for r in rows]
+    page = render(*distinct, window("repeat", intake="0"))
+    assert len(page.select("[data-long-list] > ul > li")) == 50
+    assert "--round-count:2" in page.select_one("#window-repeat").parent.parent["style"]

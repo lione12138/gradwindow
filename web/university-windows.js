@@ -22,7 +22,7 @@ const sections = [...document.querySelectorAll("[data-windows]")].map(
       const name = normalize(group.querySelector("strong").textContent);
       const rounds = [...list.children];
       total += rounds.length;
-      return { group, name, rounds };
+      return { group, name, rounds, status: "", count: rounds.length };
     }),
   }),
 );
@@ -33,18 +33,26 @@ function update() {
   let count = 0;
   for (const { section, groups } of sections) {
     const before = count;
-    for (const { group, name, rounds } of groups) {
-      const matches = words.every((word) => name.includes(word));
-      let visible = false;
-      for (const row of rounds) {
-        const show = matches && (!filter || row.dataset.status === filter);
-        if (row.hidden === show) row.hidden = !show;
-        if (show) {
-          visible = true;
-          count++;
+    for (const entry of groups) {
+      const { group, name, rounds } = entry;
+      // Text filters apply to whole programmes. Update individual rounds
+      // only when a matching programme needs a different status filter.
+      if (!words.every((word) => name.includes(word))) {
+        if (!group.hidden) group.hidden = true;
+        continue;
+      }
+      if (filter !== entry.status) {
+        entry.status = filter;
+        entry.count = 0;
+        for (const row of rounds) {
+          const show = !filter || row.dataset.status === filter;
+          if (row.hidden === show) row.hidden = !show;
+          if (show) entry.count++;
         }
       }
-      if (group.hidden === visible) group.hidden = !visible;
+      count += entry.count;
+      const hideGroup = entry.count === 0;
+      if (group.hidden !== hideGroup) group.hidden = hideGroup;
     }
     section.hidden = count === before;
   }
@@ -56,7 +64,7 @@ function update() {
 function reveal(hash) {
   if (!hash.startsWith("#window-")) return;
   const row = document.getElementById(hash.slice(1));
-  if (!row?.hidden) return;
+  if (!row?.closest("[hidden]")) return;
   search.value = "";
   status.value = "";
   update();
