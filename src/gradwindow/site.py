@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from functools import cache
 from pathlib import Path
 
 from .business_schools import render_business_schools
@@ -116,12 +117,6 @@ MONTH_NAMES = (
     "November",
     "December",
 )
-CLOUDFLARE_ANALYTICS_TOKEN = "02939949076c423f953d11db0caade78"
-CLOUDFLARE_ANALYTICS = (
-    '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
-    f'data-cf-beacon=\'{{"token":"{CLOUDFLARE_ANALYTICS_TOKEN}"}}\'>'
-    "</script>"
-)
 PUBLIC_DATA = (
     UNIVERSITIES_PATH,
     APPLICATIONS_PATH,
@@ -142,6 +137,13 @@ PUBLIC_DATA = (
 
 def site_url() -> str:
     return os.environ.get("GRADWINDOW_SITE_URL", DEFAULT_SITE_URL).rstrip("/")
+
+
+@cache
+def analytics_script() -> str:
+    # Inline the origin check so preview builds never fetch a third-party script.
+    loader = (WEB_DIR / "analytics.js").read_text(encoding="utf-8")
+    return f"<script>{loader}</script>"
 
 
 def _safe_build_output_dir(output_dir: Path) -> Path:
@@ -208,6 +210,7 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
         "privacy.html",
     ):
         page_path = output_dir / page_name
+        analytics = "" if page_name == "admin.html" else analytics_script()
         page_path.write_text(
             page_path.read_text(encoding="utf-8")
             .replace(
@@ -221,7 +224,8 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
             .replace(
                 "window.GRADWINDOW_CONFIG = {};",
                 f"window.GRADWINDOW_CONFIG = {json.dumps(public_config)};",
-            ),
+            )
+            .replace("</body>", f"{analytics}</body>"),
             encoding="utf-8",
         )
     undergraduate_path = output_dir / "undergraduate.html"
@@ -882,6 +886,17 @@ def _admissions_label(university: dict) -> str:
     return "Admissions entry"
 
 
+def university_links(university: dict) -> str:
+    homepage = html.escape(university["homepageUrl"], quote=True)
+    links = f'<a href="{homepage}">University website</a>'
+    if admissions := university.get("admissionsUrl"):
+        links += (
+            f' · <a href="{html.escape(admissions, quote=True)}">'
+            f"{_admissions_label(university)}</a>"
+        )
+    return links
+
+
 def generate_index_pages(
     output_dir: Path,
     public_site_url: str,
@@ -1030,15 +1045,7 @@ def generate_index_pages(
             f'<p class="back"><a href="../../">Back to tracker</a></p>'
             f"<p>{alternate}{html.escape(ranking_label)} · "
             f"{country_label}</p>"
-            f'<p><a href="{html.escape(university["homepageUrl"], quote=True)}">'
-            "University website</a>"
-            + (
-                f' · <a href="{html.escape(university["admissionsUrl"], quote=True)}">'
-                f"{_admissions_label(university)}</a>"
-                if university.get("admissionsUrl")
-                else ""
-            )
-            + "</p>"
+            f"<p>{university_links(university)}</p>"
             + (
                 '<p><a href="../../undergraduate.html">Browse undergraduate applications</a></p>'
                 if university.get("undergraduateOnly") and not indexable
@@ -1154,45 +1161,68 @@ def generate_index_pages(
         for row in sorted(country_windows, key=_deadline_sort_key):
             deadlines.setdefault(row["universityId"], row)
 
-        def country_entry(school: dict, row: dict | None) -> str:
+        def country_entry(school: dict, row: dict | None, *, has_dates: bool) -> str:
             url = f"../../university/{school['id']}/"
             link = f'<a href="{url}">{html.escape(school["school"])}</a>'
             if row:
                 scope = html.escape(scope_name(row, program_names, group_names))
                 when = html.escape(deadline_text(row, human=True))
+                recurring_policy = bool(row.get("policyCheckedAt"))
                 basis = (
-                    "Recurring policy, year mapped"
-                    if row.get("policyCheckedAt")
-                    else "Verified"
+                    "Recurring policy, year mapped" if recurring_policy else "Verified"
+                )
+                evidence = window_evidence(
+                    row,
+                    "recurring" if recurring_policy else "official",
+                    prerequisites.get(row["id"]),
                 )
                 link += (
                     f'<br><small>{basis} · <a href="{url}#window-{html.escape(row["id"], quote=True)}">'
                     f"{when} · {scope}</a> · {html.escape(row['intake'])} · "
-                    f"{window_context(row, applicant_category_names)}</small>"
+                    f"{window_context(row, applicant_category_names)}<br>{evidence}</small>"
                 )
+            elif has_dates:
+                link += "<br><small>No upcoming verified or recurring-policy deadline listed.</small>"
+            link += f"<br><small>{university_links(school)}</small>"
             return f"<li><strong>QS {html.escape(school['rankDisplay'])}</strong><div>{link}</div></li>"
 
         rows = "".join(
-            country_entry(item, deadlines.get(item["id"]))
+            country_entry(item, deadlines.get(item["id"]), has_dates=bool(deadlines))
             for item in sorted(items, key=lambda value: value["qsPosition"])
         )
         canonical = f"{public_site_url}/country/{country_slug}/"
+        if deadlines:
+            summary = (
+                f"Upcoming master's deadlines are listed for {len(deadlines)} of "
+                f"{len(items)} QS Top 200 universities in {country}."
+                if len(items) > 1
+                else f"Find the next master's deadline for {items[0]['school']} in {country}."
+            )
+            guidance = (
+                "Each date is the earliest listed for that school and applies only to "
+                "the route shown. Check the source for requirements and other rounds."
+            )
+            description = (
+                f"{summary} Check official sources, round details and admissions links."
+            )
+        else:
+            summary = "No upcoming verified or recurring-policy deadline listed."
+            guidance = (
+                "Applications may still be open. Check the university links below "
+                "for current dates and entry requirements."
+            )
+            scope = items[0]["school"] if len(items) == 1 else "QS Top 200 universities"
+            description = f"Find official master's admissions information for {scope} in {country}. {summary}"
         body = (
             '<p class="back"><a href="../../">Back to tracker</a></p>'
-            f"<p>As of {human_date(today.isoformat())}, {len(deadlines)} of {len(items)} QS Top 200 "
-            f"universities in {html.escape(country)} have an upcoming verified or recurring-policy deadline. "
-            "The earliest one shown for each school applies to a specific application route. "
-            "Check the linked requirements before applying.</p>"
+            f"<p>{html.escape(summary)} {guidance}</p>"
+            f'<p class="trust-note">As of {human_date(today.isoformat())}</p>'
             f'<ul class="country-schools">{rows}</ul>'
         )
         (country_dir / "index.html").write_text(
             render_static_page(
                 f"QS Top 200 master's applications in {country}",
-                (
-                    f"Explore {len(items)} QS Top 200 universities in {country}, "
-                    "with official university and graduate admissions links plus "
-                    "verified master's application windows and deadlines."
-                ),
+                trim_description(description),
                 body,
                 canonical,
                 [
@@ -2145,7 +2175,7 @@ def render_static_page(
     <a href="{asset_root}guides/masters-application-deadlines/">Application window guide</a>
     <a href="{asset_root}sources.html">Sources and coverage</a>
   </nav>
-</main></div>{CLOUDFLARE_ANALYTICS}</body>
+</main></div>{analytics_script()}</body>
 </html>
 """
 
