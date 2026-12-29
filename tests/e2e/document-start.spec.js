@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { once } from "node:events";
 import { createServer } from "node:http";
 
-const inStyle = (html) => html.lastIndexOf("</style>", html.indexOf("<body"));
+const inStyle = (html) => html.indexOf("</style>");
 
 // Fulfilling a route with a prefix ends the document and lets the parser
 // synthesize a body. Hold the HTTP response open at the actual parser boundary.
@@ -42,7 +42,7 @@ async function withStalledDocument(page, boundary, attempts, run) {
   }
 }
 
-test("an unfinished head retries once, then allows manual recovery at the same URL", async ({
+test("an unfinished stylesheet retries once, then allows manual recovery at the same URL", async ({
   page,
 }) => {
   // Keep native navigation timing. Playwright's simulated clock replaces
@@ -58,7 +58,18 @@ test("an unfinished head retries once, then allows manual recovery at the same U
     await expect(links.getByRole("link", { name: "申请日历" })).toBeVisible({
       timeout: 4000,
     });
-    expect(await page.evaluate(() => !document.body)).toBe(true);
+    // A node with a nonempty bounding box can still be invisible to the
+    // visitor if the parser never reached the start of the body.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => performance.getEntriesByName("first-contentful-paint").length,
+          ),
+        { timeout: 2000 },
+      )
+      .toBe(1);
+    await expect(page.locator(".page-shell")).toHaveCount(0);
     await expect.poll(() => requests.length, { timeout: 9000 }).toBe(2);
     expect(Date.now() - started).toBeGreaterThanOrEqual(4900);
     const button = page.locator("#document-retry button");
@@ -80,7 +91,7 @@ test("an unfinished head retries once, then allows manual recovery at the same U
   });
 });
 
-test("a slow head offers real routes and never reloads under keyboard focus", async ({
+test("a slow stylesheet offers real routes and never reloads under keyboard focus", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });

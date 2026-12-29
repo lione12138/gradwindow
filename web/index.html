@@ -40,10 +40,11 @@
           }
           return root.lang === "zh-CN";
         }
-        // A stalled inline stylesheet can leave the entire viewport blank.
-        // Offer real destinations without creating a body or another search box.
+        // The bundled document starts the body before the large stylesheet.
+        // The page shell marks the point where real controls can appear.
+        const waitingForPage = () => !document.querySelector(".page-shell");
         function showLinks() {
-          if (document.body || document.readyState !== "loading") return;
+          if (!waitingForPage() || document.readyState !== "loading") return;
           const zh = chinese();
           const dark = root.dataset.theme === "dark";
           links = document.createElement("nav");
@@ -81,7 +82,7 @@
             }
           });
           links.append(group);
-          root.append(links);
+          (document.body || root).append(links);
         }
         function recover() {
           if (document.readyState !== "loading") return;
@@ -92,7 +93,7 @@
           // A reload has its own navigation type. Never restart a reload,
           // history traversal, or a document that can already accept input.
           const navigation = performance.getEntriesByType?.("navigation")[0];
-          if (!document.body && !navigating && !links?.contains(document.activeElement) &&
+          if (waitingForPage() && !navigating && !links?.contains(document.activeElement) &&
               navigation?.type === "navigate" && /^https?:$/.test(location.protocol)) {
             location.reload();
             return;

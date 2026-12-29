@@ -73,7 +73,12 @@ const { code } = await transform(trackerStyles(css), {
   minifyWhitespace: true,
 });
 const stylesheet = '<link rel="stylesheet" href="./styles.css" />';
-if (html.split(stylesheet).length !== 2 || /<\/style/i.test(code)) {
+const body = "<body>";
+if (
+  html.split(stylesheet).length !== 2 ||
+  html.split(body).length !== 2 ||
+  /<\/style/i.test(code)
+) {
   throw new Error("Cannot safely inline the tracker stylesheet");
 }
 await Promise.all([
@@ -83,6 +88,9 @@ await Promise.all([
     html
       .replace("/* GRADWINDOW_SEARCH_PART */", () => routing)
       .replace("/* GRADWINDOW_LABELS */ null", () => labels)
-      .replace(stylesheet, () => `<style>${code}</style>`),
+      // Chromium defers painting until the body has started. Keep the full
+      // style before the board, but let slow-load links paint during transfer.
+      .replace(stylesheet, "")
+      .replace(body, () => `${body}<style>${code}</style>`),
   ),
 ]);
