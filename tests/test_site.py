@@ -811,7 +811,7 @@ def test_search_landing_pages_and_thin_university_indexing(tmp_path) -> None:
     assert f"https://gradwindow.com/university/{empty_school_id}/" not in sitemap
     assert 'href="../../intake/2027-fall/"' in aalto_html
 
-    assert "September 2026 Master's Applications Opening Dates" in opening_html
+    assert "Master's Applications Opening in September 2026" in opening_html
     assert "Verified dates come from official university pages" in opening_html
     assert 'href="../../university/' in opening_html
     assert "Fall 2027 Master's Application Deadlines" in fall_html
