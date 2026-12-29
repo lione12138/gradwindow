@@ -68,7 +68,7 @@
             params.get("saved") === "1" || status === "closed")) {
           preload("frontend-closed");
         }
-        if (status === "deadlines" || catalogue) preload(part ? "search-deadlines" : "reviewed-deadlines");
+        if (!windows && (status === "deadlines" || catalogue)) preload(part ? "search-deadlines" : "reviewed-deadlines");
         if (status !== "deadlines" && catalogue) {
           preload(/^[a-z0-9-]+$/.test(school) ? "catalogue/" + school : part || "programme-search");
         }

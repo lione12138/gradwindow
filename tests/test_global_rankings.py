@@ -316,7 +316,11 @@ def test_extended_ranking_views_reuse_shared_application_windows() -> None:
     assert 'if (state.ranking !== "qs") return [];' not in app_js
     assert "selectedRankingCache?.ranking === state.ranking" in app_js
     assert "context.index.universityIds" in app_js
-    assert "context.recordsSource !== state.data" in app_js
+    # Cached ranking rows must follow the exact input collection when
+    # switching from the home board to a subset and back.
+    assert "context.recordsSource !== data" in app_js
+    assert "context.recordsSource = data" in app_js
+    assert "inputSlice.rows" in app_js and ": state.data" in app_js
     assert 'state.status = state.ranking === "qs" ? "open" : "unknown";' not in app_js
 
 

@@ -81,6 +81,7 @@ import {
   decodeProgrammeIndex,
   decodeProgrammeSearch,
   decodeRecordBundle,
+  unpackSearchBoard,
   unpackTrackerIndex,
 } from "./frontend-data.js";
 import {
@@ -115,6 +116,9 @@ let deadlinePart = "";
 let deadlineFilters = null;
 let deadlineFilterRequest;
 let searchBoard;
+let inputSlice;
+let inputPart = "";
+let controlsRequest;
 let fullBoardRequest;
 let viewRequest = 0;
 let trackerReady = false;
@@ -147,6 +151,49 @@ function searchRows(windows, part, universities) {
   return decodeRecordBundle(windows.records, universities);
 }
 
+// Share in-flight requests across keystrokes, including backspacing. Only
+// cache a few versioned files, never a failed fetch or a fallback catalogue.
+const searchFiles = new Map();
+function searchFile(path) {
+  if (searchFiles.has(path)) return searchFiles.get(path);
+  const request = fetchRequiredJson("./data/" + path + ".json").catch(
+    (error) => {
+      if (searchFiles.get(path) === request) searchFiles.delete(path);
+      throw error;
+    },
+  );
+  if (searchFiles.size >= 8)
+    searchFiles.delete(searchFiles.keys().next().value);
+  searchFiles.set(path, request);
+  return request;
+}
+
+function searchControls() {
+  return (controlsRequest ??= fetchRequiredJson(
+    "./data/search-controls.json",
+  ).catch((error) => {
+    controlsRequest = null;
+    throw error;
+  }));
+}
+
+function warmSchoolSearch(value) {
+  if (
+    navigator.connection?.saveData ||
+    state.closedLoaded ||
+    state.selectedUniversityId ||
+    state.status === "deadlines"
+  )
+    return;
+  const part = window.gradwindowSearchHints?.[value.toLowerCase()];
+  const path = part && window.gradwindowSearchWindows?.(part);
+  if (path) {
+    // This hint never selects a school or commits the query. A later input
+    // still goes through the normal matching and recovery paths.
+    Promise.all([searchFile(part), searchFile(path)]).catch(() => {});
+  }
+}
+
 async function loadInitialIndex(officialOnly) {
   const part = document.documentElement.dataset.searchPart;
   const query = new URLSearchParams(location.search).get("q") || "";
@@ -154,8 +201,8 @@ async function loadInitialIndex(officialOnly) {
   if (path && !officialOnly && window.gradwindowSearchPart(query) === part) {
     try {
       const [board, windows] = await Promise.all([
-        fetchRequiredJson("./data/search-board.json"),
-        fetchRequiredJson("./data/" + path + ".json"),
+        fetchRequiredJson("./data/search-board.json").then(unpackSearchBoard),
+        searchFile(path),
       ]);
       if (
         !board.prefix ||
@@ -165,6 +212,8 @@ async function loadInitialIndex(officialOnly) {
       )
         throw new Error("Incomplete search index");
       const rows = searchRows(windows, part, board.universities);
+      if (Array.isArray(board.deadlineFilters))
+        deadlineFilterRequest = Promise.resolve(board.deadlineFilters);
       const translated =
         state.language === "zh" || /\p{Script=Han}/u.test(query);
       if (translated) useTranslations({ translations: windows.labels });
@@ -313,7 +362,7 @@ function catalogueFile(school) {
 async function fetchCatalogue(school, part) {
   if (part) {
     try {
-      const payload = await fetchRequiredJson("./data/" + part + ".json");
+      const payload = await searchFile(part);
       if (
         payload.part !== part ||
         !Array.isArray(payload.deadlines) ||
@@ -327,6 +376,7 @@ async function fetchCatalogue(school, part) {
         deadlines: payload.deadlines,
       };
     } catch (error) {
+      searchFiles.delete(part);
       console.warn("Falling back to all search candidates", error);
     }
   }
@@ -419,6 +469,8 @@ function ensureReviewedDeadlines(part = "") {
         if (pending !== reviewedDeadlinePromise) return;
         if (!Array.isArray(payload.deadlines))
           throw new Error("Missing deadlines");
+        const sameFilters =
+          deadlineFilters && payload.filters === deadlineFilters;
         deadlineFilters = payload.filters || null;
         if (!deadlineFilters) deadlinePart = "";
         if (payload.programmeIndex) {
@@ -428,7 +480,7 @@ function ensureReviewedDeadlines(part = "") {
         }
         state.reviewedDeadlines = payload.deadlines || [];
         programmeLookup = null;
-        if (trackerReady) {
+        if (trackerReady && !sameFilters) {
           refreshFilterOptions();
           scheduleStatusChange();
         }
@@ -496,6 +548,7 @@ function ensureSavedRecords() {
 
 function beginViewRequest() {
   document.getElementById("tracker-load-error").hidden = true;
+  document.getElementById("hero-search-form").removeAttribute("aria-busy");
   return ++viewRequest;
 }
 
@@ -513,9 +566,10 @@ async function prepareSearch(query, request) {
   const path = window.gradwindowSearchWindows(part);
   if (!path || fullBoardRequest || state.status === "deadlines")
     return restoreSearchBoard(request);
-  if (part !== searchBoard.part) {
+  const changed = part !== searchBoard.part;
+  if (changed) {
     try {
-      const windows = await fetchRequiredJson("./data/" + path + ".json");
+      const [windows] = await Promise.all([searchFile(path), searchFile(part)]);
       if (request !== viewRequest) return false;
       if (!searchBoard || fullBoardRequest) return restoreSearchBoard(request);
       state.data = searchRows(windows, part, state.universities);
@@ -523,6 +577,7 @@ async function prepareSearch(query, request) {
       searchBoard.labels = windows.labels;
       scheduleStatusChange();
     } catch (error) {
+      searchFiles.delete(path);
       if (request !== viewRequest) return false;
       console.warn("Retrying search with the complete tracker", error);
       return restoreSearchBoard(request);
@@ -530,6 +585,7 @@ async function prepareSearch(query, request) {
   }
   if (
     !programmeTranslationsPromise &&
+    (changed || !searchBoard.translated) &&
     (searchBoard.translated ||
       state.language === "zh" ||
       /\p{Script=Han}/u.test(query))
@@ -538,6 +594,39 @@ async function prepareSearch(query, request) {
     searchBoard.translated = true;
   }
   return true;
+}
+
+// Searches that start on the home board can use the same dated candidates
+// as a shared link. Keep the home data intact for clearing, export and saved
+// views. Full history remains the fallback if any file is missing or stale.
+async function prepareInputSlice(part, path, request) {
+  if (inputSlice?.part === part) return true;
+  try {
+    const [windows, controls] = await Promise.all([
+      searchFile(path),
+      searchControls(),
+      searchFile(part),
+    ]);
+    if (request !== viewRequest || state.closedLoaded) return false;
+    if (
+      !controls.prefix ||
+      !part.startsWith(controls.prefix) ||
+      controls.universityIds?.length !== state.universities.length ||
+      controls.universityIds.some((id, i) => id !== state.universities[i].id) ||
+      !Array.isArray(controls.options) ||
+      !Array.isArray(controls.deadlineFilters)
+    )
+      throw new Error("Incomplete search controls");
+    const rows = searchRows(windows, part, state.universities);
+    inputSlice = { part, rows, options: controls.options };
+    deadlineFilterRequest = Promise.resolve(controls.deadlineFilters);
+    scheduleStatusChange();
+    return true;
+  } catch (error) {
+    searchFiles.delete(path);
+    console.warn("Retrying search with the full history", error);
+    return false;
+  }
 }
 
 async function loadForInteraction(request, view = viewRequest) {
@@ -1052,10 +1141,9 @@ function populateSelect(elementId, values, labeler, requestedValue) {
 }
 
 function filterOptionRecords() {
-  const records = searchBoard
-    ? searchBoard.options.filter((r) =>
-        selectedRankForUniversity(r.universityId),
-      )
+  const options = searchBoard?.options || inputSlice?.options;
+  const records = options
+    ? options.filter((r) => selectedRankForUniversity(r.universityId))
     : recordsInSelectedRanking();
   return records.concat(
     (deadlineFilters || state.reviewedDeadlines).filter((r) =>
@@ -1174,10 +1262,18 @@ function selectedRankForUniversity(universityId) {
 
 function recordsInSelectedRanking() {
   const context = selectedRankingContext();
-  if (context.recordsSource !== state.data) {
-    context.recordsSource = state.data;
+  const data =
+    inputSlice &&
+    !state.closedLoaded &&
+    state.search.trim() &&
+    window.gradwindowSearchPart(state.search, inputSlice.part) ===
+      inputSlice.part
+      ? inputSlice.rows
+      : state.data;
+  if (context.recordsSource !== data) {
+    context.recordsSource = data;
     context.records = filterRecordsToRanking(
-      state.data,
+      data,
       context.index.rows,
       context.index.universityIds,
     );
@@ -1415,6 +1511,8 @@ function matchesReviewedDeadline(record) {
     return false;
   if (state.intake !== "all" && recordIntake(record).key !== state.intake)
     return false;
+  if (state.status !== "deadlines" && state.deadlineRange === "all")
+    return true;
   const remaining = deadlineDaysRemaining(record, daysUntil(record.closesAt));
   if (state.status === "deadlines" && remaining < 0) return false;
   if (state.deadlineRange === "all") return true;
@@ -3146,7 +3244,11 @@ function scheduleStatusChange() {
   clearTimeout(statusTimer);
   const now = Date.now();
   nextStatusChange = new Date(now).setHours(24, 0, 0, 0);
-  for (const rows of [state.data, deadlineFilters || state.reviewedDeadlines]) {
+  for (const rows of [
+    state.data,
+    inputSlice?.rows || [],
+    deadlineFilters || state.reviewedDeadlines,
+  ]) {
     for (const row of rows) {
       if (!row.cutoffTime) continue;
       const cutoff = Date.parse(`${row.closesAt}T${row.cutoffTime}`);
@@ -3578,7 +3680,7 @@ function updateFavoriteControls() {
   document
     .getElementById("favorites-toggle")
     .classList.toggle("active", state.favoritesOnly);
-  const canLoadMore = !state.closedLoaded || !state.supplementLoaded;
+  const canLoadMore = !count || !state.closedLoaded || !state.supplementLoaded;
   document.getElementById("export-favorites").disabled = canLoadMore
     ? ![...state.favorites].some((key) => key.startsWith("window:"))
     : !state.data.some(
@@ -3619,6 +3721,10 @@ function updateFavoriteControls() {
 function updateApplicationTimeline() {
   const summary = document.getElementById("timeline-summary");
   if (!summary) return;
+  if (!state.favorites.size) {
+    summary.textContent = t("timelineEmpty");
+    return;
+  }
   const savedRecords = state.data.filter(
     (record) =>
       isCurrentRecord(record) &&
@@ -3905,6 +4011,31 @@ async function activateStatus(status, focusStatus = "") {
 
 async function updateProgrammeSearch(query) {
   const request = beginViewRequest();
+  const form = document.getElementById("hero-search-form");
+  // Give slower requests visible feedback without flashing on a cache hit.
+  const feedback = setTimeout(() => {
+    if (request === viewRequest) form.setAttribute("aria-busy", "true");
+  }, 160);
+  try {
+    return await applyProgrammeSearch(query, request);
+  } finally {
+    clearTimeout(feedback);
+    if (request === viewRequest) form.removeAttribute("aria-busy");
+  }
+}
+
+async function applyProgrammeSearch(query, request) {
+  const part =
+    !searchBoard &&
+    !state.closedLoaded &&
+    state.supplementLoaded &&
+    !state.selectedUniversityId &&
+    state.status !== "deadlines" &&
+    window.gradwindowSearchPart?.(query, inputPart || cataloguePart);
+  const path = part && window.gradwindowSearchWindows?.(part);
+  inputPart = path ? part : "";
+  const sliced = path && (await prepareInputSlice(part, path, request));
+  if (request !== viewRequest) return false;
   if (
     searchBoard &&
     query !== state.search &&
@@ -3923,8 +4054,11 @@ async function updateProgrammeSearch(query) {
       ? ensureDeadlineView()
       : searchBoard
         ? ensureCatalogue("", searchBoard.part)
-        : Promise.all([ensureClosedRecords(), ensureCatalogue()]);
-  if (!searchBoard && (!programmeIndex.size || !state.closedLoaded)) render();
+        : sliced
+          ? ensureCatalogue("", part)
+          : Promise.all([ensureClosedRecords(), ensureCatalogue()]);
+  if (!searchBoard && !sliced && (!programmeIndex.size || !state.closedLoaded))
+    render();
   const ready = await loadForInteraction(pending, request);
   if (request !== viewRequest) return false;
   render();
@@ -3958,12 +4092,18 @@ function bindEvents() {
     });
   const search = document.getElementById("hero-search-input");
   let searchTimer;
-  // Get history while the user types. Never request the entire catalogue for
+  // Warm the small filter menu. Never request the entire catalogue for
   // a transient M or MI on the way to MIT. Short queries still work on their
   // own and form submission always runs immediately.
   search.addEventListener("focus", () => {
-    if (!searchBoard && !state.closedLoaded && state.status !== "deadlines")
-      ensureClosedRecords().catch(() => {}); // The actual search can retry.
+    if (
+      !searchBoard &&
+      !state.closedLoaded &&
+      state.supplementLoaded &&
+      state.status !== "deadlines" &&
+      window.gradwindowSearchWindows
+    )
+      searchControls().catch(() => {}); // The actual search can retry.
   });
   bindBoardControls(t, () => {
     clearTimeout(searchTimer);
@@ -3976,14 +4116,23 @@ function bindEvents() {
     const value = search.value;
     if (event.isComposing) return;
     if (value === state.search) {
-      if (searchBoard) beginViewRequest();
+      inputPart = "";
+      beginViewRequest();
+      if (catalogueLoading) updateProgrammeSearch(value);
       return;
     }
-    const part = window.gradwindowSearchPart?.(value, cataloguePart);
+    const preferred = inputPart || cataloguePart;
+    const part = window.gradwindowSearchPart?.(value, preferred);
     const short =
       !part && value.trim().length < 3 && !state.selectedUniversityId;
-    const editing =
-      event.data?.length === 1 && (part === cataloguePart || !part);
+    if (
+      short &&
+      value.length === 2 &&
+      event.inputType === "insertText" &&
+      event.data?.length === 1
+    )
+      warmSchoolSearch(value);
+    const editing = event.data?.length === 1 && (part === preferred || !part);
     if (value.trim() && (short || editing) && state.status !== "deadlines") {
       beginViewRequest();
       searchTimer = setTimeout(
