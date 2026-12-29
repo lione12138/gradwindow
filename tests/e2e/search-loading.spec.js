@@ -117,6 +117,97 @@ async function fullSearch(page, query) {
   return snapshot(page);
 }
 
+async function stallFirstHomeSearch(page, expectedQuery) {
+  const html = await (await page.request.get("/")).text();
+  const day = html.match(/data-snapshot-date="(\d{4}-\d{2}-\d{2})"/)[1];
+  await page.clock.install({ time: new Date(day + "T11:59:00") });
+  await page.clock.pauseAt(new Date(day + "T12:00:00"));
+  const expected = await fullSearch(page, expectedQuery);
+  await page.goto("/");
+  await expect(page.locator(results)).toBeVisible();
+  const files = requests(page);
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route(
+    searchPattern,
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const pending = page.waitForRequest(searchPattern);
+  const search = page.locator(input);
+  await search.fill("MIT");
+  return { expected, files, search, original: await pending, release };
+}
+
+function expectNoFullBoard(files) {
+  for (const file of [
+    "frontend-start.json",
+    "frontend-index.json",
+    "frontend-closed.json",
+    "programme-search.json",
+    "reviewed-deadlines.json",
+  ])
+    expect(files).not.toContain(file);
+}
+
+test("a stalled home search retries its partition once and reuses the result", async ({
+  page,
+}) => {
+  const { expected, files, search, original, release } =
+    await stallFirstHomeSearch(page, "MIT");
+  try {
+    await page.clock.fastForward(3999);
+    expectSearchFiles(files, 1);
+    const retry = page.waitForRequest(original.url() + "?retry=1");
+    await page.clock.fastForward(1);
+    await retry;
+    await expect.poll(() => snapshot(page)).toEqual(expected);
+    expectSearchFiles(files, 2);
+  } finally {
+    release();
+    await page.clock.resume();
+  }
+  await search.fill("UCL");
+  await expect(
+    page.locator(".active-filter-chip").filter({ hasText: "UCL" }),
+  ).toBeVisible();
+  expectSearchFiles(files, 3);
+  await search.fill("MIT");
+  await expect.poll(() => snapshot(page)).toEqual(expected);
+  expectSearchFiles(files, 3);
+  expectNoFullBoard(files);
+  await expect(page.locator("#tracker-load-error")).toBeHidden();
+});
+
+test("an abandoned stalled partition never retries or replaces a newer query", async ({
+  page,
+}) => {
+  const { expected, files, search, original, release } =
+    await stallFirstHomeSearch(page, "UCL");
+  try {
+    await page.clock.fastForward(1000);
+    const next = page.waitForRequest(searchPattern);
+    await search.fill("UCL");
+    expect((await next).url()).not.toBe(original.url());
+    await expect.poll(() => snapshot(page)).toEqual(expected);
+    await page.clock.fastForward(3000);
+  } finally {
+    release();
+    await page.clock.resume();
+  }
+  // Wait for the intercepted request to settle, even if it was aborted.
+  await (await original.response())?.finished();
+  await expect(page).toHaveURL(/q=UCL$/);
+  await expect(search).toHaveValue("UCL");
+  await expect.poll(() => snapshot(page)).toEqual(expected);
+  expectSearchFiles(files, 2);
+  expectNoFullBoard(files);
+  await expect(page.locator("#tracker-load-error")).toBeHidden();
+});
+
 test("home searches match the full board and clearing reuses the home data", async ({
   page,
 }) => {
