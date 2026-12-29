@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -99,6 +100,42 @@ function searchWindows(prefix, available, part) {
   return /^\d+$/.test(key) && available[key] === "1"
     ? "search-windows/" + part.slice("search/".length)
     : "";
+}
+
+// Reference the directory only for fields actually present and identical.
+// A ranking can omit an alias or use a different name for the same school.
+function packSearchBoard({ rankings, options, ...board }, deadlineFilters) {
+  const positions = new Map(board.universities.map((u, i) => [u.id, i]));
+  const pack = (row) => {
+    const index = positions.get(row.universityId);
+    const school = board.universities[index];
+    if (!school) return [null, row, []];
+    const values = { ...row };
+    delete values.universityId;
+    const shared = [];
+    for (const key of Object.keys(values)) {
+      if (
+        Object.hasOwn(school, key) &&
+        JSON.stringify(school[key]) === JSON.stringify(values[key])
+      ) {
+        shared.push(key);
+        delete values[key];
+      }
+    }
+    return [index, values, shared];
+  };
+  const packed = {};
+  for (const [key, ranking] of Object.entries(rankings.rankings))
+    packed[key] = { ...ranking, rows: ranking.rows.map(pack) };
+  // Older trackers require an options array. Use a distinct property so
+  // they fall back to the full index if the two versions cross in cache.
+  return {
+    ...board,
+    searchVersion: 1,
+    rankings: { ...rankings, rankings: packed },
+    optionRows: options.map(pack),
+    deadlineFilters,
+  };
 }
 
 export async function buildSearchParts(output) {
@@ -266,18 +303,48 @@ export async function buildSearchParts(output) {
   }
   await mkdir(resolve(data, "search"), { recursive: true });
   await mkdir(resolve(data, "search-windows"), { recursive: true });
-  await write("search-board", windows.board);
+  const deadlineFilters = [...filters.values()];
+  await write("search-board", packSearchBoard(windows.board, deadlineFilters));
+  await write("search-controls", {
+    prefix,
+    universityIds: board.universities.map((school) => school.id),
+    options: windows.board.options,
+    deadlineFilters,
+  });
   // Very broad searches reuse the full index. Bound the extra site size
   // and let the head preload choose the smallest available candidate set.
   const sizes = [];
+  // A two-letter prefix can warm a single small school abbreviation. Leave
+  // ambiguous prefixes alone, including those with one very large option.
+  const initials = new Map();
+  for (const name of shortNames) {
+    if (!/^[a-z]{3}$/.test(name)) continue;
+    const pair = name.slice(0, 2);
+    initials.set(pair, initials.has(pair) ? null : name);
+  }
+  const hints = {};
+  const smallNames = new Map(
+    [...initials]
+      .filter(([, name]) => name)
+      .map(([pair, name]) => [direct[name], pair]),
+  );
   let available = "";
   for (const file of files) {
     file.deadlineCount = file.deadlines.length;
     const subset =
       file.count < maxRows && windowPart(api, file, windows, sizes.length);
     if (file.count < maxRows) await write(file.part, file);
-    if (subset)
+    if (subset) {
       await write(file.part.replace("search/", "search-windows/"), subset);
+      const pair = smallNames.get(sizes.length);
+      if (
+        pair &&
+        gzipSync(JSON.stringify(file)).length +
+          gzipSync(JSON.stringify(subset)).length <=
+          24000
+      )
+        hints[pair] = file.part;
+    }
     available += subset ? "1" : "0";
     // Prefer a key with both programmes and dates over a slightly smaller
     // catalogue which would require downloading the full board and archive.
@@ -287,7 +354,7 @@ export async function buildSearchParts(output) {
   }
   // The filter menu must include all intakes and applicant categories,
   // even if no programme matching this particular query uses them.
-  await write("search-deadlines", [...filters.values()]);
+  await write("search-deadlines", deadlineFilters);
   return (
     "window.gradwindowSearchPart = (" +
     searchPart +
@@ -305,6 +372,8 @@ export async function buildSearchParts(output) {
     JSON.stringify(prefix) +
     "," +
     JSON.stringify(available) +
-    ");"
+    ");window.gradwindowSearchHints = " +
+    JSON.stringify(hints) +
+    ";"
   );
 }

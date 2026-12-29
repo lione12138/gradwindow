@@ -7365,6 +7365,25 @@ body, :root[data-theme="dark"] body {
   transform: rotate(45deg);
 }
 
+.tracker-page .hero-search[aria-busy="true"] > span {
+  border-color: var(--accent);
+  border-right-color: transparent;
+}
+
+.tracker-page .hero-search[aria-busy="true"] > span::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tracker-page .hero-search[aria-busy="true"] > span {
+    animation: search-progress 0.8s linear infinite;
+  }
+}
+
+@keyframes search-progress {
+  to { transform: rotate(360deg); }
+}
+
 .hero-search input { min-width: 0; flex: 1; outline: 0; }
 .hero-copy .hero-search button {
   min-height: 42px;

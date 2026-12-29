@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib";
 import {
   decodeProgrammeSearch,
   decodeRecordBundle,
+  unpackSearchBoard,
 } from "../../web/frontend-data.js";
 import {
   programmeSearchText,
@@ -84,8 +85,21 @@ test("search windows preserve full board matches, order and translations", async
     queries,
   );
   const { records, ...board } = await data("frontend-index");
-  const { prefix, options, ...summary } = await data("search-board");
+  const packed = await data("search-board");
+  const { prefix, options, deadlineFilters, ...summary } =
+    unpackSearchBoard(packed);
   assert.deepEqual(summary, board);
+  assert.deepEqual(deadlineFilters, await data("search-deadlines"));
+  assert.deepEqual(await data("search-controls"), {
+    prefix,
+    universityIds: board.universities.map((school) => school.id),
+    options,
+    deadlineFilters,
+  });
+  assert.throws(() => unpackSearchBoard({ ...packed, searchVersion: 0 }));
+  assert.throws(() =>
+    unpackSearchBoard({ ...packed, optionRows: [[-1, {}, []]] }),
+  );
   const { universities } = board;
   const closed = await data("frontend-closed");
   const rows = [
@@ -110,7 +124,8 @@ test("search windows preserve full board matches, order and translations", async
   const courses = decodeProgrammeSearch(await data("programme-search"));
   const { translations } = await data("programme-translations");
   const size = (payload) => gzipSync(JSON.stringify(payload)).length;
-  const common = size({ ...summary, prefix, options });
+  const common = size(packed);
+  assert.ok(common < size({ ...summary, prefix, options }));
   const parts = [];
   for (const [i, [part, path]] of paths.entries()) {
     const query = queries[i];
@@ -135,7 +150,7 @@ test("search windows preserve full board matches, order and translations", async
     }
     if (benchmark) {
       const start = query === "MIT" ? "frontend-start" : "frontend-start-zh";
-      // Both paths also use the same programme candidates and filter menu.
+      // Both paths also use the same programme candidates.
       const previous = size(await data(start)) + size(closed);
       assert.ok(common + size(payload) < previous * 0.8, query);
     }

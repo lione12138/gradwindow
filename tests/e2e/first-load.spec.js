@@ -188,7 +188,7 @@ test("an expired preview stays hidden", async ({ page }) => {
   await expectReady(page);
 });
 
-test("search and saved views share a pending history load", async ({
+test("search defers complete history until the saved view opens", async ({
   page,
 }) => {
   const files = trackData(page);
@@ -198,13 +198,15 @@ test("search and saved views share a pending history load", async ({
   expect(files).not.toContain("frontend-closed.json");
   const search = page.locator("#hero-search-input");
   await search.fill("MI");
-  await expect.poll(() => files).toContain("frontend-closed.json");
+  await expect.poll(() => files).toContain("search-controls.json");
   await search.fill("MIT");
   await expect(page).toHaveURL(/\?q=MIT/);
   // The saved view needs the full catalogue, typing a school does not.
   expect(files).not.toContain("programme-search.json");
   expect(files).not.toContain("reviewed-deadlines.json");
+  expect(files).not.toContain("frontend-closed.json");
   await page.locator("#saved-status-tab").click();
+  await expect.poll(() => files).toContain("frontend-closed.json");
   release();
   await expect(page.locator("#saved-status-tab")).toHaveAttribute(
     "aria-selected",
@@ -251,7 +253,7 @@ test("global searches and the directory use the compact index", async ({
   expect(
     files.filter((name) => /^search\/[a-f0-9]+-\d+\.json$/.test(name)),
   ).toHaveLength(1);
-  expect(files).toContain("search-deadlines.json");
+  expect(files).not.toContain("search-deadlines.json");
   expect(files).not.toContain("programme-index.json");
   expect(files).not.toContain("reviewed-deadlines.json");
   await page.locator('.status-tab[data-status="deadlines"]').click();

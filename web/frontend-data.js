@@ -78,6 +78,38 @@ export function unpackTrackerIndex(payload) {
   };
 }
 
+export function unpackSearchBoard(payload) {
+  const { searchVersion, rankings, optionRows, ...board } = payload;
+  if (searchVersion !== 1 || !Array.isArray(board.deadlineFilters))
+    throw new Error("Invalid search board");
+  const unpack = ([index, values, shared]) => {
+    if (index === null && values && shared?.length === 0) return values;
+    const school = board.universities[index];
+    if (
+      !Number.isInteger(index) ||
+      !school ||
+      !values ||
+      !Array.isArray(shared)
+    )
+      throw new Error("Invalid search board row");
+    const row = { universityId: school.id, ...values };
+    for (const key of shared) {
+      if (!Object.hasOwn(school, key))
+        throw new Error("Missing search board field");
+      row[key] = school[key];
+    }
+    return row;
+  };
+  const restored = {};
+  for (const [key, ranking] of Object.entries(rankings.rankings))
+    restored[key] = { ...ranking, rows: ranking.rows.map(unpack) };
+  return {
+    ...board,
+    rankings: { ...rankings, rankings: restored },
+    options: optionRows.map(unpack),
+  };
+}
+
 export function decodeProgrammeSearch(
   payload,
   today = new Date().toISOString().slice(0, 10),
