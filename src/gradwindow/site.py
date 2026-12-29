@@ -12,7 +12,13 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .business_schools import render_business_schools
-from .frontend import build_frontend_payloads, write_compact_json, write_startup_indexes
+from .frontend import (
+    LIVE_RANKINGS,
+    build_frontend_payloads,
+    official_prerequisites,
+    write_compact_json,
+    write_startup_indexes,
+)
 from .io import read_json
 from .medical_schools import load_medical_schools, render_medical_schools
 from .paths import (
@@ -296,8 +302,11 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
         write_compact_json(university_data_dir / f"{university_id}.json", details)
 
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
+    # Use the same publication boundary on every static route, including
+    # university calendars. Missing audit entries are not verified windows.
+    excluded_ids = seo_excluded_record_ids(published_audit, applications)
     (output_dir / "sources.html").write_text(
-        render_sources_page(public_site_url), encoding="utf-8"
+        render_sources_page(public_site_url, excluded_ids), encoding="utf-8"
     )
     if bundle:
         # Fingerprint the actual output, including any changes to the bundler.
@@ -313,7 +322,7 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
         public_site_url,
         build_date,
         asset_version=asset_version,
-        quarantined_record_ids=seo_excluded_record_ids(published_audit),
+        quarantined_record_ids=excluded_ids,
     )
     data_lastmod = public_data_lastmod()
     sitemap_urls: list[str | tuple[str, str | None]] = [
@@ -728,7 +737,15 @@ def home_snapshot(
             featured["upcoming"], universities_by_id
         ),
         "search_landing_links": search_landing_links(
-            [*trusted_applications, *recurring_windows, *predictions],
+            [
+                *trusted_applications,
+                *recurring_windows,
+                *(
+                    row
+                    for row in predictions
+                    if row.get("basedOnRecordId") in trusted_ids
+                ),
+            ],
             target_cycle_year,
             today,
         ),
@@ -843,6 +860,26 @@ def slugify(value: str) -> str:
     return slug or "other"
 
 
+def _directory_rankings() -> dict[str, str]:
+    """Use published ranking rows, including tied ranks and rank bands."""
+    labels: dict[str, list[str]] = defaultdict(list)
+    for key, ranking in read_json(GLOBAL_RANKINGS_PATH)["rankings"].items():
+        if key not in LIVE_RANKINGS or ranking.get("available") is False:
+            continue
+        for row in ranking["rows"]:
+            if row.get("universityId") and row.get("rankDisplay"):
+                labels[row["universityId"]].append(
+                    f"{ranking['shortLabel']} {row['rankDisplay']} ({ranking['edition']})"
+                )
+    return {key: " · ".join(values) for key, values in labels.items()}
+
+
+def _admissions_label(university: dict) -> str:
+    if university.get("undergraduateOnly"):
+        return "Undergraduate admissions"
+    return "Admissions entry"
+
+
 def generate_index_pages(
     output_dir: Path,
     public_site_url: str,
@@ -876,7 +913,16 @@ def generate_index_pages(
     indexed_countries = {
         item["country"] for item in universities if item.get("qsPosition") is not None
     }
-    target_cycle_year = primary_cycle_year(predictions, today, aggregate_applications)
+    target_cycle_year = primary_cycle_year(
+        aggregate_predictions, today, aggregate_applications
+    )
+    prerequisites = official_prerequisites(aggregate_applications)
+    pending: dict[str, set[str]] = defaultdict(set)
+    for row in applications:
+        if quarantined_record_ids and row["id"] in quarantined_record_ids:
+            pending[row["universityId"]].add(
+                scope_name(row, program_names, group_names)
+            )
     generated_urls: list[tuple[str, str | None]] = []
     all_records = [
         *aggregate_applications,
@@ -894,13 +940,14 @@ def generate_index_pages(
     official_by_university: dict[str, list[dict]] = defaultdict(list)
     recurring_by_university: dict[str, list[dict]] = defaultdict(list)
     predicted_by_university: dict[str, list[dict]] = defaultdict(list)
-    for item in applications:
+    for item in aggregate_applications:
         official_by_university[item["universityId"]].append(item)
     for item in recurring_windows:
         recurring_by_university[item["universityId"]].append(item)
-    for item in predictions:
+    for item in aggregate_predictions:
         predicted_by_university[item["universityId"]].append(item)
 
+    directory_rankings = _directory_rankings()
     for university in universities:
         university_dir = output_dir / "university" / university["id"]
         university_dir.mkdir(parents=True, exist_ok=True)
@@ -912,7 +959,7 @@ def generate_index_pages(
         calendar_records = [
             item
             for item in [*official, *recurring]
-            if date.fromisoformat(item["closesAt"]) >= today
+            if application_status(item, today) != "closed"
         ]
         if calendar_records:
             (university_dir / "deadlines.ics").write_text(
@@ -921,17 +968,21 @@ def generate_index_pages(
                     calendar_records,
                     program_names,
                     group_names,
+                    prerequisites=prerequisites,
                 ),
                 encoding="utf-8",
                 newline="",
             )
         indexable = bool(all_records)
         canonical = f"{public_site_url}/university/{university['id']}/"
-        ranking_label = (
-            f"QS {university['rankDisplay']}"
-            if university.get("rankDisplay")
-            else "THE / ARWU / U.S. News monitored university"
-        )
+        if university.get("rankDisplay"):
+            ranking_label = f"QS {university['rankDisplay']}"
+        elif university.get("undergraduateOnly"):
+            ranking_label = "Undergraduate directory"
+        else:
+            ranking_label = directory_rankings.get(
+                university_id, "University directory"
+            )
         country_label = html.escape(university["country"])
         if university["country"] in indexed_countries:
             country_label = (
@@ -939,24 +990,43 @@ def generate_index_pages(
                 f"{country_label}</a>"
             )
         monitor_item = monitor_entries.get(university_id, {})
+        organization = {
+            "@type": "CollegeOrUniversity",
+            "name": university["school"],
+            "url": university["homepageUrl"],
+        }
+        alternate = ""
+        if (
+            university.get("schoolZh")
+            and university["schoolZh"] != university["school"]
+        ):
+            organization["alternateName"] = university["schoolZh"]
+            alternate = (
+                f'<span lang="zh-CN">{html.escape(university["schoolZh"])}</span> · '
+            )
         body = (
             f'<p class="back"><a href="../../">Back to tracker</a></p>'
-            f"<p>{html.escape(ranking_label)} · "
+            f"<p>{alternate}{html.escape(ranking_label)} · "
             f"{country_label}</p>"
             f'<p><a href="{html.escape(university["homepageUrl"], quote=True)}">'
             "University website</a>"
             + (
                 f' · <a href="{html.escape(university["admissionsUrl"], quote=True)}">'
-                "Graduate application entry</a>"
+                f"{_admissions_label(university)}</a>"
                 if university.get("admissionsUrl")
                 else ""
             )
             + "</p>"
-            + render_university_product_actions(
-                university_id,
-                university["school"],
-                has_calendar=bool(calendar_records),
+            + (
+                '<p><a href="../../undergraduate.html">Browse undergraduate applications</a></p>'
+                if university.get("undergraduateOnly") and not indexable
+                else render_university_product_actions(
+                    university_id,
+                    university["school"],
+                    has_calendar=bool(calendar_records),
+                )
             )
+            + render_pending_scopes(pending.get(university_id))
             + render_university_summary(
                 official,
                 recurring,
@@ -964,6 +1034,10 @@ def generate_index_pages(
                 monitor_item,
                 today,
                 valid_intake_slugs,
+                program_names,
+                group_names,
+                applicant_category_names,
+                prerequisites,
             )
             + render_window_list(
                 official,
@@ -972,6 +1046,7 @@ def generate_index_pages(
                 group_names,
                 applicant_category_names,
                 valid_intake_slugs,
+                prerequisites=prerequisites,
             )
             + render_window_list(
                 recurring,
@@ -993,16 +1068,20 @@ def generate_index_pages(
             )
         )
         if indexable:
-            title = university_page_title(university["school"], target_cycle_year)
+            school_year = university_cycle_year(all_records, target_cycle_year, today)
+            title = university_page_title(university["school"], school_year)
             description = university_meta_description(
-                university["school"], official, recurring, estimated, target_cycle_year
+                university["school"], official, recurring, estimated, school_year
             )
         else:
-            title = f"{university['school']} Graduate Admissions Sources"
-            description = (
-                f"Official website and graduate admissions entry for {university['school']}. "
-                "GradWindow has no verified or estimated application-window records for this university yet."
+            title = f"{university['school']} Admissions Sources"
+            description = trim_description(
+                f"Find official admissions information for {university['school']}. "
+                "Check the university website for current requirements, application routes and deadlines."
             )
+        modified = latest_date(
+            records_lastmod(all_records), monitor_item.get("checkedAt")
+        )
         (university_dir / "index.html").write_text(
             render_static_page(
                 title,
@@ -1014,15 +1093,14 @@ def generate_index_pages(
                     (university["school"], canonical),
                 ],
                 indexable=indexable,
+                about=organization if indexable else None,
                 asset_version=asset_version,
-                date_modified=latest_date(
-                    records_lastmod(all_records), monitor_item.get("checkedAt")
-                ),
+                date_modified=modified,
             ),
             encoding="utf-8",
         )
         if indexable:
-            generated_urls.append((canonical, records_lastmod(all_records)))
+            generated_urls.append((canonical, modified))
 
     by_country: dict[str, list[dict]] = {}
     for university in universities:
@@ -1033,17 +1111,50 @@ def generate_index_pages(
         country_slug = slugify(country)
         country_dir = output_dir / "country" / country_slug
         country_dir.mkdir(parents=True, exist_ok=True)
+        country_windows = [
+            row
+            for school in items
+            for row in [
+                *official_by_university[school["id"]],
+                *recurring_by_university[school["id"]],
+            ]
+            if application_status(row, today) != "closed"
+        ]
+        modified = records_lastmod(country_windows)
+        deadlines: dict[str, dict] = {}
+        for row in sorted(country_windows, key=_deadline_sort_key):
+            deadlines.setdefault(row["universityId"], row)
+
+        def country_entry(school: dict, row: dict | None) -> str:
+            url = f"../../university/{school['id']}/"
+            link = f'<a href="{url}">{html.escape(school["school"])}</a>'
+            if row:
+                scope = html.escape(scope_name(row, program_names, group_names))
+                when = html.escape(deadline_text(row, human=True))
+                basis = (
+                    "Recurring policy, year mapped"
+                    if row.get("policyCheckedAt")
+                    else "Verified"
+                )
+                link += (
+                    f'<br><small>{basis} · <a href="{url}#window-{html.escape(row["id"], quote=True)}">'
+                    f"{when} · {scope}</a> · {html.escape(row['intake'])} · "
+                    f"{window_context(row, applicant_category_names)}</small>"
+                )
+            return f"<li><strong>QS {html.escape(school['rankDisplay'])}</strong><div>{link}</div></li>"
+
         rows = "".join(
-            "<li>"
-            f"<strong>QS {html.escape(item['rankDisplay'])}</strong> "
-            f'<a href="../../university/{item["id"]}/">'
-            f"{html.escape(item['school'])}</a></li>"
+            country_entry(item, deadlines.get(item["id"]))
             for item in sorted(items, key=lambda value: value["qsPosition"])
         )
         canonical = f"{public_site_url}/country/{country_slug}/"
         body = (
             '<p class="back"><a href="../../">Back to tracker</a></p>'
-            f'<p>{len(items)} QS Top 200 universities.</p><ul class="country-schools">{rows}</ul>'
+            f"<p>As of {human_date(today.isoformat())}, {len(deadlines)} of {len(items)} QS Top 200 "
+            f"universities in {html.escape(country)} have an upcoming verified or recurring-policy deadline. "
+            "The earliest one shown for each school applies to a specific application route. "
+            "Check the linked requirements before applying.</p>"
+            f'<ul class="country-schools">{rows}</ul>'
         )
         (country_dir / "index.html").write_text(
             render_static_page(
@@ -1060,15 +1171,11 @@ def generate_index_pages(
                     (country, canonical),
                 ],
                 asset_version=asset_version,
+                date_modified=modified,
             ),
             encoding="utf-8",
         )
-        generated_urls.append(
-            (
-                canonical,
-                records_lastmod([*applications, *recurring_windows, *predictions]),
-            )
-        )
+        generated_urls.append((canonical, modified))
 
     by_month: dict[str, list[tuple[dict, str]]] = {}
     for item in aggregate_applications:
@@ -1080,43 +1187,61 @@ def generate_index_pages(
     for month, items in by_month.items():
         month_dir = output_dir / "deadline" / month
         month_dir.mkdir(parents=True, exist_ok=True)
-        rows = "".join(
-            "<li>"
-            f"<strong>{html.escape(deadline_text(item))}</strong> "
-            f'<a href="../../university/{item["universityId"]}/">'
-            f"{html.escape(university_names[item['universityId']])}</a>"
-            f" · {html.escape(scope_name(item, program_names, group_names))}"
-            f" · Applicants: {html.escape(', '.join(applicant_category_names.get(category, category) for category in item['applicantCategories']))}"
-            f"{' · unofficial calendar-shift reference' if data_status == 'predicted' else ''}"
-            f"{' · official recurring policy; cycle year mapped by GradWindow' if data_status == 'recurring' else ''}</li>"
-            for item, data_status in sorted(
-                items, key=lambda pair: (pair[0]["closesAt"], pair[0]["universityId"])
+        label = month_label(month)
+        rows = []
+        counts = Counter(status for _, status in items)
+        schools = len({row["universityId"] for row, _ in items})
+        for item, status in sorted(
+            items,
+            key=lambda pair: (_deadline_sort_key(pair[0]), pair[0]["universityId"]),
+        ):
+            school_id = item["universityId"]
+            school = html.escape(university_names[school_id])
+            anchor = html.escape(item["id"], quote=True)
+            source_type = {
+                "official": "Verified official deadline",
+                "recurring": "Official recurring policy, year mapped by GradWindow",
+                "predicted": "Unofficial estimate from a prior cycle",
+            }[status]
+            evidence = window_evidence(item, status, prerequisites.get(item["id"]))
+            scope = html.escape(scope_name(item, program_names, group_names))
+            rows.append(
+                f"<li><strong>{html.escape(deadline_text(item, human=True))} · {source_type}</strong>"
+                f'<a href="../../university/{school_id}/#window-{anchor}">{school} — {scope}</a>'
+                f"<br>{html.escape(item['intake'])} · {window_context(item, applicant_category_names)}"
+                f"<br><small>{evidence}</small></li>"
             )
-        )
         canonical = f"{public_site_url}/deadline/{month}/"
+        modified = records_lastmod([item for item, _ in items])
         body = (
             '<p class="back"><a href="../../">Back to tracker</a></p>'
-            f'<ul class="month-deadlines">{rows}</ul>'
+            f"<p>GradWindow tracks {len(items)} application windows for {label} across "
+            f"{schools} {'universities' if schools != 1 else 'university'}. "
+            f"{counts['official']} verified deadlines · {counts['recurring']} recurring policies · "
+            f"{counts['predicted']} unofficial estimates.</p>"
+            '<p class="trust-note">Check the intake, round and applicant group for each date. '
+            "An estimate is not an official deadline.</p>"
+            f'<ul class="month-deadlines">{"".join(rows)}</ul>'
         )
         (month_dir / "index.html").write_text(
             render_static_page(
-                f"{month} master's application deadlines",
+                f"{label} Master's Application Deadlines",
                 (
-                    f"Review {len(items)} verified official and clearly labelled "
-                    f"estimated master's application deadlines for {month}, with "
-                    "university, programme, intake, and source details."
+                    f"Compare {len(items)} master's application windows closing in {label}. "
+                    "Check programme, intake, applicant group, round, date type and source before applying."
                 ),
                 body,
                 canonical,
                 [
                     ("GradWindow", f"{public_site_url}/"),
-                    (f"Deadlines in {month}", canonical),
+                    (f"Deadlines in {label}", canonical),
                 ],
                 asset_version=asset_version,
+                date_modified=modified,
             ),
             encoding="utf-8",
         )
-        generated_urls.append((canonical, records_lastmod([item for item, _ in items])))
+        generated_urls.append((canonical, modified))
 
     by_opening_month: dict[str, list[tuple[dict, str]]] = defaultdict(list)
     by_intake: dict[str, list[tuple[dict, str]]] = defaultdict(list)
@@ -1201,22 +1326,24 @@ def filter_seo_aggregate_records(
     predictions: list[dict],
     quarantined_record_ids: set[str],
 ) -> tuple[list[dict], list[dict]]:
+    current = [
+        item for item in applications if item["id"] not in quarantined_record_ids
+    ]
+    current_ids = {row["id"] for row in current}
     return (
-        [item for item in applications if item["id"] not in quarantined_record_ids],
-        [
-            item
-            for item in predictions
-            if item.get("basedOnRecordId") not in quarantined_record_ids
-        ],
+        current,
+        [item for item in predictions if item.get("basedOnRecordId") in current_ids],
     )
 
 
-def seo_excluded_record_ids(published_audit: dict) -> set[str]:
-    return {
-        record_id
-        for record_id, status in published_audit.get("recordTrustStatuses", {}).items()
-        if status != "current"
-    }
+def seo_excluded_record_ids(
+    published_audit: dict, applications: list[dict] | None = None
+) -> set[str]:
+    statuses = published_audit.get("recordTrustStatuses", {})
+    ids = (
+        statuses.keys() if applications is None else (row["id"] for row in applications)
+    )
+    return {key for key in ids if statuses.get(key) != "current"}
 
 
 def trim_description(value: str, limit: int = 180) -> str:
@@ -1226,25 +1353,46 @@ def trim_description(value: str, limit: int = 180) -> str:
     return f"{shortened}…"
 
 
+def university_cycle_year(
+    records: list[dict], preferred: int, today: date
+) -> int | None:
+    """Use only intake years supported by this school's records."""
+    active = [row for row in records if application_status(row, today) != "closed"]
+    years = {
+        year
+        for row in active or records
+        if (year := (row.get("intakeDetails") or {}).get("cycleYear"))
+    }
+    if preferred in years:
+        return preferred
+    return (min if active else max)(years, default=None)
+
+
 def university_meta_description(
     school: str,
     official: list[dict],
     recurring: list[dict],
     estimated: list[dict],
-    target_cycle_year: int,
+    target_cycle_year: int | None,
 ) -> str:
+    cycle = (
+        f"including {target_cycle_year} intake dates"
+        if target_cycle_year
+        else "including intake dates"
+    )
     return trim_description(
         f"Track {len(official)} verified, {len(recurring)} recurring-policy, and "
         f"{len(estimated)} estimated master's application windows for {school}, "
-        f"including {target_cycle_year} opening dates, deadlines, intakes, and official sources."
+        f"{cycle}, deadlines, applicant groups, and official sources."
     )
 
 
-def university_page_title(school: str, target_cycle_year: int) -> str:
-    title = f"{school} Master's Application Deadlines {target_cycle_year}"
+def university_page_title(school: str, target_cycle_year: int | None) -> str:
+    year = f" {target_cycle_year}" if target_cycle_year else ""
+    title = f"{school} Master's Application Deadlines{year}"
     if len(f"{title} · GradWindow") <= 100:
         return title
-    return f"{school} Master's Deadlines {target_cycle_year}"
+    return f"{school} Master's Deadlines{year}"
 
 
 def render_university_product_actions(
@@ -1281,6 +1429,8 @@ def render_university_calendar(
     records: list[dict],
     program_names: dict[str, str],
     group_names: dict[str, str],
+    *,
+    prerequisites: dict[str, dict] | None = None,
 ) -> str:
     events = []
     for item in sorted(records, key=lambda value: (value["closesAt"], value["id"])):
@@ -1289,7 +1439,10 @@ def render_university_calendar(
         # All-day iCalendar events end on the first excluded civil day.
         start_at = closes_at - timedelta(days=1) if before else closes_at
         end_at = start_at + timedelta(days=1)
-        recurring = bool(item.get("recurrence"))
+        recurring = (
+            bool(item.get("recurrence"))
+            or item.get("dateBasis") == "official-recurring-policy"
+        )
         scope = scope_name(item, program_names, group_names)
         provenance = " (recurring policy)" if recurring else ""
         if before and item.get("round"):
@@ -1304,7 +1457,11 @@ def render_university_calendar(
         )
         if before:
             evidence_note += f" Submit before {closes_at}."
-        verified_at = iso_date(item.get("verifiedAt")) or item["closesAt"]
+        if condition := (prerequisites or {}).get(item["id"]):
+            evidence_note += (
+                f"\nRequirement: {condition['text']}\n{condition['sourceUrl']}"
+            )
+        verified_at = record_lastmod(item) or item["closesAt"]
         events.extend(
             [
                 "BEGIN:VEVENT",
@@ -1346,6 +1503,19 @@ def _ics_escape(value: str) -> str:
     )
 
 
+def render_pending_scopes(names: set[str] | None) -> str:
+    """Retain catalogue context without exposing disputed dates or evidence."""
+    if not names:
+        return ""
+    labels = "".join(f"<li>{html.escape(name)}</li>" for name in sorted(names))
+    return (
+        '<p class="trust-note">Some application dates are under review and are '
+        "excluded from this page and calendar. Check the university website before applying.</p>"
+        "<details><summary>Programmes and routes with dates under review</summary>"
+        f"<ul>{labels}</ul></details>"
+    )
+
+
 def render_university_summary(
     official: list[dict],
     recurring: list[dict],
@@ -1353,6 +1523,10 @@ def render_university_summary(
     monitor_item: dict,
     today: date,
     valid_intake_slugs: set[str],
+    program_names: dict[str, str],
+    group_names: dict[str, str],
+    applicant_category_names: dict[str, str],
+    prerequisites: dict[str, dict],
 ) -> str:
     all_records = [*official, *recurring, *estimated]
     if not all_records:
@@ -1381,11 +1555,9 @@ def render_university_summary(
     future_official = [
         item
         for item in official_status_rows
-        if date.fromisoformat(item["closesAt"]) >= today
+        if application_status(item, today) != "closed"
     ]
-    next_deadline = min(
-        future_official, key=lambda item: item["closesAt"], default=None
-    )
+    next_deadline = min(future_official, key=_deadline_sort_key, default=None)
     next_opening = min(
         (
             item
@@ -1395,14 +1567,12 @@ def render_university_summary(
         key=lambda item: item["opensAt"],
         default=None,
     )
-    opening_basis = "verified or recurring-policy"
     if next_opening is None:
         next_opening = min(
             (item for item in estimated if date.fromisoformat(item["opensAt"]) > today),
             key=lambda item: item["opensAt"],
             default=None,
         )
-        opening_basis = "unofficial calendar-shift reference"
     checked_at = latest_date(
         monitor_item.get("checkedAt"),
         records_lastmod(all_records),
@@ -1418,23 +1588,54 @@ def render_university_summary(
         f'<a href="../../intake/{slug}/">{html.escape(intake_page_label(slug))}</a>'
         for slug in intake_slugs
     )
+
+    def highlight(row: dict, event: str) -> str:
+        status = (
+            "recurring"
+            if row in recurring
+            else "predicted"
+            if row in estimated
+            else "official"
+        )
+        basis = {
+            "official": "verified date",
+            "recurring": "recurring policy, year mapped by GradWindow",
+            "predicted": "unofficial estimate from the previous cycle",
+        }[status]
+        scope = html.escape(scope_name(row, program_names, group_names))
+        value = (
+            deadline_text(row, human=True)
+            if event == "deadline"
+            else human_date(row["opensAt"])
+        )
+        condition = prerequisites.get(row["id"])
+        evidence = window_evidence(row, status, condition)
+        return (
+            f'<li class="window-highlight">Next {event} ({basis}): <strong>{html.escape(value)}</strong> '
+            f'for <a href="#window-{html.escape(row["id"], quote=True)}">{scope}</a> · '
+            f"{html.escape(row['intake'])} · {window_context(row, applicant_category_names)}"
+            f"<br><small>{evidence}</small></li>"
+        )
+
     facts = [
         f"<li><strong>{len(all_records)}</strong> tracked windows: "
         f"{len(official)} verified, {len(recurring)} recurring-policy, "
         f"{len(estimated)} estimated.</li>",
-        f"<li><strong>{open_now}</strong> official or recurring-policy windows open now; "
+        f"<li>As of {human_date(today.isoformat())}, <strong>{open_now}</strong> official or recurring-policy windows open, "
         f"<strong>{opening_soon}</strong> opening within {UPCOMING_WINDOW_DAYS} days.</li>",
     ]
     if next_deadline:
+        facts.append(highlight(next_deadline, "deadline"))
+    elif all(application_status(row, today) == "closed" for row in all_records):
         facts.append(
-            "<li>Next official or recurring-policy deadline: "
-            f"<strong>{html.escape(deadline_text(next_deadline, human=True))}</strong>.</li>"
+            "<li>These windows have closed. Check the university for the next cycle.</li>"
+        )
+    else:
+        facts.append(
+            "<li>No upcoming verified or recurring-policy deadline is listed. Estimates need confirmation.</li>"
         )
     if next_opening:
-        facts.append(
-            f"<li>Next opening ({opening_basis}): "
-            f"<strong>{human_date(next_opening['opensAt'])}</strong>.</li>"
-        )
+        facts.append(highlight(next_opening, "opening"))
     if checked_at:
         facts.append(f"<li>Last checked or verified: {human_date(checked_at)}.</li>")
     intake_html = (
@@ -1453,76 +1654,81 @@ def render_landing_summary(
     university_names: dict[str, str],
     mode: str,
 ) -> str:
-    grouped: dict[str, list[tuple[dict, str]]] = defaultdict(list)
+    labels = {
+        "official": ("verified window", "Official source"),
+        "recurring": ("recurring-policy window", "Official policy source"),
+        "predicted": (
+            "unofficial calendar-shift reference",
+            "Source used for estimate",
+        ),
+    }
+    grouped: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for item, data_status in items:
-        grouped[item["universityId"]].append((item, data_status))
-    cards = []
-    for university_id, records in sorted(
-        grouped.items(), key=lambda pair: university_names[pair[0]]
-    ):
-        rows = [item for item, _ in records]
-        status_counts = Counter(data_status for _, data_status in records)
+        grouped[item["universityId"]][data_status].append(item)
+
+    def render_range(rows: list[dict], status: str) -> str:
+        label, source_label = labels[status]
+        if len(rows) != 1:
+            label += "s"
         opening_start = min(item["opensAt"] for item in rows)
         opening_end = max(item["opensAt"] for item in rows)
-        deadline_start_item = min(rows, key=lambda item: item["closesAt"])
-        deadline_end_item = max(rows, key=lambda item: item["closesAt"])
-        deadline_start = deadline_start_item["closesAt"]
-        deadline_end = deadline_end_item["closesAt"]
-        openings = (
-            human_date(opening_start)
-            if opening_start == opening_end
-            else f"{human_date(opening_start)} to {human_date(opening_end)}"
-        )
+        if opening_start == opening_end:
+            openings = f"Opening date · {human_date(opening_start)}"
+        else:
+            openings = f"Opening dates · {human_date(opening_start)} to {human_date(opening_end)}"
+
+        # A deadline before a given day precedes an inclusive deadline on it.
+        first = min(rows, key=_deadline_sort_key)
+        last = max(rows, key=_deadline_sort_key)
+        earliest = deadline_text(first, human=True)
+        latest = deadline_text(last, human=True)
         deadlines = (
-            deadline_text(deadline_start_item, human=True)
-            if deadline_start == deadline_end
-            else (
-                f"{deadline_text(deadline_start_item, human=True)} to "
-                f"{deadline_text(deadline_end_item, human=True)}"
-            )
+            f"Deadline · {earliest}"
+            if earliest == latest
+            else f"Earliest deadline · {earliest}<br>Latest deadline · {latest}"
+        )
+        dates = (
+            f"{openings}<br>{deadlines}"
+            if mode == "opening"
+            else f"{deadlines}<br>{openings}"
         )
         intake_labels = sorted({item["intake"] for item in rows})
         visible_intakes = ", ".join(intake_labels[:4])
         if len(intake_labels) > 4:
             visible_intakes += f", and {len(intake_labels) - 4} more"
-        source_item, source_status = min(
-            records,
-            key=lambda pair: {"official": 0, "recurring": 1, "predicted": 2}[pair[1]],
+        source = first["sourceUrl"]
+        if any(item["sourceUrl"] != source for item in rows):
+            source_label += " (example)"
+        return (
+            f"<p><strong>{len(rows)} {label}</strong><br>{dates}<br>"
+            f"Intake · {html.escape(visible_intakes)}<br>"
+            f'<a href="{html.escape(source, quote=True)}">{source_label}</a></p>'
         )
-        source = source_item["sourceUrl"]
-        source_label = {
-            "official": "Official source",
-            "recurring": "Official policy source",
-            "predicted": "Source used for estimate",
-        }[source_status]
-        status_parts = []
-        if status_counts["official"]:
-            status_parts.append(f"{status_counts['official']} verified")
-        if status_counts["recurring"]:
-            status_parts.append(f"{status_counts['recurring']} recurring-policy")
-        if status_counts["predicted"]:
-            status_parts.append(
-                f"{status_counts['predicted']} unofficial calendar-shift reference"
-            )
-        lead = "Opening date" if mode == "opening" else "Opening dates"
+
+    cards = []
+    for university_id, records in sorted(
+        grouped.items(), key=lambda pair: university_names[pair[0]]
+    ):
+        ranges = "".join(
+            render_range(records[status], status)
+            for status in labels
+            if status in records
+        )
         cards.append(
             '<article class="landing-card">'
             f'<h2><a href="../../university/{university_id}/">'
             f"{html.escape(university_names[university_id])}</a></h2>"
-            f"<p><strong>{len(records)} windows</strong> · "
-            f"{html.escape(', '.join(status_parts))}</p>"
-            f"<p>{lead}: {html.escape(openings)}<br>"
-            f"Deadlines: {html.escape(deadlines)}</p>"
-            f"<p>Intakes: {html.escape(visible_intakes)}</p>"
-            f'<p><a href="{html.escape(source, quote=True)}">{source_label}</a></p>'
-            "</article>"
+            f"{ranges}</article>"
         )
+    windows = "window" if len(items) == 1 else "windows"
+    schools = "university" if len(grouped) == 1 else "universities"
     trust_note = (
-        "Verified dates come from official university pages. Recurring-policy dates "
-        "map an official day/month rule to a cycle year; estimates are non-official "
-        "calendar shifts and must be checked before applying."
+        "Verified dates come from official university pages. GradWindow maps recurring "
+        "policies to a cycle year. Check unofficial estimates with the university "
+        "before applying."
     )
     return (
+        f"<p>{len(items)} application {windows} across {len(grouped)} {schools}.</p>"
         f'<p class="trust-note">{trust_note}</p>'
         f'<div class="landing-grid">{"".join(cards)}</div>'
     )
@@ -1540,6 +1746,32 @@ def scope_name(
     return "Institution-level window"
 
 
+def window_context(item: dict, category_names: dict[str, str]) -> str:
+    applicants = ", ".join(
+        category_names.get(key, key) for key in item["applicantCategories"]
+    )
+    return (
+        f"Round: {html.escape(item['round'])} · Applicants: {html.escape(applicants)}"
+    )
+
+
+def window_evidence(item: dict, status: str, condition: dict | None = None) -> str:
+    label, checked = {
+        "official": ("Official source", "Verified"),
+        "recurring": ("Official policy source", "Policy checked"),
+        "predicted": ("Source used for estimate", "Prior cycle verified"),
+    }[status]
+    link = f'<a href="{html.escape(item["sourceUrl"], quote=True)}">{label}</a>'
+    if stamp := record_lastmod(item):
+        link += f' · {checked} <time datetime="{stamp}">{human_date(stamp)}</time>'
+    if condition:
+        note = html.escape(condition["text"])
+        if condition["sourceUrl"] != item["sourceUrl"]:
+            note += f' <a href="{html.escape(condition["sourceUrl"], quote=True)}">Requirement source</a>'
+        link = f"Requirement: {note}<br>{link}"
+    return link
+
+
 def render_window_list(
     items: list[dict],
     heading: str,
@@ -1549,51 +1781,63 @@ def render_window_list(
     valid_intake_slugs: set[str],
     predicted: bool = False,
     recurring: bool = False,
+    *,
+    prerequisites: dict[str, dict] | None = None,
 ) -> str:
     if not items:
         return ""
-    source_label = (
-        "Source used for estimate"
-        if predicted
-        else "Official policy source"
-        if recurring
-        else "Official source"
-    )
-    rows = "".join(
-        "<li>"
-        f'<strong><a href="../../deadline/{html.escape(item["closesAt"][:7])}/">'
-        f"{html.escape(item['opensAt'])} to "
-        f"{html.escape(deadline_text(item))}</a></strong><br>"
-        f"{html.escape(scope_name(item, program_names, group_names))} · "
-        + (
-            f'<a href="../../intake/{slug}/">{html.escape(item["intake"])}</a>'
-            if (slug := intake_slug(item)) in valid_intake_slugs
-            else html.escape(item["intake"])
+    status = "predicted" if predicted else "recurring" if recurring else "official"
+    note = {
+        "predicted": "<br><small>Shifted by one calendar year; not an official published date.</small>",
+        "recurring": "<br><small>Official recurring day/month policy; the cycle year is mapped by GradWindow.</small>",
+        "official": "",
+    }[status]
+    # Multiple rounds often repeat very long application URLs. Group only
+    # identical evidence and eligibility within this source type. Every round
+    # retains its own date, wording and linkable fragment.
+    groups: dict[tuple, list[dict]] = defaultdict(list)
+    requirements = prerequisites or {}
+    for row in sorted(items, key=_deadline_sort_key):
+        condition = requirements.get(row["id"], {})
+        key = (
+            row["scopeType"],
+            row["scopeId"],
+            row["intake"],
+            intake_slug(row),
+            tuple(row["applicantCategories"]),
+            row["applicationUrl"],
+            row["sourceUrl"],
+            record_lastmod(row),
+            condition.get("text"),
+            condition.get("sourceUrl"),
         )
-        + f" · Round: {html.escape(item['round'])}"
-        + " · Applicants: "
-        + html.escape(
-            ", ".join(
-                applicant_category_names.get(category, category)
-                for category in item["applicantCategories"]
-            )
+        groups[key].append(row)
+    rows = []
+    for group in groups.values():
+        item = group[0]
+        intake = html.escape(item["intake"])
+        if (slug := intake_slug(item)) in valid_intake_slugs:
+            intake = f'<a href="../../intake/{slug}/">{intake}</a>'
+        evidence = window_evidence(item, status, requirements.get(item["id"]))
+        applicants = ", ".join(
+            applicant_category_names.get(key, key)
+            for key in item["applicantCategories"]
         )
-        + (
-            "<br><small>Shifted by one calendar year; not an official published date.</small>"
-            if predicted
-            else (
-                "<br><small>Official recurring day/month policy; the cycle year is mapped by GradWindow.</small>"
-                if recurring
-                else ""
-            )
+        rounds = "".join(
+            f'<li id="window-{html.escape(row["id"], quote=True)}">'
+            f'<a href="../../deadline/{html.escape(row["closesAt"][:7])}/">'
+            f"{html.escape(row['opensAt'])} to {html.escape(deadline_text(row))}</a>"
+            f" · Round: {html.escape(row['round'])}</li>"
+            for row in group
         )
-        + f'<br><a href="{html.escape(item["applicationUrl"], quote=True)}">Application page</a>'
-        + " · "
-        + f'<a href="{html.escape(item["sourceUrl"], quote=True)}">{source_label}</a>'
-        "</li>"
-        for item in sorted(items, key=lambda value: value["closesAt"])
-    )
-    return f"<section><h2>{html.escape(heading)}</h2><ul>{rows}</ul></section>"
+        rows.append(
+            f"<li><strong>{html.escape(scope_name(item, program_names, group_names))}</strong> "
+            f"· {intake} · Applicants: {html.escape(applicants)}{note}"
+            f'<ul class="window-rounds">{rounds}</ul>'
+            f'<a href="{html.escape(item["applicationUrl"], quote=True)}">Application page</a> · '
+            f"{evidence}</li>"
+        )
+    return f"<section><h2>{html.escape(heading)}</h2><ul>{''.join(rows)}</ul></section>"
 
 
 def render_static_page(
@@ -1604,6 +1848,7 @@ def render_static_page(
     breadcrumbs: list[tuple[str, str]],
     *,
     indexable: bool = True,
+    about: dict[str, str] | None = None,
     date_modified: str | None = None,
     asset_root: str = "../../",
     asset_version: str | None = None,
@@ -1640,6 +1885,8 @@ def render_static_page(
             "url": f"{public_site_url}/",
         },
     }
+    if about:
+        web_page_schema["about"] = about
     if date_modified:
         web_page_schema["dateModified"] = date_modified
     structured_data = json.dumps(
@@ -1722,10 +1969,15 @@ def render_sitemap(urls: list[str | tuple[str, str | None]]) -> str:
     )
 
 
-def render_sources_page(public_site_url: str) -> str:
+def render_sources_page(
+    public_site_url: str, excluded_ids: set[str] | None = None
+) -> str:
     universities = read_json(UNIVERSITIES_PATH)["universities"]
-    applications = read_json(APPLICATIONS_PATH)["applications"]
-    predictions = read_json(PREDICTIONS_PATH)["predictions"]
+    applications, predictions = filter_seo_aggregate_records(
+        read_json(APPLICATIONS_PATH)["applications"],
+        read_json(PREDICTIONS_PATH)["predictions"],
+        excluded_ids or set(),
+    )
     recurring_windows = read_json(RECURRING_WINDOWS_PATH)["recurringWindows"]
     monitor = read_json(MONITOR_STATE_PATH, {"universities": {}})
     monitor_entries = monitor.get("universities", {})
@@ -1788,7 +2040,8 @@ def render_sources_page(public_site_url: str) -> str:
         monitor_item = monitor_entries.get(university["id"], {})
         admissions_url = university.get("admissionsUrl")
         admissions = (
-            f'<a href="{html.escape(admissions_url, quote=True)}">Application entry</a>'
+            f'<a href="{html.escape(admissions_url, quote=True)}">'
+            f"{_admissions_label(university)}</a>"
             if admissions_url
             else "Not located"
         )
@@ -1807,12 +2060,13 @@ def render_sources_page(public_site_url: str) -> str:
         )
     title = "Sources and coverage"
     description = (
-        "Review GradWindow's official university sources, graduate application "
-        "entry discovery status, and latest monitoring results across supported rankings."
+        "Find official university websites and admissions pages in GradWindow’s "
+        "shared directory for master’s and undergraduate applications. Review source monitoring status."
     )
     canonical = f"{public_site_url}/sources.html"
     body = f"""
-    <p>Public list of {len(universities)} monitored universities, official websites, admissions-entry discovery status, and latest monitoring result.</p>
+    <p>GradWindow lists {len(universities)} institutions across its master’s and undergraduate directories. Follow each university’s official links to check admissions requirements and dates.</p>
+    <p>The QS column shows ranks for the QS Top 200 selection. An entry in the directory does not guarantee a verified application window.</p>
     <section class="browse-grid" aria-label="Browse application deadline pages">
       <details>
         <summary><h2>Browse by country or region</h2></summary>
