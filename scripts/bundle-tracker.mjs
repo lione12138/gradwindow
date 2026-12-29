@@ -30,14 +30,44 @@ const { I18N } = await import(
 );
 const firstLabels = Object.fromEntries(
   Object.entries(I18N.zh).filter(([key]) =>
-    /^(nav|status|ranking|all[A-Z]|signIn$|browseUniversities$|heroSearchPlaceholder$)/.test(key),
+    /^(nav|status|ranking|all[A-Z]|signIn$|browseUniversities$|heroSearchPlaceholder$)/.test(
+      key,
+    ),
   ),
 );
 const labels = JSON.stringify(firstLabels).replaceAll("<", "\\u003c");
 
+// The public stylesheet serves every page. Omit only explicitly marked
+// sections from this HTML copy, never infer usage from the initial DOM.
+function trackerStyles(source) {
+  let omitted = null;
+  const kept = [];
+  for (const line of source.split(/\r?\n/)) {
+    if (!line.includes("tracker-omit:")) {
+      if (!omitted) kept.push(line);
+      continue;
+    }
+    const marker = /^\/\* tracker-omit:(begin|end) ([a-z-]+) \*\/$/.exec(
+      line.trim(),
+    );
+    if (!marker) throw new Error(`Invalid stylesheet marker: ${line}`);
+    const [, action, name] = marker;
+    if (action === "begin") {
+      if (omitted) throw new Error(`Nested stylesheet marker: ${line}`);
+      omitted = name;
+    } else {
+      if (omitted !== name)
+        throw new Error(`Unmatched stylesheet end: ${line}`);
+      omitted = null;
+    }
+  }
+  if (omitted) throw new Error(`Unclosed stylesheet section: ${omitted}`);
+  return kept.join("\n");
+}
+
 // Keep the generated preview readable even when a stylesheet request stalls.
 // CSS URLs resolve relative to the same directory as the original file.
-const { code } = await transform(css, {
+const { code } = await transform(trackerStyles(css), {
   loader: "css",
   charset: "utf8",
   minifyWhitespace: true,

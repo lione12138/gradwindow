@@ -1,3 +1,4 @@
+/* tracker-omit:begin support */
 /* Feedback, voting and the private report use the same form geometry. */
 .page-shell :is(.contact-page, .roadmap-page, .admin-page, .legal-content) {
   max-width: none;
@@ -161,3 +162,4 @@ body.legal-page.page-shell { overflow: visible; }
   .roadmap-page .roadmap-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy copy" "progress progress" "votes action"; }
   .roadmap-page .roadmap-card-footer { justify-content: start; }
 }
+/* tracker-omit:end support */

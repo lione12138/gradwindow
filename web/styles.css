@@ -183,6 +183,7 @@ a {
   background: var(--accent);
 }
 
+/* tracker-omit:begin business-preview */
 /* Pre-rendered business catalogue before the interactive table loads. */
 article.business-school {
   padding-block: 16px;
@@ -230,6 +231,7 @@ article.business-school a {
     gap: 2px;
   }
 }
+/* tracker-omit:end business-preview */
 
 .header-actions {
   display: flex;
@@ -2184,6 +2186,7 @@ body.window-detail-open {
   }
 }
 
+/* tracker-omit:begin calendar-layout */
 .calendar-panel {
   margin-top: 28px;
   padding: 22px;
@@ -2382,6 +2385,7 @@ body.window-detail-open {
 .calendar-list-item.deadline {
   border-left-color: var(--red);
 }
+/* tracker-omit:end calendar-layout */
 
 .empty-state.compact {
   margin-top: 0;
@@ -3575,6 +3579,7 @@ html:not([data-preview]) .tracker-results:has([aria-busy="true"]) .results-count
   color: var(--accent);
 }
 
+/* tracker-omit:begin support-layout */
 .legal-page {
   background: var(--paper);
 }
@@ -3948,6 +3953,7 @@ html:not([data-preview]) .tracker-results:has([aria-busy="true"]) .results-count
 .community-toggle strong { display: block; margin-top: 3px; font-size: 18px; }
 .community-toggle-label { color: var(--accent-strong); font-size: 14px; font-weight: 700; }
 .community-section .roadmap-grid { padding: 0 24px 24px; }
+/* tracker-omit:end support-layout */
 
 footer {
   display: flex;
@@ -7759,6 +7765,7 @@ body, :root[data-theme="dark"] body {
   .tracker-page .tracker-sidebar .primary-status-tabs { margin-top: 0; }
 }
 
+/* tracker-omit:begin public-calendar */
 /* Public application calendar. Keep the month readable at phone width. */
 .calendar-page {
   padding: clamp(24px, 4vw, 56px) clamp(16px, 5vw, 80px) 88px;
@@ -8042,6 +8049,7 @@ body, :root[data-theme="dark"] body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* tracker-omit:end public-calendar */
 } /* components */
 
 /* Layout above, reading hierarchy below. All sizes follow the reader's root
