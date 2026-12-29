@@ -22,7 +22,7 @@ async function accountFixture(page) {
     targetIntake: "2027 秋季",
     country: "中国",
   };
-  await page.addInitScript(() => {
+  await page.context().addInitScript(() => {
     localStorage.setItem("gradwindow:language", "zh");
     Object.defineProperty(window, "GRADWINDOW_CONFIG", {
       get: () => ({ roadmapUrl: "https://account.test" }),
@@ -32,7 +32,7 @@ async function accountFixture(page) {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
     route.abort(),
   );
-  await page.route("https://account.test/**", async (route) => {
+  await page.context().route("https://account.test/**", async (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS")
       return route.fulfill({
@@ -70,6 +70,36 @@ async function accountFixture(page) {
   favorites = saved;
   return { requests, saved };
 }
+
+test("opening a saved round reads the account without rewriting it", async ({
+  page,
+}) => {
+  const { saved, requests } = await accountFixture(page);
+  await page.evaluate(() =>
+    localStorage.setItem("gradwindow:authToken", "test-session"),
+  );
+  const other = await page.context().newPage();
+  const url = "/#round-" + saved[0].slice("window:".length);
+  await other.goto(url);
+  await page.goto("/subjects/");
+  await page.goto(url);
+  const button = page.locator("#window-detail-header-actions .favorite-button");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  const copy = other.locator("#window-detail-header-actions .favorite-button");
+  await expect(copy).toHaveAttribute("aria-pressed", "true");
+  expect(requests.map((r) => r.path)).toContain("/me");
+  expect(requests.filter((r) => r.path === "/me/favorites")).toEqual([]);
+  await button.click();
+  await page.close();
+  await expect(copy).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(() =>
+      requests
+        .filter((r) => r.path === "/me/favorites")
+        .map((r) => r.body.favorites),
+    )
+    .toEqual([[saved[1]]]);
+});
 
 test("password login opens personal home, persists removal and clears private view on logout", async ({
   page,

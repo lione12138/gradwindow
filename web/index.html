@@ -742,7 +742,7 @@
           <article class="window-detail-card" role="dialog" aria-modal="true" aria-labelledby="window-detail-title">
             <header class="window-detail-header">
               <button class="icon-button" type="button" data-window-detail-close aria-label="Close application details">‹</button>
-              <strong data-i18n="mobileWindowDetails">Application details</strong>
+              <strong id="window-detail-title" data-i18n="mobileWindowDetails">Application details</strong>
               <div class="window-detail-header-actions" id="window-detail-header-actions"></div>
             </header>
             <div class="window-detail-body" id="window-detail-body"></div>
@@ -784,10 +784,11 @@
 
         <section class="subscribe-section" id="subscribe">
           <div>
-            <h2 data-i18n="subscribeCtaTitle">Want to know when applications open?</h2>
+            <h2 data-i18n="subscribeCtaTitle">Sitewide application opening alerts</h2>
             <p data-i18n="subscribeDescription">
-              Save universities and get verified-date alerts.
+              Get an email digest of newly opened applications across all universities, regardless of your saved list.
             </p>
+            <p class="subscribe-status" id="subscription-result" role="status" aria-live="polite"></p>
           </div>
           <details class="subscribe-disclosure">
             <summary class="primary-button"><span data-i18n="subscribeCtaButton">Set up alerts</span><span data-i18n="hideSubscribeForm">Hide form</span></summary>
@@ -811,7 +812,7 @@
             <label class="consent-row">
               <input id="subscribe-consent" type="checkbox" required />
               <span data-i18n="subscribeConsent">
-                I agree to receive GradWindow application-opening alerts. I can unsubscribe at any time.
+                I agree to receive sitewide application opening alerts from GradWindow. I can unsubscribe at any time.
               </span>
             </label>
             <div id="turnstile-container"></div>

@@ -786,10 +786,7 @@ def test_search_landing_pages_and_thin_university_indexing(tmp_path) -> None:
         'href="../../?university=national-university-of-singapore-nus&amp;action=save#application-board"'
         in nus_html
     )
-    assert (
-        'href="../../?university=national-university-of-singapore-nus#subscribe"'
-        in nus_html
-    )
+    assert 'href="../../#subscribe">Get sitewide opening alerts</a>' in nus_html
     assert 'class="static-header"' in nus_html
     assert "PRODID:-//GradWindow//University Application Deadlines//EN" in nus_calendar
     assert "BEGIN:VEVENT" in nus_calendar

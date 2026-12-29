@@ -53,6 +53,12 @@ def test_window_status_applies_per_round_within_shared_evidence():
     assert page.select_one("#window-last-day span").get_text() == "Open now"
     assert "Before 2030-01-01" in page.select_one("#window-exclusive").get_text()
     assert page.select_one("strong").get_text() == "Maths & Statistics"
+    assert [a["href"] for a in page.select(".track-round")] == [
+        "../../#round-last-day",
+        "../../#round-later",
+        "../../#round-distant",
+    ]
+    assert not render(window("x" * 221)).select(".track-round")
     assert not page.select("[hidden]")
 
 
@@ -73,6 +79,8 @@ def test_source_and_scope_survive_window_label_and_sorting():
     assert "Unofficial estimate" in predicted.select_one("#window-estimate").get_text()
     assert "Open now" not in predicted.select_one("#window-estimate").get_text()
     assert predicted.select_one('[data-windows="predicted"]')
+    assert not predicted.select(".track-round")
+    assert not page.select(".track-round")
     assert "Source used for estimate" in predicted.get_text()
 
 
