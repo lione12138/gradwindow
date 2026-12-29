@@ -30,6 +30,7 @@ def test_school_and_deadline_pages_share_reviewed_dates_and_evidence(
         "country": "Example",
         "admissionsDiscovery": "verified",
         "homepageUrl": "https://example.edu/",
+        "admissionsUrl": "https://example.edu/graduate?a=1&b=2",
     }
     window = {
         "id": "reviewed",
@@ -71,8 +72,11 @@ def test_school_and_deadline_pages_share_reviewed_dates_and_evidence(
         dict(excluded[0], id="shifted", basedOnRecordId="pending"),
         dict(excluded[0], id="orphan", basedOnRecordId="unknown"),
     ]
+    other = dict(school, id="other", school="Other College", qsPosition=2)
+    empty = dict(school, id="empty", school="Empty College", country="Empty")
+    del empty["admissionsUrl"]
     fixtures = {
-        site.UNIVERSITIES_PATH: {"universities": [school]},
+        site.UNIVERSITIES_PATH: {"universities": [school, other, empty]},
         site.APPLICATIONS_PATH: {"applications": applications},
         site.PREDICTIONS_PATH: {"predictions": predictions},
         site.RECURRING_WINDOWS_PATH: {"recurringWindows": [policy]},
@@ -138,7 +142,8 @@ def test_school_and_deadline_pages_share_reviewed_dates_and_evidence(
     assert page.select_one("#window-reviewed")
     assert timeline.select_one('a[href="../../university/example/#window-reviewed"]')
     assert "year mapped" in timeline.get_text()
-    for soup in (page, timeline):
+    country = load("country/example")
+    for soup in (page, timeline, country):
         assert "withdrawn" not in str(soup)
         assert "Round 2" in soup.get_text()
         assert "Group A" in soup.get_text()
@@ -150,9 +155,20 @@ def test_school_and_deadline_pages_share_reviewed_dates_and_evidence(
         schema = json.loads(soup.find("script", type="application/ld+json").string)[0]
         assert schema["dateModified"] == "2029-12-15"
         assert schema["name"] == soup.h1.get_text()
-    country = load("country/example")
     assert country.select_one('a[href="../../university/example/#window-reviewed"]')
-    assert "Round 2" in country.get_text()
+    assert "1 of 2" in country.select_one('meta[name="description"]')["content"]
+    first, second = country.select(".country-schools li")
+    assert first.select_one('a[href="https://example.edu/"]')
+    assert first.select_one('a[href="https://example.edu/graduate?a=1&b=2"]')
+    assert "No upcoming" in second.get_text()
+    assert not second.select("time")
+    empty_country = load("country/empty")
+    assert (
+        "No upcoming" in empty_country.select_one('meta[name="description"]')["content"]
+    )
+    assert "Applications may still be open" in empty_country.get_text()
+    assert empty_country.select_one('a[href="https://example.edu/"]')
+    assert "Admissions entry" not in empty_country.get_text()
     ics = (tmp_path / "university/example/deadlines.ics").read_text(encoding="utf8")
     assert ics.count("BEGIN:VEVENT") == 2
     assert "UID:expired-" not in ics

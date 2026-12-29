@@ -705,6 +705,12 @@ def test_built_site_has_complete_directory(tmp_path) -> None:
     contact_html = (tmp_path / "contact.html").read_text(encoding="utf-8")
     assert 'action="mailto:' not in contact_html
     assert 'id="contact-subject"' in contact_html
+    assert ANALYTICS_BEACON not in (tmp_path / "admin.html").read_text(encoding="utf-8")
+    for page_path in tmp_path.glob("*.html"):
+        if page_path.name != "admin.html":
+            source = page_path.read_text(encoding="utf-8")
+            assert source.count(ANALYTICS_BEACON) == 1, page_path.name
+            assert site.analytics_script() in source
     for page_name in (
         "calendar.html",
         "contact.html",
