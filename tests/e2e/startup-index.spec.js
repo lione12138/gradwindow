@@ -234,10 +234,17 @@ test("both compact indexes restore every field in the public board", async ({
   const size = (value) => gzipSync(JSON.stringify(value)).length;
   for (const zh of [false, true]) {
     const packed = await get(zh ? "frontend-start-zh" : "frontend-start");
+    const { rankingCounts, ...legacy } = packed;
+    legacy.records = { ...packed.records, version: 6 };
+    legacy.rankings = original.rankings;
+    assert.equal(packed.records.version, 7);
+    assert.ok(rankingCounts);
+    assert.ok(size(packed) < size(legacy));
     expect(size(packed)).toBeLessThan(
       (size(original) + (zh ? size(translations) : 0)) * 0.85,
     );
     const { index, labels, controls } = unpackTrackerIndex(packed);
+    assert.deepEqual(unpackTrackerIndex(legacy), { index, labels, controls });
     assert.deepEqual(index, original);
     assert.deepEqual(controls, expected);
     if (zh) {
@@ -252,6 +259,24 @@ test("both compact indexes restore every field in the public board", async ({
       }
     } else expect(labels).toBeUndefined();
   }
+});
+
+test("incomplete or invalid ranking references reject the compact index", async ({
+  request,
+}) => {
+  const packed = await (await request.get("/data/frontend-start.json")).json();
+  const change = (mutate) => {
+    const copy = structuredClone(packed);
+    mutate(copy, copy.rankings.rankings.the.rows);
+    assert.throws(() => unpackTrackerIndex(copy));
+  };
+  change((copy) => delete copy.rankingCounts);
+  change((copy) => delete copy.rankings.rankings.the);
+  change((copy) => (copy.records.version = 6));
+  change((copy) => (copy.records.version = 8));
+  change((_, rows) => rows.pop());
+  change((copy, rows) => (rows[0][0] = copy.universities.length));
+  change((_, rows) => rows[0][2].push("missingField"));
 });
 
 test("legacy and broken search menus leave the startup data intact", async ({

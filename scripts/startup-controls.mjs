@@ -57,11 +57,23 @@ function packControls(board, controls) {
   };
 }
 
-export async function addSearchControls(output, controls) {
+export async function addSearchControls(output, controls, packedRankings) {
   for (const name of ["frontend-start.json", "frontend-start-zh.json"]) {
     const path = join(output, "data", name);
     const board = JSON.parse(await readFile(path, "utf8"));
     board.searchControls = packControls(board, controls);
+    // packControls verified that the schools are in the same order. Reuse
+    // the search board's references, including any ranking-specific aliases.
+    // v6 readers reject v7 and fall back to the unchanged public index.
+    if (board.records.version !== 6) throw new Error("Unknown startup format");
+    board.rankingCounts = Object.fromEntries(
+      Object.entries(board.rankings.rankings).map(([key, ranking]) => [
+        key,
+        ranking.rows.length,
+      ]),
+    );
+    board.rankings = packedRankings;
+    board.records.version = 7;
     await writeFile(path, JSON.stringify(board));
   }
 }

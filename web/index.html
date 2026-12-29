@@ -29,7 +29,60 @@
       // Run before the large inline stylesheet. If HTML stops there, the
       // module and data recovery code at the end of the page cannot run.
       (() => {
-        let notice;
+        const root = document.documentElement;
+        let notice, links;
+        let navigating = false;
+        function chinese() {
+          try {
+            if (localStorage.getItem("gradwindow:language") === "zh") return true;
+          } catch {
+            // The document language is still available without storage.
+          }
+          return root.lang === "zh-CN";
+        }
+        // A stalled inline stylesheet can leave the entire viewport blank.
+        // Offer real destinations without creating a body or another search box.
+        function showLinks() {
+          if (document.body || document.readyState !== "loading") return;
+          const zh = chinese();
+          const dark = root.dataset.theme === "dark";
+          links = document.createElement("nav");
+          links.id = "document-links";
+          links.lang = zh ? "zh-CN" : "en";
+          links.setAttribute("aria-label", zh ? "申请导航" : "Application navigation");
+          links.style.cssText = "position:fixed;inset:0;overflow:auto;padding:clamp(24px,8vw,96px) 24px 100px;font:16px/1.55 system-ui;background:" +
+            (dark ? "#121828;color:#f4f1e9" : "#faf9f5;color:#222628");
+          const group = document.createElement("div");
+          group.style.cssText = "max-width:34rem;margin:auto";
+          const brand = document.createElement("strong");
+          brand.style.cssText = "font-size:20px";
+          brand.textContent = "GradWindow";
+          const status = document.createElement("p");
+          status.setAttribute("role", "status");
+          status.textContent = zh ? "正在加载硕士申请列表…" : "Loading master’s applications…";
+          group.append(brand, status);
+          for (const [path, label] of [
+            ["calendar", zh ? "申请日历" : "Application calendar"],
+            ["undergraduate", zh ? "本科" : "Undergraduate"],
+            ["business-schools", zh ? "商学院" : "Business schools"],
+            ["medical-schools", zh ? "医学院" : "Medicine"],
+          ]) {
+            const link = document.createElement("a");
+            link.href = "./" + path + ".html";
+            link.textContent = label;
+            link.style.cssText = "display:block;padding:11px 0;text-underline-offset:4px;color:" +
+              (dark ? "#a9bffd" : "#304e71");
+            group.append(link);
+          }
+          links.addEventListener("click", (event) => {
+            if (event.target.closest("a") && !event.defaultPrevented &&
+                !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+              navigating = true;
+            }
+          });
+          links.append(group);
+          root.append(links);
+        }
         function recover() {
           if (document.readyState !== "loading") return;
           if (document.hidden) {
@@ -39,16 +92,12 @@
           // A reload has its own navigation type. Never restart a reload,
           // history traversal, or a document that can already accept input.
           const navigation = performance.getEntriesByType?.("navigation")[0];
-          if (!document.body && navigation?.type === "navigate" && /^https?:$/.test(location.protocol)) {
+          if (!document.body && !navigating && !links?.contains(document.activeElement) &&
+              navigation?.type === "navigate" && /^https?:$/.test(location.protocol)) {
             location.reload();
             return;
           }
-          let zh = document.documentElement.lang === "zh-CN";
-          try {
-            zh ||= localStorage.getItem("gradwindow:language") === "zh";
-          } catch {
-            // The page language is sufficient when storage is unavailable.
-          }
+          const zh = chinese();
           notice = document.createElement("div");
           notice.id = "document-retry";
           notice.lang = zh ? "zh-CN" : "en";
@@ -62,10 +111,13 @@
           notice.append(zh ? "页面加载时间较长" : "The page is taking a while to load.", retry);
           (document.body || document.documentElement).append(notice);
         }
+        const slow = setTimeout(showLinks, 1000);
         const timer = setTimeout(recover, 5000);
         function done() {
+          clearTimeout(slow);
           clearTimeout(timer);
           document.removeEventListener("visibilitychange", recover);
+          links?.remove();
           notice?.remove();
           window.removeEventListener("pagehide", done);
         }
@@ -229,6 +281,10 @@
     <title>{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow</title>
   </head>
   <body>
+    <script>
+      // The rest of the response may still stall after this point.
+      document.getElementById("document-links")?.remove();
+    </script>
     <div class="page-shell tracker-page masters-page">
       <header class="site-header">
         <a class="brand" href="./" aria-label="GradWindow home">

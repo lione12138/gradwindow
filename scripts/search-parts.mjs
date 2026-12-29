@@ -302,7 +302,8 @@ export async function buildSearchParts(output) {
   }
   await mkdir(resolve(data, "search"), { recursive: true });
   const deadlineFilters = [...filters.values()];
-  await write("search-board", packSearchBoard(windows.board, deadlineFilters));
+  const searchBoard = packSearchBoard(windows.board, deadlineFilters);
+  await write("search-board", searchBoard);
   const controls = {
     prefix,
     universityIds: board.universities.map((school) => school.id),
@@ -310,7 +311,7 @@ export async function buildSearchParts(output) {
     deadlineFilters,
   };
   await write("search-controls", controls);
-  await addSearchControls(output, controls);
+  await addSearchControls(output, controls, searchBoard.rankings);
   // Very broad searches reuse the full index. Bound the extra site size
   // and let the head preload choose the smallest available candidate set.
   const sizes = [];
