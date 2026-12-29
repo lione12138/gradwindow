@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import re
-from collections import Counter
 from datetime import date
 from html import escape
 from html.parser import HTMLParser
@@ -425,7 +424,21 @@ def assert_monthly_applicant_rows(output: Path) -> None:
     schools = {
         u["id"]: u["school"] for u in read_json(site.UNIVERSITIES_PATH)["universities"]
     }
-    expected = Counter()
+    # Check each observation separately. Two rounds can have identical dates,
+    # programme names and categories but different evidence.
+    actual = {}
+    for path in (output / "deadline").glob("*/index.html"):
+        for row in re.findall(
+            r"<li><strong>.*?</li>", path.read_text(encoding="utf-8"), re.S
+        ):
+            if "Verified official deadline" not in row:
+                continue
+            match = re.search(r'/#window-([^"]+)"', row)
+            assert match
+            identity = match.group(1)
+            assert identity not in actual
+            actual[identity] = (path.parent.name, row)
+    assert actual.keys() == eligible
     seen = set()
     for record in read_json(site.APPLICATIONS_PATH)["applications"]:
         categories = record["applicantCategories"]
@@ -434,25 +447,25 @@ def assert_monthly_applicant_rows(output: Path) -> None:
         category = categories[0]
         if category not in labels:
             continue
-        month = record["closesAt"][:7]
+        if record["id"] not in eligible:
+            continue
+        month, row = actual[record["id"]]
+        assert month == record["closesAt"][:7]
         name = escape(names[record["scopeId"]])
         school = record["universityId"]
-        row = (
-            f"<li><strong>{site.deadline_text(record)}</strong> "
-            f'<a href="../../university/{school}/">{escape(schools[school])}</a>'
-            f" · {name} · Applicants: {labels[category]}</li>"
+        assert (
+            f"<strong>{site.deadline_text(record, human=True)} · Verified official deadline</strong>"
+            in row
         )
-        expected[month, row] += int(record["id"] in eligible)
-        if record["id"] in eligible:
-            seen.add(category)
+        assert f'href="../../university/{school}/#window-{record["id"]}"' in row
+        assert f"{escape(schools[school])} — {name}</a>" in row
+        assert (
+            f"<br>{escape(record['intake'])} · Round: {escape(record['round'])} · Applicants: {labels[category]}<br>"
+            in row
+        )
+        assert f'href="{escape(record["sourceUrl"])}">Official source</a>' in row
+        seen.add(category)
     assert seen == set(labels)
-    actual = Counter(
-        (path.parent.name, row)
-        for path in (output / "deadline").glob("*/index.html")
-        for row in re.findall(r"<li><strong>.*?</li>", path.read_text(encoding="utf-8"))
-    )
-    for (month, row), count in expected.items():
-        assert actual[month, row] == count, (month, row)
 
 
 def test_built_site_has_complete_directory(tmp_path) -> None:

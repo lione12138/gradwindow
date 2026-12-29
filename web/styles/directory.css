@@ -54,6 +54,10 @@
 .static-page .primary-action { font-size: var(--type-lead); line-height: 1.5; font-weight: 600; }
 .static-page .secondary-actions { margin-top: 12px; }
 .static-page .record-summary li { margin-bottom: 6px; }
+.static-page .window-highlight { max-width: 74ch; padding-block: 6px; }
+.static-page .window-rounds { margin-block: 6px; }
+.static-page li[id^="window-"] { scroll-margin-top: 7rem; padding-block: 3px; }
+.static-page li[id^="window-"]:target { box-shadow: -4px 0 var(--accent); padding-left: 12px; }
 .static-page .intake-links { margin-top: 12px; gap: 8px 14px; }
 .static-page :is(.country-schools, .month-deadlines, section:not(.record-summary) > ul) > li {
   padding: 14px 0;
@@ -63,6 +67,7 @@
 .static-page .country-schools li { display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: baseline; }
 .static-page .country-schools strong { color: var(--muted); font-weight: 400; }
 .static-page :is(.country-schools, .month-deadlines) a { font-size: var(--type-lead); line-height: 1.5; font-weight: 600; }
+.static-page :is(.country-schools, .month-deadlines) small a { font-size: inherit; font-weight: 500; }
 .static-page .month-deadlines { margin-top: 20px; }
 .static-page .month-deadlines strong { display: block; margin-bottom: 4px; }
 .static-page .landing-grid {

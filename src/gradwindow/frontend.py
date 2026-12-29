@@ -178,6 +178,33 @@ def _glasgow_round_condition(item: dict) -> dict | None:
     }
 
 
+def official_prerequisites(applications: list[dict]) -> dict[str, dict]:
+    """Bind conditions to original observations, before any display enrichment.
+
+    Static pages pass their audit-filtered official rows. Reviews fingerprint
+    the raw observation, so never add generated fields before matching it.
+    """
+    reviews = window_reviews(applications)
+    conditions = {}
+    for item in applications:
+        if (
+            item.get("dataStatus", "official") != "official"
+            or item.get("trustStatus", "current") != "current"
+            or "basedOnRecordId" in item
+            or "policyCheckedAt" in item
+        ):
+            continue
+        key = item["id"]
+        review = reviews.get(key)
+        if review and review.prerequisite:
+            conditions[key] = review.prerequisite.model_dump(mode="json", by_alias=True)
+        elif item.get("universityId") == glasgow.UNIVERSITY_ID:
+            condition = _glasgow_round_condition({**item, "dataStatus": "official"})
+            if condition:
+                conditions[key] = condition
+    return conditions
+
+
 def _japan_schedule(record: dict, proof: dict) -> str:
     """Only attach an excerpt reviewed for this exact, unmodified observation."""
     if (
@@ -1021,7 +1048,7 @@ def build_frontend_payloads(
     university_indexes = {item["id"]: index for index, item in enumerate(universities)}
 
     enriched_records: list[dict] = []
-    reviews = window_reviews(applications_payload.get("applications", []))
+    prerequisites = official_prerequisites(applications_payload.get("applications", []))
     schedule_checks = load_checks() if applications_payload.get("applications") else {}
     detail_records: dict[str, list[dict]] = defaultdict(list)
     collections = (
@@ -1040,7 +1067,6 @@ def build_frontend_payloads(
                     else "current"
                 ),
             }
-            review = reviews.get(item["id"])
             # Let the reviewed observation select its clock. A second school
             # list here could silently drop valid times from both board files.
             if data_status == "official" and (check := schedule_checks.get(item["id"])):
@@ -1051,12 +1077,8 @@ def build_frontend_payloads(
                     else scoped_schedule
                 )
                 record["_reviewedSchedule"] = reader(item, check)
-            if data_status == "official" and review and review.prerequisite:
-                record["prerequisite"] = review.prerequisite.model_dump(
-                    mode="json", by_alias=True
-                )
-            elif condition := _glasgow_round_condition(record):
-                record["prerequisite"] = condition
+            if data_status == "official" and item["id"] in prerequisites:
+                record["prerequisite"] = prerequisites[item["id"]]
             if item["scopeType"] == "programme":
                 program = programs.get(item["scopeId"], {}).get("name")
             elif item["scopeType"] == "programme-group":
