@@ -25,6 +25,8 @@ async function checkAnalytics(page, urls, expectedRequests) {
   });
 
   for (const url of urls) {
+    // Each URL is a fresh entry, even when only its fragment changes.
+    await page.goto("about:blank");
     requests = 0;
     await page.goto(url);
     expect(requests, url).toBe(expectedRequests);
@@ -48,12 +50,15 @@ test("public production pages load one configured analytics script", async ({
       "https://gradwindow.com/?utm_source=google",
       "https://gradwindow.com/calendar.html",
       "https://gradwindow.com/deadline/2026-02/#next-deadline",
-      "https://gradwindow.com/subjects/#round-example",
       "https://gradwindow.com/university/university-of-cambridge/#window-example",
       "https://gradwindow.com/?university=example&group=deadline",
+      "https://gradwindow.com/subjects/#round-example",
+      "https://gradwindow.com/subjects/#area-computing",
     ],
     1,
   );
+  await page.goto("https://gradwindow.com/subjects/#area-business");
+  await expect(page.locator(`script[src="${beacon}"]`)).toHaveCount(1);
 });
 
 test("local, preview, admin and credential URLs never request analytics", async ({

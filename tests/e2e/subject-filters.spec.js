@@ -4,7 +4,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/subjects/");
-  const topics = page.locator(".landing-card h2 a");
+  const topics = page.locator(".landing-card h3 a");
   test.skip(
     !(await topics.count()),
     "No subjects meet the publication threshold",

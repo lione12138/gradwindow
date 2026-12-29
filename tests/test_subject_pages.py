@@ -82,6 +82,11 @@ def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
             assert "Form & fee" in page.get_text()
         elif url.endswith("/subjects/"):
             assert page.select_one('a[href="./data-science/"]')
+            assert page.select_one('nav.subject-areas a[href="#area-computing"]')
+            assert page.select_one('#area-computing h3 a[href="./data-science/"]')
+            assert not page.select_one("#area-health")
+            assert page.select_one("form.subject-search[hidden]")
+            assert page.select_one('script[src="../subject-directory.js?v=abc123"]')
             jump = page.select_one('a[href="./data-science/#round-c"]')
             assert "Before February 12, 2030" in jump.get_text()
             assert "Applicants: International" in jump.parent.get_text()
@@ -186,3 +191,41 @@ def test_empty_subject_directory_stays_out_of_sitemap(tmp_path):
     assert "noindex, follow" in (tmp_path / "subjects/index.html").read_text(
         encoding="utf8"
     )
+
+
+def test_old_subject_link_recovers_after_a_round_expires(tmp_path):
+    rows = [window("a"), window("b"), window("c", closesAt="2030-01-02")]
+
+    def build(day):
+        active = site.subject_windows(rows, PROGRAMMES, day)
+        return dict(
+            site.generate_subject_pages(
+                tmp_path,
+                BASE,
+                active,
+                {k: k for k in "abc"},
+                PROGRAMMES,
+                {},
+                {},
+                day,
+                None,
+            )
+        )
+
+    url = BASE + "/subjects/data-science/"
+    assert url in build(DAY)
+    assert url not in build(date(2030, 1, 3))
+    directory = tmp_path / "subjects"
+    hub = BeautifulSoup(
+        (directory / "index.html").read_text(encoding="utf8"), "html.parser"
+    )
+    assert not hub.select('a[href="./data-science/"], form.subject-search')
+    page = BeautifulSoup(
+        (directory / "data-science/index.html").read_text(encoding="utf8"),
+        "html.parser",
+    )
+    assert page.select_one('link[rel="canonical"]')["href"] == url
+    assert "noindex" in page.select_one('meta[name="robots"]')["content"]
+    assert page.select_one('a[href="../../?q=Data%20Science#application-board"]')
+    assert not page.select('a[href*="#window-"], time')
+    assert url in build(DAY)
