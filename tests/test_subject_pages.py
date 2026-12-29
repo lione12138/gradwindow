@@ -101,6 +101,8 @@ def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
             assert item["data-university"] == "c"
             assert item["data-intake"] == "Fall 2030"
             assert item["data-applicants"] == "abroad"
+            assert "Opened September 1, 2029" in item.get_text()
+            assert "Opens January 10, 2030" in page.select_one("#round-b").text
             assert item.select_one("b time")["datetime"] == "2030-02-12"
             assert item.select_one("b time").get_text() == "Before February 12, 2030"
             assert page.select_one("form.subject-filters[hidden]")
@@ -164,6 +166,12 @@ def test_subject_filters_preserve_sessions_categories_and_verified_links(tmp_pat
     assert (
         page.select_one("select[name=university] option[value=a]").get_text() == "A & B"
     )
+    assert [o["value"] for o in page.select("select[name=compare] option")] == [
+        "",
+        "a",
+        "b",
+        "c",
+    ]
     assert {o["value"] for o in page.select("select[name=intake] option")} == {
         "",
         *sessions,

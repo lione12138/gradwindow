@@ -58,6 +58,17 @@ html:has(.static-page) { scroll-behavior: auto; }
 .static-page .record-summary li { margin-bottom: 6px; }
 .static-page .window-highlight { max-width: 74ch; padding-block: 6px; }
 .static-page .window-rounds { margin-block: 6px; }
+/* Keep the full list available for find, printing and deep links.
+   Reserve space per evidence group until the browser measures its rounds. */
+@media screen {
+  .static-page [data-long-list] > ul > li:not(:focus-within):not(:has(:target)) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(115px + var(--round-count, 1) * var(--round-height, 34px));
+  }
+}
+@media screen and (max-width: 720px) {
+  .static-page [data-long-list] { --round-height: 64px; }
+}
 .static-page li[id^="window-"] { padding-block: 3px; }
 .static-page li:is([id^="window-"], [id^="round-"], #next-deadline) { scroll-margin-top: 7rem; }
 .static-page li:is([id^="window-"], [id^="round-"], #next-deadline):target { box-shadow: -4px 0 var(--accent); padding-left: 12px; }
@@ -180,6 +191,9 @@ html:has(.static-page) { scroll-behavior: auto; }
   border-block: 1px solid var(--line);
 }
 .static-page .subject-filters label { display: grid; min-width: 0; gap: 4px; }
+.static-page .subject-filters:has(label:not([hidden]) select[name=compare]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .static-page :is(.subject-filters, .window-finder) select {
   min-width: 0;
   width: 100%;
@@ -192,7 +206,7 @@ html:has(.static-page) { scroll-behavior: auto; }
   text-overflow: ellipsis;
 }
 .static-page .subject-filters output { grid-column: 1 / -2; color: var(--muted); }
-.static-page .subject-filters button {
+.static-page :is(.subject-filters button, .choose-comparison) {
   justify-self: end;
   min-height: 44px;
   padding: 0;
@@ -203,6 +217,7 @@ html:has(.static-page) { scroll-behavior: auto; }
   text-underline-offset: 3px;
   cursor: pointer;
 }
+.static-page .choose-comparison { display: block; justify-self: start; font: inherit; }
 @media (max-width: 700px) {
   .static-page .window-finder {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -214,7 +229,7 @@ html:has(.static-page) { scroll-behavior: auto; }
   .static-page .subject-entry { grid-template-columns: minmax(0, 1fr); }
   .static-page .subject-dates { text-align: left; }
   .static-page .subject-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-  .static-page .subject-filters label:last-of-type { grid-column: 1 / -1; }
+  .static-page .subject-filters:has(label[hidden]) label:last-of-type { grid-column: 1 / -1; }
 }
 .static-page .browse-grid {
   display: grid;
