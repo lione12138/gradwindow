@@ -74,6 +74,14 @@ CREATE TABLE IF NOT EXISTS user_favorites (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS user_application_progress (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  item_key TEXT NOT NULL CHECK (item_key LIKE 'window:%'),
+  stage TEXT NOT NULL CHECK (stage IN ('preparing', 'submitted', 'waiting', 'admitted', 'rejected', 'withdrawn')),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, item_key)
+);
+
 CREATE TABLE IF NOT EXISTS user_deadline_reminders (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   scope TEXT NOT NULL CHECK (scope IN ('off', 'rounds', 'all')),

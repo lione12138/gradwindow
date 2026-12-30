@@ -100,8 +100,9 @@ choose individual saved rounds or those rounds plus saved schools. The default
 is off. The account page reads and writes `/me/deadline-reminders`. A signed
 link opens a confirmation page and a POST disables only deadline reminders.
 
-Before deploying the Worker to an existing database, apply just the
-`CREATE TABLE IF NOT EXISTS user_deadline_reminders` statement in
+Before deploying the Worker to an existing database, apply only the missing
+`CREATE TABLE IF NOT EXISTS` statements for `user_deadline_reminders` and
+`user_application_progress` in
 `subscriptions/schema.sql`. Deploy the Worker before publishing the frontend.
 Existing accounts do not need a backfill. Rolling back the Worker can leave
 the new table in place. Pause the scheduled deadline step if rolling back.
@@ -111,11 +112,25 @@ preview. The daily job sends only current, open official records with evidence
 and a last eligible date one or seven calendar days after the UTC run date.
 The private endpoint `/admin/deadline-reminders` matches saved keys in D1,
 claims one digest per user and UTC day, and rechecks the current scope and
-saved keys before delivery. It lists up to ten rounds and links to the
+saved keys and progress before delivery. It lists up to ten rounds and links to the
 account for the rest. The account and day determine the provider idempotency
 key. Interrupted claims expire after two minutes. Failures retain the claim
 while more recipients are waiting, so the job can finish the remaining
 pages and report a failure. Reruns on the same UTC day skip completed deliveries.
+
+## Personal progress
+
+The account page reads `GET /me/application-progress` only for users with
+individually saved rounds. A PUT to that path changes one `itemKey` and
+`stage` after checking membership. A missing favourite returns 409. The
+account owns the record independently of full-list favourite replacements.
+Removing a round makes its progress inactive until it is saved again. Set
+`unmarked` while saved to delete the record.
+
+Only an unmarked round or one in `preparing` is eligible for the to-do list
+and deadline emails. Other labels exclude that round even when a school
+matches. Calendar dates and sitewide subscription settings are unaffected.
+Pause the deadline job before rolling back to a Worker without this filter.
 
 ## Feature voting
 
@@ -245,6 +260,7 @@ Account endpoints:
 - `PATCH /me`: update display name, language, country/region, and target
   intake.
 - `PUT /me/favorites`: replace the signed-in user's favourite item keys.
+- `GET /me/application-progress` and `PUT /me/application-progress`: read active labels or set one saved round's progress.
 
 The private `/#my-account` view uses these endpoints. Its personal calendar is
 derived from saved published windows; it does not copy or invent admissions

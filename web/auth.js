@@ -70,6 +70,50 @@ export function authHeaders(includeJson = true) {
   return headers;
 }
 
+export const applicationStages = [
+  "unmarked",
+  "preparing",
+  "submitted",
+  "waiting",
+  "admitted",
+  "rejected",
+  "withdrawn",
+];
+
+export async function applicationProgress(change) {
+  const base = authApiBase();
+  if (!base || !state.user || !state.authToken) return null;
+  const response = await fetch(`${base}/me/application-progress`, {
+    method: change ? "PUT" : "GET",
+    headers: authHeaders(Boolean(change)),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+    ...(change && { body: JSON.stringify(change) }),
+  });
+  if (!change && response.status === 404) return null;
+  if (response.status === 409) throw new Error("favoriteChanged");
+  if (!response.ok) throw new Error("Progress request failed");
+  const data = await response.json();
+  if (data.ok !== true) throw new Error("Invalid progress response");
+  if (change) {
+    if (data.itemKey !== change.itemKey || data.stage !== change.stage)
+      throw new Error("Unconfirmed change");
+    return data.stage;
+  }
+  if (!Array.isArray(data.progress)) throw new Error("Missing progress");
+  const entries = new Map();
+  for (const { itemKey, stage } of data.progress) {
+    if (
+      typeof itemKey !== "string" ||
+      !itemKey.startsWith("window:") ||
+      !applicationStages.includes(stage)
+    )
+      throw new Error("Invalid progress");
+    entries.set(itemKey, stage);
+  }
+  return entries;
+}
+
 export async function deadlineReminders(settings) {
   const base = authApiBase();
   if (!base || !state.user || !state.authToken) return null;
@@ -276,6 +320,7 @@ async function refreshMe() {
     }
     if (!response.ok) throw new Error("auth unavailable");
     const payload = await response.json();
+    if (state.authToken !== token) return;
     useSignedInFavorites(payload.user, payload.favorites || []);
     scheduleFavoriteSync();
   } catch {
@@ -468,6 +513,7 @@ async function passwordLogin(email) {
 }
 
 async function saveProfile() {
+  const token = state.authToken;
   const base = authApiBase();
   if (!base || !state.authToken) throw new Error("auth unavailable");
   const response = await fetch(`${base}/me`, {
@@ -482,12 +528,14 @@ async function saveProfile() {
   });
   if (!response.ok) throw new Error("profile failed");
   const payload = await response.json();
+  if (state.authToken !== token) return;
   state.user = payload.user || state.user;
   setAuthStatus(t("authProfileSaved"), "success");
   updateAuthUi();
 }
 
 async function signOut() {
+  const token = state.authToken;
   clearTimeout(state.favoriteSyncTimer);
   const base = authApiBase();
   if (base && state.authToken) {
@@ -500,7 +548,13 @@ async function signOut() {
       // Local sign-out still clears the session from this browser.
     }
   }
+  if (state.authToken !== token) return;
   saveAuthToken("");
+  clearPrivateView();
+}
+
+function clearPrivateView() {
+  clearTimeout(state.favoriteSyncTimer);
   useGuestFavorites();
   setAuthStatus("");
   setAuthStep("email");
@@ -513,6 +567,17 @@ export function setupAuthPanel() {
   window.addEventListener("storage", (event) => {
     const key = userFavoritesKey() || GUEST_FAVORITES_KEY;
     if (event.storageArea !== localStorage) return;
+    // A different tab ended or replaced this session. Forget the old user's
+    // private view immediately without modifying the new tab's session.
+    if (
+      (event.key === AUTH_TOKEN_KEY || event.key === null) &&
+      state.authToken &&
+      localStorage.getItem(AUTH_TOKEN_KEY) !== state.authToken
+    ) {
+      state.authToken = "";
+      clearPrivateView();
+      return;
+    }
     if (state.user && event.key === `${key}:pending`) {
       scheduleFavoriteSync();
       return;

@@ -14,8 +14,11 @@ test("direct personal homepage entry opens login", async ({ page }) => {
 });
 
 const reminderPath = "/me/deadline-reminders";
+const progressPath = "/me/application-progress";
+const stageSelector = '.account-saved-project select[name="stage"]';
+const filterSelector = 'select[name="progress-filter"]';
 
-async function accountFixture(page, reminders) {
+async function accountFixture(page, reminders, progress) {
   let favorites = [];
   const requests = [];
   const user = {
@@ -50,6 +53,25 @@ async function accountFixture(page, reminders) {
     const method = request.method();
     const authorization = request.headers().authorization;
     requests.push({ path, body, method, authorization });
+    if (path === progressPath) {
+      const failed = progress?.fail?.delete(method);
+      if (progress?.hold) await progress.hold;
+      if (progress && !failed && method === "PUT") {
+        if (body.stage === "unmarked") progress.stages.delete(body.itemKey);
+        else progress.stages.set(body.itemKey, body.stage);
+      }
+      const rows = favorites
+        .filter((key) => progress?.stages.has(key))
+        .map((itemKey) => ({ itemKey, stage: progress.stages.get(itemKey) }));
+      return route.fulfill({
+        status: !progress ? 404 : failed ? 503 : 200,
+        json: {
+          ok: !!progress && !failed,
+          ...(method === "PUT" ? body : { progress: rows }),
+        },
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    }
     if (path === reminderPath) {
       const failed = reminders?.fail?.delete(method);
       if (reminders && !failed && method === "PUT")
@@ -81,23 +103,175 @@ async function accountFixture(page, reminders) {
   const { records, universities } = unpackTrackerIndex(
     await (await board).json(),
   ).index;
-  const record = decodeRecordBundle(records, universities).find(
-    (item) => item.dataStatus === "official" && item.trustStatus === "current",
-  );
-  const saved = [`window:${record.id}`, `university:${record.universityId}`];
+  const rounds = decodeRecordBundle(records, universities)
+    .filter(
+      (item) =>
+        item.dataStatus === "official" && item.trustStatus === "current",
+    )
+    .slice(0, progress?.count || 1);
+  const saved = [
+    ...rounds.map((record) => `window:${record.id}`),
+    `university:${rounds[0].universityId}`,
+  ];
   favorites = saved;
   return { requests, saved };
 }
 
-async function signedInBoard(page, settings) {
-  const { requests } = await accountFixture(page, settings);
+async function restoreSession(page) {
   await page.evaluate(() =>
     localStorage.setItem("gradwindow:authToken", "test-session"),
   );
   await page.reload();
   await expect(page.locator("#auth-toggle")).toHaveText("个人主页");
+}
+
+async function signedInBoard(page, settings) {
+  const { requests } = await accountFixture(page, settings);
+  await restoreSession(page);
   return () => requests.filter((request) => request.path === reminderPath);
 }
+
+test("progress filters all saved rounds before pagination and edits only the selected one", async ({
+  page,
+}) => {
+  const stages = new Map();
+  const { saved, requests } = await accountFixture(page, null, {
+    stages,
+    count: 13,
+  });
+  const progressRequests = () =>
+    requests.filter((r) => r.path === progressPath);
+  stages.set(saved[12], "preparing");
+  await restoreSession(page);
+  expect(progressRequests()).toEqual([]);
+  await page.locator("#auth-toggle").click();
+  const stage = page.locator(stageSelector);
+  const filter = page.locator(filterSelector);
+  await expect(filter).toHaveValue("all");
+  await expect(stage).toHaveCount(12);
+  await filter.selectOption("preparing");
+  await expect(stage).toHaveValue("preparing");
+  expect(progressRequests().map((r) => r.method)).toEqual(["GET"]);
+  await stage.selectOption("submitted");
+  await expect(stage).toHaveCount(0);
+  await expect(filter).toHaveValue("preparing");
+  await filter.selectOption("submitted");
+  await expect(stage).toHaveValue("submitted");
+  await page.reload();
+  await filter.selectOption("submitted");
+  await expect(stage).toHaveValue("submitted");
+  expect(
+    progressRequests()
+      .filter((r) => r.method === "PUT")
+      .map((r) => r.body),
+  ).toEqual([{ itemKey: saved[12], stage: "submitted" }]);
+  expect(
+    progressRequests().every((r) => r.authorization === "Bearer test-session"),
+  ).toBe(true);
+});
+
+test("another account tab sees an updated round and its reset", async ({
+  page,
+}) => {
+  await accountFixture(page, null, { stages: new Map() });
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const other = await page.context().newPage();
+  await other.goto("/#my-account");
+  const stage = page.locator(stageSelector);
+  const copy = other.locator(stageSelector);
+  await expect(copy).toHaveValue("unmarked");
+  await stage.selectOption("waiting");
+  await expect(copy).toHaveValue("waiting");
+  await copy.selectOption("unmarked");
+  await expect(stage).toHaveValue("unmarked");
+  await page.reload();
+  await expect(stage).toHaveValue("unmarked");
+  await page
+    .getByRole("button", { name: "账号设置", exact: true })
+    .first()
+    .click();
+  await page.locator("#auth-logout-button").click();
+  await expect(other.locator("#my-account")).toContainText(
+    "登录后查看你的个人主页",
+  );
+  await expect(copy).toHaveCount(0);
+});
+
+test("removing a round pauses progress until the favourite is synced again", async ({
+  page,
+}) => {
+  const stages = new Map();
+  const { saved } = await accountFixture(page, null, { stages });
+  stages.set(saved[0], "admitted");
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const field = page.locator(stageSelector);
+  await expect(field).toHaveValue("admitted");
+  await page.locator(".account-saved-project .text-button").last().click();
+  await expect(field).toHaveCount(0);
+  await expect(page.locator("#account-sync-status")).toContainText(
+    "收藏会在你的设备之间同步",
+  );
+  await page.goto("/#round-" + saved[0].slice(7));
+  const toggle = page.locator("#window-detail-header-actions .favorite-button");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await page.goto("/#my-account");
+  await expect(field).toHaveValue("admitted");
+});
+
+test("retry reads the last saved progress after a failed load or save", async ({
+  page,
+}) => {
+  const stages = new Map();
+  const { saved, requests } = await accountFixture(page, null, {
+    stages,
+    fail: new Set(["GET", "PUT"]),
+  });
+  stages.set(saved[0], "waiting");
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const retry = page.getByRole("button", { name: "重新加载", exact: true });
+  const stage = page.locator(stageSelector);
+  await retry.click();
+  await expect(stage).toHaveValue("waiting");
+  await stage.selectOption("admitted");
+  await retry.click();
+  await expect(stage).toHaveValue("waiting");
+  expect(
+    requests.filter((r) => r.path === progressPath).map((r) => r.method),
+  ).toEqual(["GET", "GET", "PUT", "GET"]);
+});
+
+test("a delayed progress response cannot restore the private view after logout", async ({
+  page,
+}) => {
+  let release;
+  const hold = new Promise((resolve) => (release = resolve));
+  const stages = new Map();
+  const { saved } = await accountFixture(page, null, { stages, hold });
+  stages.set(saved[0], "admitted");
+  await restoreSession(page);
+  const pending = page.waitForRequest("**" + progressPath);
+  await page.locator("#auth-toggle").click();
+  const request = await pending;
+  await page
+    .getByRole("button", { name: "账号设置", exact: true })
+    .first()
+    .click();
+  await page.locator("#auth-logout-button").click();
+  await expect(page.locator("#my-account")).toContainText(
+    "登录后查看你的个人主页",
+  );
+  release();
+  await (await request.response())?.finished();
+  await expect(page.locator("#my-account")).toContainText(
+    "登录后查看你的个人主页",
+  );
+  await expect(page.locator(filterSelector)).toHaveCount(0);
+  await expect(page.locator(".account-saved-project")).toHaveCount(0);
+});
 
 test("deadline email scope and consent only change after explicit saves", async ({
   page,
@@ -216,6 +390,12 @@ test("password login opens personal home, persists removal and clears private vi
     .poll(() => fixture.requests.some((r) => r.path === reminderPath))
     .toBe(true);
   await expect(page.locator("#deadline-reminders")).toBeHidden();
+  // An older account service returns 404. Keep the saved list usable.
+  await expect
+    .poll(() => fixture.requests.some((r) => r.path === progressPath))
+    .toBe(true);
+  await expect(page.locator(filterSelector)).toBeHidden();
+  await expect(page.locator(stageSelector)).toBeHidden();
   await expect(page.locator(".account-saved-project")).toHaveCount(1);
   await expect(page.locator(".account-saved-school")).toHaveCount(1);
   await page.screenshot({
@@ -358,7 +538,8 @@ test("a seven-day UTC preview uses the last eligible day and deduplicates favori
 }) => {
   await accountFixture(page);
   const result = await page.evaluate(async () => {
-    const { personalEvents, reminderCount } = await import("/account.js");
+    const { personalEvents, reminderCount, pendingEvents } =
+      await import("/account.js");
     const base = {
       universityId: "a",
       opensAt: "2030-11-12",
@@ -395,7 +576,27 @@ test("a seven-day UTC preview uses the last eligible day and deduplicates favori
       favorites,
     );
     const now = new Date("2030-12-25T07:30:00+08:00");
+    const stages = [
+      "unmarked",
+      "preparing",
+      "submitted",
+      "waiting",
+      "admitted",
+      "rejected",
+      "withdrawn",
+    ];
+    const active = stages.map((stage) => {
+      const todo = pendingEvents(
+        events,
+        favorites,
+        new Map([["window:early", stage]]),
+      );
+      return ["rounds", "all"].map((scope) =>
+        reminderCount(todo, favorites, scope, now),
+      );
+    });
     return {
+      active,
       last: events.find((e) => e.record.id === "early" && e.type === "deadline")
         .date,
       counts: ["off", "rounds", "all"].map((scope) =>
@@ -403,5 +604,17 @@ test("a seven-day UTC preview uses the last eligible day and deduplicates favori
       ),
     };
   });
-  expect(result).toEqual({ last: "2030-12-31", counts: [0, 1, 2] });
+  expect(result).toEqual({
+    last: "2030-12-31",
+    counts: [0, 1, 2],
+    active: [
+      [1, 2],
+      [1, 2],
+      [0, 1],
+      [0, 1],
+      [0, 1],
+      [0, 1],
+      [0, 1],
+    ],
+  });
 });

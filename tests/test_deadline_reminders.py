@@ -21,12 +21,7 @@ print(json.dumps(out))
 """
 
 
-def test_saved_deadline_mail(tmp_path: Path) -> None:
-    root = Path(__file__).parents[1] / "subscriptions"
-    database = tmp_path / "reminders.sqlite"
-    with sqlite3.connect(database) as db:
-        db.executescript((root / "schema.sql").read_text(encoding="utf-8"))
-    script = r"""
+WORKER = r"""
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 const [, , base, python, database, bridge] = process.argv;
@@ -59,7 +54,7 @@ globalThis.Date = class extends Date {
 };
 const delivered = [];
 const keys = [];
-let failOnce = true;
+let failOnce = false;
 globalThis.fetch = async (url, options) => {
   assert.equal(url, 'https://api.resend.com/emails');
   const body = JSON.parse(options.body);
@@ -83,23 +78,68 @@ async function api(path, token, body, status=200) {
   return response.json();
 }
 const settings = '/me/deadline-reminders', endpoint = '/admin/deadline-reminders';
+const progress = '/me/application-progress';
 const added = '2030-01-01T00:00:00Z';
-for (const id of ['alice','bob','inactive']) {
+async function account(id) {
   const email = id + '@example.test', hash = await hmacHex(env.EMAIL_INDEX_KEY, email);
   const {ciphertext, iv} = await encryptEmail(email, env.EMAIL_ENCRYPTION_KEY);
-  DB.prepare('INSERT INTO users(id,email_hash,email_ciphertext,email_iv,created_at,updated_at) VALUES(?,?,?,?,?,?)')
-    .bind(id,hash,ciphertext,iv,added,added).run();
-  DB.prepare('INSERT INTO auth_sessions VALUES(?,?,?,?)')
-    .bind(await sha256Hex(id),id,added,'2031-01-01T00:00:00Z').run();
-  if (id !== 'bob') DB.prepare("INSERT INTO subscribers(email_hash,status,created_at,confirmed_at) VALUES(?,'active',?,?)")
-    .bind(hash,added,added).run();
+  const insert = DB.prepare('INSERT INTO users(id,email_hash,email_ciphertext,email_iv,created_at,updated_at) VALUES(?,?,?,?,?,?)')
+    .bind(id,hash,ciphertext,iv,added,added);
+  return {insert,hash};
+}
+for (const id of ['alice','bob','inactive']) {
+  const {insert,hash} = await account(id);
+  const rows = [insert, DB.prepare('INSERT INTO auth_sessions VALUES(?,?,?,?)')
+    .bind(await sha256Hex(id),id,added,'2031-01-01T00:00:00Z')];
+  if (id !== 'bob') rows.push(DB.prepare("INSERT INTO subscribers(email_hash,status,created_at,confirmed_at) VALUES(?,'active',?,?)")
+    .bind(hash,added,added));
+  DB.batch(rows);
   await api('/me/favorites',id,{favorites:['window:direct','university:school']});
 }
 const rounds = {scope:'rounds',language:'en',consent:true};
 const all = {scope:'all',language:'zh',consent:true};
 const longKey = 'window:' + 'x'.repeat(258);
+const direct = {id:'direct',universityId:'school',school:'Example University',schoolZh:'示例大学',
+  program:'Computing',opensAt:'2030-01-02',closesAt:'2030-01-30',deadlineSemantics:'on',cutoffTime:'',
+  intake:'Fall 2030',round:'Round 1',applicants:'International',sourceUrl:'https://school.test/source',
+  applicationUrl:'https://school.test/apply'};
+const school = {...direct,id:'sibling',program:'Statistics',deadlineSemantics:'before',closesAt:'2030-02-06'};
+const other = {...direct,id:'unrelated',program:'History',universityId:'elsewhere'};
+const payload = {day:'2030-01-29',events:[direct,school,other]};
+const send = () => api(endpoint,'admin',payload);
+"""
+
+
+def _run_worker(tmp_path: Path, scenario: str) -> None:
+    root = Path(__file__).parents[1] / "subscriptions"
+    database = tmp_path / "reminders.sqlite"
+    with sqlite3.connect(database) as db:
+        db.executescript((root / "schema.sql").read_text(encoding="utf-8"))
+    result = subprocess.run(
+        [
+            shutil.which("node") or "node",
+            "--input-type=module",
+            "-",
+            root.resolve().as_uri(),
+            sys.executable,
+            str(database),
+            BRIDGE,
+        ],
+        input=WORKER + scenario,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=90,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_saved_deadline_mail(tmp_path: Path) -> None:
+    script = r"""
+failOnce = true;
 await api('/me/favorites','inactive',{favorites:[longKey]});
 await api('/me/favorites','inactive',{favorites:['window:' + 'x'.repeat(321)]},400);
+await api('/me/favorites','inactive',{},400);
+await api('/me/favorites','inactive',{favorites:Array.from({length:501},(_,i) => 'window:id-' + i)},400);
 assert.deepEqual((await api('/me','inactive')).favorites,[longKey]);
 await api('/me/favorites','inactive',{favorites:['window:direct','university:school']});
 await api(settings,'invalid',undefined,401);
@@ -114,14 +154,6 @@ assert.equal((await api(settings,'bob')).scope,'all');
 assert.equal((await api(settings,'alice')).scope,'rounds');
 assert.equal(delivered.length,0);
 
-const direct = {id:'direct',universityId:'school',school:'Example University',schoolZh:'示例大学',
-  program:'Computing',opensAt:'2030-01-02',closesAt:'2030-01-30',deadlineSemantics:'on',cutoffTime:'',
-  intake:'Fall 2030',round:'Round 1',applicants:'International',sourceUrl:'https://school.test/source',
-  applicationUrl:'https://school.test/apply'};
-const school = {...direct,id:'sibling',program:'Statistics',deadlineSemantics:'before',closesAt:'2030-02-06'};
-const other = {...direct,id:'unrelated',program:'History',universityId:'elsewhere'};
-const payload = {day:'2030-01-29',events:[direct,school,other]};
-const send = () => api(endpoint,'admin',payload);
 await api(endpoint,'alice',payload,401);
 await api('/admin/notify','admin',payload,400);
 await api(endpoint,'admin',{...payload,events:[direct,direct]},400);
@@ -176,19 +208,115 @@ payload.events = [{...direct,closesAt:'2030-01-31'}];
 assert.equal((await send()).sent,0);
 assert.equal(delivered.length,2);
 """
-    result = subprocess.run(
-        [
-            shutil.which("node") or "node",
-            "--input-type=module",
-            "-",
-            root.resolve().as_uri(),
-            sys.executable,
-            str(database),
-            BRIDGE,
-        ],
-        input=script,
-        encoding="utf-8",
-        capture_output=True,
-        timeout=90,
-    )
-    assert result.returncode == 0, result.stderr
+    _run_worker(tmp_path, script)
+
+
+def test_progress_is_private_and_restored_on_resave(tmp_path: Path) -> None:
+    script = r"""
+const itemKey = 'window:direct';
+const submitted = {itemKey,stage:'submitted'};
+const preparing = {itemKey,stage:'preparing'};
+const reset = {itemKey,stage:'unmarked'};
+const empty = {ok:true,progress:[]};
+await api(progress,'invalid',undefined,401);
+await api(progress,'invalid',submitted,401);
+assert.deepEqual(await api(progress,'alice'),empty);
+for (const body of [{itemKey}, {stage:'submitted'}, {itemKey,stage:'unknown'},
+    {...submitted,itemKey:'university:school'}, {...submitted,itemKey:'window:invalid key'}]) {
+  await api(progress,'alice',body,400);
+}
+// Saving a school does not confer write access to its individual rounds.
+await api(progress,'alice',{...submitted,itemKey:'window:sibling'},409);
+assert.deepEqual(await api(progress,'alice',preparing),{ok:true,...preparing});
+assert.deepEqual(await api(progress,'alice',submitted),{ok:true,...submitted});
+assert.deepEqual(await api(progress,'bob'),empty);
+await api(progress,'bob',preparing);
+assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[submitted]});
+
+await api('/me/favorites','alice',{favorites:['university:school',longKey]});
+assert.deepEqual(await api(progress,'alice'),empty);
+await api(progress,'alice',preparing,409);
+await api(progress,'alice',reset,409);
+const waiting = {itemKey:longKey,stage:'waiting'};
+await api(progress,'alice',waiting);
+assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[waiting]});
+await api('/me/favorites','alice',{favorites:[itemKey,'university:school']});
+assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[submitted]});
+assert.deepEqual(await api(progress,'alice',reset),{ok:true,...reset});
+assert.deepEqual(await api(progress,'alice',reset),{ok:true,...reset});
+assert.deepEqual(await api(progress,'alice'),empty);
+assert.equal(DB.prepare('SELECT stage FROM user_application_progress WHERE user_id=? AND item_key=?')
+  .bind('alice',itemKey).first(),null);
+await api('/me/favorites','alice',{favorites:[longKey,itemKey]});
+assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[waiting]});
+assert.deepEqual(await api(progress,'bob'),{ok:true,progress:[preparing]});
+assert.equal(delivered.length,0);
+"""
+    _run_worker(tmp_path, script)
+
+
+def test_progress_excludes_only_finished_rounds_in_each_digest(tmp_path: Path) -> None:
+    script = r"""
+const stages = ['submitted','waiting','admitted','rejected','withdrawn'];
+const finished = stages.map(stage => ({...direct,id:'done-' + stage,program:'Finished ' + stage}));
+payload.events.push(...finished);
+const savedRounds = ['window:direct','window:sibling',...finished.map(e => 'window:' + e.id)];
+for (const [id,scope] of [['alice',rounds],['bob',all]]) {
+  await api('/me/favorites',id,{favorites:[...savedRounds,'university:school']});
+  await api(settings,id,scope);
+  for (const [i,event] of finished.entries()) {
+    await api(progress,id,{itemKey:'window:' + event.id,stage:stages[i]});
+  }
+  await api(progress,id,{itemKey:'window:direct',stage:'preparing'});
+  await api(progress,id,{itemKey:'window:sibling',stage:'submitted'});
+  await api(progress,id,{itemKey:'window:sibling',stage:'unmarked'});
+}
+assert.deepEqual(await send(),{ok:true,sent:2,failed:0,more:false});
+assert.equal(delivered.length,2);
+for (const mail of delivered) {
+  for (const body of [mail.text,mail.html]) {
+    assert.match(body,/Computing/);
+    assert.match(body,/Statistics/);
+    assert.doesNotMatch(body,/Finished|History/);
+  }
+}
+"""
+    _run_worker(tmp_path, script)
+
+
+def test_progress_checked_before_paging_and_after_claim(tmp_path: Path) -> None:
+    script = r"""
+// Both direct and school matches are exhausted for the first full page.
+const seed = [];
+for (let i=0; i<10; i++) {
+  const id = '00-' + i;
+  seed.push((await account(id)).insert,
+    DB.prepare("INSERT INTO user_deadline_reminders(user_id,scope,language,cancel_id,updated_at) VALUES(?,'all','en',?,?)")
+      .bind(id,id,added),
+    DB.prepare("INSERT INTO user_favorites VALUES(?,'window:direct',?),(?,'university:school',?)")
+      .bind(id,added,id,added),
+    DB.prepare("INSERT INTO user_application_progress(user_id,item_key,stage,updated_at) VALUES(?,'window:direct','submitted',?)")
+      .bind(id,added));
+}
+DB.batch(seed);
+payload.events = [direct];
+await api(settings,'alice',all);
+await api(progress,'alice',{itemKey:'window:direct',stage:'preparing'});
+// Simulate the user submitting between recipient selection and message composition.
+DB.prepare(`CREATE TRIGGER submit_during_claim AFTER UPDATE OF claim_until ON user_deadline_reminders
+  WHEN NEW.user_id = 'alice' AND NEW.claim_until IS NOT NULL
+  BEGIN
+    UPDATE user_application_progress SET stage = 'submitted'
+      WHERE user_id = NEW.user_id AND item_key = 'window:direct';
+  END`).run();
+await api(settings,'bob',rounds);
+// The retained progress of an unsaved round no longer suppresses a school match.
+await api(settings,'inactive',all);
+await api(progress,'inactive',{itemKey:'window:direct',stage:'withdrawn'});
+await api('/me/favorites','inactive',{favorites:['university:school']});
+assert.deepEqual(await send(),{ok:true,sent:2,failed:0,more:false});
+assert.deepEqual(delivered.map(mail => mail.to[0]).sort(),['bob@example.test','inactive@example.test']);
+assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[{itemKey:'window:direct',stage:'submitted'}]});
+assert.deepEqual(await send(),{ok:true,sent:0,failed:0,more:false});
+"""
+    _run_worker(tmp_path, script)

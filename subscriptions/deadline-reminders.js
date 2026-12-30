@@ -143,22 +143,39 @@ function digest(events, language, cancel, site) {
   };
 }
 
+// Keep each round paired with its school. Both queries bind the same sorted
+// array at ?1 and use its indices to preserve the digest's deadline order.
+const DUE_ROUNDS = `WITH due AS MATERIALIZED (
+  SELECT key AS idx, json_extract(value, '$[0]') AS round_key,
+         json_extract(value, '$[1]') AS school_key FROM json_each(?1)
+)`;
+
+// Progress applies only while the round itself is saved. When it is, the
+// school's subscription cannot reintroduce a completed round.
+const ELIGIBLE_ROUNDS = `
+  FROM due d
+  LEFT JOIN user_favorites f ON f.user_id = p.user_id AND f.item_key = d.round_key
+  LEFT JOIN user_application_progress a ON a.user_id = f.user_id AND a.item_key = f.item_key
+  WHERE (a.stage IS NULL OR a.stage = 'preparing')
+    AND (f.item_key IS NOT NULL OR (p.scope = 'all' AND EXISTS (
+      SELECT 1 FROM user_favorites s WHERE s.user_id = p.user_id AND s.item_key = d.school_key
+    )))`;
+
 export async function deliverDeadlineReminders(env, payload, sendEmail) {
   const due = parseBatch(payload);
   if (!due) return null;
   if (!due.length) return { sent: 0, failed: 0, more: false };
   const { day } = payload;
   // Match before pagination so unrelated users cannot starve eligible users.
-  const keys = new Set(due.flatMap(e => [`window:${e.id}`, `university:${e.universityId}`]));
+  const keys = JSON.stringify(due.map(e => [`window:${e.id}`, `university:${e.universityId}`]));
   const { results } = await env.DB.prepare(
-    `SELECT p.user_id FROM user_deadline_reminders p
-       WHERE p.scope <> 'off' AND (p.sent_day IS NULL OR p.sent_day < ?1)
-         AND (p.claim_until IS NULL OR p.claim_until < ?2)
-         AND EXISTS (SELECT 1 FROM user_favorites f WHERE f.user_id = p.user_id
-           AND (p.scope = 'all' OR f.item_key LIKE 'window:%')
-           AND f.item_key IN (SELECT value FROM json_each(?3)))
+    `${DUE_ROUNDS}
+     SELECT p.user_id FROM user_deadline_reminders p
+       WHERE p.scope <> 'off' AND (p.sent_day IS NULL OR p.sent_day < ?2)
+         AND (p.claim_until IS NULL OR p.claim_until < ?3)
+         AND EXISTS (SELECT 1 ${ELIGIBLE_ROUNDS})
        ORDER BY p.user_id LIMIT ?4`,
-  ).bind(day, new Date().toISOString(), JSON.stringify([...keys]), BATCH + 1).all();
+  ).bind(keys, day, new Date().toISOString(), BATCH + 1).all();
   let sent = 0;
   let failed = 0;
   const more = results.length > BATCH;
@@ -175,18 +192,17 @@ export async function deliverDeadlineReminders(env, payload, sendEmail) {
     let delivered = false;
     let release = true;
     try {
-      // Re-read consent and current favorites after the claim. A school plus
-      // a single round is a union, never two messages or two entries.
+      // Re-read consent, favorites and progress after the claim.
       const user = await env.DB.prepare(
-        `SELECT u.email_ciphertext, u.email_iv, p.language, p.scope, p.cancel_id,
-          (SELECT json_group_array(item_key) FROM user_favorites WHERE user_id = p.user_id) AS favorites
+        `${DUE_ROUNDS}
+         SELECT u.email_ciphertext, u.email_iv, p.language, p.cancel_id,
+          (SELECT json_group_array(d.idx) ${ELIGIBLE_ROUNDS}) AS eligible
           FROM user_deadline_reminders p JOIN users u ON u.id = p.user_id
-          WHERE p.user_id = ?1 AND p.scope <> 'off' AND p.claim_until = ?2`,
-      ).bind(userId, lease).first();
+          WHERE p.user_id = ?2 AND p.scope <> 'off' AND p.claim_until = ?3`,
+      ).bind(keys, userId, lease).first();
       if (!user) continue;
-      const saved = new Set(JSON.parse(user.favorites));
-      const events = due.filter(e => e.cutoff > Date.now() && (saved.has(`window:${e.id}`) ||
-        (user.scope === "all" && saved.has(`university:${e.universityId}`))));
+      const eligible = new Set(JSON.parse(user.eligible));
+      const events = due.filter((e, i) => eligible.has(i) && e.cutoff > Date.now());
       if (!events.length) continue;
       const token = await signedUnsubscribeToken("deadlines:" + user.cancel_id, env.TOKEN_SIGNING_KEY);
       const cancel = env.API_BASE_URL.replace(/\/$/, "") + "/unsubscribe-deadlines?token=" + encodeURIComponent(token);
