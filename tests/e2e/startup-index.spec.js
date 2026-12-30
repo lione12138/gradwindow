@@ -224,7 +224,7 @@ test("only the inlined board omits styles reserved for other pages", async ({
   }
   for (const selector of [
     ".tracker-preview",
-    ".search-window-group",
+    ".application-group[data-provenance]:not(:first-child)",
     ".calendar-menu-options",
     ".account-calendar-grid",
     ".review-drawer",

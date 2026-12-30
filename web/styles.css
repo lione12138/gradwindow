@@ -7526,17 +7526,17 @@ body, :root[data-theme="dark"] body {
 .tracker-results .group-heading p { font-size: 12px; }
 .tracker-results .application-groups { margin-top: 0; }
 
-/* Keep all matches in the document for find, keyboard and print. Estimate
+/* Keep all rounds in the document for find, keyboard and print. Estimate
    space for later groups until the browser measures them. Open menus must
    escape the section, especially the fixed calendar sheet on small screens. */
 @media screen {
-  .masters-page .search-window-group:not(:first-child):not(:focus-within):not(:has(.calendar-menu[open])) {
+  .masters-page .application-group[data-provenance]:not(:first-child):not(:focus-within):not(:has(.calendar-menu[open])) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto calc(140px + var(--window-rows) * var(--window-row-height, 150px));
   }
 }
 @media screen and (max-width: 720px) {
-  .masters-page .search-window-group { --window-row-height: 180px; }
+  .masters-page .application-group[data-provenance] { --window-row-height: 180px; }
 }
 .tracker-results .application-table th { font-size: 11px; background: transparent; }
 .tracker-results .application-table td { font-size: 13px; }
@@ -8094,6 +8094,12 @@ body, :root[data-theme="dark"] body {
   letter-spacing: normal;
 }
 .page-shell :is(button, input, textarea, select) { font-family: var(--ui-font); }
+/* The initial navigation and the board use the same small set of symbols.
+   Give the browser local faces for them without changing any text labels. */
+.masters-page #theme-toggle { font-family: "Segoe UI Symbol", var(--ui-font); }
+.masters-page :is(.nav-more-menu summary, .window-group-toggle, .calendar-menu-trigger)::after {
+  font-family: system-ui, "Cambria Math", var(--ui-font);
+}
 .page-shell :is(input, textarea, select) { font-weight: 400; }
 .page-shell :is(input, textarea)::placeholder {
   font: inherit;

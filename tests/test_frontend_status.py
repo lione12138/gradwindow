@@ -63,7 +63,8 @@ def test_status_counts_unique_universities_in_each_bucket() -> None:
     assert node is not None, "Node.js is required for frontend status tests"
     module_uri = (Path(__file__).parents[1] / "web" / "status.js").resolve().as_uri()
     script = f"""
-      import {{ countUniversitiesByStatus }} from {json.dumps(module_uri)};
+      import {{ countUniversitiesByStatus, groupApplicationsByStatus }} from {json.dumps(module_uri)};
+      import assert from "node:assert/strict";
       const records = [
         {{ id: "ucl-a", universityId: "ucl", status: "open" }},
         {{ id: "ucl-b", universityId: "ucl", status: "open" }},
@@ -72,7 +73,18 @@ def test_status_counts_unique_universities_in_each_bucket() -> None:
         {{ id: "cuhk-upcoming", universityId: "cuhk", status: "upcoming" }},
         {{ id: "closed", universityId: "glasgow", status: "closed" }},
         {{ id: "missing-school", status: "open" }},
+        {{ id: "undated", universityId: "other", status: "unknown" }},
       ];
+      let calls = 0;
+      const {{ groups, counts }} = groupApplicationsByStatus(records, row => {{
+        calls++;
+        return row.status;
+      }});
+      assert.equal(calls, records.length);
+      assert.deepEqual(groups.open.map(row => row.id), ["ucl-a", "ucl-b", "mit-a", "missing-school"]);
+      assert.equal(groups.future[0], records[3]);
+      assert.equal(groups.unknown, undefined);
+      assert.deepEqual(counts, countUniversitiesByStatus(records, row => row.status));
       console.log(JSON.stringify(
         countUniversitiesByStatus(records, (record) => record.status)
       ));

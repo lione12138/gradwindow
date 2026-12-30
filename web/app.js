@@ -1,4 +1,4 @@
-import { countUniversitiesByStatus, getApplicationStatus } from "./status.js";
+import { groupApplicationsByStatus, getApplicationStatus } from "./status.js";
 import { state } from "./state.js";
 import { setupAccount, openAccountHome, renderAccount } from "./account.js";
 import { applicantCategoryText, roundContext, t } from "./strings.js";
@@ -2232,6 +2232,10 @@ function updateResultsToolbar(
     chipContainer.removeAttribute("aria-label");
   }
 
+  updateGroupActions();
+}
+
+function updateGroupActions() {
   const groupRows = [
     ...document.querySelectorAll(
       ".university-group-parent[data-group-key], .review-window-heading[data-group-key], .school-history-entry[data-group-key], .history-results[data-group-key]",
@@ -2285,15 +2289,6 @@ function updateStatusTabs(focusStatus = "") {
       tab.scrollIntoView({ block: "nearest", inline: "center" });
     }
   });
-}
-
-function recordsForCurrentView(baseRecords, statusForRecord) {
-  if (state.status === "all" || hasActiveSearch() || state.favoritesOnly)
-    return baseRecords.filter(isCurrentRecord);
-  return baseRecords.filter(
-    (record) =>
-      isCurrentRecord(record) && statusForRecord(record) === state.status,
-  );
 }
 
 function intakeAndRound(record) {
@@ -2459,11 +2454,46 @@ function createUniversityGroupRow(universityGroup, status) {
     expanded,
     t,
   );
-  const toggleGroup = () => {
-    if (state.expandedUniversityGroups.has(universityGroup.key))
-      state.expandedUniversityGroups.delete(universityGroup.key);
-    else state.expandedUniversityGroups.add(universityGroup.key);
-    render();
+  const toggleGroup = async () => {
+    if (!row.isConnected) return;
+    const { key } = universityGroup;
+    const wasExpanded = state.expandedUniversityGroups.has(key);
+    if (wasExpanded) state.expandedUniversityGroups.delete(key);
+    else state.expandedUniversityGroups.add(key);
+    const focused = document.activeElement === toggle;
+    const view = viewRequest;
+    // An expansion does not change the order, counts or other schools. Only
+    // patch a current, complete group. Let the full renderer handle loading,
+    // including a second click while the same school's request is pending.
+    if (
+      status === "open" &&
+      state.status === "open" &&
+      state.boardMode === "school" &&
+      !activeNonStatusFilter() &&
+      !state.user &&
+      !state.favorites.size &&
+      !pendingHomeRender &&
+      !homeRequest &&
+      expanded === wasExpanded &&
+      Date.now() < nextStatusChange &&
+      records.every((record) => record.id)
+    ) {
+      replaceUniversityRows(row, universityGroup, status);
+    } else {
+      await render();
+    }
+    if (
+      focused &&
+      view === viewRequest &&
+      document.activeElement === document.body &&
+      state.expandedUniversityGroups.has(key) !== wasExpanded
+    ) {
+      document
+        .querySelector(
+          `[data-group-key="${CSS.escape(key)}"] .university-group-toggle`,
+        )
+        ?.focus({ preventScroll: true });
+    }
   };
   toggle.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -2691,10 +2721,8 @@ function createGroup(status, records, kind) {
     else appendUniversityRows(tbody, group, status);
     tbody.children[rowStart].dataset.universityId = universityId;
   });
-  if (hasActiveSearch()) {
-    section.classList.add("search-window-group");
-    section.style.setProperty("--window-rows", tbody.rows.length);
-  }
+  if (hasActiveSearch()) section.classList.add("search-window-group");
+  section.style.setProperty("--window-rows", tbody.rows.length);
   section.appendChild(
     createPagination(groupKey, { start, end, total, page, totalPages }),
   );
@@ -2826,6 +2854,27 @@ function appendUniversityRows(tbody, universityGroup, status) {
   const childRows = [...tbody.children].slice(childStart);
   childRows.at(0)?.classList.add("university-group-child--first");
   childRows.at(-1)?.classList.add("university-group-child--last");
+}
+
+function replaceUniversityRows(row, universityGroup, status) {
+  const fragment = document.createDocumentFragment();
+  appendUniversityRows(fragment, universityGroup, status);
+  fragment.firstElementChild.dataset.universityId =
+    universityGroup.universityId;
+  // Equivalent windows and their expanded children belong to the same school.
+  while (
+    row.nextElementSibling?.classList.contains("university-group-child") &&
+    row.nextElementSibling.dataset.universityGroup ===
+      universityGroup.universityId
+  ) {
+    row.nextElementSibling.remove();
+  }
+  const tbody = row.parentElement;
+  row.replaceWith(fragment);
+  tbody
+    .closest(".application-group")
+    .style.setProperty("--window-rows", tbody.rows.length);
+  updateGroupActions();
 }
 
 function createSchoolWithoutWindowsRow(university) {
@@ -3617,27 +3666,20 @@ function createUniversityGroup(universities, status = "unknown") {
   return section;
 }
 
-function renderCounts(records, universities, statusForRecord) {
-  const trustedRecords = records.filter(isCurrentRecord);
-  const applicationCounts = countUniversitiesByStatus(
-    trustedRecords,
-    statusForRecord,
-  );
-  const allUniversityIds = new Set([
-    ...records.map((record) => record.universityId).filter(Boolean),
-    ...universities.map((university) => university.id).filter(Boolean),
-  ]);
+function renderCounts(
+  matchingIds,
+  universities,
+  applicationCounts,
+  pendingReviewRecords,
+) {
+  const allUniversityIds = new Set(matchingIds);
+  for (const { id } of universities) if (id) allUniversityIds.add(id);
   const counts = {
     all: allUniversityIds.size,
     ...applicationCounts,
     exception: new Set([
       ...universities.filter(isExceptionUniversity).map((item) => item.id),
-      ...records
-        .filter(
-          (record) =>
-            requiresReview(record) && statusForRecord(record) !== "closed",
-        )
-        .map((record) => record.universityId),
+      ...pendingReviewRecords.map((record) => record.universityId),
     ]).size,
     unknown: universities.length,
   };
@@ -3710,16 +3752,30 @@ function render() {
   const matches = catalogueMatches();
   const baseRecords = filteredRecords(matches);
   const deadlineView = state.status === "deadlines";
-  const reviewRecords = deadlineView ? [] : baseRecords.filter(requiresReview);
-  const pendingReviewRecords = reviewRecords.filter(
-    (record) => statusForRecord(record) !== "closed",
+  const current = [];
+  const pending = [];
+  const historicalRecords = [];
+  const matchingIds = new Set();
+  for (const record of baseRecords) {
+    if (record.universityId) matchingIds.add(record.universityId);
+    if (isCurrentRecord(record)) current.push(record);
+    else if (requiresReview(record)) {
+      if (statusForRecord(record) !== "closed") pending.push(record);
+      else if (!deadlineView) historicalRecords.push(record);
+    }
+  }
+  const pendingReviewRecords = deadlineView ? [] : pending;
+  const { groups, counts } = groupApplicationsByStatus(
+    current,
+    statusForRecord,
   );
-  const historicalRecords = reviewRecords.filter(
-    (record) => statusForRecord(record) === "closed",
-  );
+  const crossTab =
+    state.status === "all" || hasActiveSearch() || state.favoritesOnly;
   const records = deadlineView
     ? []
-    : recordsForCurrentView(baseRecords, statusForRecord);
+    : crossTab
+      ? current
+      : groups[state.status] || [];
   if (summary && !deadlineView) {
     const request = missingHomeDetails(records);
     if (request) return renderWithDetails(request);
@@ -3742,7 +3798,6 @@ function render() {
         !windowFilters && !deadlineView,
       )
     : new Map();
-  const matchingIds = new Set(baseRecords.map((r) => r.universityId));
   const directory = directoryUniversities();
   const baseUniversities = directory.filter(
     ({ id }) =>
@@ -3775,7 +3830,7 @@ function render() {
           ({ id }) => catalogue.has(id) || matches.schoolMatches.has(id),
         )
       : baseUniversities;
-  renderCounts(baseRecords, countDirectory, statusForRecord);
+  renderCounts(matchingIds, countDirectory, counts, pending);
   const deadlineCount = document.getElementById("count-deadlines");
   if (deadlineView) {
     deadlineCount.textContent = catalogueSchools.length;
@@ -3822,13 +3877,9 @@ function render() {
   container.replaceChildren();
   const allByDeadline =
     state.status === "all" && state.boardMode === "deadline";
-  if (state.status !== "all" || allByDeadline) {
-    // recordsForCurrentView already selects the active tab when no search
-    // is present. Bucket a cross-tab result once, preserving display order.
-    const groups = { open: [], upcoming: [], future: [], closed: [] };
-    for (const record of records) groups[statusForRecord(record)]?.push(record);
+  if (!deadlineView && (state.status !== "all" || allByDeadline)) {
     for (const [status, rows] of Object.entries(groups)) {
-      if (!rows.length) continue;
+      if (!rows.length || (!crossTab && status !== state.status)) continue;
       for (const group of groupRecordsByProvenance(rows.sort(compareRecords)))
         container.appendChild(createGroup(status, group.records, group.kind));
     }
@@ -3991,7 +4042,8 @@ function render() {
     (!deadlineView && !activeNonStatusFilter()) ||
     records.length > 0 ||
     (showPendingReview && pendingReviewRecords.length > 0) ||
-    ((hasActiveSearch() || state.favoritesOnly) && reviewRecords.length > 0) ||
+    ((hasActiveSearch() || state.favoritesOnly) &&
+      (pendingReviewRecords.length > 0 || historicalRecords.length > 0)) ||
     (state.status === "exception" && exceptionUniversities.length > 0) ||
     ((deadlineView ||
       state.status === "all" ||

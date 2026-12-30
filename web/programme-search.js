@@ -71,7 +71,9 @@ export function findProgrammes(schools, index, search, textCache) {
   for (const university of schools) {
     const id = university.id;
     const courses = index.get(id) || [];
-    const school = schoolText(university);
+    // Plain board visits need the directory, but not a normalized search
+    // string for each school. The idle warm-up can fill that cache later.
+    const school = query && schoolText(university);
     if (!query || school.includes(query)) {
       schoolMatches.add(id);
       if (courses.length) programmes.set(id, courses);

@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { compact } from "./search-windows.mjs";
 
 // Only a lone open round is displayed in detail before expanding a school.
 // Keep possible singletons across the preview days. A timed round can close
 // partway through any of those local days, so it cannot guarantee a sibling.
-function visibleDetails(entries, snapshotDate) {
+export function homeDetailGroups(entries, snapshotDate, universities) {
   const visible = new Set();
+  const expandable = new Map();
   for (let offset = 0; offset <= 2; offset++) {
     const date = new Date(Date.parse(snapshotDate) + offset * 86400000);
     const day = date.toISOString().slice(0, 10);
@@ -31,12 +33,36 @@ function visibleDetails(entries, snapshotDate) {
       )
         group.fixed.push(entry);
     }
-    for (const { fixed, timed } of groups.values()) {
+    for (const [key, { fixed, timed }] of groups) {
       if (fixed.length === 1) visible.add(fixed[0]);
       if (!fixed.length) for (const entry of timed) visible.add(entry);
+
+      // Keep the union for the entire school/source group across all three
+      // days. One missing timed round would still force a detail request.
+      if (fixed.length + timed.length < 2) continue;
+      const sample = fixed[0] || timed[0];
+      const rank = universities[sample.row[1]].qsPosition;
+      if (rank == null || rank > 20) continue;
+      if (!expandable.has(key))
+        expandable.set(key, {
+          rank,
+          source: sample.record.dataStatus,
+          entries: new Set(),
+        });
+      const group = expandable.get(key);
+      for (const entry of [...fixed, ...timed]) group.entries.add(entry);
     }
   }
-  return visible;
+  const sources = ["official", "recurring", "predicted"];
+  const candidates = [...expandable.values()]
+    .filter((group) => group.entries.size <= 10)
+    .sort(
+      (a, b) =>
+        sources.indexOf(a.source) - sources.indexOf(b.source) ||
+        a.rank - b.rank,
+    )
+    .slice(0, 5);
+  return { visible, candidates };
 }
 
 // Derive both layers from the same decoded active index. Search candidates
@@ -52,7 +78,7 @@ export async function writeHomeBoard(data, startup, windows, snapshotDate) {
   )
     throw new Error("Home and search indexes differ");
   const version = createHash("sha256")
-    .update(JSON.stringify(["home-v3", snapshotDate, startup]))
+    .update(JSON.stringify(["home-v4", snapshotDate, startup]))
     .digest("hex")
     .slice(0, 12);
   const scopes = new Map();
@@ -105,6 +131,11 @@ export async function writeHomeBoard(data, startup, windows, snapshotDate) {
     deadlineSemantics,
     trustStatuses,
   } = dictionaries;
+  const { visible, candidates } = homeDetailGroups(
+    entries,
+    snapshotDate,
+    shared.universities,
+  );
   const home = {
     ...shared,
     version,
@@ -129,8 +160,20 @@ export async function writeHomeBoard(data, startup, windows, snapshotDate) {
         applications,
       ],
     },
-    visible: details([...visibleDetails(entries, snapshotDate)]),
+    visible: details([...visible]),
   };
+  // Budget the whole encoded payload, including translations, at build time.
+  // Never evict mandatory singletons to fit an optional expansion.
+  const gzipBytes = (payload) => gzipSync(JSON.stringify(payload)).length;
+  const limit = gzipBytes(home) + 4_000;
+  for (const group of candidates) {
+    const next = new Set([...visible, ...group.entries]);
+    if (next.size === visible.size) continue;
+    const trial = details([...next]);
+    if (gzipBytes({ ...home, visible: trial }) > limit) continue;
+    home.visible = trial;
+    for (const entry of group.entries) visible.add(entry);
+  }
   const dir = join(data, "home");
   await mkdir(dir, { recursive: true });
   for (const [school, rows] of groups) {

@@ -390,7 +390,7 @@
           <div class="header-controls">
             <button class="header-control auth-control" id="auth-toggle" type="button" data-i18n="signIn">Sign in</button>
             <button class="header-control" id="language-toggle" type="button" aria-label="Switch language"><span lang="en">中文</span><span lang="zh-CN">EN</span></button>
-            <button class="header-control icon-only-control" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+            <button class="header-control icon-only-control" id="theme-toggle" type="button" aria-label="Switch color theme">☾</button>
           </div>
         </div>
       </header>
@@ -480,7 +480,7 @@
             </p>
             <form class="hero-search" id="hero-search-form" role="search">
               <label class="sr-only" for="hero-search-input" data-i18n="heroSearchLabel">Search application windows</label>
-              <span aria-hidden="true">⌕</span>
+              <span aria-hidden="true"></span>
               <input
                 id="hero-search-input"
                 name="q"
@@ -705,6 +705,7 @@
                 (() => {
                   const root = document.documentElement;
                   const byId = (id) => document.getElementById(id);
+                  if (root.dataset.theme === "dark") byId("theme-toggle").textContent = "☀";
                   const input = byId("hero-search-input");
                   if (!input.value) input.value = new URLSearchParams(location.search).get("q") || "";
                   if (root.lang === "zh-CN") {
