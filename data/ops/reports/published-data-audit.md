@@ -1,17 +1,19 @@
 # Published data audit
 
-Generated for 2026-12-29.
+Generated for 2026-12-30.
 
 - Active issues: 390
-- Universities needing review: 11
-- Records quarantined from SEO aggregates: 299
+- Universities needing review: 12
+- Records quarantined from SEO aggregates: 300
 - Suspicious intake/deadline mappings: 2
-- Published records missing from a healthy current snapshot: 86
-- Published records changed from a healthy current snapshot: 0
+- Published records missing from a healthy current snapshot: 84
+- Published records changed from a healthy current snapshot: 2
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
 
+- `cityu-p11-master-of-business-administration-2026-main-round-domestic-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2027/28, closes 2026-12-30) — correct-published-record-review
+- `cityu-p11-master-of-business-administration-2026-main-round-international-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2027/28, closes 2026-12-30) — correct-published-record-review
 - `tu-delft-aerospace-engineering-msc-2027-eu-efta-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
 - `tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `tu-delft-applied-geophysics-explore-the-earths-subsurface-tu-delft-msc-2027-main-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
@@ -393,12 +395,10 @@ Generated for 2026-12-29.
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-canadian-applicant-deadline-domestic-students-5b7cef25` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-06-15) — verify-intake-and-opening
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-international-applicant-deadline-international-students-81e00d4c` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-05-15) — verify-intake-and-opening
 - `cambridge-multi-disciplinary-gender-studies-mphil-2027-main-deadline` — **reviewed-window-hold** (university-of-cambridge, Michaelmas 2027, closes 2027-01-06) — verify-intake-and-opening
-- `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2026, closes 2027-02-01) — retire-or-correct-review
 - `edinburgh-clinical-education-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-02-01) — verify-intake-and-opening
 - `edinburgh-critical-care-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-03-05) — verify-intake-and-opening
 - `edinburgh-inclusive-education-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
 - `edinburgh-social-justice-and-community-action-online-learning-msc-2026-main-application-deadline` — **suspicious-intake-window** (university-of-edinburgh, September 2026, closes 2026-12-07) — correct-intake-or-document-flexible-entry
-- `edinburgh-translation-studies-msc-september-2027-edinburgh-muriel-smith` — **published-record-missing-from-snapshot** (university-of-edinburgh, September 2027, closes 2027-05-30) — retire-or-correct-review
 - `edinburgh-veterinary-anaesthesia-and-analgesia-online-learning-msc-2026-main-application-deadline` — **reviewed-window-hold** (university-of-edinburgh, September 2026, closes 2027-03-20) — verify-intake-and-opening
 - `helsinki-computer-science-autumn-2027` — **reviewed-window-hold** (university-of-helsinki, Autumn 2027, closes 2027-01-19) — verify-intake-and-opening
 - `macau-master-of-philosophy-in-medicinal-food-and-nutrition-sciences-master-2027-2nd-batch` — **reviewed-window-hold** (university-of-macau, 2027/2028 academic year, closes 2027-04-30) — verify-intake-and-opening
