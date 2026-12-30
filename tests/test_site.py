@@ -315,6 +315,7 @@ def test_build_site_only_publishes_public_assets(tmp_path) -> None:
     assert (tmp_path / "turnstile.js").exists()
     assert (tmp_path / "auth.js").exists()
     assert (tmp_path / "application-materials.js").exists()
+    assert (tmp_path / "account-focus.js").exists()
     assert (tmp_path / "privacy.html").exists()
     assert (tmp_path / "roadmap.html").exists()
     assert (tmp_path / "roadmap.js").exists()

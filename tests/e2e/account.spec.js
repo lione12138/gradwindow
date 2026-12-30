@@ -139,7 +139,7 @@ async function accountFixture(page, reminders, progress, materials) {
     `university:${rounds[0].universityId}`,
   ];
   favorites = saved;
-  return { requests, saved };
+  return { requests, saved, records: rounds };
 }
 
 async function restoreSession(page) {
@@ -155,6 +155,182 @@ async function signedInBoard(page, settings) {
   await restoreSession(page);
   return () => requests.filter((request) => request.path === reminderPath);
 }
+
+test("an urgent round links to the saved programme and leaves both groups on submission", async ({
+  page,
+}) => {
+  const rounds = new Map();
+  const { saved, records, requests } = await accountFixture(
+    page,
+    null,
+    { stages: new Map() },
+    { rounds },
+  );
+  const record = records[0];
+  const last = new Date(record.closesAt + "T12:00:00");
+  if (record.deadlineSemantics === "before") last.setDate(last.getDate() - 1);
+  if (record.cutoffTime)
+    last.setTime(Date.parse(record.closesAt + "T" + record.cutoffTime) - 60000);
+  rounds.set(saved[0], { references: "ready" });
+  await page.clock.setFixedTime(last);
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const focus = page.locator("#account-focus");
+  const due = focus.locator("[data-focus-group=due]");
+  const materials = focus.locator("[data-focus-group=materials]");
+  await expect(materials).toContainText("1");
+  await expect(due).toHaveAttribute("aria-pressed", "true");
+  await expect(due).toContainText("1");
+  await focus.locator("button[data-focus-key]").click();
+  await expect(
+    page.locator(".account-saved-project .account-programme-title"),
+  ).toBeFocused();
+  await page.locator(stageSelector).selectOption("submitted");
+  await expect(due).toContainText("0");
+  await expect(materials).toContainText("0");
+  await expect(page.locator(checklist + " summary")).toContainText("1/8");
+  expect(requests.filter((r) => r.method === "PUT").map((r) => r.path)).toEqual(
+    [progressPath],
+  );
+});
+
+test("waiting shortcuts reach rounds beyond the current filter and page", async ({
+  page,
+}) => {
+  const stages = new Map();
+  const { saved, requests } = await accountFixture(
+    page,
+    null,
+    { stages, count: 13 },
+    { rounds: new Map() },
+  );
+  stages.set(saved[0], "preparing");
+  for (const key of saved.slice(9, 13)) stages.set(key, "waiting");
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const target = page.locator(`${stageSelector}[data-item-key="${saved[12]}"]`);
+  await expect(page.locator(stageSelector)).toHaveCount(12);
+  await expect(target).toHaveCount(0);
+  await page.locator(filterSelector).selectOption("preparing");
+  await expect(page.locator(stageSelector)).toHaveCount(1);
+  const focus = page.locator("#account-focus");
+  const waiting = focus.locator("button[data-focus-group=waiting]");
+  await expect(waiting).toContainText("4");
+  await waiting.click();
+  await expect(waiting).toHaveAttribute("aria-pressed", "true");
+  await expect(focus.locator("button[data-focus-key]")).toHaveCount(3);
+  await focus.locator("button[data-focus-more]").click();
+  await expect(focus.locator("button[data-focus-key]")).toHaveCount(4);
+  await focus.locator(`button[data-focus-key="${saved[12]}"]`).click();
+  await expect(page).toHaveURL(/#my-account$/);
+  await expect(target).toBeFocused();
+  await expect(target).toHaveValue("waiting");
+  await target.selectOption("admitted");
+  await expect(waiting).toContainText("3");
+  expect(requests.filter((r) => r.method === "PUT").map((r) => r.body)).toEqual(
+    [{ itemKey: saved[12], stage: "admitted" }],
+  );
+});
+
+test("materials shortcuts open the right checklist and update without extra reads", async ({
+  page,
+}) => {
+  const stages = new Map();
+  const rounds = new Map();
+  const { saved, records, requests } = await accountFixture(
+    page,
+    null,
+    { stages, count: 5 },
+    { rounds },
+  );
+  await page.clock.setFixedTime(new Date(records[0].opensAt + "T12:00:00Z"));
+  rounds.set(saved[0], {
+    degree: "ready",
+    language: "skip",
+    test: "skip",
+    references: "skip",
+    statement: "ready",
+    cv: "ready",
+    portfolio: "skip",
+  });
+  ["submitted", "waiting", "admitted"].forEach((stage, i) => {
+    stages.set(saved[i + 1], stage);
+    rounds.set(saved[i + 1], { cv: "ready" });
+  });
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const focus = page.locator("#account-focus");
+  const group = focus.locator("button[data-focus-group=materials]");
+  await expect(group).toContainText("1");
+  await group.click();
+  await expect(group).toHaveAttribute("aria-pressed", "true");
+  await focus.locator(`button[data-focus-key="${saved[0]}"]`).click();
+  const list = page.locator(checklist).first();
+  await expect(list).toHaveJSProperty("open", true);
+  const skip = list.locator("button[data-skip=transcript]");
+  await skip.click();
+  await expect(group).toContainText("0");
+  await skip.click();
+  await expect(group).toContainText("1");
+  await list.locator("input[value=transcript]").click();
+  await expect(group).toContainText("0");
+  await expect(list.locator("summary")).toContainText("4/4");
+  for (const path of [progressPath, materialsPath]) {
+    expect(
+      requests.filter((r) => r.path === path && r.method === "GET"),
+    ).toHaveLength(1);
+  }
+  expect(
+    requests
+      .filter((r) => r.method === "PUT")
+      .map((r) => [r.path, r.body.status]),
+  ).toEqual([
+    [materialsPath, "skip"],
+    [materialsPath, "pending"],
+    [materialsPath, "ready"],
+  ]);
+});
+
+test("unavailable priority counts stay disabled until the underlying reads recover", async ({
+  page,
+}) => {
+  const stages = new Map();
+  const rounds = new Map();
+  const { saved, records } = await accountFixture(
+    page,
+    null,
+    { stages, count: 2, fail: new Set(["GET"]) },
+    { rounds, fail: new Set(["GET"]) },
+  );
+  await page.clock.setFixedTime(new Date(records[0].opensAt + "T12:00:00Z"));
+  stages.set(saved[1], "waiting");
+  rounds.set(saved[0], { cv: "skip" });
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const focus = page.locator("#account-focus");
+  const waiting = focus.locator("button[data-focus-group=waiting]");
+  const materials = focus.locator("button[data-focus-group=materials]");
+  const progressRetry = page.locator('.account-card p[role="alert"] + button');
+  await expect(progressRetry).toBeVisible();
+  for (const group of [
+    waiting,
+    materials,
+    focus.locator("button[data-focus-group=due]"),
+  ]) {
+    await expect(group).toBeDisabled();
+    await expect(group).not.toContainText(/\b0\b/);
+  }
+  await progressRetry.click();
+  await expect(waiting).toBeEnabled();
+  await expect(waiting).toContainText("1");
+  const retry = page.locator(".materials-error button");
+  await expect(retry).toBeVisible();
+  await expect(materials).toBeDisabled();
+  await expect(materials).not.toContainText("0");
+  await retry.click();
+  await expect(materials).toBeEnabled();
+  await expect(materials).toContainText("1");
+});
 
 test("materials are private to a saved round and do not change its stage or alerts", async ({
   page,

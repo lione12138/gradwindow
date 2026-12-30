@@ -132,6 +132,76 @@
 .account-home .material-row button:hover { text-decoration: underline; }
 .account-home .material-row input:disabled + span { color: var(--muted); }
 .account-home .materials-error { flex-wrap: wrap; padding-block: 10px; }
+.account-home #account-focus:not(:empty) {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 10px;
+}
+.account-home #account-focus + .account-stats {
+  padding-top: 12px;
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+.account-home .account-stats #account-sync-status { margin: 0 0 0 auto; }
+.account-home .priority-heading,
+.account-home .priority-groups {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+.account-home .priority-heading h2 { margin: 0; }
+.account-home .priority-groups { margin-top: 6px; border-bottom: 1px solid var(--line); }
+.account-home .priority-groups button,
+.account-home .priority-row {
+  color: var(--ink);
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  font: inherit;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: start;
+  padding: 0;
+}
+.account-home .priority-groups button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.account-home .priority-groups button[aria-pressed="true"]:enabled {
+  color: var(--accent);
+  font-weight: 600;
+  border-color: currentColor;
+}
+.account-home .priority-groups button:disabled { color: var(--muted); cursor: default; }
+.account-home .priority-list > p { margin: 10px 0; line-height: 1.5; }
+.account-home .priority-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+  gap: 6px 18px;
+  align-items: center;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.account-home .priority-row + .priority-row { border-top: 1px solid var(--line); }
+.account-home .priority-round, .account-home .priority-action { display: grid; gap: 4px; }
+.account-home .priority-action { text-align: end; }
+.account-home .priority-action strong, .account-home .priority-arrow { color: var(--accent); }
+.account-home .priority-row:hover .priority-round strong { text-decoration: underline; }
+.account-home .priority-list .text-button { min-height: 40px; color: var(--accent); }
+@media (max-width: 620px) {
+  .account-home .account-stats #account-sync-status { margin-inline-start: 0; }
+  .account-home .priority-heading { gap: 2px 12px; }
+  .account-home .account-hero .account-tabs { margin-top: 4px; }
+  .account-home .priority-groups { gap: 0 12px; }
+  .account-home .priority-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .account-home .priority-action { display: flex; flex-wrap: wrap; text-align: start; gap: 2px 10px; }
+  .account-home .priority-arrow { grid-area: 1 / 2 / 3 / 3; }
+}
 .masters-page .auth-form :is(label, .auth-user-line) { font-weight: 600; }
 .masters-page :is(.auth-form, .review-form, .subscribe-row) :is(input:not([type="checkbox"]), textarea) {
   font-size: var(--type-lead);

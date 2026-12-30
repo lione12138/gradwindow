@@ -23,8 +23,11 @@ const copy = {
   en: {
     title: "My application space",
     greeting: "Welcome back",
-    subtitle: "Your shortlist and the dates that matter, in one place.",
-    browse: "Explore universities",
+    subtitle:
+      "Save individual rounds to track deadlines, documents and decisions.",
+    focusError:
+      "Could not load priorities. Your saved rounds are still available below.",
+    browse: "Find schools",
     settings: "Account settings",
     schools: "Saved universities",
     projects: "Saved programmes / windows",
@@ -107,7 +110,8 @@ const copy = {
   zh: {
     title: "我的申请主页",
     greeting: "欢迎回来",
-    subtitle: "把心仪学校、收藏项目和重要日期，放在一起。",
+    subtitle: "单独收藏申请轮次，在这里跟进截止日期、申请材料和录取结果。",
+    focusError: "暂时无法汇总，可直接查看下方的收藏轮次。",
     browse: "继续找学校",
     settings: "账号设置",
     schools: "收藏的学校",
@@ -204,9 +208,88 @@ let progress = null;
 const progressSignal = "gradwindow:progress-changed";
 const materialsSignal = "gradwindow:materials-changed";
 
+function jumpToProject(key, group) {
+  if (!progress?.values || !state.favorites.has(key)) return;
+  const locate = () =>
+    [...document.querySelectorAll("#my-account select[name=stage]")].find(
+      (node) => node.dataset.itemKey === key,
+    );
+  let stage = locate();
+  if (!stage) {
+    if (progress.filter !== "all" && progress.filter !== stageOf(key))
+      progress.filter = "all";
+    const keys = [...state.favorites].filter((item) =>
+      item.startsWith("window:"),
+    );
+    visibleProjects = Math.max(visibleProjects, keys.indexOf(key) + 1);
+    renderAccount();
+    stage = locate();
+  }
+  const row = stage?.closest(".account-saved-project");
+  if (!row) return;
+  const list = row.querySelector("details.materials");
+  let target = stage;
+  if (group === "materials" && list) {
+    list.open = true;
+    target = list.querySelector("summary");
+  } else if (group === "due") {
+    target = row.querySelector(".account-programme-title") || stage;
+  }
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "center", behavior: "instant" });
+}
+
+function mountFocus(section, keys, records) {
+  const session = progress;
+  if (!keys.length) return () => {};
+  const missing = keys.some((key) => !records.has(key.slice(7)));
+  const view = {
+    section,
+    keys,
+    records,
+    language: state.language,
+    stages: missing && (loading || loadError) ? null : session.values,
+    loading:
+      session.read ||
+      (missing && loading) ||
+      ["pending", "syncing"].includes(state.favoriteSyncStatus),
+    describe: (record) => ({
+      name: programmeName(record),
+      context: [schoolName(record), roundContext(record)]
+        .filter(Boolean)
+        .join(" · "),
+    }),
+    jump: jumpToProject,
+  };
+  const active = () =>
+    session === progress &&
+    section.isConnected &&
+    location.hash === "#my-account";
+  const draw = () => {
+    if (active()) session.drawFocus?.(view);
+  };
+  if (session.drawFocus) draw();
+  else {
+    import("./account-focus.js").then(
+      ({ createFocus }) => {
+        if (!active()) return;
+        session.drawFocus = createFocus();
+        draw();
+      },
+      () => {
+        if (active()) section.append(el("p", text("focusError"), "muted"));
+      },
+    );
+  }
+  return (checklists) => {
+    view.checklists = checklists;
+    draw();
+  };
+}
+
 // Keep this module out of the public tracker bundle. Reuse the progress
 // session so late reads cannot attach controls to another user's page.
-async function mountMaterials(section, targets, keys) {
+async function mountMaterials(section, targets, keys, onSummary) {
   const session = progress;
   if (!keys.length || state.favoriteSyncStatus !== "synced") {
     session.materials?.suspend();
@@ -227,12 +310,14 @@ async function mountMaterials(section, targets, keys) {
     } catch {
       if (!active()) return;
       const error = el("div", text("checklistError"), "materials-error");
+      onSummary(null);
       error.append(button(text("retry"), () => location.reload()));
       section.querySelector("h2").after(error);
       return;
     }
   }
   session.materials.mount({
+    onSummary,
     section,
     targets,
     keys,
@@ -746,17 +831,25 @@ export function renderAccount() {
     );
     return;
   }
+  const savedSchools = [...state.favorites].filter((key) =>
+    key.startsWith("university:"),
+  );
+  const savedProjects = [...state.favorites].filter((key) =>
+    key.startsWith("window:"),
+  );
   const hero = el("header", undefined, "account-hero");
   const welcome = el("div");
   welcome.append(
     el(
       "span",
-      `${text("greeting")}${state.user.displayName ? `，${state.user.displayName}` : ""}`,
+      [text("greeting"), state.user.displayName]
+        .filter(Boolean)
+        .join(state.language === "zh" ? "，" : ", "),
       "section-kicker",
     ),
     el("h1", text("title")),
-    el("p", text("subtitle")),
   );
+  if (!savedProjects.length) welcome.append(el("p", text("subtitle")));
   const actions = el("div", undefined, "account-tabs");
   actions.append(
     button(
@@ -785,7 +878,9 @@ export function renderAccount() {
   );
   sync.id = "account-sync-status";
   sync.setAttribute("role", "status");
-  root.append(sync);
+  const synced =
+    state.favoriteSyncStatus === "synced" && state.favorites.size <= 500;
+  if (!synced) root.append(sync);
   if (state.favoriteSyncStatus === "error" && state.favorites.size <= 500)
     root.append(button(text("retry"), scheduleFavoriteSync));
   if (loading) root.append(el("p", text("loading"), "muted"));
@@ -794,12 +889,6 @@ export function renderAccount() {
       el("p", text("loadError")),
       button(text("retry"), loadAccountRecords),
     );
-  const savedSchools = [...state.favorites].filter((key) =>
-    key.startsWith("university:"),
-  );
-  const savedProjects = [...state.favorites].filter((key) =>
-    key.startsWith("window:"),
-  );
   syncProgress(savedProjects);
   const events = personalEvents(state.data, state.favorites);
   const pending = pendingEvents(events, state.favorites, progress.values);
@@ -823,7 +912,12 @@ export function renderAccount() {
     stat.append(el("strong", count), el("span", text(label)));
     stats.append(stat);
   });
-  root.append(stats, reminderPanel(uncertain ? null : pending));
+  const focus = el("section");
+  focus.id = "account-focus";
+  if (savedProjects.length) root.append(focus);
+  if (synced) stats.append(sync);
+  root.append(stats);
+  root.append(reminderPanel(uncertain ? null : pending));
   const columns = el("div", undefined, "account-columns");
   const left = el("div", undefined, "account-main-column");
   const right = el("div", undefined, "account-side-column");
@@ -912,7 +1006,8 @@ export function renderAccount() {
   right.append(plan);
   columns.append(left, right);
   root.append(columns);
-  mountMaterials(projects, targets, savedProjects);
+  const onSummary = mountFocus(focus, savedProjects, recordMap);
+  mountMaterials(projects, targets, savedProjects, onSummary);
 }
 
 async function loadAccountRecords() {
@@ -939,7 +1034,10 @@ function updateView() {
   const active = location.hash === "#my-account";
   if (!active) {
     reminders = null;
-    if (progress) progress.keys = null;
+    if (progress) {
+      progress.keys = null;
+      progress.drawFocus = null;
+    }
     progress?.materials?.suspend();
   }
   document.body.classList.toggle("account-view", active);
