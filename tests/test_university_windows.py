@@ -58,7 +58,8 @@ def test_window_status_applies_per_round_within_shared_evidence():
         "../../#round-later",
         "../../#round-distant",
     ]
-    assert not render(window("x" * 221)).select(".track-round")
+    assert render(window("x" * 258)).select(".track-round")
+    assert not render(window("x" * 321)).select(".track-round")
     assert not page.select("[hidden]")
 
 

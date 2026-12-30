@@ -74,6 +74,16 @@ CREATE TABLE IF NOT EXISTS user_favorites (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS user_deadline_reminders (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  scope TEXT NOT NULL CHECK (scope IN ('off', 'rounds', 'all')),
+  language TEXT NOT NULL CHECK (language IN ('en', 'zh')),
+  cancel_id TEXT UNIQUE,
+  updated_at TEXT NOT NULL,
+  sent_day TEXT,
+  claim_until TEXT
+);
+
 CREATE TABLE IF NOT EXISTS notification_events (
   event_key TEXT PRIMARY KEY,
   payload_json TEXT NOT NULL,

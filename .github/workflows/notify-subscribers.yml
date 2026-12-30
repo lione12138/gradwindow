@@ -5,6 +5,11 @@ on:
     paths:
       - ".github/workflows/notify-subscribers.yml"
       - "scripts/notify_subscribers.py"
+      - "tests/test_notify_subscribers.py"
+      - "subscriptions/worker.js"
+      - "subscriptions/deadline-reminders.js"
+      - "subscriptions/core.js"
+      - "subscriptions/schema.sql"
       - "src/gradwindow/published_data_audit.py"
       - "src/gradwindow/window_reviews.py"
       - "pyproject.toml"
@@ -34,13 +39,23 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install runtime dependencies for the published data audit
+        id: install
         run: python -m pip install .
       - name: Check notification eligibility without sending
         if: github.event_name == 'pull_request'
         run: python scripts/notify_subscribers.py --dry-run
+      - name: Check saved deadline eligibility without sending
+        if: github.event_name == 'pull_request'
+        run: python scripts/notify_subscribers.py --deadlines --dry-run
       - name: Send newly opened official windows
         if: github.event_name != 'pull_request'
         env:
           GRADWINDOW_SUBSCRIBE_URL: ${{ vars.GRADWINDOW_SUBSCRIBE_URL }}
           GRADWINDOW_NOTIFY_API_KEY: ${{ secrets.GRADWINDOW_NOTIFY_API_KEY }}
         run: python scripts/notify_subscribers.py
+      - name: Send saved deadline reminders
+        if: ${{ !cancelled() && github.event_name == 'schedule' && steps.install.outcome == 'success' }}
+        env:
+          GRADWINDOW_SUBSCRIBE_URL: ${{ vars.GRADWINDOW_SUBSCRIBE_URL }}
+          GRADWINDOW_NOTIFY_API_KEY: ${{ secrets.GRADWINDOW_NOTIFY_API_KEY }}
+        run: python scripts/notify_subscribers.py --deadlines

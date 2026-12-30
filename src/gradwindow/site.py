@@ -1822,8 +1822,8 @@ def university_page_title(school: str, target_cycle_year: int | None) -> str:
 def track_round_link(record_id: str) -> str:
     # Preserve the comparison and its filters. The tracker only opens the
     # details, so following a shared link never changes someone's favourites.
-    # The favourites API accepts identifiers up to 220 characters.
-    if len(record_id) > 220:
+    # Keep the bound in sync with normalizeFavoriteKey in subscriptions/worker.js.
+    if len(record_id) > 320:
         return ""
     return (
         f' · <a class="track-round" href="../../#round-{html.escape(record_id, quote=True)}" '
