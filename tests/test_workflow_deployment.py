@@ -72,6 +72,19 @@ def test_pages_uploads_in_a_separate_job_before_deploying_and_notifying() -> Non
     assert "--key-file site/" in deploy
 
 
+def test_homepage_probe_checks_the_deployed_body_with_bounded_requests() -> None:
+    workflow = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
+    publication, probe = workflow.split("- name: Check public homepage delivery")
+    assert "actions/deploy-pages@" in publication
+    assert "continue-on-error: true" in probe
+    assert "--max-time 12" in probe
+    assert "https://gradwindow.com/" in probe
+    assert "%{time_starttransfer}" in probe
+    assert "%{time_total}" in probe
+    assert "cmp -s site/index.html" in probe
+    assert "::warning::" in probe
+
+
 @pytest.mark.parametrize(
     (
         "merge_status",

@@ -209,6 +209,13 @@ test("only the inlined board omits styles reserved for other pages", async ({
     ".static-page",
     ".medical-page",
     ".support-nav",
+    ".mini-card-rank strong",
+    ".orbit-two",
+    ".trust-strip span",
+    ".workflow-steps span",
+    ".hero-metric-card.urgent strong",
+    ".undergraduate-board",
+    ".business-table .business-programme-row .program-link",
   ]) {
     expect(shared).toContain(selector);
     expect(inline).not.toContain(selector);
@@ -219,6 +226,9 @@ test("only the inlined board omits styles reserved for other pages", async ({
     ".calendar-menu-options",
     ".account-calendar-grid",
     ".review-drawer",
+    ".window-detail-evidence",
+    ".seo-discovery",
+    ".masters-page .university-table .review-button",
   ])
     expect(inline).toContain(selector);
 });
