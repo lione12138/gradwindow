@@ -8,6 +8,22 @@ async function data(file) {
   return JSON.parse(await readFile("site/data/" + file + ".json", "utf8"));
 }
 
+test("empty queries skip school alias normalization until a search", () => {
+  let reads = 0;
+  const school = {
+    id: "example",
+    get school() {
+      reads++;
+      return "Test University";
+    },
+  };
+  const search = (q) => findProgrammes([school], new Map(), q, new WeakMap());
+  expect(search("  ").schoolMatches.has(school.id)).toBe(true);
+  expect(reads).toBe(0);
+  expect(search("test").schoolMatches.has(school.id)).toBe(true);
+  expect(reads).toBeGreaterThan(0);
+});
+
 test("partial searches preserve school, programme, linked scope and deadline matches", async ({
   page,
 }) => {

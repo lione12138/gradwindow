@@ -2,6 +2,8 @@ import { test } from "@playwright/test";
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
+import { homeDetailGroups } from "../../scripts/home-board.mjs";
+import { compact } from "../../scripts/search-windows.mjs";
 import {
   decodeRecordBundle,
   unpackHomeBoard,
@@ -74,6 +76,36 @@ test("the home summary and every school restore the full public board in order",
   const scopes = new Map();
   const detailed = new Set(visible);
   assert.equal(detailed.size, visible.length);
+  const entries = expected.map((record, i) => ({
+    record,
+    row: original.records.rows[i],
+    bundle: original.records,
+    i,
+  }));
+  const { visible: mandatory, candidates } = homeDetailGroups(
+    entries,
+    packed.snapshotDate,
+    original.universities,
+  );
+  const baseline = [...mandatory];
+  const before = size({
+    ...packed,
+    visible: {
+      version,
+      positions: baseline.map((e) => e.i),
+      records: compact(baseline),
+      labels: labelsFor(baseline.map((e) => e.record)),
+    },
+  });
+  assert.ok(bytes - before <= 4_000, "expansion bytes " + (bytes - before));
+  const included = new Set(baseline.map((e) => e.i));
+  for (const group of candidates) {
+    const extra = [...group.entries].filter((e) => !mandatory.has(e));
+    if (extra.some((e) => detailed.has(e.i))) {
+      for (const e of extra) included.add(e.i);
+    }
+  }
+  assert.deepEqual(detailed, included, "only complete, eligible groups");
   assert.equal(home.rows.length, expected.length);
   for (const [i, row] of expected.entries()) {
     const summary = home.rows[i];
@@ -103,6 +135,36 @@ test("the home summary and every school restore the full public board in order",
   }
   for (const [i, row] of expected.entries())
     assert.deepEqual(restored[i], row, "position " + i + " " + row.id);
+});
+
+test("small expansion groups retain timed rounds across all preview days", () => {
+  const schools = [{ qsPosition: 2 }, { qsPosition: 1 }, { qsPosition: 21 }];
+  const entry = (index, opensAt, cutoffTime) => ({
+    row: [null, index],
+    record: {
+      universityId: String(index),
+      opensAt,
+      closesAt: "2030-01-02",
+      cutoffTime,
+      trustStatus: "current",
+      dataStatus: "official",
+    },
+  });
+  const timed = entry(1, "2030-01-01", "23:59:00-05:00");
+  const next = entry(1, "2030-01-02");
+  const always = entry(1, "2030-01-01");
+  const other = [0, 0, 2, 2].map((i) => entry(i, "2030-01-01"));
+  const { visible, candidates } = homeDetailGroups(
+    [...other, timed, next, always],
+    "2030-01-01",
+    schools,
+  );
+  assert.deepEqual(
+    candidates.map((g) => g.rank),
+    [1, 2],
+  );
+  assert.deepEqual(candidates[0].entries, new Set([timed, next, always]));
+  assert.ok(visible.has(timed));
 });
 
 test("the home board rejects mismatched snapshots, schools and details", async () => {

@@ -35,10 +35,13 @@ export function getApplicationStatus(
   return daysToOpen <= upcomingWindowDays ? "upcoming" : "future";
 }
 
-export function countUniversitiesByStatus(
+// Keep each render's counts and displayed rows on the same side of a
+// deadline. The groups are short-lived, never cached across clock changes.
+export function groupApplicationsByStatus(
   records,
   statusForRecord = getApplicationStatus,
 ) {
+  const groups = { open: [], upcoming: [], future: [], closed: [] };
   const universityIds = {
     open: new Set(),
     upcoming: new Set(),
@@ -47,11 +50,16 @@ export function countUniversitiesByStatus(
   };
   records.forEach((record) => {
     const status = statusForRecord(record);
-    if (record.universityId && universityIds[status]) {
-      universityIds[status].add(record.universityId);
-    }
+    if (!Object.hasOwn(groups, status)) return;
+    groups[status].push(record);
+    if (record.universityId) universityIds[status].add(record.universityId);
   });
-  return Object.fromEntries(
+  const counts = Object.fromEntries(
     Object.entries(universityIds).map(([status, ids]) => [status, ids.size]),
   );
+  return { groups, counts };
+}
+
+export function countUniversitiesByStatus(records, statusForRecord) {
+  return groupApplicationsByStatus(records, statusForRecord).counts;
 }
