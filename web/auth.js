@@ -70,6 +70,22 @@ export function authHeaders(includeJson = true) {
   return headers;
 }
 
+export async function applicationMaterials(change) {
+  const base = authApiBase();
+  if (!base || !state.user || !state.authToken) return null;
+  const response = await fetch(`${base}/me/application-materials`, {
+    method: change ? "PUT" : "GET",
+    headers: authHeaders(Boolean(change)),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+    ...(change && { body: JSON.stringify(change) }),
+  });
+  if (!change && response.status === 404) return null;
+  if (response.status === 409) throw new Error("favoriteChanged");
+  if (!response.ok) throw new Error("Materials request failed");
+  return response.json();
+}
+
 export const applicationStages = [
   "unmarked",
   "preparing",

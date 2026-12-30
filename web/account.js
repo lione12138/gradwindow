@@ -1,5 +1,6 @@
 import { state } from "./state.js";
 import {
+  applicationMaterials,
   applicationProgress,
   applicationStages,
   deadlineReminders,
@@ -49,6 +50,7 @@ const copy = {
       "This round is no longer saved on your account. Reload your shortlist.",
     saving: "Saving…",
     progressSaved: "Progress saved.",
+    checklistError: "Could not load your document checklists.",
     favoriteLimit:
       "Your account syncs up to 500 items. Remove some items to resume syncing. Your previous online list is unchanged.",
     calendar: "My calendar",
@@ -130,6 +132,7 @@ const copy = {
     favoriteChanged: "账号已不再收藏这个轮次，请重新加载收藏清单。",
     saving: "正在保存…",
     progressSaved: "进度已保存。",
+    checklistError: "材料清单暂时无法加载。",
     favoriteLimit:
       "最多可同步 500 条收藏。请减少收藏后重试，云端仍保留上次的清单。",
     calendar: "我的小日历",
@@ -199,6 +202,44 @@ let loadError = false;
 let reminders = null;
 let progress = null;
 const progressSignal = "gradwindow:progress-changed";
+const materialsSignal = "gradwindow:materials-changed";
+
+// Keep this module out of the public tracker bundle. Reuse the progress
+// session so late reads cannot attach controls to another user's page.
+async function mountMaterials(section, targets, keys) {
+  const session = progress;
+  if (!keys.length || state.favoriteSyncStatus !== "synced") {
+    session.materials?.suspend();
+    return;
+  }
+  const active = () =>
+    session === progress &&
+    section.isConnected &&
+    location.hash === "#my-account";
+  if (!session.materials) {
+    try {
+      const { createChecklists } = await import("./application-materials.js");
+      if (!active()) return;
+      session.materials = createChecklists(
+        applicationMaterials,
+        materialsSignal,
+      );
+    } catch {
+      if (!active()) return;
+      const error = el("div", text("checklistError"), "materials-error");
+      error.append(button(text("retry"), () => location.reload()));
+      section.querySelector("h2").after(error);
+      return;
+    }
+  }
+  session.materials.mount({
+    section,
+    targets,
+    keys,
+    active,
+    language: state.language,
+  });
+}
 
 function stageOf(key) {
   return progress?.values?.get(key) || "unmarked";
@@ -682,6 +723,7 @@ export function renderAccount() {
     progress &&
     (progress.user !== state.user?.id || progress.token !== state.authToken)
   ) {
+    progress.materials?.suspend();
     progress = null;
     visibleProjects = 12;
     document.getElementById("my-account")?.replaceChildren();
@@ -801,11 +843,16 @@ export function renderAccount() {
   if (!savedProjects.length) projects.append(el("p", text("empty"), "muted"));
   const recordMap = new Map(state.data.map((record) => [record.id, record]));
   const matches = projectFilter(projects, savedProjects);
+  const targets = new Map();
   matches.slice(0, visibleProjects).forEach((key) => {
     const record = recordMap.get(key.slice(7));
     const item = el("article", undefined, "account-saved-project");
     if (record) {
       const context = roundContext(record);
+      item.setAttribute(
+        "aria-label",
+        `${programmeName(record)} · ${schoolName(record)} · ${context}`,
+      );
       item.append(
         el("span", text(recordProvenance(record)), "account-provenance"),
         makeLink(
@@ -839,6 +886,7 @@ export function renderAccount() {
         button(text("remove"), () => remove(key), "text-button"),
       );
     }
+    if (record || !loading) targets.set(key, item);
     projects.append(item);
   });
   if (matches.length > visibleProjects)
@@ -864,6 +912,7 @@ export function renderAccount() {
   right.append(plan);
   columns.append(left, right);
   root.append(columns);
+  mountMaterials(projects, targets, savedProjects);
 }
 
 async function loadAccountRecords() {
@@ -891,6 +940,7 @@ function updateView() {
   if (!active) {
     reminders = null;
     if (progress) progress.keys = null;
+    progress?.materials?.suspend();
   }
   document.body.classList.toggle("account-view", active);
   document.getElementById("my-account").hidden = !active;
@@ -908,6 +958,7 @@ export function setupAccount(ensureClosedRecords) {
   document.querySelector("main").prepend(section);
   window.addEventListener("hashchange", updateView);
   window.addEventListener("storage", (event) => {
+    if (event.key === materialsSignal) progress?.materials?.refresh();
     if (event.key !== progressSignal || !progress) return;
     progress.keys = null;
     renderAccount();

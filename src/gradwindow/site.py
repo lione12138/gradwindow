@@ -93,6 +93,7 @@ PUBLIC_FILES = (
     "turnstile.js",
     "auth.js",
     "account.js",
+    "application-materials.js",
     "review.js",
     "styles.css",
     "og-image-multiranking.png",

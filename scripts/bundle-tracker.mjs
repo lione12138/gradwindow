@@ -11,6 +11,8 @@ const [bundle, css, html, routing] = await Promise.all([
   build({
     entryPoints: [app],
     bundle: true,
+    // Only a signed-in user viewing saved rounds needs the checklist.
+    external: ["./application-materials.js"],
     format: "esm",
     minify: true,
     charset: "utf8",

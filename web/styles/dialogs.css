@@ -85,6 +85,53 @@
   border-radius: 6px;
 }
 .account-home :is(.progress-field, .progress-bar) select { width: auto; }
+.account-home .materials { margin-top: 6px; }
+.account-home .materials summary {
+  padding-block: 11px;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.account-home .materials-count, .account-home .materials-status {
+  margin-inline-start: 10px;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.account-home .materials .muted { margin: 0 0 6px; max-width: 68ch; line-height: 1.55; }
+.account-home .materials-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  column-gap: 28px;
+}
+.account-home .material-row, .account-home .material-row label, .account-home .materials-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.account-home .material-row { border-bottom: 1px solid var(--line); }
+.account-home .material-row label { flex: 1; min-height: 44px; cursor: pointer; }
+.account-home .material-row input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.account-home .material-row button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  text-align: end;
+  cursor: pointer;
+}
+.account-home .material-row button:hover { text-decoration: underline; }
+.account-home .material-row input:disabled + span { color: var(--muted); }
+.account-home .materials-error { flex-wrap: wrap; padding-block: 10px; }
 .masters-page .auth-form :is(label, .auth-user-line) { font-weight: 600; }
 .masters-page :is(.auth-form, .review-form, .subscribe-row) :is(input:not([type="checkbox"]), textarea) {
   font-size: var(--type-lead);
