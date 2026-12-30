@@ -1,5 +1,7 @@
 import { state } from "./state.js";
 import {
+  applicationProgress,
+  applicationStages,
   deadlineReminders,
   openAuthPanel,
   scheduleFavoriteSync,
@@ -25,6 +27,30 @@ const copy = {
     settings: "Account settings",
     schools: "Saved universities",
     projects: "Saved programmes / windows",
+    progress: "My progress",
+    filter: "Filter by progress",
+    allStages: "All stages",
+    unmarked: "Not marked",
+    preparing: "Preparing",
+    submitted: "Submitted",
+    waiting: "Awaiting decision",
+    admitted: "Admitted",
+    rejected: "Not admitted",
+    withdrawn: "Withdrawn",
+    progressHelp:
+      "These labels are for your records only. Marking a round as submitted or later removes it from your to-do list and deadline emails. Calendar dates stay visible.",
+    retention:
+      "Removing a round pauses its label until you save it again. Choose Not marked to erase the label.",
+    noMatches: "No saved rounds at this stage.",
+    progressLoading: "Loading your progress…",
+    progressError:
+      "Could not confirm your progress. Reload to check what was saved.",
+    favoriteChanged:
+      "This round is no longer saved on your account. Reload your shortlist.",
+    saving: "Saving…",
+    progressSaved: "Progress saved.",
+    favoriteLimit:
+      "Your account syncs up to 500 items. Remove some items to resume syncing. Your previous online list is unchanged.",
     calendar: "My calendar",
     reminders: "Saved deadline emails",
     reminderHelp:
@@ -41,7 +67,8 @@ const copy = {
     saved: "Email settings saved.",
     reminderError: "Could not load email settings.",
     saveError: "Could not confirm your changes. Please try again.",
-    upcoming: "Next 30 days",
+    upcoming: "To do in the next 30 days",
+    allDates: "All dates in the next 30 days",
     empty:
       "Nothing saved yet. Explore the tracker and save a university or programme to start your shortlist.",
     calendarHelp:
@@ -83,6 +110,28 @@ const copy = {
     settings: "账号设置",
     schools: "收藏的学校",
     projects: "收藏的项目 / 申请窗口",
+    progress: "我的进度",
+    filter: "按进度筛选",
+    allStages: "全部进度",
+    unmarked: "未标记",
+    preparing: "准备中",
+    submitted: "已提交",
+    waiting: "等待结果",
+    admitted: "已录取",
+    rejected: "未录取",
+    withdrawn: "已撤回",
+    progressHelp:
+      "进度由你记录，不会向学校提交申请。只有「未标记」和「准备中」的轮次会保留在待办和截止邮件提醒中。小日历保留全部日期。",
+    retention:
+      "取消收藏后进度暂停生效，重新收藏会恢复。选择「未标记」可清除记录。",
+    noMatches: "没有处于这个阶段的收藏轮次。",
+    progressLoading: "正在加载申请进度…",
+    progressError: "暂时无法确认申请进度，请重新加载查看保存结果。",
+    favoriteChanged: "账号已不再收藏这个轮次，请重新加载收藏清单。",
+    saving: "正在保存…",
+    progressSaved: "进度已保存。",
+    favoriteLimit:
+      "最多可同步 500 条收藏。请减少收藏后重试，云端仍保留上次的清单。",
     calendar: "我的小日历",
     reminders: "收藏截止邮件",
     reminderHelp:
@@ -99,7 +148,8 @@ const copy = {
     saved: "已保存邮件设置。",
     reminderError: "暂时无法加载邮件设置。",
     saveError: "暂时无法确认更改，请重试。",
-    upcoming: "未来 30 天",
+    upcoming: "未来 30 天待办",
+    allDates: "未来 30 天全部日程",
     empty:
       "还没有收藏。去申请看板找找心仪的学校和项目，点一下收藏，就会出现在这里。",
     calendarHelp:
@@ -147,6 +197,187 @@ let loadClosed = async () => {};
 let loading = false;
 let loadError = false;
 let reminders = null;
+let progress = null;
+const progressSignal = "gradwindow:progress-changed";
+
+function stageOf(key) {
+  return progress?.values?.get(key) || "unmarked";
+}
+
+// Calendar entries always keep their official dates. A personal label only
+// affects follow-up while the exact round is still saved, even in school mode.
+export function pendingEvents(events, favorites, values) {
+  if (!values?.size) return events;
+  return events.filter(({ record }) => {
+    const key = `window:${record.id}`;
+    return (
+      !favorites.has(key) ||
+      ["unmarked", "preparing"].includes(values.get(key) || "unmarked")
+    );
+  });
+}
+
+function syncProgress(keys) {
+  if (!progress) {
+    progress = { user: state.user.id, token: state.authToken, filter: "all" };
+  }
+  const model = progress;
+  if (!keys.length || state.favoriteSyncStatus !== "synced") {
+    model.keys = null;
+    model.read = null;
+    model.values = null;
+    model.error = "";
+    if (!keys.length) model.filter = "all";
+    return;
+  }
+  if (model.writing) return;
+  const signature = JSON.stringify(keys);
+  if (model.keys === signature) return;
+  model.keys = signature;
+  model.error = "";
+  model.message = "";
+  model.values = null;
+  const read = applicationProgress();
+  model.read = read;
+  read
+    .then(
+      (values) => {
+        if (model.read === read) model.values = values;
+      },
+      () => {
+        if (model.read === read) model.error = "progressError";
+      },
+    )
+    .finally(() => {
+      if (model !== progress || model.read !== read) return;
+      model.read = null;
+      renderAccount();
+    });
+}
+
+async function saveStage(model, input, itemKey) {
+  if (
+    model !== progress ||
+    model.writing ||
+    !model.values ||
+    state.favoriteSyncStatus !== "synced"
+  )
+    return;
+  const stage = input.value;
+  if (stage === stageOf(itemKey)) return;
+  model.writing = { itemKey, stage };
+  model.message = "saving";
+  const group = input.closest(".account-card");
+  group
+    .querySelectorAll("select[name=stage]")
+    .forEach((node) => (node.disabled = true));
+  group.querySelector(".progress-status").textContent = text("saving");
+  try {
+    await applicationProgress(model.writing);
+    if (model !== progress) return;
+    model.values?.set(itemKey, stage);
+    model.message = "progressSaved";
+    // Other tabs refetch with their own session. No account data in storage.
+    try {
+      localStorage.setItem(progressSignal, String(Date.now()));
+    } catch {
+      // The confirmed change is already on the server.
+    }
+  } catch (error) {
+    if (model !== progress) return;
+    model.error =
+      error.message === "favoriteChanged" ? "favoriteChanged" : "progressError";
+    model.values = null;
+    model.message = "";
+  } finally {
+    model.writing = null;
+    if (model === progress) {
+      const restoreFocus =
+        !model.error &&
+        (document.activeElement === document.body ||
+          document.activeElement === input);
+      renderAccount();
+      if (restoreFocus) {
+        const target = [
+          ...document.querySelectorAll("#my-account select[name=stage]"),
+        ].find((node) => node.dataset.itemKey === itemKey);
+        (
+          target ||
+          document.querySelector("#my-account select[name=progress-filter]")
+        )?.focus({ preventScroll: true });
+      }
+    }
+  }
+}
+
+function projectFilter(section, keys) {
+  const model = progress;
+  if (!keys.length || state.favoriteSyncStatus !== "synced") return keys;
+  if (model.read) section.append(el("p", text("progressLoading"), "muted"));
+  if (model.error) {
+    const error = el("p", text(model.error));
+    error.setAttribute("role", "alert");
+    section.append(
+      error,
+      button(text("retry"), () => {
+        if (model.error === "favoriteChanged") return location.reload();
+        model.keys = null;
+        renderAccount();
+      }),
+    );
+  }
+  if (!model.values) return keys;
+  const bar = el("div", undefined, "account-tabs progress-bar");
+  const label = el("label", text("filter"));
+  const filter = el("select");
+  filter.name = "progress-filter";
+  filter.add(new Option(`${text("allStages")} (${keys.length})`, "all"));
+  for (const stage of applicationStages) {
+    const count = keys.filter((key) => stageOf(key) === stage).length;
+    filter.add(new Option(`${text(stage)} (${count})`, stage));
+  }
+  filter.value = model.filter;
+  filter.addEventListener("change", () => {
+    model.filter = filter.value;
+    visibleProjects = 12;
+    renderAccount();
+    document
+      .querySelector("#my-account select[name=progress-filter]")
+      ?.focus({ preventScroll: true });
+  });
+  const status = el(
+    "span",
+    model.message ? text(model.message) : "",
+    "progress-status",
+  );
+  status.setAttribute("role", "status");
+  label.append(filter);
+  bar.append(label, status);
+  section.append(bar, el("p", text("progressHelp"), "muted progress-help"));
+  const matches =
+    model.filter === "all"
+      ? keys
+      : keys.filter((key) => stageOf(key) === model.filter);
+  if (!matches.length) section.append(el("p", text("noMatches")));
+  return matches;
+}
+
+function stageField(key, name) {
+  const model = progress;
+  const label = el("label", text("progress"), "progress-field");
+  const input = el("select");
+  input.name = "stage";
+  input.dataset.itemKey = key;
+  input.setAttribute("aria-label", `${text("progress")} · ${name}`);
+  for (const stage of applicationStages)
+    input.add(new Option(text(stage), stage));
+  input.value =
+    model.writing?.itemKey === key ? model.writing.stage : stageOf(key);
+  input.disabled = Boolean(model.writing);
+  input.addEventListener("change", () => saveStage(model, input, key));
+  label.append(input);
+  return label;
+}
 
 export function personalEvents(records, favorites) {
   return records
@@ -354,8 +585,8 @@ function reminderPanel(events) {
           ? "enable"
           : "save",
     );
-    preview.hidden = off;
-    if (!off)
+    preview.hidden = off || !events;
+    if (!preview.hidden)
       preview.textContent = text("preview").replace(
         "{count}",
         reminderCount(events, state.favorites, draft.scope),
@@ -448,6 +679,14 @@ function renderCalendar(events) {
 
 export function renderAccount() {
   if (
+    progress &&
+    (progress.user !== state.user?.id || progress.token !== state.authToken)
+  ) {
+    progress = null;
+    visibleProjects = 12;
+    document.getElementById("my-account")?.replaceChildren();
+  }
+  if (
     reminders &&
     (reminders.user !== state.user?.id || reminders.token !== state.authToken)
   )
@@ -492,18 +731,20 @@ export function renderAccount() {
   const sync = el(
     "p",
     text(
-      state.favoriteSyncStatus === "error"
-        ? "syncError"
-        : ["pending", "syncing"].includes(state.favoriteSyncStatus)
-          ? "syncing"
-          : "sync",
+      state.favorites.size > 500
+        ? "favoriteLimit"
+        : state.favoriteSyncStatus === "error"
+          ? "syncError"
+          : ["pending", "syncing"].includes(state.favoriteSyncStatus)
+            ? "syncing"
+            : "sync",
     ),
     "muted",
   );
   sync.id = "account-sync-status";
   sync.setAttribute("role", "status");
   root.append(sync);
-  if (state.favoriteSyncStatus === "error")
+  if (state.favoriteSyncStatus === "error" && state.favorites.size <= 500)
     root.append(button(text("retry"), scheduleFavoriteSync));
   if (loading) root.append(el("p", text("loading"), "muted"));
   if (loadError)
@@ -517,25 +758,30 @@ export function renderAccount() {
   const savedProjects = [...state.favorites].filter((key) =>
     key.startsWith("window:"),
   );
+  syncProgress(savedProjects);
   const events = personalEvents(state.data, state.favorites);
+  const pending = pendingEvents(events, state.favorites, progress.values);
   const today = isoToday();
   const end = new Date(`${today}T00:00:00Z`);
   end.setUTCDate(end.getUTCDate() + 30);
-  const upcoming = events.filter(
+  const upcoming = pending.filter(
     (event) =>
       event.date >= today && event.date <= end.toISOString().slice(0, 10),
   );
+  const uncertain =
+    progress.read || progress.error || state.favoriteSyncStatus !== "synced";
+  const upcomingLabel = uncertain ? "allDates" : "upcoming";
   const stats = el("div", undefined, "account-stats");
   [
     [savedSchools.length, "schools"],
     [savedProjects.length, "projects"],
-    [upcoming.length, "upcoming"],
+    [upcoming.length, upcomingLabel],
   ].forEach(([count, label]) => {
     const stat = el("div");
     stat.append(el("strong", count), el("span", text(label)));
     stats.append(stat);
   });
-  root.append(stats, reminderPanel(events));
+  root.append(stats, reminderPanel(uncertain ? null : pending));
   const columns = el("div", undefined, "account-columns");
   const left = el("div", undefined, "account-main-column");
   const right = el("div", undefined, "account-side-column");
@@ -554,7 +800,8 @@ export function renderAccount() {
   const projects = card(text("projects"));
   if (!savedProjects.length) projects.append(el("p", text("empty"), "muted"));
   const recordMap = new Map(state.data.map((record) => [record.id, record]));
-  savedProjects.slice(0, visibleProjects).forEach((key) => {
+  const matches = projectFilter(projects, savedProjects);
+  matches.slice(0, visibleProjects).forEach((key) => {
     const record = recordMap.get(key.slice(7));
     const item = el("article", undefined, "account-saved-project");
     if (record) {
@@ -574,6 +821,10 @@ export function renderAccount() {
         ),
       );
       const controls = el("div", undefined, "account-tabs");
+      if (progress.values)
+        controls.append(
+          stageField(key, `${programmeName(record)} · ${context}`),
+        );
       if (recordProvenance(record) === "official")
         controls.append(makeCalendarMenu(record, { notes: [context] }));
       controls.append(
@@ -584,20 +835,23 @@ export function renderAccount() {
     } else {
       item.append(
         el("p", text(loading ? "loading" : "missing")),
+        ...(progress.values && !loading ? [stageField(key, key.slice(7))] : []),
         button(text("remove"), () => remove(key), "text-button"),
       );
     }
     projects.append(item);
   });
-  if (savedProjects.length > visibleProjects)
+  if (matches.length > visibleProjects)
     projects.append(
       button(text("showMore"), () => {
         visibleProjects += 20;
         renderAccount();
       }),
     );
+  if (progress.values)
+    projects.append(el("p", text("retention"), "muted progress-help"));
   left.append(projects);
-  const next = card(text("upcoming"));
+  const next = card(text(upcomingLabel));
   next.append(eventList(upcoming, 8));
   left.append(next);
   right.append(renderCalendar(events));
@@ -634,7 +888,10 @@ export function openAccountHome() {
 
 function updateView() {
   const active = location.hash === "#my-account";
-  if (!active) reminders = null;
+  if (!active) {
+    reminders = null;
+    if (progress) progress.keys = null;
+  }
   document.body.classList.toggle("account-view", active);
   document.getElementById("my-account").hidden = !active;
   if (active) {
@@ -650,6 +907,11 @@ export function setupAccount(ensureClosedRecords) {
   section.hidden = true;
   document.querySelector("main").prepend(section);
   window.addEventListener("hashchange", updateView);
+  window.addEventListener("storage", (event) => {
+    if (event.key !== progressSignal || !progress) return;
+    progress.keys = null;
+    renderAccount();
+  });
   window.addEventListener("accountchange", () => {
     renderAccount();
     if (

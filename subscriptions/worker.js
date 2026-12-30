@@ -797,7 +797,9 @@ async function updateMyFavorites(request, env) {
   }
   let favorites;
   try {
-    favorites = [...new Set((payload.favorites || []).map(normalizeFavoriteKey))].slice(0, 500);
+    if (!Array.isArray(payload?.favorites)) throw new Error("missing favorites");
+    favorites = [...new Set(payload.favorites.map(normalizeFavoriteKey))];
+    if (favorites.length > 500) throw new Error("too many favorites");
   } catch {
     return jsonResponse(request, env, { ok: false }, 400);
   }
@@ -813,6 +815,60 @@ async function updateMyFavorites(request, env) {
   ];
   await env.DB.batch(statements);
   return jsonResponse(request, env, { ok: true, favorites });
+}
+
+const APPLICATION_STAGES = new Set([
+  "unmarked", "preparing", "submitted", "waiting", "admitted", "rejected", "withdrawn",
+]);
+
+async function applicationProgress(request, env) {
+  const user = await requireUser(request, env);
+  if (!user) return jsonResponse(request, env, { ok: false }, 401);
+  if (request.method === "GET") {
+    // Favourite sync replaces the list. Retain progress through replacements,
+    // but only show and apply it while this exact round is saved.
+    const rows = await env.DB.prepare(
+      `SELECT p.item_key AS itemKey, p.stage
+         FROM user_favorites f
+         JOIN user_application_progress p ON p.user_id = f.user_id AND p.item_key = f.item_key
+        WHERE f.user_id = ?1 ORDER BY f.item_key`,
+    ).bind(user.id).all();
+    return jsonResponse(request, env, { ok: true, progress: rows.results });
+  }
+  const body = await authPayload(request).catch(() => null);
+  const stage = body?.stage;
+  let itemKey;
+  try {
+    if (typeof body?.itemKey !== "string" || !body.itemKey.startsWith("window:") ||
+        !APPLICATION_STAGES.has(stage)) throw new Error("invalid progress");
+    itemKey = normalizeFavoriteKey(body.itemKey);
+  } catch {
+    return jsonResponse(request, env, { ok: false }, 400);
+  }
+
+  // Check membership and write atomically, including an idempotent reset.
+  let saved;
+  if (stage === "unmarked") {
+    const [check] = await env.DB.batch([
+      env.DB.prepare(
+        "SELECT 1 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2",
+      ).bind(user.id, itemKey),
+      env.DB.prepare(
+        `DELETE FROM user_application_progress WHERE user_id = ?1 AND item_key = ?2
+           AND EXISTS (SELECT 1 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2)`,
+      ).bind(user.id, itemKey),
+    ]);
+    saved = check.results.length > 0;
+  } else {
+    saved = await env.DB.prepare(
+      `INSERT INTO user_application_progress (user_id, item_key, stage, updated_at)
+       SELECT user_id, item_key, ?3, ?4 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2
+       ON CONFLICT(user_id, item_key) DO UPDATE SET stage = excluded.stage, updated_at = excluded.updated_at
+       RETURNING item_key`,
+    ).bind(user.id, itemKey, stage, new Date().toISOString()).first();
+  }
+  if (!saved) return jsonResponse(request, env, { ok: false }, 409);
+  return jsonResponse(request, env, { ok: true, itemKey, stage });
 }
 
 async function logout(request, env) {
@@ -1466,6 +1522,9 @@ export default {
     }
     if (request.method === "PUT" && url.pathname === "/me/favorites") {
       return updateMyFavorites(request, env);
+    }
+    if (["GET", "PUT"].includes(request.method) && url.pathname === "/me/application-progress") {
+      return applicationProgress(request, env);
     }
     if (["GET", "PUT"].includes(request.method) && url.pathname === "/me/deadline-reminders") {
       const user = await requireUser(request, env);
