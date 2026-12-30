@@ -82,6 +82,15 @@ CREATE TABLE IF NOT EXISTS user_application_progress (
   PRIMARY KEY (user_id, item_key)
 );
 
+CREATE TABLE IF NOT EXISTS user_application_materials (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  item_key TEXT NOT NULL CHECK (item_key GLOB 'window:*' AND length(item_key) BETWEEN 9 AND 327),
+  material TEXT NOT NULL CHECK (material IN ('transcript', 'degree', 'language', 'test', 'references', 'statement', 'cv', 'portfolio')),
+  status TEXT NOT NULL CHECK (status IN ('ready', 'skip')),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, item_key, material)
+);
+
 CREATE TABLE IF NOT EXISTS user_deadline_reminders (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   scope TEXT NOT NULL CHECK (scope IN ('off', 'rounds', 'all')),

@@ -821,6 +821,32 @@ const APPLICATION_STAGES = new Set([
   "unmarked", "preparing", "submitted", "waiting", "admitted", "rejected", "withdrawn",
 ]);
 
+const APPLICATION_MATERIALS = new Set([
+  "transcript", "degree", "language", "test", "references", "statement", "cv", "portfolio",
+]);
+
+function normalizeRoundKey(value) {
+  if (typeof value !== "string" || !value.startsWith("window:")) throw new Error("invalid round");
+  return normalizeFavoriteKey(value);
+}
+
+// A reset must succeed on an unmarked favourite, but leave dormant data
+// untouched if the user has since removed that favourite. D1 batches are atomic.
+async function resetRoundMark(env, userId, itemKey, material = null) {
+  const membership = "SELECT 1 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2";
+  const deletion = material === null
+    ? env.DB.prepare(
+        `DELETE FROM user_application_progress WHERE user_id = ?1 AND item_key = ?2
+           AND EXISTS (${membership})`,
+      ).bind(userId, itemKey)
+    : env.DB.prepare(
+        `DELETE FROM user_application_materials WHERE user_id = ?1 AND item_key = ?2 AND material = ?3
+           AND EXISTS (${membership})`,
+      ).bind(userId, itemKey, material);
+  const [check] = await env.DB.batch([env.DB.prepare(membership).bind(userId, itemKey), deletion]);
+  return check.results.length > 0;
+}
+
 async function applicationProgress(request, env) {
   const user = await requireUser(request, env);
   if (!user) return jsonResponse(request, env, { ok: false }, 401);
@@ -839,26 +865,15 @@ async function applicationProgress(request, env) {
   const stage = body?.stage;
   let itemKey;
   try {
-    if (typeof body?.itemKey !== "string" || !body.itemKey.startsWith("window:") ||
-        !APPLICATION_STAGES.has(stage)) throw new Error("invalid progress");
-    itemKey = normalizeFavoriteKey(body.itemKey);
+    if (!APPLICATION_STAGES.has(stage)) throw new Error("invalid progress");
+    itemKey = normalizeRoundKey(body.itemKey);
   } catch {
     return jsonResponse(request, env, { ok: false }, 400);
   }
 
-  // Check membership and write atomically, including an idempotent reset.
   let saved;
   if (stage === "unmarked") {
-    const [check] = await env.DB.batch([
-      env.DB.prepare(
-        "SELECT 1 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2",
-      ).bind(user.id, itemKey),
-      env.DB.prepare(
-        `DELETE FROM user_application_progress WHERE user_id = ?1 AND item_key = ?2
-           AND EXISTS (SELECT 1 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2)`,
-      ).bind(user.id, itemKey),
-    ]);
-    saved = check.results.length > 0;
+    saved = await resetRoundMark(env, user.id, itemKey);
   } else {
     saved = await env.DB.prepare(
       `INSERT INTO user_application_progress (user_id, item_key, stage, updated_at)
@@ -869,6 +884,49 @@ async function applicationProgress(request, env) {
   }
   if (!saved) return jsonResponse(request, env, { ok: false }, 409);
   return jsonResponse(request, env, { ok: true, itemKey, stage });
+}
+
+async function applicationMaterials(request, env) {
+  const user = await requireUser(request, env);
+  if (!user) return jsonResponse(request, env, { ok: false }, 401);
+  if (request.method === "GET") {
+    const { results } = await env.DB.prepare(
+      `SELECT f.item_key AS itemKey, json_group_object(m.material, m.status) AS items
+         FROM user_favorites f
+         JOIN user_application_materials m ON m.user_id = f.user_id AND m.item_key = f.item_key
+        WHERE f.user_id = ?1 GROUP BY f.item_key ORDER BY f.item_key`,
+    ).bind(user.id).all();
+    const materials = results.map(({ itemKey, items }) => ({ itemKey, items: JSON.parse(items) }));
+    return jsonResponse(request, env, { ok: true, materials });
+  }
+
+  // Only fixed checklist labels and marks are accepted. No documents or notes.
+  const body = await authPayload(request).catch(() => null);
+  const { material, status } = body || {};
+  let itemKey;
+  try {
+    itemKey = normalizeRoundKey(body?.itemKey);
+    if (itemKey !== body.itemKey || Object.keys(body).length !== 3 ||
+        !APPLICATION_MATERIALS.has(material) || !["pending", "ready", "skip"].includes(status)) {
+      throw new Error("invalid material");
+    }
+  } catch {
+    return jsonResponse(request, env, { ok: false }, 400);
+  }
+
+  let saved;
+  if (status === "pending") {
+    saved = await resetRoundMark(env, user.id, itemKey, material);
+  } else {
+    saved = await env.DB.prepare(
+      `INSERT INTO user_application_materials (user_id, item_key, material, status, updated_at)
+       SELECT user_id, item_key, ?3, ?4, ?5 FROM user_favorites WHERE user_id = ?1 AND item_key = ?2
+       ON CONFLICT(user_id, item_key, material) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at
+       RETURNING item_key`,
+    ).bind(user.id, itemKey, material, status, new Date().toISOString()).first();
+  }
+  if (!saved) return jsonResponse(request, env, { ok: false }, 409);
+  return jsonResponse(request, env, { ok: true, itemKey, material, status });
 }
 
 async function logout(request, env) {
@@ -1525,6 +1583,9 @@ export default {
     }
     if (["GET", "PUT"].includes(request.method) && url.pathname === "/me/application-progress") {
       return applicationProgress(request, env);
+    }
+    if (["GET", "PUT"].includes(request.method) && url.pathname === "/me/application-materials") {
+      return applicationMaterials(request, env);
     }
     if (["GET", "PUT"].includes(request.method) && url.pathname === "/me/deadline-reminders") {
       const user = await requireUser(request, env);

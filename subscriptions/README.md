@@ -101,8 +101,8 @@ is off. The account page reads and writes `/me/deadline-reminders`. A signed
 link opens a confirmation page and a POST disables only deadline reminders.
 
 Before deploying the Worker to an existing database, apply only the missing
-`CREATE TABLE IF NOT EXISTS` statements for `user_deadline_reminders` and
-`user_application_progress` in
+`CREATE TABLE IF NOT EXISTS` statements for `user_deadline_reminders`,
+`user_application_progress` and `user_application_materials` in
 `subscriptions/schema.sql`. Deploy the Worker before publishing the frontend.
 Existing accounts do not need a backfill. Rolling back the Worker can leave
 the new table in place. Pause the scheduled deadline step if rolling back.
@@ -131,6 +131,22 @@ Only an unmarked round or one in `preparing` is eligible for the to-do list
 and deadline emails. Other labels exclude that round even when a school
 matches. Calendar dates and sitewide subscription settings are unaffected.
 Pause the deadline job before rolling back to a Worker without this filter.
+
+## Document checklists
+
+The account page loads `GET /me/application-materials` once for the synced
+list of individually saved rounds. The API groups saved marks by round.
+PUT accepts exactly `itemKey`, `material` and `status`. A write checks that
+the signed-in account still saves the round. Each material is independent.
+Ready and skipped marks persist until cleared with `pending`. Removing the
+round hides its marks, and saving it again restores them. Deleting the
+account cascades to its marks.
+
+These are personal planning suggestions. Skipped items do not count towards
+completion. No files, notes, university requirements, stage updates or email
+changes are accepted through the checklist endpoint. To upgrade from the
+progress release, apply only the new `user_application_materials` table before
+deploying the Worker. A rollback can leave this table in place.
 
 ## Feature voting
 
@@ -261,6 +277,7 @@ Account endpoints:
   intake.
 - `PUT /me/favorites`: replace the signed-in user's favourite item keys.
 - `GET /me/application-progress` and `PUT /me/application-progress`: read active labels or set one saved round's progress.
+- `GET /me/application-materials` and `PUT /me/application-materials`: read checklists or change one material for a saved round.
 
 The private `/#my-account` view uses these endpoints. Its personal calendar is
 derived from saved published windows; it does not copy or invent admissions

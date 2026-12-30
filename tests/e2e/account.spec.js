@@ -15,10 +15,12 @@ test("direct personal homepage entry opens login", async ({ page }) => {
 
 const reminderPath = "/me/deadline-reminders";
 const progressPath = "/me/application-progress";
+const materialsPath = "/me/application-materials";
+const checklist = ".account-saved-project details.materials";
 const stageSelector = '.account-saved-project select[name="stage"]';
 const filterSelector = 'select[name="progress-filter"]';
 
-async function accountFixture(page, reminders, progress) {
+async function accountFixture(page, reminders, progress, materials) {
   let favorites = [];
   const requests = [];
   const user = {
@@ -53,6 +55,29 @@ async function accountFixture(page, reminders, progress) {
     const method = request.method();
     const authorization = request.headers().authorization;
     requests.push({ path, body, method, authorization });
+    if (path === materialsPath) {
+      const failed = materials?.fail?.delete(method);
+      if (materials && !failed && method === "PUT") {
+        const { itemKey, material, status } = body;
+        if (materials.hold?.[material]) await materials.hold[material];
+        const items = materials.rounds.get(itemKey) || {};
+        if (status === "pending") delete items[material];
+        else items[material] = status;
+        if (Object.keys(items).length) materials.rounds.set(itemKey, items);
+        else materials.rounds.delete(itemKey);
+      }
+      const rows = favorites
+        .filter((key) => materials?.rounds.has(key))
+        .map((itemKey) => ({ itemKey, items: materials.rounds.get(itemKey) }));
+      return route.fulfill({
+        status: !materials ? 404 : failed ? 503 : 200,
+        json: {
+          ok: !!materials && !failed,
+          ...(method === "PUT" ? body : { materials: rows }),
+        },
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    }
     if (path === progressPath) {
       const failed = progress?.fail?.delete(method);
       if (progress?.hold) await progress.hold;
@@ -130,6 +155,178 @@ async function signedInBoard(page, settings) {
   await restoreSession(page);
   return () => requests.filter((request) => request.path === reminderPath);
 }
+
+test("materials are private to a saved round and do not change its stage or alerts", async ({
+  page,
+}) => {
+  const chunks = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.endsWith("/application-materials.js"))
+      chunks.push(r.url());
+  });
+  const rounds = new Map();
+  const stages = new Map();
+  const { saved, requests } = await accountFixture(
+    page,
+    { scope: "rounds", language: "zh" },
+    { stages, count: 2 },
+    { rounds },
+  );
+  stages.set(saved[0], "preparing");
+  rounds.set(saved[0], { cv: "skip" });
+  rounds.set(saved[1], { statement: "ready", cv: "ready" });
+  await restoreSession(page);
+  expect(requests.some((r) => r.path === materialsPath)).toBe(false);
+  expect(chunks).toHaveLength(0);
+  await page.locator("#auth-toggle").click();
+  const lists = page.locator(checklist);
+  const first = lists.first();
+  const summary = first.locator("summary");
+  const transcript = first.locator(
+    'input[type="checkbox"][value="transcript"]',
+  );
+  await expect(lists).toHaveCount(2);
+  expect(chunks).toHaveLength(1);
+  await expect(summary).toContainText("0/7");
+  await expect(lists.last().locator("summary")).toContainText("2/8");
+  await summary.click();
+  await transcript.click();
+  await expect(summary).toContainText("1/7");
+  await page.reload();
+  await expect(summary).toContainText("1/7");
+  await expect(lists.last().locator("summary")).toContainText("2/8");
+  await summary.click();
+  await expect(transcript).toBeChecked();
+  await transcript.click();
+  await expect(summary).toContainText("0/7");
+  await expect(page.locator(stageSelector).first()).toHaveValue("preparing");
+  expect(
+    requests.filter((r) => r.method === "PUT").map((r) => [r.path, r.body]),
+  ).toEqual(
+    ["ready", "pending"].map((status) => [
+      materialsPath,
+      { itemKey: saved[0], material: "transcript", status },
+    ]),
+  );
+  expect(
+    requests
+      .filter((r) => r.path === materialsPath)
+      .every((r) => r.authorization === "Bearer test-session"),
+  ).toBe(true);
+});
+
+test("two materials save out of order and the active checkbox keeps keyboard focus", async ({
+  page,
+}) => {
+  let release;
+  const transcript = new Promise((resolve) => (release = resolve));
+  const { requests } = await accountFixture(
+    page,
+    null,
+    { stages: new Map() },
+    {
+      rounds: new Map(),
+      hold: { transcript },
+    },
+  );
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const list = page.locator(checklist);
+  const summary = list.locator("summary");
+  const first = list.locator("input[value=transcript]");
+  const second = list.locator("input[value=references]");
+  await summary.click();
+  try {
+    await first.press("Space");
+    await expect(first).toBeFocused();
+    await first.press("Space");
+    await expect(first).toBeChecked();
+    await second.press("Space");
+    await expect(summary).toContainText("1/8");
+    await expect(second).toBeFocused();
+  } finally {
+    release();
+  }
+  await expect(summary).toContainText("2/8");
+  await expect(second).toBeFocused();
+  expect(
+    requests.filter((r) => r.method === "PUT").map((r) => r.body.material),
+  ).toEqual(["transcript", "references"]);
+  await page.reload();
+  await expect(summary).toContainText("2/8");
+});
+
+test("skipping the last material and restoring it updates both tabs", async ({
+  page,
+}) => {
+  const rounds = new Map();
+  const { saved } = await accountFixture(
+    page,
+    null,
+    { stages: new Map() },
+    { rounds },
+  );
+  rounds.set(saved[0], {
+    degree: "skip",
+    language: "skip",
+    test: "skip",
+    references: "skip",
+    statement: "skip",
+    cv: "skip",
+    portfolio: "skip",
+  });
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const other = await page.context().newPage();
+  await other.goto("/#my-account");
+  const list = page.locator(checklist);
+  const summary = list.locator("summary");
+  const copy = other.locator(checklist).locator("summary");
+  await expect(copy).toContainText("0/1");
+  await summary.click();
+  const skip = list.locator('button[data-skip="transcript"]');
+  await skip.click();
+  await expect(summary).toContainText("全部跳过");
+  await expect(copy).toContainText("全部跳过");
+  await skip.click();
+  await expect(copy).toContainText("0/1");
+  await page
+    .getByRole("button", { name: "账号设置", exact: true })
+    .first()
+    .click();
+  await page.locator("#auth-logout-button").click();
+  await expect(other.locator("#my-account")).toContainText(
+    "登录后查看你的个人主页",
+  );
+  await expect(other.locator(checklist)).toHaveCount(0);
+});
+
+test("materials retry restores server values after a failed read or write", async ({
+  page,
+}) => {
+  const rounds = new Map();
+  const { saved, requests } = await accountFixture(
+    page,
+    null,
+    { stages: new Map() },
+    { rounds, fail: new Set(["GET", "PUT"]) },
+  );
+  rounds.set(saved[0], { references: "ready" });
+  await restoreSession(page);
+  await page.locator("#auth-toggle").click();
+  const retry = page.locator(".materials-error button, button.materials-error");
+  await retry.click();
+  const list = page.locator(checklist);
+  const summary = list.locator("summary");
+  await expect(summary).toContainText("1/8");
+  await summary.click();
+  await list.locator('input[value="references"]').click();
+  await retry.click();
+  await expect(summary).toContainText("1/8");
+  expect(
+    requests.filter((r) => r.path === materialsPath).map((r) => r.method),
+  ).toEqual(["GET", "GET", "PUT", "GET"]);
+});
 
 test("progress filters all saved rounds before pagination and edits only the selected one", async ({
   page,
@@ -396,6 +593,8 @@ test("password login opens personal home, persists removal and clears private vi
     .toBe(true);
   await expect(page.locator(filterSelector)).toBeHidden();
   await expect(page.locator(stageSelector)).toBeHidden();
+  await expect(page.locator(checklist)).toBeHidden();
+  await expect(page.locator(".materials-error")).toBeHidden();
   await expect(page.locator(".account-saved-project")).toHaveCount(1);
   await expect(page.locator(".account-saved-school")).toHaveCount(1);
   await page.screenshot({

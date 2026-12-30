@@ -79,6 +79,7 @@ async function api(path, token, body, status=200) {
 }
 const settings = '/me/deadline-reminders', endpoint = '/admin/deadline-reminders';
 const progress = '/me/application-progress';
+const materials = '/me/application-materials';
 const added = '2030-01-01T00:00:00Z';
 async function account(id) {
   const email = id + '@example.test', hash = await hmacHex(env.EMAIL_INDEX_KEY, email);
@@ -251,6 +252,79 @@ await api('/me/favorites','alice',{favorites:[longKey,itemKey]});
 assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[waiting]});
 assert.deepEqual(await api(progress,'bob'),{ok:true,progress:[preparing]});
 assert.equal(delivered.length,0);
+"""
+    _run_worker(tmp_path, script)
+
+
+def test_materials_are_private_per_saved_round_and_item(tmp_path: Path) -> None:
+    script = r"""
+const itemKey = 'window:direct';
+const ready = {itemKey,material:'transcript',status:'ready'};
+const skip = {itemKey,material:'cv',status:'skip'};
+const reset = {...ready,status:'pending'};
+const empty = {ok:true,materials:[]};
+await api(materials,'invalid',undefined,401);
+await api(materials,'invalid',ready,401);
+for (const body of [{itemKey}, {...ready,itemKey:'university:school'},
+    {...ready,itemKey:'window:invalid key'}, {...ready,itemKey:'window:' + 'x'.repeat(321)},
+    {...ready,itemKey:[itemKey]}, {...ready,material:'unknown'}, {...ready,material:['cv']},
+    {...ready,status:'submitted'}, {...ready,status:true}, {...ready,userId:'bob'}, {...ready,notes:'private'}]) {
+  await api(materials,'alice',body,400);
+}
+await api(materials,'alice',{...ready,itemKey:'window:sibling'},409);
+assert.deepEqual(await api(materials,'alice'),empty);
+assert.deepEqual(await api(materials,'alice',ready),{ok:true,...ready});
+assert.deepEqual(await api(materials,'alice',skip),{ok:true,...skip});
+assert.deepEqual(await api(materials,'bob'),empty);
+await api(materials,'bob',{...ready,status:'skip'});
+const both = {itemKey,items:{transcript:'ready',cv:'skip'}};
+assert.deepEqual(await api(materials,'alice'),{ok:true,materials:[both]});
+
+// School favourites do not grant read, update or reset access to a removed round.
+await api('/me/favorites','alice',{favorites:['university:school',longKey]});
+assert.deepEqual(await api(materials,'alice'),empty);
+await api(materials,'alice',{...ready,status:'skip'},409);
+await api(materials,'alice',reset,409);
+await api(materials,'alice',{...ready,itemKey:longKey,status:'skip'});
+await api('/me/favorites','alice',{favorites:[longKey,itemKey]});
+const second = {itemKey:longKey,items:{transcript:'skip'}};
+const list = async () => (await api(materials,'alice')).materials.sort((a,b) => a.itemKey.localeCompare(b.itemKey));
+assert.deepEqual(await list(),[both,second]);
+await api(materials,'alice',{...skip,status:'ready'});
+assert.deepEqual(await api(materials,'alice',reset),{ok:true,...reset});
+assert.deepEqual(await api(materials,'alice',reset),{ok:true,...reset});
+assert.deepEqual(await list(),[{itemKey,items:{cv:'ready'}},second]);
+await api(materials,'alice',{...skip,status:'pending'});
+assert.deepEqual(await list(),[second]);
+assert.equal(DB.prepare("SELECT count(*) AS n FROM user_application_materials WHERE user_id='alice'").first().n,1);
+DB.prepare("DELETE FROM users WHERE id='alice'").run();
+assert.equal(DB.prepare("SELECT count(*) AS n FROM user_application_materials WHERE user_id='alice'").first().n,0);
+assert.deepEqual(await api(materials,'bob'),{ok:true,materials:[{itemKey,items:{transcript:'skip'}}]});
+assert.equal(delivered.length,0);
+"""
+    _run_worker(tmp_path, script)
+
+
+def test_completed_materials_keep_progress_and_reminders(tmp_path: Path) -> None:
+    script = r"""
+const itemKey = 'window:direct';
+const preparing = {itemKey,stage:'preparing'};
+await api(progress,'alice',preparing);
+await api(settings,'alice',rounds);
+const items = {};
+for (const material of ['transcript','degree','language','test','references','statement','cv','portfolio']) {
+  items[material] = 'ready';
+  await api(materials,'alice',{itemKey,material,status:'ready'});
+}
+assert.deepEqual(await api(materials,'alice'),{ok:true,materials:[{itemKey,items}]});
+assert.deepEqual(await api(progress,'alice'),{ok:true,progress:[preparing]});
+assert.deepEqual(await api(progress,'bob'),{ok:true,progress:[]});
+assert.equal((await api(settings,'alice')).scope,'rounds');
+assert.equal((await api(settings,'bob')).scope,'off');
+assert.equal(delivered.length,0);
+assert.deepEqual(await send(),{ok:true,sent:1,failed:0,more:false});
+assert.deepEqual(delivered[0].to,['alice@example.test']);
+assert.match(delivered[0].text,/Computing/);
 """
     _run_worker(tmp_path, script)
 
