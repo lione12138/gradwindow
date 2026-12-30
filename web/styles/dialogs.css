@@ -45,6 +45,35 @@
   min-height: 42px;
 }
 .masters-page .account-tabs [aria-pressed="true"] { color: var(--accent); border-color: currentColor; }
+.account-home #deadline-reminders {
+  padding-block: 4px 12px;
+  border-top: 1px solid var(--line);
+}
+.account-home #deadline-reminders summary {
+  padding-block: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.account-home #deadline-reminders p { margin: 0 0 12px; max-width: 68ch; }
+.account-home .reminder-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.account-home .reminder-fields label { display: grid; gap: 4px; min-width: 0; }
+.account-home .reminder-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--control-edge);
+  border-radius: 6px;
+}
 .masters-page .auth-form :is(label, .auth-user-line) { font-weight: 600; }
 .masters-page :is(.auth-form, .review-form, .subscribe-row) :is(input:not([type="checkbox"]), textarea) {
   font-size: var(--type-lead);

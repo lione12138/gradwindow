@@ -1,11 +1,20 @@
 import { state } from "./state.js";
-import { openAuthPanel, scheduleFavoriteSync, setFavorite } from "./auth.js";
+import {
+  deadlineReminders,
+  openAuthPanel,
+  scheduleFavoriteSync,
+  setFavorite,
+} from "./auth.js";
 import { makeElement, makeLink } from "./dom.js";
 import { programmeLabel, schoolLabels } from "./localization.js";
 import { recordProvenance } from "./window-provenance.js";
 import { makeCalendarMenu } from "./calendar-export.js";
 import { roundContext } from "./strings.js";
-import { formatDeadlineDate } from "./deadline-semantics.js";
+import {
+  deadlineReminderDate,
+  formatDeadlineDate,
+} from "./deadline-semantics.js";
+import { getApplicationStatus } from "./status.js";
 
 const copy = {
   en: {
@@ -17,6 +26,21 @@ const copy = {
     schools: "Saved universities",
     projects: "Saved programmes / windows",
     calendar: "My calendar",
+    reminders: "Saved deadline emails",
+    reminderHelp:
+      "Get reminders at your verified account email 7 days and 1 day before the last submission day (UTC). Only open rounds with verified official dates qualify. At most one email per day, separate from sitewide opening alerts.",
+    scope: "Include",
+    off: "Off",
+    rounds: "Saved rounds only",
+    all: "Saved rounds and universities",
+    language: "Email language",
+    preview: "Deadlines in the next 7 days (UTC) · {count}",
+    enable: "Turn on emails",
+    disable: "Turn off emails",
+    save: "Save changes",
+    saved: "Email settings saved.",
+    reminderError: "Could not load email settings.",
+    saveError: "Could not confirm your changes. Please try again.",
     upcoming: "Next 30 days",
     empty:
       "Nothing saved yet. Explore the tracker and save a university or programme to start your shortlist.",
@@ -60,6 +84,21 @@ const copy = {
     schools: "收藏的学校",
     projects: "收藏的项目 / 申请窗口",
     calendar: "我的小日历",
+    reminders: "收藏截止邮件",
+    reminderHelp:
+      "仅提醒已开放且经官网核验的轮次。按 UTC 日期，在最后可提交日前 7 天和前 1 天发送到已验证的账号邮箱，每天最多一封。此设置独立于全站开放提醒。",
+    scope: "提醒范围",
+    off: "关闭",
+    rounds: "仅单独收藏的轮次",
+    all: "收藏的轮次和学校（去重）",
+    language: "邮件语言",
+    preview: "未来 7 天内截止的轮次（UTC）· {count}",
+    enable: "开启邮件提醒",
+    disable: "关闭邮件提醒",
+    save: "保存更改",
+    saved: "已保存邮件设置。",
+    reminderError: "暂时无法加载邮件设置。",
+    saveError: "暂时无法确认更改，请重试。",
     upcoming: "未来 30 天",
     empty:
       "还没有收藏。去申请看板找找心仪的学校和项目，点一下收藏，就会出现在这里。",
@@ -107,6 +146,7 @@ let visibleProjects = 12;
 let loadClosed = async () => {};
 let loading = false;
 let loadError = false;
+let reminders = null;
 
 export function personalEvents(records, favorites) {
   return records
@@ -118,7 +158,7 @@ export function personalEvents(records, favorites) {
     )
     .flatMap((record) => [
       { type: "open", date: record.opensAt, record },
-      { type: "deadline", date: record.closesAt, record },
+      { type: "deadline", date: deadlineReminderDate(record), record },
     ])
     .filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(event.date || ""))
     .sort(
@@ -167,7 +207,11 @@ function eventList(events, limit = 20) {
     const date = el(
       "time",
       event.type === "deadline"
-        ? formatDeadlineDate(event.record, event.date, state.language)
+        ? formatDeadlineDate(
+            event.record,
+            event.record.closesAt,
+            state.language,
+          )
         : event.date,
     );
     date.dateTime = event.date;
@@ -188,6 +232,138 @@ function eventList(events, limit = 20) {
       ),
     );
   return list;
+}
+
+export function reminderCount(events, favorites, scope, now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  const day = new Date(`${today}T00:00:00Z`);
+  const end = new Date(day.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+  const rounds = new Set();
+  for (const { type, date, record } of events) {
+    if (
+      type === "deadline" &&
+      date > today &&
+      date <= end &&
+      (scope === "all" ||
+        (scope === "rounds" && favorites.has(`window:${record.id}`))) &&
+      getApplicationStatus(record, day) === "open"
+    )
+      rounds.add(record.id);
+  }
+  return rounds.size;
+}
+
+async function requestReminders(model, settings) {
+  model.pending = true;
+  model.message = "";
+  try {
+    model.value = await deadlineReminders(settings);
+    model.draft = { ...model.value };
+    if (settings) model.message = "saved";
+  } catch {
+    model.message = settings ? "saveError" : "reminderError";
+  }
+  model.pending = false;
+  // A slow response must not update a different account or a later visit.
+  if (model === reminders) model.refresh();
+}
+
+function reminderPanel(events) {
+  if (!reminders) {
+    reminders = { user: state.user.id, token: state.authToken };
+    requestReminders(reminders);
+  }
+  const model = reminders;
+  const panel = el("details");
+  panel.id = "deadline-reminders";
+  model.refresh = () => panel.replaceWith(reminderPanel(events));
+  const { value, draft } = model;
+  if (!value && !model.message) {
+    panel.hidden = true;
+    return panel;
+  }
+  panel.open = Boolean(model.open);
+  panel.addEventListener("toggle", () => {
+    if (panel.isConnected) model.open = panel.open;
+  });
+  panel.append(
+    el(
+      "summary",
+      value ? `${text("reminders")} · ${text(value.scope)}` : text("reminders"),
+    ),
+  );
+  if (!value) {
+    panel.append(
+      el("p", text("reminderError")),
+      button(text("retry"), () => {
+        requestReminders(model);
+        model.refresh();
+      }),
+    );
+    return panel;
+  }
+  panel.append(el("p", text("reminderHelp"), "muted"));
+  const fields = el("div", undefined, "reminder-fields");
+  const select = (name, options) => {
+    const field = el("label", text(name));
+    const input = el("select");
+    input.name = name;
+    for (const [key, label] of options) input.add(new Option(label, key));
+    input.value = draft[name];
+    input.addEventListener("change", () => {
+      draft[name] = input.value;
+      model.message = "";
+      update();
+    });
+    field.append(input);
+    fields.append(field);
+    return input;
+  };
+  const scope = select(
+    "scope",
+    ["off", "rounds", "all"].map((key) => [key, text(key)]),
+  );
+  const language = select("language", [
+    ["en", "English"],
+    ["zh", "中文"],
+  ]);
+  const preview = el("p");
+  preview.setAttribute("aria-live", "polite");
+  const status = el("span");
+  status.setAttribute("role", "status");
+  const submit = button("", () => {
+    if (model !== reminders || model.pending) return;
+    requestReminders(model, draft);
+    update();
+  });
+  const controls = el("div", undefined, "account-tabs");
+  controls.append(submit, status);
+  panel.append(fields, preview, controls);
+  function update() {
+    const off = draft.scope === "off";
+    scope.disabled = model.pending;
+    language.disabled = model.pending || off;
+    submit.disabled =
+      model.pending ||
+      (value.scope === draft.scope &&
+        (off || value.language === draft.language));
+    submit.textContent = text(
+      off && value.scope !== "off"
+        ? "disable"
+        : value.scope === "off"
+          ? "enable"
+          : "save",
+    );
+    preview.hidden = off;
+    if (!off)
+      preview.textContent = text("preview").replace(
+        "{count}",
+        reminderCount(events, state.favorites, draft.scope),
+      );
+    status.textContent = model.message ? text(model.message) : "";
+  }
+  update();
+  return panel;
 }
 
 function renderCalendar(events) {
@@ -271,6 +447,11 @@ function renderCalendar(events) {
 }
 
 export function renderAccount() {
+  if (
+    reminders &&
+    (reminders.user !== state.user?.id || reminders.token !== state.authToken)
+  )
+    reminders = null;
   const root = document.getElementById("my-account");
   if (!root || root.hidden) return;
   root.replaceChildren();
@@ -354,7 +535,7 @@ export function renderAccount() {
     stat.append(el("strong", count), el("span", text(label)));
     stats.append(stat);
   });
-  root.append(stats);
+  root.append(stats, reminderPanel(events));
   const columns = el("div", undefined, "account-columns");
   const left = el("div", undefined, "account-main-column");
   const right = el("div", undefined, "account-side-column");
@@ -453,6 +634,7 @@ export function openAccountHome() {
 
 function updateView() {
   const active = location.hash === "#my-account";
+  if (!active) reminders = null;
   document.body.classList.toggle("account-view", active);
   document.getElementById("my-account").hidden = !active;
   if (active) {

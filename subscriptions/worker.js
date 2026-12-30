@@ -2,6 +2,7 @@ import {
   allowedOrigin,
   decryptEmail,
   encryptEmail,
+  escapeHtml,
   hmacHex,
   normalizeEmail,
   normalizeLanguage,
@@ -11,6 +12,11 @@ import {
   verifyUnsubscribeToken,
 } from "./core.js";
 import { setPassword, verifyPassword, validPassword, passwordAuthConfigured } from "./passwords.js";
+import {
+  deadlinePreference,
+  deliverDeadlineReminders,
+  unsubscribeDeadlines,
+} from "./deadline-reminders.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -67,15 +73,6 @@ function jsonResponse(request, env, body, status = 200) {
     status,
     headers: { ...JSON_HEADERS, ...corsHeaders(request, env) },
   });
-}
-
-function escapeHtml(value) {
-  return String(value || "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 function turnstileHostnames(env) {
@@ -186,7 +183,7 @@ function normalizeProfileText(value, maxLength) {
 
 function normalizeFavoriteKey(value) {
   const itemKey = String(value || "").trim();
-  if (!/^(window|university):[A-Za-z0-9._:-]{2,220}$/.test(itemKey)) {
+  if (!/^(?:window:[A-Za-z0-9._:-]{2,320}|university:[A-Za-z0-9._:-]{2,220})$/.test(itemKey)) {
     throw new Error("invalid favorite");
   }
   return itemKey;
@@ -921,12 +918,13 @@ async function createUniversityComment(request, env, universityId) {
   });
 }
 
-async function sendEmail(env, { to, subject, html, text, headers = {} }) {
+async function sendEmail(env, { to, subject, html, text, headers = {}, idempotencyKey }) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: env.RESEND_FROM,
@@ -1321,7 +1319,7 @@ async function recordDigestDeliveries(env, eventKeys, emailHash, sentAt) {
   }
 }
 
-async function notify(request, env) {
+async function notify(request, env, deadlines = false) {
   const adminApiKey = String(env.ADMIN_API_KEY || "").trim();
   if (
     !adminApiKey ||
@@ -1332,9 +1330,17 @@ async function notify(request, env) {
   ) {
     return jsonResponse(request, env, { ok: false }, 401);
   }
-  const payload = await request.json();
-  const events = Array.isArray(payload.events) ? payload.events : [];
-  if (!events.length || events.length > MAX_EVENTS || !events.every(validEvent)) {
+  const payload = await request.json().catch(() => null);
+  if (deadlines) {
+    const result = await deliverDeadlineReminders(env, payload, sendEmail);
+    return result
+      ? jsonResponse(request, env, { ok: true, ...result })
+      : jsonResponse(request, env, { ok: false }, 400);
+  }
+  const events = Array.isArray(payload?.events) ? payload.events : [];
+  // A deadline batch accidentally routed here must never reach the sitewide list.
+  if (payload?.day !== undefined || !events.length || events.length > MAX_EVENTS ||
+      !events.every(validEvent)) {
     return jsonResponse(request, env, { ok: false }, 400);
   }
 
@@ -1461,6 +1467,15 @@ export default {
     if (request.method === "PUT" && url.pathname === "/me/favorites") {
       return updateMyFavorites(request, env);
     }
+    if (["GET", "PUT"].includes(request.method) && url.pathname === "/me/deadline-reminders") {
+      const user = await requireUser(request, env);
+      if (!user) return jsonResponse(request, env, { ok: false }, 401);
+      const body = request.method === "PUT" ? await authPayload(request).catch(() => null) : undefined;
+      const preference = await deadlinePreference(env, user, body);
+      return preference
+        ? jsonResponse(request, env, { ok: true, ...preference })
+        : jsonResponse(request, env, { ok: false }, 400);
+    }
     if (request.method === "GET" && url.pathname === "/roadmap") {
       return listRoadmap(request, env);
     }
@@ -1501,6 +1516,12 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/admin/notify") {
       return notify(request, env);
+    }
+    if (request.method === "POST" && url.pathname === "/admin/deadline-reminders") {
+      return notify(request, env, true);
+    }
+    if (["GET", "POST"].includes(request.method) && url.pathname === "/unsubscribe-deadlines") {
+      return unsubscribeDeadlines(env, url, request.method);
     }
     return new Response("Not found", { status: 404 });
   },

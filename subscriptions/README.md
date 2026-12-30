@@ -93,6 +93,30 @@ Resend's free tier currently limits sending to 100 emails per day.
 The next successful site build publishes the configured form. Run the
 `Notify subscribers` workflow manually once for an end-to-end check.
 
+## Saved deadline reminders
+
+These are separate from the sitewide opening list. Verified account holders
+choose individual saved rounds or those rounds plus saved schools. The default
+is off. The account page reads and writes `/me/deadline-reminders`. A signed
+link opens a confirmation page and a POST disables only deadline reminders.
+
+Before deploying the Worker to an existing database, apply just the
+`CREATE TABLE IF NOT EXISTS user_deadline_reminders` statement in
+`subscriptions/schema.sql`. Deploy the Worker before publishing the frontend.
+Existing accounts do not need a backfill. Rolling back the Worker can leave
+the new table in place. Pause the scheduled deadline step if rolling back.
+
+Run `python scripts/notify_subscribers.py --deadlines --dry-run` for an offline
+preview. The daily job sends only current, open official records with evidence
+and a last eligible date one or seven calendar days after the UTC run date.
+The private endpoint `/admin/deadline-reminders` matches saved keys in D1,
+claims one digest per user and UTC day, and rechecks the current scope and
+saved keys before delivery. It lists up to ten rounds and links to the
+account for the rest. The account and day determine the provider idempotency
+key. Interrupted claims expire after two minutes. Failures retain the claim
+while more recipients are waiting, so the job can finish the remaining
+pages and report a failure. Reruns on the same UTC day skip completed deliveries.
+
 ## Feature voting
 
 ### Roadmap-only quick start

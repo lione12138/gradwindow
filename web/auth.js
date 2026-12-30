@@ -70,6 +70,35 @@ export function authHeaders(includeJson = true) {
   return headers;
 }
 
+export async function deadlineReminders(settings) {
+  const base = authApiBase();
+  if (!base || !state.user || !state.authToken) return null;
+  const response = await fetch(`${base}/me/deadline-reminders`, {
+    method: settings ? "PUT" : "GET",
+    headers: authHeaders(Boolean(settings)),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+    ...(settings && {
+      body: JSON.stringify({
+        scope: settings.scope,
+        language: settings.language,
+        consent: settings.scope !== "off",
+      }),
+    }),
+  });
+  // An older account service may still be serving the tracker.
+  if (!settings && response.status === 404) return null;
+  if (!response.ok) throw new Error("Reminder request failed");
+  const { ok, scope, language } = await response.json();
+  if (
+    ok !== true ||
+    !["off", "rounds", "all"].includes(scope) ||
+    !["en", "zh"].includes(language)
+  )
+    throw new Error("Invalid reminder settings");
+  return { scope, language };
+}
+
 function setAuthStatus(message, kind = "") {
   const status = document.getElementById("auth-status");
   if (!status) return;

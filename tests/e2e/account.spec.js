@@ -13,7 +13,9 @@ test("direct personal homepage entry opens login", async ({ page }) => {
   await expect(page.locator("#auth-password")).toBeVisible();
 });
 
-async function accountFixture(page) {
+const reminderPath = "/me/deadline-reminders";
+
+async function accountFixture(page, reminders) {
   let favorites = [];
   const requests = [];
   const user = {
@@ -45,7 +47,23 @@ async function accountFixture(page) {
       });
     const path = new URL(request.url()).pathname;
     const body = request.postDataJSON();
-    requests.push({ path, body });
+    const method = request.method();
+    const authorization = request.headers().authorization;
+    requests.push({ path, body, method, authorization });
+    if (path === reminderPath) {
+      const failed = reminders?.fail?.delete(method);
+      if (reminders && !failed && method === "PUT")
+        Object.assign(reminders, body);
+      return route.fulfill({
+        status: !reminders ? 404 : failed ? 503 : 200,
+        json: {
+          ok: !!reminders && !failed,
+          scope: reminders?.scope,
+          language: reminders?.language,
+        },
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    }
     if (path === "/me/favorites") favorites = body.favorites;
     if (path === "/me" && request.method() === "PATCH")
       Object.assign(user, body);
@@ -70,6 +88,87 @@ async function accountFixture(page) {
   favorites = saved;
   return { requests, saved };
 }
+
+async function signedInBoard(page, settings) {
+  const { requests } = await accountFixture(page, settings);
+  await page.evaluate(() =>
+    localStorage.setItem("gradwindow:authToken", "test-session"),
+  );
+  await page.reload();
+  await expect(page.locator("#auth-toggle")).toHaveText("个人主页");
+  return () => requests.filter((request) => request.path === reminderPath);
+}
+
+test("deadline email scope and consent only change after explicit saves", async ({
+  page,
+}) => {
+  const requests = await signedInBoard(page, { scope: "off", language: "zh" });
+  expect(requests()).toEqual([]);
+  await page.locator("#auth-toggle").click();
+  const panel = page.locator("#deadline-reminders");
+  const summary = panel.locator("summary");
+  await expect(summary).toContainText("关闭");
+  await summary.click();
+  const scope = panel.locator('[name="scope"]');
+  const language = panel.locator('[name="language"]');
+  const save = panel.locator("button");
+  await expect(language).toBeDisabled();
+  await expect(save).toBeDisabled();
+  await scope.selectOption("rounds");
+  await language.selectOption("en");
+  await expect(panel).toContainText("未来 7 天");
+  expect(requests().map((r) => r.method)).toEqual(["GET"]);
+  await save.click();
+  await expect(summary).toContainText("仅单独收藏的轮次");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await scope.selectOption("all");
+  await save.click();
+  await expect(summary).toContainText("收藏的轮次和学校");
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await page.reload();
+  await expect(summary).toContainText("收藏的轮次和学校");
+  await summary.click();
+  await expect(language).toHaveValue("en");
+  await scope.selectOption("off");
+  await save.click();
+  await expect(summary).toContainText("关闭");
+  expect(
+    requests().every((r) => r.authorization === "Bearer test-session"),
+  ).toBe(true);
+  expect(
+    requests()
+      .filter((r) => r.method === "PUT")
+      .map((r) => r.body),
+  ).toEqual([
+    { scope: "rounds", language: "en", consent: true },
+    { scope: "all", language: "en", consent: true },
+    { scope: "off", language: "en", consent: false },
+  ]);
+});
+
+test("a failed reminder request can be retried without changing the saved scope", async ({
+  page,
+}) => {
+  const requests = await signedInBoard(page, {
+    scope: "rounds",
+    language: "zh",
+    fail: new Set(["GET", "PUT"]),
+  });
+  await page.locator("#auth-toggle").click();
+  const panel = page.locator("#deadline-reminders");
+  await panel.locator("summary").click();
+  await expect(panel).toContainText("暂时无法加载邮件设置");
+  await panel.locator("button").click();
+  await panel.locator('[name="scope"]').selectOption("off");
+  await panel.locator("button").click();
+  await expect(panel.getByRole("status")).toContainText("暂时无法确认");
+  await expect(panel.locator("summary")).toContainText("仅单独收藏的轮次");
+  await panel.locator("button").click();
+  await expect(panel.locator("summary")).toContainText("关闭");
+  expect(requests().map((r) => r.method)).toEqual(["GET", "GET", "PUT", "PUT"]);
+});
 
 test("opening a saved round reads the account without rewriting it", async ({
   page,
@@ -113,6 +212,10 @@ test("password login opens personal home, persists removal and clears private vi
   await page.locator("#auth-request-button").click();
   await expect(page.locator("#my-account")).toBeVisible();
   await expect(page.locator("#my-account h1")).toHaveText("我的申请主页");
+  await expect
+    .poll(() => fixture.requests.some((r) => r.path === reminderPath))
+    .toBe(true);
+  await expect(page.locator("#deadline-reminders")).toBeHidden();
   await expect(page.locator(".account-saved-project")).toHaveCount(1);
   await expect(page.locator(".account-saved-school")).toHaveCount(1);
   await page.screenshot({
@@ -248,4 +351,57 @@ test("personal calendar excludes predicted, unreviewed and other users' records"
     ).map((event) => event.record.id);
   });
   expect(result).toEqual(["official", "official"]);
+});
+
+test("a seven-day UTC preview uses the last eligible day and deduplicates favorites", async ({
+  page,
+}) => {
+  await accountFixture(page);
+  const result = await page.evaluate(async () => {
+    const { personalEvents, reminderCount } = await import("/account.js");
+    const base = {
+      universityId: "a",
+      opensAt: "2030-11-12",
+      closesAt: "2031-01-01",
+      dataStatus: "official",
+    };
+    const favorites = new Set(["university:a", "window:early"]);
+    const events = personalEvents(
+      [
+        { ...base, id: "early", deadlineSemantics: "before" },
+        { ...base, id: "within", closesAt: "2030-12-25" },
+        { ...base, id: "outside" },
+        {
+          ...base,
+          id: "not-yet",
+          opensAt: "2030-12-25",
+          closesAt: "2030-12-26",
+        },
+        { ...base, id: "today", closesAt: "2030-12-24" },
+        { ...base, id: "stale", trustStatus: "stale", closesAt: "2030-12-25" },
+        {
+          ...base,
+          id: "estimate",
+          dataStatus: "predicted",
+          closesAt: "2030-12-25",
+        },
+        {
+          ...base,
+          id: "fixed",
+          dataStatus: "recurring",
+          closesAt: "2030-12-25",
+        },
+      ],
+      favorites,
+    );
+    const now = new Date("2030-12-25T07:30:00+08:00");
+    return {
+      last: events.find((e) => e.record.id === "early" && e.type === "deadline")
+        .date,
+      counts: ["off", "rounds", "all"].map((scope) =>
+        reminderCount(events, favorites, scope, now),
+      ),
+    };
+  });
+  expect(result).toEqual({ last: "2030-12-31", counts: [0, 1, 2] });
 });
