@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { indexWindows, windowPart } from "./search-windows.mjs";
 import { addSearchControls } from "./startup-controls.mjs";
+import { writeHomeBoard } from "./home-board.mjs";
 
 // Every alphanumeric trigram or Han pair in a match occurs in either
 // the school prefix or the programme. Hash collisions only fetch extra
@@ -137,7 +138,7 @@ function packSearchBoard({ rankings, options, ...board }, deadlineFilters) {
   };
 }
 
-export async function buildSearchParts(output) {
+export async function buildSearchParts(output, snapshotDate) {
   const data = resolve(output, "data");
   const read = async (name) =>
     JSON.parse(await readFile(resolve(data, name + ".json"), "utf8"));
@@ -311,7 +312,12 @@ export async function buildSearchParts(output) {
     deadlineFilters,
   };
   await write("search-controls", controls);
-  await addSearchControls(output, controls, searchBoard.rankings);
+  const startup = await addSearchControls(
+    output,
+    controls,
+    searchBoard.rankings,
+  );
+  const home = await writeHomeBoard(data, startup, windows, snapshotDate);
   // Very broad searches reuse the full index. Bound the extra site size
   // and let the head preload choose the smallest available candidate set.
   const sizes = [];
@@ -354,6 +360,9 @@ export async function buildSearchParts(output) {
   // even if no programme matching this particular query uses them.
   await write("search-deadlines", deadlineFilters);
   return (
+    "window.gradwindowHome = " +
+    JSON.stringify(home) +
+    ";" +
     "window.gradwindowSearchPart = (" +
     searchPart +
     ").bind(null," +

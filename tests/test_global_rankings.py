@@ -320,7 +320,7 @@ def test_extended_ranking_views_reuse_shared_application_windows() -> None:
     # switching from the home board to a subset and back.
     assert "context.recordsSource !== data" in app_js
     assert "context.recordsSource = data" in app_js
-    assert "inputSlice.rows" in app_js and ": state.data" in app_js
+    assert "inputSlice.rows" in app_js and "homeBoard?.rows || state.data" in app_js
     assert 'state.status = state.ranking === "qs" ? "open" : "unknown";' not in app_js
 
 

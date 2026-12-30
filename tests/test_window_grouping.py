@@ -251,3 +251,66 @@ def test_display_grouping_applies_to_every_status_bucket() -> None:
                 "collapsible": True,
             }
         ]
+
+
+def test_school_summaries_defer_window_keys_and_preserve_display_order() -> None:
+    node = shutil.which("node")
+    assert node is not None, "Node.js is required for window grouping tests"
+    script = """
+      import assert from "node:assert/strict";
+      import {
+        groupSchoolSummaries, groupWindowRecordsForDisplay,
+      } from "./web/window-grouping.js";
+
+      const reads = new Set();
+      const row = (id, universityId, fields = {}) => ({
+        id, universityId, scopeType: "programme", scopeId: id,
+        intake: "September 2027", opensAt: "2026-09-01",
+        closesAt: "2027-01-01", dataStatus: "official",
+        get applicantCategories() { reads.add(id); return ["all"]; },
+        ...fields,
+      });
+      // An equivalent pair surrounds a different term. The nearest date
+      // is shared by two records with different cutoff times.
+      const records = [
+        row("first", "one"),
+        row("single", "two"),
+        row("term", "one", { intake: "October 2027" }),
+        row("equivalent", "one"),
+        row("early", "one", { closesAt: "2026-12-01", cutoffTime: "12:00+01:00" }),
+        row("late", "one", { closesAt: "2026-12-01", cutoffTime: "18:00+01:00" }),
+        row("conditional", "one", { prerequisite: { label: "Test" } }),
+        row("third", "three"),
+        row("fourth", "three"),
+      ];
+      const options = { keyPrefix: "open:official" };
+      const expected = groupWindowRecordsForDisplay(records, options);
+      reads.clear();
+      const groups = groupSchoolSummaries(records, options);
+      const nearest = rows => [...rows].sort((a, b) => a.closesAt.localeCompare(b.closesAt))[0];
+      const summary = group => [
+        group.key, group.universityId, group.collapsible, group.records[0].id,
+        nearest(group.records).id, group.records.map(row => row.id).sort(),
+      ];
+      assert.deepEqual(groups.map(summary), expected.map(summary));
+      assert.equal(reads.size, 0);
+      assert.deepEqual(groups[1].windowGroups, expected[1].windowGroups);
+      assert.deepEqual([...reads], ["single"]);
+      assert.deepEqual(groups[0].windowGroups, expected[0].windowGroups);
+      assert(!reads.has("third"));
+      assert.deepEqual(groups[2].windowGroups, expected[2].windowGroups);
+      const incomplete = [records[0], row(null, "one"), row("unknown", "")];
+      assert.deepEqual(groupSchoolSummaries(incomplete), groupWindowRecordsForDisplay(incomplete));
+      // Scope zero is valid. A summary has neither an application ID nor
+      // the detail fields consulted by equivalentWindowKey.
+      const summaries = [0, 1].map(homeScope => ({
+        universityId: "one", homeScope,
+        get scopeType() { throw new Error("read detail while collapsed"); },
+      }));
+      const [school] = groupSchoolSummaries(summaries, options);
+      assert.equal(school.key, "open:official:university:one");
+      assert.equal(school.collapsible, true);
+      assert.equal(school.records[0], summaries[0]);
+      assert.equal(school.records[1], summaries[1]);
+    """
+    subprocess.run([node, "--input-type=module", "-e", script], cwd=ROOT, check=True)

@@ -27,8 +27,12 @@ export function windowSearchText(record) {
   );
 }
 
+// Directory objects are replaced when the active ranking or data changes.
+// These aliases include both languages and do not use programme translations.
+const schoolTerms = new WeakMap();
 export function schoolText(university) {
-  return programmeSearchText(
+  if (schoolTerms.has(university)) return schoolTerms.get(university);
+  const text = programmeSearchText(
     [
       university.school,
       university.schoolZh,
@@ -39,6 +43,8 @@ export function schoolText(university) {
       university.region,
     ].join(" "),
   );
+  schoolTerms.set(university, text);
+  return text;
 }
 
 export function indexProgrammes(programmes) {

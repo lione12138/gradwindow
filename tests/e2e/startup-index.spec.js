@@ -61,7 +61,9 @@ test("a late original module cannot initialize the recovered board twice", async
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.locator("#tracker-load-error")).toBeHidden();
   expect(requests).toEqual([null, "1"]);
-  expect(startup).toEqual(["/data/frontend-start.json"]);
+  expect(startup).toEqual([
+    expect.stringMatching(/^\/data\/frontend-start-home-[0-9a-f]{12}\.json$/),
+  ]);
 });
 
 test("a stalled compact index recovers without losing a search typed during preview", async ({
@@ -71,7 +73,7 @@ test("a stalled compact index recovers without losing a search typed during prev
   let release;
   const gate = new Promise((resolve) => (release = resolve));
   await page.route(
-    "**/data/frontend-start.json*",
+    "**/data/frontend-start-home-*.json",
     async (route) => {
       await gate;
       await route.continue();
@@ -311,33 +313,42 @@ test("legacy and broken search menus leave the startup data intact", async ({
     );
 });
 
-test("a broken compact board retries the public index once and restores Chinese labels", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("gradwindow:language", "zh"),
-  );
-  const urls = [];
-  page.on("request", (r) => urls.push(new URL(r.url()).pathname));
-  await page.route("**/data/frontend-start-zh.json", async (route) => {
-    const payload = await (await route.fetch()).json();
-    payload.records.columns[2].pop();
-    await route.fulfill({ json: payload });
+for (const [name, file, path] of [
+  ["home", "frontend-start-home-*.json", "/"],
+  ["compact", "frontend-start-zh.json", "/?ranking=the"],
+]) {
+  test(`a broken ${name} board retries the public index once and restores Chinese labels`, async ({
+    page,
+  }) => {
+    await pauseOnSnapshotDay(page);
+    await page.addInitScript(() =>
+      localStorage.setItem("gradwindow:language", "zh"),
+    );
+    const urls = [];
+    page.on("request", (r) => urls.push(new URL(r.url()).pathname));
+    await page.route(`**/data/${file}`, async (route) => {
+      const payload = await (await route.fetch()).json();
+      payload.records.columns[2].pop();
+      await route.fulfill({ json: payload });
+    });
+    await page.goto(path);
+    await expect(page.locator("#results-school-count")).toHaveAttribute(
+      "data-count",
+      /\d+/,
+    );
+    await expect
+      .poll(
+        () =>
+          urls.filter((url) => url === "/data/programme-translations.json")
+            .length,
+      )
+      .toBe(1);
+    expect(
+      urls.filter((url) => url === "/data/frontend-index.json"),
+    ).toHaveLength(1);
+    expect(
+      urls.filter((url) => url.startsWith("/data/frontend-start")),
+    ).toHaveLength(1);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   });
-  await page.goto("/");
-  await expect(page.locator("#results-school-count")).toHaveAttribute(
-    "data-count",
-    /\d+/,
-  );
-  await expect
-    .poll(
-      () =>
-        urls.filter((url) => url === "/data/programme-translations.json")
-          .length,
-    )
-    .toBe(1);
-  expect(
-    urls.filter((url) => url === "/data/frontend-index.json"),
-  ).toHaveLength(1);
-  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-});
+}

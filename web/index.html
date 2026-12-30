@@ -234,6 +234,15 @@
         let chinese = false;
         try {
           chinese = localStorage.getItem("gradwindow:language") === "zh";
+          const now = new Date();
+          const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+          const age = (day - Date.parse(root.dataset.snapshotDate)) / 86400000;
+          if (window.gradwindowHome && !location.search &&
+              (!location.hash || location.hash === "#application-board") &&
+              age >= 0 && age <= 2 && !localStorage.getItem("gradwindow:authToken") &&
+              (localStorage.getItem("gradwindow:favorites") || "[]") === "[]") {
+            root.dataset.homeVersion = window.gradwindowHome;
+          }
         } catch {
           // Default to the English preload when the language is unavailable.
         }
@@ -252,6 +261,20 @@
         if (windows) {
           root.dataset.searchPart = part;
           preload("search-board");
+        } else if (root.dataset.homeVersion) {
+          // Read and parse a cached board while the module and document load.
+          // The first working module claims the promise, including after retry.
+          const controller = new AbortController();
+          let timeout = setTimeout(() => controller.abort(), 4000);
+          window.gradwindowHomeRequest = fetch("./data/frontend-start-home-" + root.dataset.homeVersion + ".json", {signal: controller.signal})
+            .then(response => {
+              clearTimeout(timeout);
+              if (!response.ok) return null;
+              timeout = setTimeout(() => controller.abort(), 12000);
+              return response.json();
+            })
+            .catch(() => null)
+            .finally(() => clearTimeout(timeout));
         } else {
           preload(officialOnly ? "frontend-board" : chinese ? "frontend-start-zh" : "frontend-start");
         }
@@ -668,6 +691,7 @@
           </div>
 
           <div id="tracker-load-error" role="alert" hidden></div>
+          <button type="button" id="board-update" aria-live="polite" hidden></button>
           <div id="application-groups" class="application-groups" aria-busy="true">
             <div class="tracker-loading">
               <div class="tracker-loading-label" role="status">

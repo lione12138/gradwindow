@@ -96,3 +96,35 @@ export function groupWindowRecordsForDisplay(records, options = {}) {
     options,
   );
 }
+
+// A collapsed school only needs the records for its summary. Equivalent
+// windows share a school and both dates, so first appearance, representative
+// and the first record on the nearest date match the full grouping.
+export function groupSchoolSummaries(records, options = {}) {
+  const bySchool = new Map();
+  const prefix = options.keyPrefix ? `${options.keyPrefix}:` : "";
+  for (const record of records) {
+    const { universityId } = record;
+    // Home summaries have a scope reference only. Their details are loaded
+    // before expansion. Keep legacy position-based keys for incomplete rows.
+    if (!universityId || (!record.id && record.homeScope == null))
+      return groupWindowRecordsForDisplay(records, options);
+    let group = bySchool.get(universityId);
+    if (!group) {
+      let windows;
+      group = {
+        key: `${prefix}university:${universityId}`,
+        universityId,
+        records: [],
+        collapsible: false,
+        get windowGroups() {
+          return (windows ??= groupEquivalentWindows(this.records));
+        },
+      };
+      bySchool.set(universityId, group);
+    }
+    group.records.push(record);
+    group.collapsible = group.records.length > 1;
+  }
+  return [...bySchool.values()];
+}
