@@ -1,6 +1,6 @@
 import { countUniversitiesByStatus, getApplicationStatus } from "./status.js";
 import { state } from "./state.js";
-import { setupAccount, openAccountHome } from "./account.js";
+import { setupAccount, openAccountHome, renderAccount } from "./account.js";
 import { applicantCategoryText, roundContext, t } from "./strings.js";
 import { translateTracker } from "./i18n.js";
 import {
@@ -3372,7 +3372,10 @@ function scheduleStatusChange() {
 
 function refreshStatus() {
   if (document.hidden) return;
-  if (Date.now() >= nextStatusChange) render();
+  if (Date.now() >= nextStatusChange) {
+    render();
+    renderAccount();
+  }
   scheduleStatusChange();
 }
 

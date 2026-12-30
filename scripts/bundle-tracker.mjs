@@ -9,10 +9,12 @@ const app = join(output, "app.js");
 const home = join(output, "index.html");
 const [bundle, css, html, routing] = await Promise.all([
   build({
-    entryPoints: [app],
+    entryPoints: [app, join(output, "account-focus.js")],
+    outdir: output,
+    allowOverwrite: true,
     bundle: true,
-    // Only a signed-in user viewing saved rounds needs the checklist.
-    external: ["./application-materials.js"],
+    // Keep both account features out of the public tracker entry point.
+    external: ["./application-materials.js", "./account-focus.js"],
     format: "esm",
     minify: true,
     charset: "utf8",
@@ -84,7 +86,7 @@ if (
   throw new Error("Cannot safely inline the tracker stylesheet");
 }
 await Promise.all([
-  writeFile(app, bundle.outputFiles[0].contents),
+  ...bundle.outputFiles.map((file) => writeFile(file.path, file.contents)),
   writeFile(
     home,
     html

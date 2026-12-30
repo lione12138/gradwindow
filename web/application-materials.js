@@ -85,11 +85,37 @@ function decode(data) {
   return rows;
 }
 
+function completion(items, language) {
+  const pending = materials.filter((k) => !items[k]);
+  const total = materials.filter((k) => items[k] !== "skip").length;
+  return {
+    ready: total - pending.length,
+    total,
+    next: (labels[language] || labels.en)[pending[0]],
+  };
+}
+
 export function createChecklists(request, signal) {
   let view, signature, read, rows, error;
   const expanded = new Set();
   const writes = new Map();
   const saved = new Set();
+
+  // Include started lists outside the current stage filter and visible page.
+  // Only report confirmed marks. An unread list has no reliable count.
+  function summarize() {
+    if (!view?.active()) return;
+    if (read || error || !rows) {
+      view.onSummary(read ? undefined : null);
+      return;
+    }
+    const lists = new Map();
+    for (const [key, items] of rows) {
+      if (Object.keys(items).length)
+        lists.set(key, completion(items, view.language));
+    }
+    view.onSummary(lists);
+  }
 
   // Invalidate in-flight reads when the selection changes. A read requested
   // during a write must run after it, or it could undo that write on screen.
@@ -171,12 +197,16 @@ export function createChecklists(request, signal) {
       writes.delete(id);
       if (!writes.size && !signature) refresh();
       else if (error) render();
-      else paint(itemKey);
+      else {
+        paint(itemKey);
+        summarize();
+      }
     }
   }
 
   function render() {
     if (!view?.active()) return;
+    summarize();
     const { section, targets, language } = view;
     const t = labels[language] || labels.en;
     section.querySelector(".materials-error")?.remove();
@@ -224,8 +254,7 @@ export function createChecklists(request, signal) {
       };
       target.append(details);
     }
-    const count = materials.filter((k) => items[k] === "ready").length;
-    const total = materials.filter((k) => items[k] !== "skip").length;
+    const { ready: count, total } = completion(items, view.language);
     details.querySelector(".materials-count").textContent = total
       ? t.ready.replace("{count}", count + "/" + total)
       : t.skipped;
