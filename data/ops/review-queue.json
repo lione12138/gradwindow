@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-30T13:33:18.171183+00:00",
+    "generatedAt": "2026-12-30T13:57:13.073642+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -78,6 +78,18 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2026-12-29T12:37:17.758436+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:king-fahd-university-of-petroleum-and-minerals:07d31b2fdb6b",
+      "type": "content-change",
+      "universityId": "king-fahd-university-of-petroleum-and-minerals",
+      "school": "KFUPM",
+      "qsRank": 63,
+      "url": "https://www.kfupm.edu.sa/study/graduate-programs-ms",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-30T13:54:07.813737+00:00",
       "status": "pending"
     },
     {
@@ -274,6 +286,18 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "generic",
       "detectedAt": "2026-12-29T12:37:36.816745+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:university-of-cape-town:0bc78ef672c0",
+      "type": "content-change",
+      "universityId": "university-of-cape-town",
+      "school": "University of Cape Town",
+      "qsRank": 184,
+      "url": "https://uct.ac.za/students/applications-apply-postgraduate-qualifications/applications-and-registration",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-30T13:54:22.304635+00:00",
       "status": "pending"
     },
     {
@@ -502,6 +526,42 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2026-12-29T15:02:24.008206+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:satakunta-university-of-applied-sciences:79ea69d983e6",
+      "type": "content-change",
+      "universityId": "satakunta-university-of-applied-sciences",
+      "school": "Satakunta University of Applied Sciences",
+      "qsRank": null,
+      "url": "https://www.samk.fi/en/apply-to-study/applying/degree-studies/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-30T13:54:50.981759+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:tel-aviv-university:11daf2a7acd5",
+      "type": "content-change",
+      "universityId": "tel-aviv-university",
+      "school": "Tel Aviv University",
+      "qsRank": null,
+      "url": "https://international.tau.ac.il/Degree_Programs",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-30T13:54:29.895665+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:education-university-of-hong-kong:c37c11c0638f",
+      "type": "content-change",
+      "universityId": "education-university-of-hong-kong",
+      "school": "The Education University of Hong Kong",
+      "qsRank": null,
+      "url": "https://gs.eduhk.hk/pg-programmes/programme-information.html",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2026-12-30T13:54:36.937300+00:00",
       "status": "pending"
     },
     {
@@ -3346,6 +3406,19 @@
       "status": "pending"
     },
     {
+      "id": "window-source-change:ubc-master-of-science-in-oceans-and-fisheries-msc-2027-application-deadline:480063aa7f00",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-oceans-and-fisheries-msc-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceans-fisheries",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-30T13:57:03.913041+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline:e7c8b187c47d",
       "type": "window-source-change",
       "universityId": "delft-university-of-technology",
@@ -4494,6 +4567,77 @@
       }
     },
     {
+      "id": "monitor-error:kaist",
+      "type": "monitor-error",
+      "universityId": "kaist",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/",
+      "reason": "timed out",
+      "detectedAt": "2026-12-30T13:54:08.260930+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:kaist-aerospace-engineering-master-2027",
+      "type": "window-source-error",
+      "universityId": "kaist",
+      "recordId": "kaist-aerospace-engineering-master-2027",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines",
+      "reason": "timed out",
+      "detectedAt": "2026-12-30T13:55:46.485450+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:kaist-electrical-engineering-master-2027",
+      "type": "window-source-error",
+      "universityId": "kaist",
+      "recordId": "kaist-electrical-engineering-master-2027",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines",
+      "reason": "timed out",
+      "detectedAt": "2026-12-30T13:55:46.485450+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:kaist-mathematical-sciences-master-2027",
+      "type": "window-source-error",
+      "universityId": "kaist",
+      "recordId": "kaist-mathematical-sciences-master-2027",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines",
+      "reason": "timed out",
+      "detectedAt": "2026-12-30T13:55:46.485450+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:kaist-physics-master-2027",
+      "type": "window-source-error",
+      "universityId": "kaist",
+      "recordId": "kaist-physics-master-2027",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines",
+      "reason": "timed out",
+      "detectedAt": "2026-12-30T13:55:46.485450+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:kaist-school-of-computing-master-2027",
+      "type": "window-source-error",
+      "universityId": "kaist",
+      "recordId": "kaist-school-of-computing-master-2027",
+      "school": "KAIST",
+      "qsRank": 65,
+      "url": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines",
+      "reason": "timed out",
+      "detectedAt": "2026-12-30T13:55:46.485450+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:university-of-zurich-uzh",
       "type": "monitor-error",
       "universityId": "university-of-zurich-uzh",
@@ -4513,6 +4657,30 @@
           "https://www.uzh.ch/en/studies/application/deadlines.htm"
         ]
       }
+    },
+    {
+      "id": "window-source-error:ksu-executive-continuing-masters-intake-2027",
+      "type": "window-source-error",
+      "universityId": "king-saud-university",
+      "recordId": "ksu-executive-continuing-masters-intake-2027",
+      "school": "King Saud University",
+      "qsRank": 107,
+      "url": "https://graduatestudies.ksu.edu.sa/ar/node/2058",
+      "reason": "KSU admissions page changed or incomplete. Review the KSU graduate admissions calendar visually.",
+      "detectedAt": "2026-12-30T13:56:01.977258+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-error:ksu-regular-masters-intake-2027",
+      "type": "window-source-error",
+      "universityId": "king-saud-university",
+      "recordId": "ksu-regular-masters-intake-2027",
+      "school": "King Saud University",
+      "qsRank": 107,
+      "url": "https://graduatestudies.ksu.edu.sa/ar/node/2058",
+      "reason": "KSU admissions page changed or incomplete. Review the KSU graduate admissions calendar visually.",
+      "detectedAt": "2026-12-30T13:56:01.977258+00:00",
+      "status": "pending"
     },
     {
       "id": "monitor-error:sungkyunkwan-university",
@@ -4650,17 +4818,6 @@
       "url": "https://formations.univ-amu.fr/rechercher",
       "reason": "timed out",
       "detectedAt": "2026-12-30T11:56:16.602452+00:00",
-      "status": "pending"
-    },
-    {
-      "id": "monitor-error:edinburgh-napier-university",
-      "type": "monitor-error",
-      "universityId": "edinburgh-napier-university",
-      "school": "Edinburgh Napier University",
-      "qsRank": null,
-      "url": "https://www.napier.ac.uk/study-with-us/undergraduate/how-to-apply/the-application-process",
-      "reason": "timed out",
-      "detectedAt": "2026-12-30T11:56:42.936243+00:00",
       "status": "pending"
     }
   ],
@@ -4873,6 +5030,65 @@
       ]
     },
     {
+      "url": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines",
+      "status": "error",
+      "checkedAt": "2026-12-30T13:55:46.485450+00:00",
+      "recheckOn": "2027-01-01",
+      "predictionIds": [
+        "prediction-kaist-aerospace-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-bio-and-brain-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-biological-sciences-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-brain-and-cognitive-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-brain-and-cognitive-sciences-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-business-and-technology-management-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-chemical-and-biomolecular-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-chemistry-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-cho-chun-shik-graduate-school-of-mobility-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-civil-and-environmental-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-electrical-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-environmental-and-energy-technology-program-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-finance-mba-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-future-vehicle-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-gdi-global-information-and-telecommunication-technology-program-gdi-ittp-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-gdi-global-technology-innovation-program-gdi-gtip-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-graduate-school-of-culture-technology-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-graduate-school-of-data-science-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-graduate-school-of-information-security-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-graduate-school-of-medical-science-and-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-graduate-school-of-science-and-technology-policy-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-impact-mba-koica-kaist-master-s-degree-program-in-social-economy-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-industrial-and-systems-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-industrial-design-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-international-nuclear-and-radiation-safety-master-s-degree-program-kins-kaist-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-kaist-mba-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-management-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-materials-science-and-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-mathematical-sciences-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-mechanical-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-nuclear-and-quantum-engineering-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-nuclear-and-quantum-engineering-rca-kaist-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-physics-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-school-of-computing-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-the-kim-jaechul-graduate-school-of-ai-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-the-robotics-program-master-2027-spring-admission-international-students-next-cycle",
+        "prediction-kaist-aerospace-engineering-master-2027-next-cycle",
+        "prediction-kaist-electrical-engineering-master-2027-next-cycle",
+        "prediction-kaist-mathematical-sciences-master-2027-next-cycle",
+        "prediction-kaist-physics-master-2027-next-cycle",
+        "prediction-kaist-school-of-computing-master-2027-next-cycle"
+      ]
+    },
+    {
+      "url": "https://graduatestudies.ksu.edu.sa/ar/node/2058",
+      "status": "error",
+      "checkedAt": "2026-12-30T13:56:01.977258+00:00",
+      "recheckOn": "2027-01-01",
+      "predictionIds": [
+        "prediction-ksu-executive-continuing-masters-intake-2027-next-cycle",
+        "prediction-ksu-regular-masters-intake-2027-next-cycle"
+      ]
+    },
+    {
       "url": "https://oge.mit.edu/graduate-admissions/programs/masters-degrees/",
       "status": "blocked",
       "checkedAt": "2026-12-29T15:04:04.356099+00:00",
@@ -4891,6 +5107,16 @@
         "prediction-mit-technology-and-policy-program-masters-2027-main-deadline-next-cycle",
         "prediction-mit-transportation-masters-2027-main-deadline-next-cycle",
         "prediction-mit-urban-studies-and-planning-masters-2027-main-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.monash.edu/medicine/study/future-students/graduate-study/postgraduate-courses-offering-csp-admissions-process",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:38.643547+00:00",
+      "recheckOn": "2027-01-06",
+      "predictionIds": [
+        "prediction-monash-m6031-2027-s2-domestic-next-cycle",
+        "prediction-monash-m6006-2027-s2-domestic-next-cycle"
       ]
     },
     {
@@ -5315,9 +5541,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/machine-learning-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.282772+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-machine-learning-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-machine-learning-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5345,8 +5571,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-biomedical-imaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:13:52.593993+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:15.693047+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-advanced-biomedical-imaging-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-biomedical-imaging-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5385,8 +5611,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-materials-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:23.518282+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:54.364832+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-advanced-materials-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-materials-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5405,8 +5631,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-neuroimaging-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:08.384172+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:33.606688+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-advanced-neuroimaging-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-neuroimaging-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5415,8 +5641,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/advanced-neuroimaging-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:08.568393+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:33.822312+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-advanced-neuroimaging-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-advanced-neuroimaging-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5425,8 +5651,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/ancient-history-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:08.770313+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.159652+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-ancient-history-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-ancient-history-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5435,8 +5661,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/anthropology-and-professional-practice-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:08.922056+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.306739+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-anthropology-and-professional-practice-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-anthropology-and-professional-practice-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5445,8 +5671,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/anthropology-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.143863+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.455506+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-anthropology-mres-2027-application-period-next-cycle"
       ]
@@ -5454,8 +5680,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/applied-analytical-chemistry-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.259587+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.613960+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-applied-analytical-chemistry-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-applied-analytical-chemistry-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5464,8 +5690,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/applied-paediatric-neuropsychology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.373453+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.763712+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-applied-paediatric-neuropsychology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-applied-paediatric-neuropsychology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5474,8 +5700,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/aquatic-conservation-ecology-and-restoration-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.477426+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.907496+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-aquatic-conservation-ecology-and-restoration-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-aquatic-conservation-ecology-and-restoration-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5484,8 +5710,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/archaeological-science-technology-and-materials-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.595411+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:35.060539+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-archaeological-science-technology-and-materials-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-archaeological-science-technology-and-materials-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5494,8 +5720,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/archaeology-and-heritage-asia-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.754558+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:35.210784+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-archaeology-and-heritage-asia-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-archaeology-and-heritage-asia-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5504,8 +5730,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/archaeology-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.929135+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:35.360186+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-archaeology-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-archaeology-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -5514,8 +5740,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/architectural-design-march",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:09.964533+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:35.510581+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-architectural-design-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-architectural-design-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6443,8 +6669,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/law-and-finance-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:23.553644+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:54.471307+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-law-and-finance-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-law-and-finance-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6452,9 +6678,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/legal-and-political-theory-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.280237+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-legal-and-political-theory-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-legal-and-political-theory-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6462,9 +6688,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/light-and-lighting-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.281178+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-light-and-lighting-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-light-and-lighting-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6472,9 +6698,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/linguistics-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.281583+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-linguistics-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-linguistics-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6482,9 +6708,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/linguistics-phonology-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.281803+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-linguistics-specialisation-phonology-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-linguistics-specialisation-phonology-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6492,9 +6718,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/linguistics-syntax-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.282253+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-linguistics-specialisation-syntax-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-linguistics-specialisation-syntax-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6502,9 +6728,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/literacy-and-education-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.282564+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-literacy-and-education-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-literacy-and-education-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6512,9 +6738,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/management-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.551630+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-management-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-management-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6522,9 +6748,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/manufacture-and-commercialisation-stem-cell-and-gene-therapies-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.552718+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-manufacture-and-commercialisation-stem-cell-and-gene-therapies-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-manufacture-and-commercialisation-stem-cell-and-gene-therapies-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6532,9 +6758,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/marine-engineering-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.610968+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-marine-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-marine-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6542,9 +6768,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/marketing-science-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.769985+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-marketing-science-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-marketing-science-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6552,9 +6778,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/material-and-visual-culture-ma",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.914976+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-material-and-visual-culture-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-material-and-visual-culture-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6562,9 +6788,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/materials-and-molecular-modelling-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:18.067549+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-materials-and-molecular-modelling-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-materials-and-molecular-modelling-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6572,9 +6798,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/materials-energy-and-environment-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:18.214433+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-materials-energy-and-environment-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-materials-energy-and-environment-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -6583,8 +6809,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/aesthetics-aesthetic-surgery-ms",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:08.595673+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:33.856536+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-aesthetics-aesthetic-surgery-ms-2027-application-period-next-cycle"
       ]
@@ -6592,8 +6818,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/aesthetics-minimally-invasive-aesthetics-ms",
       "status": "blocked",
-      "checkedAt": "2026-12-27T11:14:08.602271+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-30T13:56:34.006683+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-aesthetics-minimally-invasive-aesthetics-ms-2027-application-period-next-cycle"
       ]
@@ -6700,9 +6926,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/major-infrastructure-delivery-mba",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-30",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:17.283283+00:00",
+      "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-major-infrastructure-delivery-mba-2027-application-period-next-cycle"
       ]
@@ -7615,6 +7841,15 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-health-outdoor-physical-education",
+      "status": "changed",
+      "checkedAt": "2026-12-30T13:56:31.591445+00:00",
+      "recheckOn": "2027-01-01",
+      "predictionIds": [
+        "prediction-ubc-master-of-education-in-health-outdoor-and-physical-education-med-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-indigenous-education",
       "status": "error",
       "checkedAt": "2026-12-29T12:40:39.358959+00:00",
@@ -7624,12 +7859,30 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceans-fisheries",
+      "status": "changed",
+      "checkedAt": "2026-12-30T13:57:03.913041+00:00",
+      "recheckOn": "2027-01-01",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-oceans-and-fisheries-msc-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-public-policy-global-affairs",
       "status": "changed",
       "checkedAt": "2026-12-30T11:59:21.111063+00:00",
       "recheckOn": "2027-01-01",
       "predictionIds": [
         "prediction-ubc-master-of-public-policy-and-global-affairs-mppga-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ischool.berkeley.edu/programs/mims/admissions",
+      "status": "blocked",
+      "checkedAt": "2026-12-30T13:55:31.497733+00:00",
+      "recheckOn": "2027-01-06",
+      "predictionIds": [
+        "prediction-berkeley-20400-information-management-and-systems-mims-2027-application-deadline-next-cycle"
       ]
     },
     {
