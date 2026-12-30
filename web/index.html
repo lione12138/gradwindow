@@ -3,6 +3,101 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Arm this before metadata and search routing. EOF can advance readyState
+      // even if none of the scripts at the end of the document arrived.
+      (() => {
+        const marker = "?__gw_retry=1";
+        const repeated = location.search === marker || location.search.startsWith(marker + "&");
+        if (repeated) {
+          const clean = new URL(location.href);
+          clean.search = location.search.slice(marker.length + 1);
+          history.replaceState(history.state, "", clean);
+        }
+        const initial = location.href;
+        let notice, attempt;
+        const timer = setTimeout(recover, 5000);
+        // Chromium will not paint even a fixed button while still parsing
+        // the head. Only after both wait periods, and only on a blank page,
+        // finish with a real body so a user can retry. Never replace controls.
+        const blank = setTimeout(() => {
+          if (document.body || !notice || document.hidden) return;
+          done();
+          document.open();
+          document.close();
+          showRetry();
+        }, 10000);
+        function eligible() {
+          const links = document.getElementById("document-links");
+          return !document.hidden && location.href === initial &&
+            !window.gradwindowClaimTracker && !document.querySelector(".page-shell") &&
+            !links?.dataset.leaving && !links?.contains(document.activeElement) &&
+            !notice?.contains(document.activeElement);
+        }
+        async function recover() {
+          if (window.gradwindowClaimTracker || notice) return;
+          if (document.hidden) {
+            document.addEventListener("visibilitychange", recover, { once: true });
+            return;
+          }
+          showRetry();
+          const navigation = performance.getEntriesByType?.("navigation")[0];
+          if (repeated || navigation?.type !== "navigate" ||
+              !/^https?:$/.test(location.protocol) || !eligible()) return;
+
+          // Keep the original response alive. A reload here can wait behind
+          // the stalled connection, even when the original would have finished.
+          // Warm a distinct cache key, then use a normal browser navigation.
+          const copy = new URL(initial);
+          copy.search = marker + (copy.search ? "&" + copy.search.slice(1) : "");
+          attempt = new AbortController();
+          const timeout = setTimeout(() => attempt.abort(), 5000);
+          try {
+            const response = await fetch(copy, { signal: attempt.signal, redirect: "error" });
+            if (response.status !== 200 || !response.headers.get("content-type")?.startsWith("text/html")) return;
+            const html = await response.text();
+            if (!attempt.signal.aborted && /<\/html>\s*$/i.test(html) &&
+                /window\.gradwindowClaimTracker\s*=/.test(html) && eligible()) {
+              location.replace(copy);
+            }
+          } catch {
+            // The original document and the manual retry remain available.
+          } finally {
+            clearTimeout(timeout);
+          }
+        }
+        function showRetry() {
+          let zh = document.documentElement.lang === "zh-CN";
+          try { zh ||= localStorage.getItem("gradwindow:language") === "zh"; } catch {}
+          notice = document.createElement("div");
+          notice.id = "document-retry";
+          notice.lang = zh ? "zh-CN" : "en";
+          notice.setAttribute("role", "status");
+          notice.style.cssText = "position:fixed;inset:auto 12px 16px;z-index:1000;margin:auto;width:fit-content;max-width:calc(100% - 24px);padding:10px 14px;border:1px solid;border-radius:8px;background:Canvas;color:CanvasText;font:15px/1.5 system-ui";
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.style.cssText = "margin-inline-start:10px;padding:6px 10px;font:inherit;cursor:pointer";
+          retry.textContent = zh ? "重新加载" : "Reload";
+          retry.onclick = () => { attempt?.abort(); location.reload(); };
+          notice.append(zh ? "页面加载时间较长" : "The page is taking a while to load.", retry);
+          (document.body || document.documentElement).append(notice);
+        }
+        function done() {
+          clearTimeout(timer);
+          clearTimeout(blank);
+          attempt?.abort();
+          document.removeEventListener("visibilitychange", recover);
+          notice?.remove();
+          window.removeEventListener("pagehide", done);
+        }
+        document.addEventListener("readystatechange", () => {
+          clearTimeout(timer);
+          if (window.gradwindowClaimTracker) done();
+          else recover();
+        }, { once: true });
+        window.addEventListener("pagehide", done, { once: true });
+      })();
+    </script>
     <meta
       name="description"
       content="Track verified master's application opening dates and deadlines across universities ranked in the global Top 200 by major world rankings."
@@ -26,12 +121,8 @@
 
     <link rel="modulepreload" href="./app.js" fetchpriority="high" />
     <script>
-      // Run before the large inline stylesheet. If HTML stops there, the
-      // module and data recovery code at the end of the page cannot run.
       (() => {
         const root = document.documentElement;
-        let notice, links;
-        let navigating = false;
         function chinese() {
           try {
             if (localStorage.getItem("gradwindow:language") === "zh") return true;
@@ -40,14 +131,11 @@
           }
           return root.lang === "zh-CN";
         }
-        // The bundled document starts the body before the large stylesheet.
-        // The page shell marks the point where real controls can appear.
-        const waitingForPage = () => !document.querySelector(".page-shell");
         function showLinks() {
-          if (!waitingForPage() || document.readyState !== "loading") return;
+          if (document.querySelector(".page-shell") || window.gradwindowClaimTracker) return;
           const zh = chinese();
           const dark = root.dataset.theme === "dark";
-          links = document.createElement("nav");
+          const links = document.createElement("nav");
           links.id = "document-links";
           links.lang = zh ? "zh-CN" : "en";
           links.setAttribute("aria-label", zh ? "申请导航" : "Application navigation");
@@ -78,54 +166,57 @@
           links.addEventListener("click", (event) => {
             if (event.target.closest("a") && !event.defaultPrevented &&
                 !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-              navigating = true;
+              links.dataset.leaving = "true";
             }
           });
           links.append(group);
           (document.body || root).append(links);
         }
-        function recover() {
-          if (document.readyState !== "loading") return;
-          if (document.hidden) {
-            document.addEventListener("visibilitychange", recover, { once: true });
-            return;
-          }
-          // A reload has its own navigation type. Never restart a reload,
-          // history traversal, or a document that can already accept input.
-          const navigation = performance.getEntriesByType?.("navigation")[0];
-          if (waitingForPage() && !navigating && !links?.contains(document.activeElement) &&
-              navigation?.type === "navigate" && /^https?:$/.test(location.protocol)) {
-            location.reload();
-            return;
-          }
-          const zh = chinese();
-          notice = document.createElement("div");
-          notice.id = "document-retry";
-          notice.lang = zh ? "zh-CN" : "en";
-          notice.setAttribute("role", "status");
-          notice.style.cssText = "position:fixed;inset:auto 12px 16px;z-index:1000;margin:auto;width:fit-content;max-width:calc(100% - 24px);padding:10px 14px;border:1px solid;border-radius:8px;background:Canvas;color:CanvasText;font:15px/1.5 system-ui";
-          const retry = document.createElement("button");
-          retry.type = "button";
-          retry.style.cssText = "margin-inline-start:10px;padding:6px 10px;font:inherit;cursor:pointer";
-          retry.textContent = zh ? "重新加载" : "Reload";
-          retry.onclick = () => location.reload();
-          notice.append(zh ? "页面加载时间较长" : "The page is taking a while to load.", retry);
-          (document.body || document.documentElement).append(notice);
-        }
         const slow = setTimeout(showLinks, 1000);
-        const timer = setTimeout(recover, 5000);
-        function done() {
-          clearTimeout(slow);
-          clearTimeout(timer);
-          document.removeEventListener("visibilitychange", recover);
-          links?.remove();
-          notice?.remove();
-          window.removeEventListener("pagehide", done);
-        }
-        document.addEventListener("readystatechange", done, { once: true });
-        window.addEventListener("pagehide", done, { once: true });
+        window.addEventListener("pagehide", () => clearTimeout(slow), { once: true });
       })();
     </script>
+    <link rel="stylesheet" href="./styles.css" />
+
+    <meta property="og:title" content="{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow" />
+    <meta
+      property="og:description"
+      content="Track verified master's application opening dates and deadlines across universities ranked in the global Top 200 by major world rankings."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GradWindow" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta
+      property="og:url"
+      content="https://gradwindow.com/"
+    />
+    <meta
+      property="og:image"
+      content="https://gradwindow.com/og-image-multiranking.png"
+    />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="909" />
+    <meta
+      property="og:image:alt"
+      content="GradWindow master's application deadlines and opening dates tracker"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow" />
+    <meta
+      name="twitter:description"
+      content="Track verified master's application opening dates and deadlines across universities ranked in the global Top 200 by major world rankings."
+    />
+    <meta
+      name="twitter:image"
+      content="https://gradwindow.com/og-image-multiranking.png"
+    />
+
+
+    <script>window.GRADWINDOW_CONFIG = {};</script>
+    <title>{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow</title>
+  </head>
+  <body>
     <script>
       (() => {
         const root = document.documentElement;
@@ -189,42 +280,6 @@
         }
       })();
     </script>
-    <link rel="stylesheet" href="./styles.css" />
-
-    <meta property="og:title" content="{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow" />
-    <meta
-      property="og:description"
-      content="Track verified master's application opening dates and deadlines across universities ranked in the global Top 200 by major world rankings."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="GradWindow" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="zh_CN" />
-    <meta
-      property="og:url"
-      content="https://gradwindow.com/"
-    />
-    <meta
-      property="og:image"
-      content="https://gradwindow.com/og-image-multiranking.png"
-    />
-    <meta property="og:image:width" content="1731" />
-    <meta property="og:image:height" content="909" />
-    <meta
-      property="og:image:alt"
-      content="GradWindow master's application deadlines and opening dates tracker"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow" />
-    <meta
-      name="twitter:description"
-      content="Track verified master's application opening dates and deadlines across universities ranked in the global Top 200 by major world rankings."
-    />
-    <meta
-      name="twitter:image"
-      content="https://gradwindow.com/og-image-multiranking.png"
-    />
-
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -277,11 +332,7 @@
         ]
       }
     </script>
-
-    <script>window.GRADWINDOW_CONFIG = {};</script>
-    <title>{{GRADWINDOW_TARGET_CYCLE_YEAR}} Master's Application Deadlines & Opening Dates | GradWindow</title>
-  </head>
-  <body>
+    <!-- GRADWINDOW_TRACKER_STYLES -->
     <script>
       // The rest of the response may still stall after this point.
       document.getElementById("document-links")?.remove();

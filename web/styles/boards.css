@@ -67,6 +67,7 @@
   .masters-page .university-card-row td:nth-child(7) { gap: 4px 14px; }
   .masters-page .review-window-heading { padding-block: 0; }
 }
+/* tracker-omit:begin other-boards */
 /* Other boards inherit the master's search, rail and result controls. */
 .tracker-page:not(.masters-page) .board-section { padding-bottom: 96px; }
 .tracker-page:not(.masters-page) .group-heading p { display: none; }
@@ -221,3 +222,4 @@
   }
   .business-page .business-table tr.window-card-row td:is(:nth-child(3), :nth-child(4)) { text-align: start; }
 }
+/* tracker-omit:end other-boards */

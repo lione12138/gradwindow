@@ -549,6 +549,7 @@ h1 em::after {
   margin: 0;
 }
 
+/* tracker-omit:begin legacy-hero-visual */
 .hero-visual {
   position: relative;
   min-height: 300px;
@@ -674,6 +675,7 @@ h1 em::after {
   font-size: 13px;
   letter-spacing: 0.04em;
 }
+/* tracker-omit:end legacy-hero-visual */
 
 .window-detail-evidence {
   padding-top: 10px;
@@ -683,6 +685,7 @@ h1 em::after {
   line-height: 1.55;
 }
 
+/* tracker-omit:begin legacy-trust-strip */
 .trust-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -715,6 +718,7 @@ h1 em::after {
   font-family: Georgia, serif;
   font-style: italic;
 }
+/* tracker-omit:end legacy-trust-strip */
 
 .seo-discovery {
   display: grid;
@@ -1001,6 +1005,7 @@ body.window-detail-open {
   background: color-mix(in srgb, var(--accent-soft) 42%, var(--white));
 }
 
+/* tracker-omit:begin legacy-workflow */
 .timeline-copy h3 {
   margin: 4px 0 4px;
   font-size: 19px;
@@ -1045,6 +1050,7 @@ body.window-detail-open {
   background: var(--accent);
   font-size: 9px;
 }
+/* tracker-omit:end legacy-workflow */
 
 .primary-filter-row {
   display: grid;
@@ -1496,6 +1502,7 @@ body.window-detail-open {
   line-height: 1.45;
 }
 
+/* tracker-omit:begin legacy-hero-dashboard */
 .hero-dashboard {
   display: grid;
   gap: 14px;
@@ -1583,6 +1590,7 @@ body.window-detail-open {
   color: #765019;
   background: #fff4d9;
 }
+/* tracker-omit:end legacy-hero-dashboard */
 
 .trust-strip,
 .board-section > .section-heading {
@@ -1969,6 +1977,7 @@ body.window-detail-open {
     font-size: 10px;
   }
 
+  /* tracker-omit:begin legacy-hero-desktop */
   .hero-visual {
     min-height: 238px;
   }
@@ -2022,6 +2031,7 @@ body.window-detail-open {
   .trust-strip {
     display: none;
   }
+  /* tracker-omit:end legacy-hero-desktop */
 
   .board-section {
     padding-top: 18px;
@@ -7105,6 +7115,7 @@ footer p {
   }
 }
 
+/* tracker-omit:begin undergraduate-board */
 .undergraduate-board > .section-heading h1 {
   margin: 0;
   font-size: clamp(25px, 3vw, 34px);
@@ -7192,6 +7203,7 @@ footer p {
     flex-flow: row wrap;
   }
 }
+/* tracker-omit:end undergraduate-board */
 
 /* Shared masthead, typography, and focus treatment. */
 :root {

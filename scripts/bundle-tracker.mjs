@@ -77,24 +77,35 @@ const { code } = await transform(trackerStyles(css), {
   minifyWhitespace: true,
 });
 const stylesheet = '<link rel="stylesheet" href="./styles.css" />';
-const body = "<body>";
+const styles = "<!-- GRADWINDOW_TRACKER_STYLES -->";
 if (
   html.split(stylesheet).length !== 2 ||
-  html.split(body).length !== 2 ||
+  html.split(styles).length !== 2 ||
   /<\/style/i.test(code)
 ) {
   throw new Error("Cannot safely inline the tracker stylesheet");
 }
+// Keep the recovery script and the opening body within the first few KB.
+// Leave structured data, configuration and external modules untouched.
+const page = html
+  .replace("/* GRADWINDOW_SEARCH_PART */", () => routing)
+  .replace("/* GRADWINDOW_LABELS */ null", () => labels)
+  .replace(stylesheet, "")
+  .replace(styles, () => `<style>${code}</style>`);
+const scripts = /<script>(?!window\.GRADWINDOW_CONFIG)([\s\S]*?)<\/script>/g;
+const compact = await Promise.all(
+  Array.from(page.matchAll(scripts), async ([, source]) => {
+    const result = await transform(source, {
+      charset: "utf8",
+      minify: true,
+      target: "es2020",
+    });
+    if (/<\/script/i.test(result.code))
+      throw new Error("Unsafe inline tracker script");
+    return `<script>${result.code.trim()}</script>`;
+  }),
+);
 await Promise.all([
   ...bundle.outputFiles.map((file) => writeFile(file.path, file.contents)),
-  writeFile(
-    home,
-    html
-      .replace("/* GRADWINDOW_SEARCH_PART */", () => routing)
-      .replace("/* GRADWINDOW_LABELS */ null", () => labels)
-      // Chromium defers painting until the body has started. Keep the full
-      // style before the board, but let slow-load links paint during transfer.
-      .replace(stylesheet, "")
-      .replace(body, () => `${body}<style>${code}</style>`),
-  ),
+  writeFile(home, page.replace(scripts, () => compact.shift())),
 ]);

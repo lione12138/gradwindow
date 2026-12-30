@@ -69,3 +69,22 @@ jobs:
           python3 scripts/submit_indexnow.py
           --sitemap site/sitemap.xml
           --key-file site/ffcdfa5871ff4d52aed733120c248bf8.txt
+      - name: Check public homepage delivery
+        # Observe the public CDN from the runner after publication. A slow or
+        # stale edge must not trigger another deployment of the same artifact.
+        continue-on-error: true
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          for attempt in 1 2; do
+            echo "Homepage sample $attempt"
+            if curl --silent --show-error --fail --compressed --max-time 12 \
+              --output "$RUNNER_TEMP/home-$attempt.html" \
+              --write-out 'status=%{response_code} dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} first_byte=%{time_starttransfer} total=%{time_total} bytes=%{size_download} cache=%header{x-cache} edge=%header{x-served-by}\n' \
+              https://gradwindow.com/ &&
+              cmp -s site/index.html "$RUNNER_TEMP/home-$attempt.html"; then
+              echo "Homepage matches the deployed artifact"
+            else
+              echo "::warning::Homepage sample $attempt failed or served a different build"
+            fi
+          done
