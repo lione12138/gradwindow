@@ -58,6 +58,7 @@ function packControls(board, controls) {
 }
 
 export async function addSearchControls(output, controls, packedRankings) {
+  let startup;
   for (const name of ["frontend-start.json", "frontend-start-zh.json"]) {
     const path = join(output, "data", name);
     const board = JSON.parse(await readFile(path, "utf8"));
@@ -75,5 +76,7 @@ export async function addSearchControls(output, controls, packedRankings) {
     board.rankings = packedRankings;
     board.records.version = 7;
     await writeFile(path, JSON.stringify(board));
+    startup = board;
   }
+  return startup;
 }

@@ -69,6 +69,7 @@ import {
 } from "./university-deep-link.js";
 import {
   groupEquivalentWindows,
+  groupSchoolSummaries,
   groupWindowRecordsForDisplay,
 } from "./window-grouping.js";
 import {
@@ -81,6 +82,7 @@ import {
   decodeProgrammeIndex,
   decodeProgrammeSearch,
   decodeRecordBundle,
+  unpackHomeBoard,
   unpackSearchBoard,
   unpackTrackerIndex,
 } from "./frontend-data.js";
@@ -88,6 +90,7 @@ import {
   additionalProgrammes,
   findProgrammes,
   indexProgrammes,
+  schoolText,
   windowSearchText,
 } from "./programme-search.js";
 import {
@@ -118,6 +121,9 @@ let deadlineFilterRequest;
 let searchBoard;
 let inputSlice;
 let inputLabels;
+let homeBoard;
+let homeRequest;
+const homeSchools = new Map();
 let inputPart = "";
 let controlsRequest;
 let fullBoardRequest;
@@ -249,9 +255,45 @@ function searchControls() {
   }));
 }
 
+function canWarmSearch() {
+  const connection = navigator.connection;
+  return (
+    !document.hidden &&
+    !connection?.saveData &&
+    !["slow-2g", "2g", "3g"].includes(connection?.effectiveType)
+  );
+}
+
+// Only the current ranking's names are needed. Give input priority, even
+// when the browser offers enough idle time to finish the entire directory.
+function warmSchoolNames() {
+  if (
+    !window.requestIdleCallback ||
+    !canWarmSearch() ||
+    location.search ||
+    location.hash
+  )
+    return;
+  const schools = selectedDirectoryUniversities();
+  let offset = 0;
+  function batch(deadline) {
+    if (
+      !canWarmSearch() ||
+      document.getElementById("hero-search-input").value ||
+      schools !== selectedDirectoryUniversities()
+    )
+      return;
+    const end = Math.min(offset + 40, schools.length);
+    while (offset < end && deadline.timeRemaining() > 2)
+      schoolText(schools[offset++]);
+    if (offset < schools.length) window.requestIdleCallback(batch);
+  }
+  window.requestIdleCallback(batch);
+}
+
 function warmSchoolSearch(value) {
   if (
-    navigator.connection?.saveData ||
+    !canWarmSearch() ||
     state.closedLoaded ||
     state.selectedUniversityId ||
     state.status === "deadlines"
@@ -262,11 +304,52 @@ function warmSchoolSearch(value) {
   if (path) {
     // This hint never selects a school or commits the query. A later input
     // still goes through the normal matching and recovery paths.
-    searchFile(part).catch(() => {});
+    const request = searchFile(part);
+    request
+      .then((payload) => {
+        // A compressed hint can still expand to many rows. Keep these
+        // out of the idle path, and never initiate a fallback download.
+        if (!(payload.count <= 256 && payload.windows?.count <= 256)) return;
+        window.requestIdleCallback?.((deadline) => {
+          if (
+            deadline.timeRemaining() < 5 ||
+            !canWarmSearch() ||
+            searchFiles.get(part) !== request ||
+            document.getElementById("hero-search-input").value !== value
+          )
+            return;
+          try {
+            decodeSearchCatalogue(payload, part);
+            searchRows(payload.windows, part, state.universities);
+          } catch {
+            // A damaged hint must not poison the next real search.
+            searchFiles.delete(part);
+          }
+        });
+      })
+      .catch(() => {});
   }
 }
 
 async function loadInitialIndex(officialOnly) {
+  const { homeVersion, snapshotDate } = document.documentElement.dataset;
+  if (!officialOnly && /^[a-f0-9]{12}$/.test(homeVersion)) {
+    try {
+      const pending = window.gradwindowHomeRequest;
+      delete window.gradwindowHomeRequest;
+      const payload = await pending;
+      if (!payload) throw new Error("Home board unavailable");
+      const home = unpackHomeBoard(payload, homeVersion, snapshotDate);
+      if (state.language === "zh")
+        useTranslations({ translations: home.labels });
+      if (home.controls) controlsRequest = Promise.resolve(home.controls);
+      homeBoard = home;
+      return home.board;
+    } catch (error) {
+      console.warn("Retrying with the public board", error);
+      return loadTrackerIndex(false, { skipPacked: true });
+    }
+  }
   const part = document.documentElement.dataset.searchPart;
   const query = new URLSearchParams(location.search).get("q") || "";
   const path = part && window.gradwindowSearchWindows?.(part);
@@ -301,6 +384,197 @@ async function loadInitialIndex(officialOnly) {
     }
   }
   return loadTrackerIndex(officialOnly);
+}
+
+// Keep the partial index out of state.data. Exports, history, favorites and
+// individual round actions must only ever see complete records.
+function ensureHomeDetails() {
+  if (!homeBoard) return Promise.resolve();
+  function checkedIndex(index) {
+    if (
+      index.universities.length !== state.universities.length ||
+      index.universities.some((u, i) => u.id !== state.universities[i].id)
+    )
+      throw new Error("University directory changed during loading");
+    const rows = decodeRecordBundle(index.records, index.universities);
+    if (
+      rows.length !== homeBoard.rows.length ||
+      rows.some((r, i) => {
+        const summary = homeBoard.rows[i];
+        return (
+          r.universityId !== summary.universityId ||
+          r.applicationUrl !== summary.applicationUrl ||
+          (summary.id && r.id !== summary.id) ||
+          r.opensAt !== summary.opensAt ||
+          r.closesAt !== summary.closesAt ||
+          r.dataStatus !== summary.dataStatus ||
+          r.trustStatus !== summary.trustStatus ||
+          r.cutoffTime !== summary.cutoffTime ||
+          r.deadlineSemantics !== summary.deadlineSemantics
+        );
+      })
+    )
+      throw new Error("Board changed during loading");
+    return { ...index, rows };
+  }
+  return (homeRequest ??= loadTrackerIndex(false, { validate: checkedIndex })
+    .then(({ rows }) => {
+      state.data = rows;
+      homeBoard = null;
+      if (trackerReady) {
+        refreshFilterOptions();
+        scheduleStatusChange();
+      }
+    })
+    .finally(() => {
+      homeRequest = null;
+    }));
+}
+
+function applyHomeLabels() {
+  const labels = activeInputSlice() && inputSlice.labels;
+  useTranslations({
+    translations: labels
+      ? { ...homeBoard.labels, ...labels }
+      : homeBoard.labels,
+  });
+  if (labels) inputLabels = labels;
+}
+
+function loadHomeSchool(id) {
+  if (homeRequest) return homeRequest;
+  if (homeSchools.has(id)) return homeSchools.get(id);
+  const home = homeBoard;
+  const { index, slots } = home.positions.get(id);
+  const request = fetchRequiredJson(
+    `./data/home/${home.version}-${index}.json`,
+    4000,
+  )
+    .then((file) => {
+      if (homeBoard !== home) return;
+      const details = home.decode(file, id);
+      const rows = home.rows.slice();
+      slots.forEach((i, n) => {
+        rows[i] = details[n];
+      });
+      home.rows = rows;
+      state.data = state.data
+        .filter((r) => r.universityId !== id)
+        .concat(details);
+      Object.assign(home.labels, file.labels);
+      if (
+        !programmeTranslationsPromise &&
+        (state.language === "zh" || inputLabels)
+      )
+        applyHomeLabels();
+    })
+    .catch((error) => {
+      console.warn("Retrying school with the complete tracker", error);
+      return ensureHomeDetails();
+    })
+    .finally(() => homeSchools.delete(id));
+  homeSchools.set(id, request);
+  return request;
+}
+
+// A cutoff or local midnight can turn a collapsed group into a singleton.
+// Check the actual visible groups before replacing the previous table.
+function missingHomeDetails(records) {
+  const groups = new Map();
+  for (const r of records) {
+    const key = `open:${recordProvenance(r)}:university:${r.universityId}`;
+    const group = groups.get(key) || {
+      id: r.universityId,
+      count: 0,
+      missing: false,
+    };
+    group.count++;
+    if (!r.id) group.missing = true;
+    groups.set(key, group);
+  }
+  const ids = new Set();
+  for (const [key, group] of groups) {
+    if (
+      group.missing &&
+      (group.count === 1 || state.expandedUniversityGroups.has(key))
+    )
+      ids.add(group.id);
+  }
+  if (ids.size > 1) return ensureHomeDetails();
+  if (ids.size) return loadHomeSchool(ids.values().next().value);
+}
+
+let pendingHomeRender;
+async function renderWithDetails(request) {
+  if (pendingHomeRender === request) return;
+  const container = document.getElementById("application-groups");
+  const notice = document.getElementById("tracker-load-error");
+  const view = viewRequest;
+  notice.hidden = true;
+  pendingHomeRender = request;
+  container.setAttribute("aria-busy", "true");
+  try {
+    await request;
+  } catch (error) {
+    if (pendingHomeRender === request && view === viewRequest) {
+      console.warn("Could not load school details", error);
+      const retry = makeElement("button", {
+        text: state.language === "zh" ? "重试" : "Retry",
+      });
+      retry.type = "button";
+      retry.addEventListener("click", render, { once: true });
+      notice.replaceChildren(t("loadFailed") + " ", retry);
+      notice.hidden = false;
+    }
+    return;
+  } finally {
+    if (pendingHomeRender === request) container.removeAttribute("aria-busy");
+  }
+  if (pendingHomeRender === request) render();
+}
+
+// Versioned public files reuse the HTTP cache. Check for a newer build on
+// return, without interrupting a search or replacing unsaved filter state.
+function watchHomeVersion(version) {
+  let lastCheck = Date.now();
+  const button = document.getElementById("board-update");
+  button.addEventListener("click", () => location.reload());
+  async function check() {
+    if (document.hidden || !button.hidden) return;
+    lastCheck = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch("./data/home-version.json", {
+        cache: "no-cache",
+        signal: controller.signal,
+      });
+      if (!response.ok) return;
+      const current = await response.json();
+      if (
+        /^[a-f0-9]{12}$/.test(current.version) &&
+        current.version !== version
+      ) {
+        button.textContent =
+          state.language === "zh"
+            ? "申请数据已更新，刷新查看"
+            : "Application data updated. Refresh to view";
+        button.hidden = false;
+      }
+    } catch {
+      // An unavailable version check must never invalidate a working board.
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) check();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (Date.now() - lastCheck >= 600000) check();
+  });
+  if (performance.getEntriesByType("navigation")[0]?.transferSize === 0)
+    setTimeout(check, 1000);
 }
 
 // A deep link includes active AND archived matches. Replace the subset
@@ -340,9 +614,12 @@ function ensureFullBoard() {
   return fullBoardRequest;
 }
 
-async function loadTrackerIndex(officialOnly) {
+async function loadTrackerIndex(
+  officialOnly,
+  { skipPacked = false, validate } = {},
+) {
   const chinese = state.language === "zh";
-  if (!officialOnly) {
+  if (!officialOnly && !skipPacked) {
     try {
       const { index, labels, controls } = unpackTrackerIndex(
         await fetchRequiredJson(
@@ -352,16 +629,25 @@ async function loadTrackerIndex(officialOnly) {
           4000,
         ),
       );
+      const checked = validate ? validate(index) : index;
       if (chinese) {
         if (!labels) throw new Error("Missing Chinese board labels");
         useTranslations({ translations: labels });
         programmeTranslationsPromise = Promise.resolve();
       }
       if (controls) controlsRequest = Promise.resolve(controls);
-      return index;
+      return checked;
     } catch (error) {
       console.warn("Retrying with the public board", error);
     }
+  }
+  // Validate an upgraded board before changing its translations or controls.
+  if (validate) {
+    const checked = validate(
+      await fetchRequiredJson("./data/frontend-index.json", 4000),
+    );
+    if (chinese) await ensureProgrammeTranslations();
+    return checked;
   }
   const dictionary = chinese && ensureProgrammeTranslations();
   // During a deployment the fallback must still work if the separate
@@ -436,25 +722,28 @@ function catalogueFile(school) {
 // Guidance may expire at midnight UTC. Only reuse decoded programmes for
 // the day they were read. Language-specific matches are computed separately.
 const decodedCatalogues = new WeakMap();
+function decodeSearchCatalogue(payload, part) {
+  const today = new Date().toISOString().slice(0, 10);
+  const cached = decodedCatalogues.get(payload);
+  if (cached?.today === today) return cached;
+  const programmes = decodeProgrammeSearch(payload, today);
+  const result = {
+    today,
+    programmes,
+    index: indexProgrammes(programmes),
+    school: "",
+    part,
+    deadlines: payload.deadlines,
+  };
+  decodedCatalogues.set(payload, result);
+  return result;
+}
+
 async function fetchCatalogue(school, part) {
   if (part) {
     const request = searchFile(part);
     try {
-      const payload = await request;
-      const today = new Date().toISOString().slice(0, 10);
-      const cached = decodedCatalogues.get(payload);
-      if (cached?.today === today) return cached;
-      const programmes = decodeProgrammeSearch(payload, today);
-      const result = {
-        today,
-        programmes,
-        index: indexProgrammes(programmes),
-        school: "",
-        part,
-        deadlines: payload.deadlines,
-      };
-      decodedCatalogues.set(payload, result);
-      return result;
+      return decodeSearchCatalogue(await request, part);
     } catch (error) {
       if (searchFiles.get(part) === request) searchFiles.delete(part);
       console.warn("Falling back to all search candidates", error);
@@ -474,12 +763,19 @@ async function fetchCatalogue(school, part) {
 // translations in the matching windows. Keep subsequent searches consistent
 // with the translated vocabulary, including when widening to the full board.
 function searchTranslations(labels) {
-  if (searchBoard || (!inputLabels && !/\p{Script=Han}/u.test(state.search)))
+  if (
+    searchBoard ||
+    (!inputLabels &&
+      !(homeBoard && state.language === "zh") &&
+      !/\p{Script=Han}/u.test(state.search))
+  )
     return;
   if (!labels || programmeTranslationsPromise)
     return ensureProgrammeTranslations();
   if (inputLabels !== labels) {
-    useTranslations({ translations: labels });
+    useTranslations({
+      translations: homeBoard ? { ...homeBoard.labels, ...labels } : labels,
+    });
     inputLabels = labels;
   }
 }
@@ -593,7 +889,9 @@ function ensureReviewedDeadlines(part = "") {
 async function ensureDeadlineView() {
   await Promise.all([
     ensureReviewedDeadlines(),
-    (inputLabels || /\p{Script=Han}/u.test(state.search)) &&
+    (inputLabels ||
+      (homeBoard && state.language === "zh") ||
+      /\p{Script=Han}/u.test(state.search)) &&
       ensureProgrammeTranslations(),
   ]);
   // Older deadline files lack the programme search fields.
@@ -604,9 +902,10 @@ async function ensureDeadlineView() {
 // Share the entire operation. Two keystrokes must never append a bundle twice.
 function recordLoader(path, loadedKey) {
   let pending;
-  return () => {
+  return function load() {
     if (searchBoard) return ensureFullBoard();
     if (state[loadedKey]) return Promise.resolve();
+    if (homeBoard) return ensureHomeDetails().then(load);
     if (!pending) {
       pending = fetchRequiredJson(path)
         .then(({ records }) => {
@@ -924,10 +1223,15 @@ function makeResponsiveDeadline(
 }
 
 function recordIntake(record) {
-  if (!recordIntakeCache.has(record)) {
-    recordIntakeCache.set(record, canonicalIntake(record));
-  }
-  return recordIntakeCache.get(record);
+  // Decoded rows share dictionary entries. The literal label can still
+  // distinguish different terms even when their details are identical.
+  const details = record.intakeDetails;
+  const key = details && typeof details === "object" ? details : record;
+  const cached = recordIntakeCache.get(key);
+  if (cached && cached.label === record.intake) return cached.value;
+  const value = canonicalIntake(record);
+  recordIntakeCache.set(key, { label: record.intake, value });
+  return value;
 }
 
 function deadlineNote(record, status) {
@@ -1358,16 +1662,21 @@ function selectedRankForUniversity(universityId) {
   return selectedRankByUniversityId().get(universityId) || null;
 }
 
-function recordsInSelectedRanking() {
-  const context = selectedRankingContext();
-  const data =
+function activeInputSlice() {
+  return (
     inputSlice &&
     !state.closedLoaded &&
     state.search.trim() &&
     window.gradwindowSearchPart(state.search, inputSlice.part) ===
       inputSlice.part
-      ? inputSlice.rows
-      : state.data;
+  );
+}
+
+function recordsInSelectedRanking() {
+  const context = selectedRankingContext();
+  const data = activeInputSlice()
+    ? inputSlice.rows
+    : homeBoard?.rows || state.data;
   if (context.recordsSource !== data) {
     context.recordsSource = data;
     context.records = filterRecordsToRanking(
@@ -2141,7 +2450,9 @@ function createUniversityGroupRow(universityGroup, status) {
     representative.qsRank;
   const school = makeSchoolDisplay(representative, state.language);
 
-  const programmes = new Set(records.map((record) => record.scopeId));
+  const programmes = new Set(
+    records.map((record) => record.homeScope ?? record.scopeId),
+  );
   const { summary: programmeSummary, toggle } = makeSchoolGroupSummary(
     programmes.size,
     records.length,
@@ -2149,7 +2460,8 @@ function createUniversityGroupRow(universityGroup, status) {
     t,
   );
   const toggleGroup = () => {
-    if (expanded) state.expandedUniversityGroups.delete(universityGroup.key);
+    if (state.expandedUniversityGroups.has(universityGroup.key))
+      state.expandedUniversityGroups.delete(universityGroup.key);
     else state.expandedUniversityGroups.add(universityGroup.key);
     render();
   };
@@ -2362,7 +2674,7 @@ function createGroup(status, records, kind) {
     ? groupEquivalentWindows(records).sort((a, b) =>
         a.records[0].closesAt.localeCompare(b.records[0].closesAt),
       )
-    : groupWindowRecordsForDisplay(records, { keyPrefix: groupKey });
+    : groupSchoolSummaries(records, { keyPrefix: groupKey });
   const { items, start, end, total, page, totalPages } = paginate(
     groupKey,
     groups,
@@ -3354,7 +3666,7 @@ function scheduleStatusChange() {
   const now = Date.now();
   nextStatusChange = new Date(now).setHours(24, 0, 0, 0);
   for (const rows of [
-    state.data,
+    homeBoard?.rows || state.data,
     inputSlice?.rows || [],
     deadlineFilters || state.reviewedDeadlines,
   ]) {
@@ -3380,6 +3692,17 @@ function refreshStatus() {
 }
 
 function render() {
+  const summary = homeBoard && !activeInputSlice();
+  if (
+    summary &&
+    state.status !== "deadlines" &&
+    (state.status !== "open" ||
+      activeNonStatusFilter() ||
+      state.boardMode !== "school" ||
+      state.favorites.size ||
+      state.user)
+  )
+    return renderWithDetails(ensureHomeDetails());
   // Resolve the local calendar day once per synchronous render. Exact
   // cutoffs are still evaluated against the clock by getApplicationStatus.
   const today = todayUtc().getTime();
@@ -3397,6 +3720,13 @@ function render() {
   const records = deadlineView
     ? []
     : recordsForCurrentView(baseRecords, statusForRecord);
+  if (summary && !deadlineView) {
+    const request = missingHomeDetails(records);
+    if (request) return renderWithDetails(request);
+  }
+  // A collapse or newer search has already rendered. A late detail request
+  // may populate the cache but must not replace that view or report an error.
+  pendingHomeRender = null;
   const showCatalogue =
     deadlineView || state.status === "all" || hasActiveSearch();
   const windowFilters =
@@ -4055,7 +4385,10 @@ function updateDataNotes() {
 
 async function refreshLanguage() {
   localStorage.setItem("gradwindow:language", state.language);
-  if (state.language === "zh") await ensureProgrammeTranslations();
+  if (state.language === "zh") {
+    if (homeBoard && !programmeTranslationsPromise) applyHomeLabels();
+    else await ensureProgrammeTranslations();
+  }
   applyStaticTranslations();
   refreshFilterOptions();
   updateDataNotes();
@@ -4628,6 +4961,8 @@ async function init() {
       await updateProgrammeSearch(search.value);
     else render();
     await showLinkedRound();
+    warmSchoolNames();
+    if (homeBoard) watchHomeVersion(homeBoard.version);
   } catch (error) {
     const errorState = makeElement("div", { className: "empty-state" });
     errorState.append(

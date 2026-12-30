@@ -37,19 +37,17 @@ async function expectReady(page) {
   );
 }
 
-test("the Chinese board includes translations in its single index", async ({
+const homeIndex = "frontend-start-home-*.json";
+const homeName = /^frontend-start-home-[a-f0-9]{12}\.json$/;
+
+test("the Chinese board includes translations in its single home index", async ({
   page,
 }) => {
-  const html = await (await page.request.get("/")).text();
-  const date = html.match(/data-snapshot-date="(\d{4}-\d{2}-\d{2})"/)[1];
-  await page.clock.setFixedTime(new Date(date + "T12:00:00"));
-  await page.addInitScript(() =>
-    localStorage.setItem("gradwindow:language", "zh"),
-  );
+  await useSnapshotDay(page, 0);
   const files = trackData(page);
-  const release = await holdRequest(page, "frontend-start-zh.json");
+  const release = await holdRequest(page, homeIndex);
   await page.goto("/", { waitUntil: "commit" });
-  await expect.poll(() => files).toContain("frontend-start-zh.json");
+  await expect.poll(() => files.some((name) => homeName.test(name))).toBe(true);
   await expect(page.locator(".tracker-preview li").first()).toBeVisible();
   const schools = await page
     .locator("[data-preview-school]")
@@ -70,9 +68,8 @@ test("the Chinese board includes translations in its single index", async ({
     .evaluateAll((rows) => rows.map((row) => row.dataset.universityId));
   expect(actual.slice(0, schools.length)).toEqual(schools);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-  expect(
-    files.filter((name) => name === "frontend-start-zh.json"),
-  ).toHaveLength(1);
+  expect(files.filter((name) => homeName.test(name))).toHaveLength(1);
+  expect(files).not.toContain("frontend-start-zh.json");
   expect(files).not.toContain("frontend-start.json");
   expect(files).not.toContain("frontend-index.json");
   expect(files).not.toContain("programme-translations.json");
@@ -127,7 +124,7 @@ test("the next local day's counts match the board even if translations are slow"
   page,
 }) => {
   await useSnapshotDay(page, 1);
-  await page.route("**/data/frontend-start-zh.json", (route) => route.abort());
+  await page.route(`**/data/${homeIndex}`, (route) => route.abort());
   const index = await holdRequest(page, "frontend-index.json");
   const names = await holdRequest(page, "programme-translations.json");
   await page.goto("/", { waitUntil: "commit" });
@@ -148,7 +145,7 @@ test("an unavailable index keeps dated school links and allows retry", async ({
   page,
 }) => {
   await useSnapshotDay(page, 0);
-  await page.route("**/data/frontend-start-zh.json", (route) => route.abort());
+  await page.route(`**/data/${homeIndex}`, (route) => route.abort());
   await page.route("**/data/frontend-index.json", (route) => route.abort());
   await page.goto("/");
   const retry = page.getByRole("link", { name: "重新加载" });
@@ -168,6 +165,8 @@ test("readers behind the build date recover locally open records from history", 
   const files = trackData(page);
   await page.goto("/", { waitUntil: "commit" });
   await expect.poll(() => files).toContain("frontend-closed.json");
+  expect(files).toContain("frontend-start-zh.json");
+  expect(files.some((name) => homeName.test(name))).toBe(false);
   await expect(page.locator(".tracker-preview a").first()).toBeVisible();
   const count = await page.locator("#count-open").textContent();
   history();

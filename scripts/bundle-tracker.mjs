@@ -7,7 +7,8 @@ import { buildSearchParts } from "./search-parts.mjs";
 const output = process.argv[2];
 const app = join(output, "app.js");
 const home = join(output, "index.html");
-const [bundle, css, html, routing] = await Promise.all([
+const html = await readFile(home, "utf8");
+const [bundle, css, routing] = await Promise.all([
   build({
     entryPoints: [app, join(output, "account-focus.js")],
     outdir: output,
@@ -22,8 +23,7 @@ const [bundle, css, html, routing] = await Promise.all([
     write: false,
   }),
   readFile(join(output, "styles.css"), "utf8"),
-  readFile(home, "utf8"),
-  buildSearchParts(output),
+  buildSearchParts(output, html.match(/data-snapshot-date="([\d-]+)"/)[1]),
 ]);
 
 // Reuse the same labels for the controls shown while the main module loads.
@@ -107,5 +107,8 @@ const compact = await Promise.all(
 );
 await Promise.all([
   ...bundle.outputFiles.map((file) => writeFile(file.path, file.contents)),
-  writeFile(home, page.replace(scripts, () => compact.shift())),
+  writeFile(
+    home,
+    page.replace(scripts, () => compact.shift()),
+  ),
 ]);

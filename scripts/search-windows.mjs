@@ -26,7 +26,7 @@ const fields = [
   "sourceConditions",
 ];
 
-function compact(candidates) {
+export function compact(candidates) {
   const dictionaries = {};
   const positions = new Map();
   for (const key of new Set(fields)) {

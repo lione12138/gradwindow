@@ -204,6 +204,129 @@ export function unpackSearchBoard(payload) {
   };
 }
 
+// School summaries have no fabricated application IDs or source URLs. Only
+// decoded detail rows can reach an individual round, favorite or export.
+export function unpackHomeBoard(payload, version, snapshotDate) {
+  const { records, visible, searchControls, rankingCounts, ...board } = payload;
+  const { count, columns, dictionaries: d } = records;
+  const { universities } = board;
+  if (
+    !version ||
+    payload.version !== version ||
+    payload.snapshotDate !== snapshotDate ||
+    !Number.isSafeInteger(count) ||
+    count < 1 ||
+    universities.length !== board.meta.recordCount ||
+    columns.length !== 11 ||
+    Object.keys(board.rankings.rankings).length !==
+      Object.keys(rankingCounts).length ||
+    columns.some((c) => !Array.isArray(c) || c.length !== count) ||
+    Object.entries(board.rankings.rankings).some(
+      ([id, ranking]) => rankingCounts[id] !== ranking.rows.length,
+    )
+  )
+    throw new Error("Incomplete home board");
+  board.rankings = unpackSchoolRows(board).rankings;
+  const [
+    schools,
+    scopes,
+    terms,
+    categories,
+    opens,
+    closes,
+    status,
+    semantics,
+    trust,
+    cutoffs,
+    applications,
+  ] = columns;
+  const positions = new Map();
+  let scope = 0;
+  const rows = schools.map((index, i) => {
+    const u = universities[index];
+    const [intake, intakeDetails] = d.intakes[terms[i]];
+    const row = {
+      homeScope: (scope += scopes[i]),
+      applicationUrl: d.applications[applications[i]],
+      universityId: u.id,
+      school: u.school,
+      schoolZh: u.schoolZh,
+      qsRank: u.qsRank || 999,
+      country: u.country,
+      region: u.region,
+      intake,
+      intakeDetails,
+      applicantCategories: d.categorySets[categories[i]],
+      opensAt: d.dates[opens[i]],
+      closesAt: d.dates[closes[i]],
+      dataStatus: d.statuses[status[i]],
+      deadlineSemantics: d.deadlineSemantics[semantics[i]],
+      trustStatus: d.trustStatuses[trust[i]],
+      cutoffTime: cutoffs[i] || undefined,
+    };
+    if (
+      !Number.isInteger(row.homeScope) ||
+      row.homeScope < 0 ||
+      !row.applicationUrl ||
+      !row.opensAt ||
+      !row.closesAt ||
+      !row.dataStatus ||
+      !row.trustStatus ||
+      !row.deadlineSemantics ||
+      !Array.isArray(row.applicantCategories)
+    )
+      throw new Error("Invalid home row");
+    if (!positions.has(u.id)) positions.set(u.id, { index, slots: [] });
+    positions.get(u.id).slots.push(i);
+    return row;
+  });
+  function decode(file, school) {
+    const expected = school && positions.get(school).slots;
+    if (
+      file.version !== version ||
+      !file.labels ||
+      file.records.rows.length !== file.positions.length ||
+      (expected &&
+        (expected.length !== file.positions.length ||
+          expected.some((i, n) => file.positions[n] !== i)))
+    )
+      throw new Error("Mismatched home details");
+    const details = decodeRecordBundle(file.records, universities);
+    details.forEach((detail, n) => {
+      const summary = rows[file.positions[n]];
+      if (
+        !detail.id ||
+        !detail.scopeId ||
+        detail.applicationUrl !== summary.applicationUrl ||
+        !detail.sourceUrl ||
+        detail.universityId !== summary.universityId ||
+        detail.opensAt !== summary.opensAt ||
+        detail.closesAt !== summary.closesAt ||
+        detail.cutoffTime !== summary.cutoffTime ||
+        detail.deadlineSemantics !== summary.deadlineSemantics ||
+        detail.dataStatus !== summary.dataStatus ||
+        detail.trustStatus !== summary.trustStatus
+      )
+        throw new Error("Incomplete home details");
+    });
+    return details;
+  }
+  const details = decode(visible);
+  details.forEach((row, n) => {
+    const i = visible.positions[n];
+    rows[i] = { ...row, homeScope: rows[i].homeScope };
+  });
+  return {
+    board: { ...board, rows: details },
+    controls: startupControls(searchControls, universities, d),
+    rows,
+    version,
+    labels: visible.labels,
+    positions,
+    decode,
+  };
+}
+
 export function decodeProgrammeSearch(
   payload,
   today = new Date().toISOString().slice(0, 10),
@@ -294,7 +417,7 @@ export function decodeRecordBundle(bundle, universities) {
       dataStatus === "official" &&
       (bundle.prerequisites?.[id] ||
         (condition && sourceUrl && { ...condition, sourceUrl }));
-    return {
+    const record = {
       id,
       universityId: university.id || "",
       scopeId,
@@ -317,8 +440,6 @@ export function decodeRecordBundle(bundle, universities) {
       sourceMonitor: valueAt(monitors, row[16], {}),
       deadlineSemantics: valueAt(deadlineSemantics, row[17], "on"),
       trustStatus: valueAt(trustStatuses, row[18], "current"),
-      ...(row[19] ? { cutoffTime: row[19] } : {}),
-      ...(prerequisite ? { prerequisite } : {}),
       school: university.school || "",
       schoolZh: university.schoolZh || "",
       schoolAliasesZh: university.schoolAliasesZh || [],
@@ -326,5 +447,8 @@ export function decodeRecordBundle(bundle, universities) {
       country: university.country || "",
       region: university.region || "",
     };
+    if (row[19]) record.cutoffTime = row[19];
+    if (prerequisite) record.prerequisite = prerequisite;
+    return record;
   });
 }

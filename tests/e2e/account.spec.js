@@ -119,7 +119,9 @@ async function accountFixture(page, reminders, progress, materials) {
       headers: { "Access-Control-Allow-Origin": "*" },
     });
   });
-  const board = page.waitForResponse("**/data/frontend-start*.json");
+  // The guest homepage can start with summaries. Account fixtures need
+  // complete round IDs even before the test has restored a session.
+  const board = page.request.get("/data/frontend-start-zh.json");
   await page.goto("/");
   await expect(page.locator("#results-school-count")).toHaveAttribute(
     "data-count",

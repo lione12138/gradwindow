@@ -117,11 +117,15 @@ async function fullSearch(page, query) {
   return snapshot(page);
 }
 
-async function stallFirstHomeSearch(page, expectedQuery) {
+async function pauseSearchClock(page) {
   const html = await (await page.request.get("/")).text();
   const day = html.match(/data-snapshot-date="(\d{4}-\d{2}-\d{2})"/)[1];
   await page.clock.install({ time: new Date(day + "T11:59:00") });
   await page.clock.pauseAt(new Date(day + "T12:00:00"));
+}
+
+async function stallFirstHomeSearch(page, expectedQuery) {
+  await pauseSearchClock(page);
   const expected = await fullSearch(page, expectedQuery);
   await page.goto("/");
   await expect(page.locator(results)).toBeVisible();
@@ -366,6 +370,72 @@ test("a small school hint can be reused but never submits a partial word", async
   expectSearchFiles(files, 1);
   expect(files).not.toContain("frontend-closed.json");
 });
+
+test("idle decoding drops a damaged school hint without fetching the full catalogue", async ({
+  page,
+}) => {
+  await pauseSearchClock(page);
+  await page.goto("/");
+  await expect(page.locator(results)).toBeVisible();
+  const home = await snapshot(page);
+  await page.evaluate(() => {
+    window.idleHints = [];
+    window.requestIdleCallback = (job) => window.idleHints.push(job);
+  });
+  await page.route(
+    searchPattern,
+    async (route) => {
+      const file = await (await route.fetch()).json();
+      file.windows.part = "search/outdated";
+      await route.fulfill({ json: file });
+    },
+    { times: 1 },
+  );
+  const files = requests(page);
+  const search = page.locator(input);
+  await search.pressSequentially("MI");
+  await expect
+    .poll(() => page.evaluate(() => window.idleHints.length))
+    .toBeGreaterThan(0);
+  await page.evaluate(() => {
+    for (const job of window.idleHints.splice(0))
+      job({ timeRemaining: () => 10 });
+  });
+  expect(await snapshot(page)).toEqual(home);
+  await expect(page).not.toHaveURL(/q=/);
+  expectSearchFiles(files, 1);
+  await search.press("T");
+  await page.clock.resume();
+  await expect(page).toHaveURL(/q=MIT$/);
+  await expect(
+    page.locator(".active-filter-chip").filter({ hasText: "MIT" }),
+  ).toBeVisible();
+  expectSearchFiles(files, 2);
+  expectNoFullBoard(files);
+});
+
+for (const connection of [{ saveData: true }, { effectiveType: "2g" }]) {
+  test(`a constrained connection skips hints but allows real searches (${connection.effectiveType || "save data"})`, async ({
+    page,
+  }) => {
+    await pauseSearchClock(page);
+    await page.addInitScript((value) => {
+      Object.defineProperty(navigator, "connection", { value });
+    }, connection);
+    await page.goto("/");
+    await expect(page.locator(results)).toBeVisible();
+    const files = requests(page);
+    const search = page.locator(input);
+    await search.pressSequentially("MI");
+    await expect(search).toHaveValue("MI");
+    expectSearchFiles(files, 0);
+    await search.press("T");
+    await page.clock.resume();
+    await expect(page).toHaveURL(/q=MIT$/);
+    expectSearchFiles(files, 1);
+    expectNoFullBoard(files);
+  });
+}
 
 test("short queries are searchable and submit flushes the pending input", async ({
   page,
