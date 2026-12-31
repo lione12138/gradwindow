@@ -23,7 +23,7 @@ from .content import (
 from .http_client import DEFAULT_USER_AGENT, FetchFailure, fetch_page
 from .io import read_json, write_json
 from .paths import MONITOR_STATE_PATH, UNIVERSITIES_PATH
-from .programme_adapters import tsinghua, uestc, usc
+from .programme_adapters import kaist, tsinghua, uestc, usc
 from .programme_adapters.tudelft import fetch_tudelft_html, is_tudelft_masters_page
 
 try:
@@ -219,6 +219,8 @@ def check_university(
             )
         elif contexts is None:
             fetched_text = extract_fetched_text(page)
+            if url == kaist.TIMELINE_URL and records:
+                contexts = kaist.monitored_timeline(page, records)
         digest = content_fingerprint(fetched_text)
         if digest == EMPTY_FINGERPRINT:
             raise ValueError("No readable content in the official source")
@@ -277,7 +279,7 @@ def check_university(
         elif url == ksu_calendar.PAGE_URL:
             result["documentHash"] = ksu_calendar.IMAGE_SHA256
             result["documentUrl"] = ksu_calendar.IMAGE_URL
-            result["pageHash"] = ksu_calendar.PAGE_SHA256
+            result["pageHash"] = hashlib.sha256(page.raw_bytes).hexdigest()
         if capture_evidence and contexts is not None and (identity or records):
             result["evidenceByRecord"] = contexts
         elif capture_evidence:

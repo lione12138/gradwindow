@@ -19,6 +19,23 @@ from gradwindow.monitor import (
 from gradwindow.schedule_dates import schedule_dates_match
 
 
+def test_changing_hidden_validation_label_does_not_mask_admissions_changes():
+    html = (
+        "<main>Fall 2027<form>Apply by April 5, 2027"
+        '<div class="gfield--type-honeypot gform_validation_container">'
+        "<label>Phone</label><input><span>This field is for validation purposes "
+        "and should be left unchanged.</span></div></form></main>"
+    )
+    expected = content_fingerprint(html)
+    assert content_fingerprint(html.replace("Phone", "Company")) == expected
+    assert content_fingerprint(html.replace("Phone", "URL")) == expected
+    assert content_fingerprint(html.replace("April 5", "April 6")) != expected
+    assert "April 6" in extract_main_text(html.replace("Phone", "April 6"))
+    assert "Phone" in extract_main_text(html.replace("gform_validation_container", ""))
+    assert "Phone" in extract_main_text(html.replace("gfield--type-honeypot", ""))
+    assert "Phone" in extract_main_text(html.replace("unchanged.", "unchanged. Apply!"))
+
+
 def test_uva_international_panel_tracks_dates_and_exceptions_only():
     import json
 

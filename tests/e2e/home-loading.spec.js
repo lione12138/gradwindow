@@ -174,6 +174,11 @@ test("open days and school links match the full board through the local preview 
         [...document.querySelectorAll('[id^="count-"]')].map(
           (el) => el.textContent,
         ),
+        [
+          ...document.querySelectorAll(
+            "#intake-filter option, #applicant-filter option",
+          ),
+        ].map((option) => [option.value, option.textContent, option.selected]),
       ]);
   const actual = await snapshot();
   await page.goto("/?status=open");

@@ -71,6 +71,7 @@ import {
   groupEquivalentWindows,
   groupSchoolSummaries,
   groupWindowRecordsForDisplay,
+  schoolDateRange,
 } from "./window-grouping.js";
 import {
   groupRecordsByProvenance,
@@ -479,26 +480,13 @@ function loadHomeSchool(id) {
 
 // A cutoff or local midnight can turn a collapsed group into a singleton.
 // Check the actual visible groups before replacing the previous table.
-function missingHomeDetails(records) {
-  const groups = new Map();
-  for (const r of records) {
-    const key = `open:${recordProvenance(r)}:university:${r.universityId}`;
-    const group = groups.get(key) || {
-      id: r.universityId,
-      count: 0,
-      missing: false,
-    };
-    group.count++;
-    if (!r.id) group.missing = true;
-    groups.set(key, group);
-  }
+function missingHomeDetails(groups) {
   const ids = new Set();
-  for (const [key, group] of groups) {
-    if (
-      group.missing &&
-      (group.count === 1 || state.expandedUniversityGroups.has(key))
-    )
-      ids.add(group.id);
+  for (const { schools } of groups) {
+    for (const { key, collapsible, records, universityId } of schools) {
+      if (collapsible && !state.expandedUniversityGroups.has(key)) continue;
+      if (records.some((row) => !row.id)) ids.add(universityId);
+    }
   }
   if (ids.size > 1) return ensureHomeDetails();
   if (ids.size) return loadHomeSchool(ids.values().next().value);
@@ -1558,7 +1546,7 @@ function filterOptionRecords() {
   );
 }
 
-function populateIntakeSelect() {
+function populateIntakeSelect(intakes) {
   const select = document.getElementById("intake-filter");
   const selected = state.intake;
   select.replaceChildren();
@@ -1567,16 +1555,6 @@ function populateIntakeSelect() {
   allOption.textContent = t("allIntakes");
   select.appendChild(allOption);
 
-  const intakes = new Map();
-  filterOptionRecords().forEach((record) => {
-    const intake = recordIntake(record);
-    if (
-      !Number.isFinite(intake.year) ||
-      (intake.term === "academic" && record.dataStatus !== "deadline-only")
-    )
-      return;
-    intakes.set(intake.key, intake);
-  });
   [...intakes.values()].sort(compareIntakes).forEach((intake) => {
     const option = document.createElement("option");
     option.value = intake.key;
@@ -1790,14 +1768,24 @@ function refreshFilterOptions() {
     state.region,
   );
   refreshCountryOptions(universities);
-  populateIntakeSelect();
+  // Packed records share category arrays. Expand each set once while
+  // collecting both menus from the same ranking and deadline selection.
+  const intakes = new Map();
+  const categorySets = new Set();
+  for (const record of filterOptionRecords()) {
+    if (record.applicantCategories)
+      categorySets.add(record.applicantCategories);
+    const intake = recordIntake(record);
+    if (
+      Number.isFinite(intake.year) &&
+      (intake.term !== "academic" || record.dataStatus === "deadline-only")
+    )
+      intakes.set(intake.key, intake);
+  }
+  populateIntakeSelect(intakes);
   populateSelect(
     "applicant-filter",
-    uniqueSorted(
-      filterOptionRecords().flatMap(
-        (record) => record.applicantCategories || [],
-      ),
-    ),
+    uniqueSorted([...categorySets].flat()),
     (category) => applicantCategoryText([category]),
   );
 }
@@ -1839,6 +1827,8 @@ function recordSearchText(record) {
 
 function filteredRecords(matches) {
   const query = programmeSearchText(state.search);
+  const ranks = selectedRankByUniversityId();
+  const limit = Number(state.rankLimit);
   return recordsInSelectedRanking().filter((record) => {
     return (
       (!state.selectedUniversityId ||
@@ -1860,8 +1850,7 @@ function filteredRecords(matches) {
           return remaining >= 0 && remaining <= Number(state.deadlineRange);
         })()) &&
       (state.selectedUniversityId ||
-        (selectedRankForUniversity(record.universityId)?.rankPosition || 999) <=
-          Number(state.rankLimit)) &&
+        (ranks.get(record.universityId)?.rankPosition || 999) <= limit) &&
       (!state.favoritesOnly ||
         state.favorites.has(favoriteKey("window", record.id)) ||
         state.favorites.has(favoriteKey("university", record.universityId))) &&
@@ -1931,26 +1920,22 @@ function matchesReviewedDeadline(record) {
   return remaining >= 0 && remaining <= Number(state.deadlineRange);
 }
 
-function compareRecords(a, b) {
-  const rankPosition = (record) =>
-    selectedRankForUniversity(record.universityId)?.rankPosition || 999;
-  const byRank = () =>
-    rankPosition(a) - rankPosition(b) || a.closesAt.localeCompare(b.closesAt);
+function recordOrder() {
+  const ranks = selectedRankByUniversityId();
+  const rank = (record) => ranks.get(record.universityId)?.rankPosition || 999;
   if (state.sort === "opens") {
-    return (
+    return (a, b) =>
       a.opensAt.localeCompare(b.opensAt) ||
       a.closesAt.localeCompare(b.closesAt) ||
-      rankPosition(a) - rankPosition(b)
-    );
+      rank(a) - rank(b);
   }
   if (state.sort === "deadline") {
-    return (
+    return (a, b) =>
       a.closesAt.localeCompare(b.closesAt) ||
       a.opensAt.localeCompare(b.opensAt) ||
-      rankPosition(a) - rankPosition(b)
-    );
+      rank(a) - rank(b);
   }
-  return byRank();
+  return (a, b) => rank(a) - rank(b) || a.closesAt.localeCompare(b.closesAt);
 }
 
 function hasActiveSearch() {
@@ -2538,15 +2523,10 @@ function createUniversityGroupRow(universityGroup, status) {
       ? records.filter((record) => getStatus(record) !== "closed")
       : records;
   const dateRecords = activeRecords.length ? activeRecords : records;
-  const earliestOpen = dateRecords
-    .map((record) => record.opensAt)
-    .filter(Boolean)
-    .sort()[0];
-  const nearestDeadline = [...dateRecords].sort((a, b) =>
-    status === "all" && !activeRecords.length
-      ? b.closesAt.localeCompare(a.closesAt)
-      : a.closesAt.localeCompare(b.closesAt),
-  )[0];
+  const { earliestOpen, nearestDeadline } = schoolDateRange(
+    dateRecords,
+    status === "all" && !activeRecords.length,
+  );
   const deadlineStatus = status === "all" ? getStatus(nearestDeadline) : status;
   const daysLeft = deadlineDaysRemaining(
     nearestDeadline,
@@ -2686,7 +2666,18 @@ function applicationColumns() {
   ];
 }
 
-function createGroup(status, records, kind) {
+function displayGroups(status, rows) {
+  const groups = groupRecordsByProvenance(rows.sort(recordOrder()));
+  if (state.boardMode === "school") {
+    for (const group of groups)
+      group.schools = groupSchoolSummaries(group.records, {
+        keyPrefix: `${status}:${group.kind}`,
+      });
+  }
+  return groups;
+}
+
+function createGroup(status, { records, kind, schools }) {
   const heading = provenanceHeading(kind, status);
   const groupKey = `${status}:${kind}`;
   const byDeadline = state.boardMode === "deadline";
@@ -2704,7 +2695,7 @@ function createGroup(status, records, kind) {
     ? groupEquivalentWindows(records).sort((a, b) =>
         a.records[0].closesAt.localeCompare(b.records[0].closesAt),
       )
-    : groupSchoolSummaries(records, { keyPrefix: groupKey });
+    : schools;
   const { items, start, end, total, page, totalPages } = paginate(
     groupKey,
     groups,
@@ -3776,8 +3767,10 @@ function render() {
     : crossTab
       ? current
       : groups[state.status] || [];
-  if (summary && !deadlineView) {
-    const request = missingHomeDetails(records);
+  // The default home board checks the same source/school groups it draws.
+  const homeGroups = summary && !deadlineView && displayGroups("open", records);
+  if (homeGroups) {
+    const request = missingHomeDetails(homeGroups);
     if (request) return renderWithDetails(request);
   }
   // A collapse or newer search has already rendered. A late detail request
@@ -3880,8 +3873,8 @@ function render() {
   if (!deadlineView && (state.status !== "all" || allByDeadline)) {
     for (const [status, rows] of Object.entries(groups)) {
       if (!rows.length || (!crossTab && status !== state.status)) continue;
-      for (const group of groupRecordsByProvenance(rows.sort(compareRecords)))
-        container.appendChild(createGroup(status, group.records, group.kind));
+      for (const group of homeGroups || displayGroups(status, rows))
+        container.appendChild(createGroup(status, group));
     }
   }
   if (deadlineView && catalogueSchools.length) {

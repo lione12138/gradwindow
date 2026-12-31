@@ -3,7 +3,7 @@ from __future__ import annotations
 import concurrent.futures
 import hashlib
 from collections.abc import Callable
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
 
@@ -19,7 +19,7 @@ from .paths import (
 )
 from .schedule_renewal import reviewed_range, schedule_watches
 from .ubc_source_monitor import is_ubc_programme_source, ubc_source_change
-from .verified_sources import load_checks
+from .verified_sources import _day, load_checks
 from .window_reviews import window_reviews
 
 DEFAULT_MAX_SOURCE_URLS = 400
@@ -34,8 +34,43 @@ def _select_urls(ordered, limit, watches, today):
     return set(list(dict.fromkeys(priority + ordered))[: max(0, limit)])
 
 
+def _recovery_watches(applications, previous, today):
+    """Revisit interrupted sources in the existing retry budget, once per URL.
+
+    A retry schedules a normal fetch. It never clears an alert or authorizes
+    a new fingerprint. Prolonged outages fall back to the ordinary rotation.
+    """
+    seen = set()
+    for row in applications:
+        url = row["sourceUrl"]
+        if url in seen or not (prior := previous.get(url)):
+            continue
+        if not (
+            prior.get("status") in {"blocked", "error", "http-error"}
+            or prior.get("pendingContentHash")
+        ):
+            continue
+        closes = row.get("closesAt", "")
+        if closes < today.isoformat() or (
+            closes == today.isoformat() and row.get("deadlineSemantics") == "before"
+        ):
+            continue
+        seen.add(url)
+        last = _day(prior.get("checkedAt"))
+        success = _day(prior.get("lastSuccessfulAt"))
+        if (
+            prior.get("contentHash")
+            and last
+            and success
+            and today - timedelta(days=7) <= success <= last < today
+        ):
+            yield {"url": url, "recheckOn": (last + timedelta(days=1)).isoformat()}
+
+
 def _rechecks(queue, applications, previous, reviews=None, *, checks=None, today=None):
     watches = list(queue.get("forecastWatches", []))
+    if today:
+        watches.extend(_recovery_watches(applications, previous, today))
     if checks:
         watches.extend(
             schedule_watches(applications, previous, checks, today or date.today())
