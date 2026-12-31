@@ -80,6 +80,47 @@ def test_reviewed_calendar_identity():
     )
 
 
+@pytest.mark.parametrize(
+    ("change", "valid"),
+    [
+        ("metadata", True),
+        ("extra-text", False),
+        ("extra-image", False),
+        ("changed-article", False),
+        ("partial", False),
+    ],
+)
+def test_reviewed_calendar_survives_only_non_content_changes(
+    monkeypatch, change, valid
+):
+    pages, calls = fixture_pages(monkeypatch)
+    article = f'<article><div class="field--name-body">{TAG}</div></article>'
+    monkeypatch.setattr(ksu, "ARTICLE_SHA256", sha256(article.encode()).hexdigest())
+    monkeypatch.setattr(ksu, "TEXT_SHA256", sha256(b"Calendar").hexdigest())
+    body = '<html><head><meta name="revision" content="2"></head><body>Calendar'
+    if change == "extra-text":
+        body += "<p>Revised dates</p>"
+    if change == "extra-image":
+        body += f"<article>{TAG}</article>"
+    if change == "changed-article":
+        article = article.replace("<article>", "<article hidden>")
+    body += article + "</body>"
+    if change != "partial":
+        body += "</html>"
+    raw = body.encode()
+    pages[ksu.PAGE_URL] = replace(
+        pages[ksu.PAGE_URL], body=body, raw_bytes=raw, bytes_read=len(raw)
+    )
+    if not valid:
+        assert_rejected(record(REGULAR))
+        assert calls == [ksu.PAGE_URL]
+        return
+    result = monitor.check_university({"homepageUrl": ksu.PAGE_URL}, None, True)
+    assert result["status"] == "ok"
+    assert result["pageHash"] == sha256(raw).hexdigest()
+    assert calls == [ksu.PAGE_URL, ksu.IMAGE_URL]
+
+
 def test_one_page_and_image_two_independent_deadlines(tmp_path, monkeypatch):
     _, calls = fixture_pages(monkeypatch)
     rows = [record(REGULAR), record(EXECUTIVE)]

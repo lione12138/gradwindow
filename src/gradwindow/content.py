@@ -145,6 +145,16 @@ def _retain_catalogue_tabs(soup):
 
 def _main_node(raw_html: str):
     soup = BeautifulSoup(raw_html, "html.parser")
+    # Gravity Forms rotates the label of a hidden validation field. Ignore
+    # only this boilerplate, never a form, a visible label or a dated notice.
+    if "gfield--type-honeypot" in raw_html:
+        for field in soup.select(".gfield--type-honeypot.gform_validation_container"):
+            if re.fullmatch(
+                r"(?:Name|Email|Phone|Company|Comments|Website|Address|URL) "
+                r"This field is for validation purposes and should be left unchanged\.",
+                " ".join(field.stripped_strings),
+            ):
+                field.decompose()
     if "Applying is possible from " in raw_html:
         _retain_uva_deadlines(soup)
     if "Johns Hopkins University Academic Catalogue" in raw_html:

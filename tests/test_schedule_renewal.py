@@ -145,6 +145,42 @@ def case(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"status": "error"},
+        {"status": "blocked"},
+        {"status": "http-error"},
+        {"pendingContentHash": "b" * 64},
+    ],
+)
+def test_interrupted_active_sources_use_bounded_retry_slots(case, fields):
+    yesterday = "2027-01-16T12:00:00Z"
+    item = dict(case.monitor, checkedAt=yesterday, lastSuccessfulAt=yesterday)
+    item.update(fields)
+    original = item.copy()
+    expired = dict(case.row, closesAt="2027-01-16")
+    rows = [expired, case.row, dict(case.row, id="two")]
+    watches = _rechecks({}, rows, {URL: item}, today=TODAY)
+    assert watches == [{"url": URL, "recheckOn": "2027-01-17"}]
+    assert item == original
+    assert _select_urls(["a", "b", "c", "d", URL], 4, watches, "2027-01-17") == {
+        "a",
+        "b",
+        "c",
+        URL,
+    }
+    assert not _rechecks({}, [expired], {URL: item}, today=TODAY)
+    for updates in [
+        dict(checkedAt=CHECKED),
+        dict(lastSuccessfulAt=ORIGINAL),
+        dict(contentHash=None),
+        dict(checkedAt="bad"),
+        dict(status="ok", pendingContentHash=None),
+    ]:
+        assert not _rechecks({}, rows, {URL: item | updates}, today=TODAY)
+
+
 @pytest.mark.parametrize("reason", ["page-changed", "new-cycle"])
 def test_changed_or_new_cycle_cannot_auto_clear_when_original_returns(case, reason):
     if reason == "page-changed":
