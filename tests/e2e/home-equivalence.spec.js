@@ -9,6 +9,27 @@ import {
   unpackHomeBoard,
   unpackTrackerIndex,
 } from "../../web/frontend-data.js";
+import { schoolDateRange } from "../../web/window-grouping.js";
+import { groupRecordsByProvenance } from "../../web/window-provenance.js";
+
+test("school summaries keep source order and the first deadline tie", () => {
+  const earliest = { opensAt: "2026-06-10", closesAt: "2026-11-15" };
+  const predicted = { ...earliest, dataStatus: "predicted" };
+  const recurring = { ...earliest, dataStatus: "recurring" };
+  const late = { opensAt: "2026-05-15", closesAt: "2027-02-01" };
+  const review = { ...predicted, trustStatus: "stale" };
+  const rows = [predicted, late, review, recurring, earliest, { ...late }];
+  assert.deepEqual(groupRecordsByProvenance(rows), [
+    { kind: "official", records: [late, earliest, rows[5]] },
+    { kind: "recurring", records: [recurring] },
+    { kind: "predicted", records: [predicted] },
+    { kind: "review", records: [review] },
+  ]);
+  assert.equal(schoolDateRange(rows).earliestOpen, "2026-05-15");
+  assert.equal(schoolDateRange(rows).nearestDeadline, predicted);
+  assert.equal(schoolDateRange(rows, true).nearestDeadline, late);
+  assert.equal(rows[0], predicted);
+});
 
 async function data(name) {
   return JSON.parse(await readFile("site/data/" + name + ".json", "utf8"));

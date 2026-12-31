@@ -1,5 +1,22 @@
 import { windowIntakeKey } from "./intake-filter.js";
 
+// A tied deadline must keep the first row's cutoff and application details.
+export function schoolDateRange(records, latest = false) {
+  let earliestOpen;
+  let nearestDeadline = records[0];
+  for (const row of records) {
+    if (row.opensAt && (!earliestOpen || row.opensAt < earliestOpen))
+      earliestOpen = row.opensAt;
+    if (
+      latest
+        ? row.closesAt > nearestDeadline.closesAt
+        : row.closesAt < nearestDeadline.closesAt
+    )
+      nearestDeadline = row;
+  }
+  return { earliestOpen, nearestDeadline };
+}
+
 export function equivalentWindowKey(record) {
   // A programme-specific condition must stay visible on its own row.
   if (record.scopeType !== "programme" || record.prerequisite) return null;

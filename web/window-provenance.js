@@ -14,12 +14,11 @@ export function recordProvenance(record) {
 }
 
 export function groupRecordsByProvenance(records) {
-  return ["official", "recurring", "predicted", "review"]
-    .map((kind) => ({
-      kind,
-      records: records.filter((record) => recordProvenance(record) === kind),
-    }))
-    .filter((group) => group.records.length);
+  const groups = { official: [], recurring: [], predicted: [], review: [] };
+  for (const record of records) groups[recordProvenance(record)].push(record);
+  return Object.entries(groups)
+    .filter(([, rows]) => rows.length)
+    .map(([kind, rows]) => ({ kind, records: rows }));
 }
 
 export function calendarTitlePrefix(record) {
