@@ -1,19 +1,19 @@
 # Published data audit
 
-Generated for 2026-12-30.
+Generated for 2026-12-31.
 
-- Active issues: 390
-- Universities needing review: 12
-- Records quarantined from SEO aggregates: 300
+- Active issues: 414
+- Universities needing review: 19
+- Records quarantined from SEO aggregates: 324
 - Suspicious intake/deadline mappings: 2
-- Published records missing from a healthy current snapshot: 84
+- Published records missing from a healthy current snapshot: 108
 - Published records changed from a healthy current snapshot: 2
 - Published records with source URL-only changes: 6
 
 ## Maintenance queue
 
-- `cityu-p11-master-of-business-administration-2026-main-round-domestic-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2027/28, closes 2026-12-30) — correct-published-record-review
-- `cityu-p11-master-of-business-administration-2026-main-round-international-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2027/28, closes 2026-12-30) — correct-published-record-review
+- `cityu-p94-msc-fintech-and-digital-assets-2026-main-round-domestic-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2027/28, closes 2026-12-31) — correct-published-record-review
+- `cityu-p94-msc-fintech-and-digital-assets-2026-main-round-international-students` — **published-record-changed-from-snapshot** (city-university-of-hong-kong, 2027/28, closes 2026-12-31) — correct-published-record-review
 - `tu-delft-aerospace-engineering-msc-2027-eu-efta-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
 - `tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `tu-delft-applied-geophysics-explore-the-earths-subsurface-tu-delft-msc-2027-main-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
@@ -68,6 +68,10 @@ Generated for 2026-12-30.
 - `tu-delft-systems-control-msc-2027-main-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
 - `tu-delft-transport-infrastructure-and-logistcs-tu-delft-msc-2027-main-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
 - `tu-delft-transport-infrastructure-and-logistics-msc-2027-main-msc-deadline` — **reviewed-window-hold** (delft-university-of-technology, September 2027, closes 2027-04-01) — verify-intake-and-opening
+- `hanyang-gsis-east-asian-studies-northeast-master-2027-domestic` — **published-record-missing-from-snapshot** (hanyang-university, Spring 2027, closes 2027-01-05) — retire-or-correct-review
+- `hanyang-gsis-global-strategy-intelligence-master-2027-domestic` — **published-record-missing-from-snapshot** (hanyang-university, Spring 2027, closes 2027-01-05) — retire-or-correct-review
+- `hanyang-gsis-sustainable-economy-master-2027-domestic` — **published-record-missing-from-snapshot** (hanyang-university, Spring 2027, closes 2027-01-05) — retire-or-correct-review
+- `hokkaido-information-science-and-technology-master-2027-general` — **published-record-missing-from-snapshot** (hokkaido-university, April 2027, closes 2027-01-08) — retire-or-correct-review
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-2-803f88fb` — **published-record-missing-from-snapshot** (imperial-college-london, October 2026, closes 2027-01-06) — retire-or-correct-review
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-2-803f88fb` — **reviewed-window-hold** (imperial-college-london, October 2026, closes 2027-01-06) — verify-intake-and-opening
 - `imperial-advanced-materials-for-sustainable-infrastructure-msc-2026-round-3-fad24373` — **published-record-missing-from-snapshot** (imperial-college-london, October 2026, closes 2027-03-10) — retire-or-correct-review
@@ -190,6 +194,11 @@ Generated for 2026-12-30.
 - `imperial-strategic-marketing-online-msc-2027-round-3` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-03-10) — verify-intake-and-opening
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **published-record-missing-from-snapshot** (imperial-college-london, September 2027, closes 2027-04-28) — retire-or-correct-review
 - `imperial-strategic-marketing-online-msc-2027-round-4` — **reviewed-window-hold** (imperial-college-london, September 2027, closes 2027-04-28) — verify-intake-and-opening
+- `kaist-aerospace-engineering-master-2027` — **published-record-missing-from-snapshot** (kaist, Fall 2027, closes 2027-02-05) — retire-or-correct-review
+- `kaist-electrical-engineering-master-2027` — **published-record-missing-from-snapshot** (kaist, Fall 2027, closes 2027-02-05) — retire-or-correct-review
+- `kaist-mathematical-sciences-master-2027` — **published-record-missing-from-snapshot** (kaist, Fall 2027, closes 2027-02-05) — retire-or-correct-review
+- `kaist-physics-master-2027` — **published-record-missing-from-snapshot** (kaist, Fall 2027, closes 2027-02-05) — retire-or-correct-review
+- `kaist-school-of-computing-master-2027` — **published-record-missing-from-snapshot** (kaist, Fall 2027, closes 2027-02-05) — retire-or-correct-review
 - `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **published-record-missing-from-snapshot** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — retire-or-correct-review
 - `mit-data-economics-and-design-of-policy-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mit-music-technology-and-computation-masters-2027-main-deadline` — **reviewed-window-hold** (massachusetts-institute-of-technology-mit, September 2027, closes 2026-12-23) — verify-intake-and-opening
@@ -228,6 +237,10 @@ Generated for 2026-12-30.
 - `mcgill-otolaryngology-msc-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-15) — verify-intake-and-opening
 - `mcgill-sociology-ma-non-thesis-2027-fall-domestic-deadline-domestic-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-07) — verify-intake-and-opening
 - `mcgill-sociology-ma-non-thesis-2027-fall-international-deadline-international-students` — **reviewed-window-hold** (mcgill-university, Fall 2027, closes 2027-01-07) — verify-intake-and-opening
+- `monash-m6006-2027-s2-domestic` — **published-record-missing-from-snapshot** (monash-university, Semester 2 2027, closes 2027-07-13) — retire-or-correct-review
+- `monash-m6031-2027-s2-domestic` — **published-record-missing-from-snapshot** (monash-university, Semester 2 2027, closes 2027-07-13) — retire-or-correct-review
+- `tamu-analytics-ms-fall-2027-final-deadline` — **published-record-missing-from-snapshot** (texas-a-and-m-university, Fall 2027, closes 2027-06-28) — retire-or-correct-review
+- `tamu-analytics-ms-fall-2027-round-2` — **published-record-missing-from-snapshot** (texas-a-and-m-university, Fall 2027, closes 2027-04-05) — retire-or-correct-review
 - `cuhk-accountancy-master-2026-main-application-period` — **published-record-missing-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — retire-or-correct-review
 - `cuhk-accountancy-master-2026-main-application-period` — **reviewed-window-hold** (the-chinese-university-of-hong-kong, September 2026, closes 2027-04-30) — verify-intake-and-opening
 - `cuhk-actuarial-science-and-insurance-analytics-msc-2026-main-application-period` — **published-record-missing-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-03-31) — retire-or-correct-review
@@ -270,6 +283,9 @@ Generated for 2026-12-30.
 - `cuhk-technology-and-innovation-mba-2026-main-application-period` — **published-record-missing-from-snapshot** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — retire-or-correct-review
 - `cuhk-technology-and-innovation-mba-2026-main-application-period` — **reviewed-window-hold** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — verify-intake-and-opening
 - `cuhk-technology-and-innovation-offered-in-shenzhen-mba-2026-main-application-period` — **reviewed-window-hold** (the-chinese-university-of-hong-kong, September 2026, closes 2027-07-09) — verify-intake-and-opening
+- `unam-maestria-en-ciencia-e-ingenieria-de-la-computacion-maestria-2027` — **published-record-missing-from-snapshot** (universidad-nacional-aut-noma-de-m-xico-unam, August 2027, closes 2027-02-15) — retire-or-correct-review
+- `unam-maestria-en-diseno-industrial-maestria-2027` — **published-record-missing-from-snapshot** (universidad-nacional-aut-noma-de-m-xico-unam, August 2027, closes 2027-02-15) — retire-or-correct-review
+- `unam-maestria-en-economia-maestria-2027` — **published-record-missing-from-snapshot** (universidad-nacional-aut-noma-de-m-xico-unam, August 2027, closes 2027-02-15) — retire-or-correct-review
 - `um-computer-science-applied-computing-master-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
 - `um-coursework-postgraduate-october-2026` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-08-30) — verify-intake-and-opening
 - `um-master-of-accounting-reporting-and-management-accountability-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
@@ -390,6 +406,14 @@ Generated for 2026-12-30.
 - `um-master-of-system-engineering-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
 - `um-master-of-usuluddin-islamic-thought-and-civilization-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
 - `um-master-of-visual-arts-education-2026-coursework-and-mixed-mode` — **reviewed-window-hold** (universiti-malaya-um, October 2026, closes 2026-09-30) — verify-intake-and-opening
+- `utm-computing-computer-science-master-2027-domestic-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2027-01-31) — retire-or-correct-review
+- `utm-computing-computer-science-master-2027-international-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2026-12-31) — retire-or-correct-review
+- `utm-computing-cyber-security-master-2027-domestic-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2027-01-31) — retire-or-correct-review
+- `utm-computing-cyber-security-master-2027-international-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2026-12-31) — retire-or-correct-review
+- `utm-computing-data-science-master-2027-domestic-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2027-01-31) — retire-or-correct-review
+- `utm-computing-data-science-master-2027-international-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2026-12-31) — retire-or-correct-review
+- `utm-computing-software-engineering-master-2027-domestic-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2027-01-31) — retire-or-correct-review
+- `utm-computing-software-engineering-master-2027-international-students` — **published-record-missing-from-snapshot** (universiti-teknologi-malaysia-utm, February 2027, closes 2026-12-31) — retire-or-correct-review
 - `ubc-master-of-engineering-in-mining-engineering-meng-2027-application-deadline` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-02-05) — verify-intake-and-opening
 - `ubc-master-of-fine-arts-in-theatre-mfa-2027-application-deadline` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-01-15) — verify-intake-and-opening
 - `ubc-master-of-science-in-interdisciplinary-oncology-msc-2027-canadian-applicant-deadline-domestic-students-5b7cef25` — **reviewed-window-hold** (university-of-british-columbia, September 2027, closes 2027-06-15) — verify-intake-and-opening

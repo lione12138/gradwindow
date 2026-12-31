@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-30T13:26:41.055137+00:00",
+    "updatedAt": "2026-12-31T14:27:57.595798+00:00",
     "dryRun": false,
     "replaceExisting": false,
     "description": "Batch generic programme discovery report. Candidates stay in data/ops/programme-candidates.json until reviewed."
@@ -88,9 +88,9 @@
       "status": "ok",
       "universityId": "university-of-oxford",
       "sourceUrl": "https://www.ox.ac.uk/admissions/graduate/courses/find-your-course",
-      "checkedAt": "2026-12-30T13:28:58.991543+00:00",
-      "catalogProgrammes": 2,
-      "previousCatalogProgrammes": 1,
+      "checkedAt": "2026-12-31T14:30:28.030332+00:00",
+      "catalogProgrammes": 1,
+      "previousCatalogProgrammes": 2,
       "knownProgrammes": 10,
       "newCandidates": 0,
       "newGuidanceCandidates": 0,
@@ -108,8 +108,8 @@
       "recurringPolicyWindowCount": 0,
       "windowCountsByCycle": {},
       "missingOpeningDateCount": 0,
-      "programmesWithoutDeadlines": 2,
-      "programmesNeedingReview": 2,
+      "programmesWithoutDeadlines": 1,
+      "programmesNeedingReview": 1,
       "limitationReason": "The checked official sources currently expose no complete exact opening-and-closing window to this adapter.",
       "adapterWarnings": [],
       "adapterDiagnostics": {
@@ -128,19 +128,19 @@
       },
       "recordDiff": {
         "previous": {
-          "programmes": 1,
-          "windows": 0
-        },
-        "current": {
           "programmes": 2,
           "windows": 0
         },
+        "current": {
+          "programmes": 1,
+          "windows": 0
+        },
         "disappearedProgrammeIds": [
-          "oxford-oxford-mba"
-        ],
-        "addedProgrammeIds": [
           "oxford-msc-in-law-governance-and-ai",
           "oxford-msc-in-politics-of-global-challenges"
+        ],
+        "addedProgrammeIds": [
+          "oxford-msc-in-education-higher-education"
         ],
         "changedProgrammeIds": [],
         "disappearedWindowIds": [],
@@ -150,18 +150,28 @@
       "windowRemovalAssessmentAvailable": true,
       "disappearedWindowDetails": {},
       "disappearedProgrammeDetails": {
-        "oxford-oxford-mba": {
-          "name": "Oxford MBA",
-          "degreeType": "MBA",
-          "faculty": "Saïd Business School",
-          "department": "Saïd Business School",
+        "oxford-msc-in-law-governance-and-ai": {
+          "name": "MSc in Law, Governance and AI",
+          "degreeType": "MSc",
+          "faculty": "",
+          "department": "Department of Politics and International Relations",
+          "parseStatus": "no-deadline",
+          "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "windowCount": 0,
+          "latestClosesAt": null
+        },
+        "oxford-msc-in-politics-of-global-challenges": {
+          "name": "MSc in Politics of Global Challenges",
+          "degreeType": "MSc",
+          "faculty": "",
+          "department": "Department of Politics and International Relations",
           "parseStatus": "no-deadline",
           "deadlineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "windowCount": 0,
           "latestClosesAt": null
         }
       },
-      "windowFingerprint": "3eca0dbd512d453953438c9b3f1ad1bdf2b0771724e605645ee8132043397cbf",
+      "windowFingerprint": "7dcbeac05ca8740a182fd1aa56198ec6a7028676a6a3420a6ae0bed192f75778",
       "watchedWindowSourceHash": null,
       "watchedWindowSourceFingerprintVersion": null,
       "dryRun": false,
@@ -170,7 +180,7 @@
       "searchUsage": {
         "serper": {
           "queries": 2,
-          "results": 17,
+          "results": 18,
           "errors": 0
         },
         "brave": {
@@ -185,17 +195,17 @@
           "errorType": "HTTPStatusError",
           "message": "Client error '402 Payment Required' for url 'https://api.search.brave.com/res/v1/web/search?q=site%3Aox.ac.uk+masters+postgraduate+programmes+2027&count=10&search_lang=en&safesearch=strict&extra_snippets=true'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/402",
           "statusCode": 402,
-          "responseBody": "{\"type\":\"ErrorResponse\",\"error\":{\"id\":\"4fcc7608-b21a-4be4-b824-d7f4c65d28aa\",\"status\":402,\"detail\":\"Usage limit exceeded.\",\"meta\":{\"plan\":\"Search\",\"usage_limit_type\":\"monthly\",\"current_spend\":5.0,\"usage_limit\":5.0,\"component\":\"api\"},\"code\":\"USAGE_LIMIT_EXCEEDED\"},\"time\":1798637202}"
+          "responseBody": "{\"type\":\"ErrorResponse\",\"error\":{\"id\":\"aa005b4f-b4c0-4a05-84c2-554b0228221a\",\"status\":402,\"detail\":\"Usage limit exceeded.\",\"meta\":{\"plan\":\"Search\",\"usage_limit_type\":\"monthly\",\"current_spend\":5.0,\"usage_limit\":5.0,\"component\":\"api\"},\"code\":\"USAGE_LIMIT_EXCEEDED\"},\"time\":1798727278}"
         },
         {
           "provider": "brave",
           "errorType": "HTTPStatusError",
           "message": "Client error '402 Payment Required' for url 'https://api.search.brave.com/res/v1/web/search?q=site%3Aox.ac.uk+masters+application+opens+deadline+2027&count=10&search_lang=en&safesearch=strict&extra_snippets=true'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/40",
           "statusCode": 402,
-          "responseBody": "{\"type\":\"ErrorResponse\",\"error\":{\"id\":\"fd5b1d63-01ef-4545-bcf6-39c0da67b097\",\"status\":402,\"detail\":\"Usage limit exceeded.\",\"meta\":{\"plan\":\"Search\",\"usage_limit_type\":\"monthly\",\"current_spend\":5.0,\"usage_limit\":5.0,\"component\":\"api\"},\"code\":\"USAGE_LIMIT_EXCEEDED\"},\"time\":1798637202}"
+          "responseBody": "{\"type\":\"ErrorResponse\",\"error\":{\"id\":\"02b3e14e-ce34-46a9-907a-3eea679918f8\",\"status\":402,\"detail\":\"Usage limit exceeded.\",\"meta\":{\"plan\":\"Search\",\"usage_limit_type\":\"monthly\",\"current_spend\":5.0,\"usage_limit\":5.0,\"component\":\"api\"},\"code\":\"USAGE_LIMIT_EXCEEDED\"},\"time\":1798727279}"
         }
       ],
-      "searchResults": 13,
+      "searchResults": 14,
       "documents": [
         {
           "id": "doc-46ce10ae6104",
@@ -226,13 +236,6 @@
           "contentHash": "83bcaf25ef707a396d43f93856d67d9e9e99c283cc0fc7e552dae4d457a461d2"
         },
         {
-          "id": "doc-e6d2a0a55cbc",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/taught-courses",
-          "retrievalMethod": "cloudflare-browser-rendering",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "8b7855378c90df552b5a8ac6c2ee1fff6c25674a6306a3b1be0c9ef2b15c6e03"
-        },
-        {
           "id": "doc-f6a8643162c3",
           "url": "https://www.ox.ac.uk/admissions/graduate",
           "retrievalMethod": "cloudflare-browser-rendering",
@@ -240,18 +243,11 @@
           "contentHash": "04799f0b4c41696717c7de7377cfbc47062aa8d03a288e5a837eebca1993741c"
         },
         {
-          "id": "doc-7accb9d4ae63",
-          "url": "https://www.politics.ox.ac.uk/news/applications-open-two-new-oxford-masters-programmes-tackling-global-challenges-and-governance",
-          "retrievalMethod": "direct-http",
-          "evidenceQuality": "official-fulltext",
-          "contentHash": "03c248271e46ad130298c2a41d6b48bddc68624b30d0c962a027798191a121b4"
-        },
-        {
-          "id": "doc-fb3745d4fe74",
-          "url": "https://www.ox.ac.uk/admissions/graduate/courses/getting-started",
+          "id": "doc-e6d2a0a55cbc",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/taught-courses",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "fc4b277fcf275a0f28670b125b5e79411478df22a6f99da2fae3d0d842fd0593"
+          "contentHash": "8b7855378c90df552b5a8ac6c2ee1fff6c25674a6306a3b1be0c9ef2b15c6e03"
         },
         {
           "id": "doc-204c7c45122e",
@@ -265,7 +261,28 @@
           "url": "https://www.ox.ac.uk/admissions/graduate/courses/mst-creative-writing",
           "retrievalMethod": "cloudflare-browser-rendering",
           "evidenceQuality": "official-fulltext",
-          "contentHash": "779803273851fc7692f2630e43b7673fce40babb6b5452d9b1037c87364dc302"
+          "contentHash": "a45c4b882d34c5e11b136bede12a68a90484ec9d9dc3c57c02e21ed1b9a55ef2"
+        },
+        {
+          "id": "doc-7accb9d4ae63",
+          "url": "https://www.politics.ox.ac.uk/news/applications-open-two-new-oxford-masters-programmes-tackling-global-challenges-and-governance",
+          "retrievalMethod": "direct-http",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "03c248271e46ad130298c2a41d6b48bddc68624b30d0c962a027798191a121b4"
+        },
+        {
+          "id": "doc-8da3829a52ae",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-global-governance-and-diplomacy",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "84b975b8291eeeab2f0a05661e85fa1fd9e7738efc1068565212ecfdfbf600d8"
+        },
+        {
+          "id": "doc-675eb68ffb56",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-global-health-science-and-epidemiology",
+          "retrievalMethod": "cloudflare-browser-rendering",
+          "evidenceQuality": "official-fulltext",
+          "contentHash": "d397a81305643b60b0413a0218e4a304817c15320ca1c39fe6ffbedd49025c72"
         },
         {
           "id": "doc-174238ebf7bd",
@@ -289,12 +306,12 @@
           "contentHash": "3e3341b414f754b8b183ad51b96224ee5288e8de4ebe28501bdabfdb5a8ff5de"
         }
       ],
-      "documentsConsidered": 13,
-      "documentsSelected": 13,
+      "documentsConsidered": 14,
+      "documentsSelected": 14,
       "validation": {
         "modelProgrammes": 2,
-        "acceptedProgrammes": 2,
-        "rejectedProgrammes": 0,
+        "acceptedProgrammes": 1,
+        "rejectedProgrammes": 1,
         "acceptedWindows": 0,
         "rejectedWindows": 0
       },
