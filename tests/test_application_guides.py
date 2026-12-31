@@ -1,0 +1,94 @@
+import json
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+from gradwindow import site
+from gradwindow.application_guides import CHECKLIST, DATA_SCIENCE, school_guide_link
+from gradwindow.subject_preparation import PREPARATION
+from gradwindow.subject_topics import TOPICS
+
+
+def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path):
+    base = "https://example.org"
+    urls = dict(site.generate_application_guides(tmp_path, base, "abcd"))
+    assert len(urls) == 2
+    pages = {}
+    for guide in (CHECKLIST, DATA_SCIENCE):
+        path = f"guides/{guide.slug}/"
+        url = f"{base}/{path}"
+        page = BeautifulSoup(
+            (tmp_path / path / "index.html").read_text(encoding="utf8"), "html.parser"
+        )
+        pages[guide.slug] = page
+        assert urls[url] == guide.reviewed == page.time["datetime"]
+        assert page.select_one('link[rel="canonical"]')["href"] == url
+        assert (
+            page.select_one('link[rel="stylesheet"]')["href"]
+            == "../../styles.css?v=abcd"
+        )
+        assert page.h1.text == guide.title
+        assert len(guide.description) in range(120, 181)
+        assert "noindex" not in page.select_one('meta[name="robots"]')["content"]
+        graph = json.loads(page.select_one('script[type="application/ld+json"]').string)
+        assert graph[0]["@type"] == "WebPage"
+        assert graph[0]["dateModified"] == guide.reviewed
+        assert graph[1]["itemListElement"][-1]["item"] == url
+        assert not page.select("script[src], [data-rounds], [data-windows]")
+        ids = [element["id"] for element in page.select("[id]")]
+        assert len(ids) == len(set(ids))
+        for link in page.select(".guide-nav a"):
+            assert page.select_one(link["href"]).name == "section"
+
+    for school, guide, fragment, domain in (
+        ("stanford-university", CHECKLIST, "stanford", "gradadmissions.stanford.edu"),
+        ("university-of-oxford", CHECKLIST, "oxford", "www.ox.ac.uk"),
+        ("university-of-british-columbia", CHECKLIST, "ubc", "www.grad.ubc.ca"),
+        ("university-of-helsinki", DATA_SCIENCE, "helsinki", "www.helsinki.fi"),
+        (
+            "eth-zurich-swiss-federal-institute-of-technology",
+            DATA_SCIENCE,
+            "eth",
+            "ethz.ch",
+        ),
+        ("ucl-university-college-london", DATA_SCIENCE, "ucl", "www.ucl.ac.uk"),
+    ):
+        link = BeautifulSoup(school_guide_link(school), "html.parser").a["href"]
+        target = urljoin(f"{base}/university/{school}/", link)
+        assert target == f"{base}/guides/{guide.slug}/#{fragment}"
+        section = pages[guide.slug].select_one("#" + fragment)
+        assert section.select_one(f'.guide-sources a[href^="https://{domain}/"]')
+    assert not school_guide_link("university-of-the-arts-helsinki")
+
+
+def test_examples_preserve_scope_and_never_become_application_deadlines():
+    page = BeautifulSoup(CHECKLIST.body, "html.parser")
+    assert len(page.select("#checklist label input[type=checkbox]")) == 5
+    assert not page.select("form, input[name], script")
+    assert "all three letters" in page.select_one("#stanford").text
+    assert "Register three" in page.select_one("#oxford").text
+    assert "when you submit" in page.select_one("#ubc").text
+    data = BeautifulSoup(DATA_SCIENCE.body, "html.parser")
+    assert data.select_one('#helsinki a[href^="https://opintopolku.fi/"]')
+    assert [li.strong.text for li in data.select("#helsinki li")] == [
+        "15 credits",
+        "5 credits",
+        "10 credits",
+    ]
+    assert "Swiss bachelor’s degrees" in data.select_one("#eth").text
+    assert "need a visa" in data.select_one("#ucl").text
+    assert data.select_one('a[href="../../subjects/data-science/"]')
+    assert not data.select('a[href*="#window-"], a[href*="#round-"], time')
+
+
+def test_all_subjects_have_individual_preparation_questions():
+    assert PREPARATION.keys() == TOPICS.keys()
+    assert len({question for question, _ in PREPARATION.values()}) == len(TOPICS)
+    assert len({tip for _, tip in PREPARATION.values()}) == len(TOPICS)
+    for slug, (question, tip) in PREPARATION.items():
+        page = BeautifulSoup(site.subject_preparation(slug), "html.parser")
+        assert page.select_one(".subject-preparation summary").text == question
+        assert page.details.p.text == tip
+        assert page.details.a["href"] == f"../../guides/{CHECKLIST.slug}/"
+        example = page.select_one(f'a[href="../../guides/{DATA_SCIENCE.slug}/"]')
+        assert bool(example) == (slug == "data-science")

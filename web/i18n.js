@@ -215,6 +215,7 @@ export const I18N = {
     seoDiscoveryTitle: "Browse by subject, intake and opening month",
     deadlinesBySubject: "Deadlines by subject",
     applicationWindowGuide: "Application window guide",
+    mastersChecklistGuide: "Application checklist",
     seoDiscoveryDescription:
       "Browse universities accepting applications now, opening soon, or grouped by opening month and intake.",
     seoOpenNowTitle: "Open now",
@@ -917,6 +918,7 @@ export const I18N = {
     seoDiscoveryTitle: "按专业、入学季和开放月份浏览",
     deadlinesBySubject: "按专业比较截止日期",
     applicationWindowGuide: "申请时间与轮次指南",
+    mastersChecklistGuide: "硕士申请材料清单",
     seoDiscoveryDescription:
       "查看正在开放、即将开放的大学，或按开放月份和入学季浏览申请时间。",
     seoOpenNowTitle: "正在开放",

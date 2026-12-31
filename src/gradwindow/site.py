@@ -13,6 +13,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import quote
 
+from .application_guides import CHECKLIST, DATA_SCIENCE, school_guide_link
 from .business_schools import render_business_schools
 from .deadline_guide import render_deadline_guide
 from .frontend import (
@@ -47,6 +48,7 @@ from .paths import (
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
+from .subject_preparation import PREPARATION
 from .subject_topics import SUBJECT_AREAS, TOPICS, topic_for_programme
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
 
@@ -970,6 +972,94 @@ def active_school_deadlines(
     return result
 
 
+def _timeline_schools(
+    school_events: dict[str, dict[str, list[dict]]], schools: dict[str, str]
+) -> str:
+    """Link each university's first listed event of each kind in this month."""
+    if len(school_events) < 2:
+        return ""
+    entries = []
+    for uid in sorted(school_events, key=lambda key: schools[key]):
+        links = []
+        for kind, rows in school_events[uid].items():
+            href = f"../../university/{uid}/#window-{rows[0]['id']}"
+            count = f"{len(rows)} {kind}{'s' if len(rows) != 1 else ''}"
+            links.append(f'<a href="{html.escape(href, quote=True)}">{count}</a>')
+        entries.append(
+            f"<li><b>{html.escape(schools[uid])}</b> {' · '.join(links)}</li>"
+        )
+    return (
+        '<details class="timeline-schools">'
+        f"<summary>Browse all {len(entries)} universities this month</summary>"
+        "<p>Each count links to that university’s first matching round this month.</p>"
+        f"<ul>{''.join(entries)}</ul></details>"
+    )
+
+
+def render_country_timeline(
+    official: list[dict],
+    today: date,
+    schools: dict[str, str],
+    programmes: dict[str, str],
+    groups: dict[str, str],
+    categories: dict[str, str],
+    prerequisites: dict[str, dict],
+) -> str:
+    """Group each verified window once, by the next action for its round."""
+    if not official:
+        return ""
+    as_of = today.isoformat()
+    events: dict[str, dict[str, list[dict]]] = {}
+    for row in official:
+        opening = row["opensAt"] > as_of
+        month = row["opensAt" if opening else "closesAt"][:7]
+        kind = "opening" if opening else "deadline"
+        events.setdefault(month, {}).setdefault(kind, []).append(row)
+
+    months = []
+    for month, kinds in sorted(events.items()):
+        examples = []
+        school_events: dict[str, dict[str, list[dict]]] = defaultdict(dict)
+        for kind, rows in kinds.items():
+            opening = kind == "opening"
+            field = "opensAt" if opening else "closesAt"
+            rows.sort(key=lambda r: (r[field], _deadline_sort_key(r), r["id"]))
+            for item in rows:
+                school_events[item["universityId"]].setdefault(kind, []).append(item)
+            row = rows[0]
+            day = row[field]
+            label = "Opens" if opening else "Deadline"
+            when = human_date(day) if opening else deadline_text(row, human=True)
+            uid = row["universityId"]
+            href = f"../../university/{uid}/#window-{row['id']}"
+            scope = scope_name(row, programmes, groups)
+            evidence = window_evidence(row, "official", prerequisites.get(row["id"]))
+            count = f"{len(rows)} {kind}{'s' if len(rows) != 1 else ''}"
+            example = (
+                f'<p data-event="{kind}"><b>{label} · <time datetime="{day}">{when}</time></b><br>'
+                f'<a href="{html.escape(href, quote=True)}">{html.escape(schools[uid])} · '
+                f"{html.escape(scope)}</a> · {html.escape(row['intake'])}<br>"
+                f"<small>{window_context(row, categories)}<br>{evidence}</small></p>"
+            )
+            examples.append((day, kind, count, example))
+        examples.sort()
+        expanded = " open" if not months else ""
+        months.append(
+            f"<details{expanded}><summary><strong>{month_label(month)}</strong> · "
+            f"{' · '.join(count for _, _, count, _ in examples)}</summary>"
+            f"{''.join(example for _, _, _, example in examples)}"
+            f"{_timeline_schools(school_events, schools)}</details>"
+        )
+    return (
+        '<section class="country-timeline"><h2>Application timeline</h2>'
+        "<p>Each verified round counts once. Open rounds appear under their deadline "
+        "month, future rounds under their opening month. Expand a month for the "
+        "earliest example of each kind. A “before” deadline excludes the day shown. "
+        '<a href="#university-directory">Skip to universities</a></p>'
+        f"{''.join(months)}</section>"
+    )
+
+
 def generate_index_pages(
     output_dir: Path,
     public_site_url: str,
@@ -1014,7 +1104,9 @@ def generate_index_pages(
             pending[row["universityId"]].add(
                 scope_name(row, program_names, group_names)
             )
-    generated_urls: list[tuple[str, str | None]] = []
+    generated_urls = generate_application_guides(
+        output_dir, public_site_url, asset_version
+    )
     subjects = subject_windows(aggregate_applications, program_names, today)
     generated_urls.extend(
         generate_subject_pages(
@@ -1148,6 +1240,7 @@ def generate_index_pages(
                     has_calendar=bool(calendar_records),
                 )
             )
+            + school_guide_link(university_id)
             + render_pending_scopes(pending.get(university_id))
             + render_university_summary(
                 official,
@@ -1266,15 +1359,27 @@ def generate_index_pages(
         country_slug = slugify(country)
         country_dir = output_dir / "country" / country_slug
         country_dir.mkdir(parents=True, exist_ok=True)
-        country_windows = [
+        official_dates = [
             row
             for school in items
-            for row in [
-                *official_by_university[school["id"]],
-                *recurring_by_university[school["id"]],
-            ]
+            for row in official_by_university[school["id"]]
             if application_status(row, today) != "closed"
         ]
+        country_windows = official_dates + [
+            row
+            for school in items
+            for row in recurring_by_university[school["id"]]
+            if application_status(row, today) != "closed"
+        ]
+        timeline = render_country_timeline(
+            official_dates,
+            today,
+            university_names,
+            program_names,
+            group_names,
+            applicant_category_names,
+            prerequisites,
+        )
         modified = records_lastmod(country_windows)
         deadlines: dict[str, dict] = {}
         for row in sorted(country_windows, key=_deadline_sort_key):
@@ -1310,16 +1415,24 @@ def generate_index_pages(
             for item in sorted(items, key=lambda value: value["qsPosition"])
         )
         canonical = f"{public_site_url}/country/{country_slug}/"
+        location = country
+        if country in {
+            "United Kingdom",
+            "United States",
+            "Netherlands",
+            "United Arab Emirates",
+        }:
+            location = f"the {country}"
         if deadlines:
             summary = (
                 f"Upcoming master's deadlines are listed for {len(deadlines)} of "
-                f"{len(items)} QS Top 200 universities in {country}."
+                f"{len(items)} QS Top 200 universities in {location}."
                 if len(items) > 1
-                else f"Find the next master's deadline for {items[0]['school']} in {country}."
+                else f"Find the next master's deadline for {items[0]['school']} in {location}."
             )
             guidance = (
-                "Each date is the earliest listed for that school and applies only to "
-                "the route shown. Check the source for requirements and other rounds."
+                "The directory shows each university’s earliest verified or recurring "
+                "deadline. Check the applicant group and intake for your programme."
             )
             description = (
                 f"{summary} Check official sources, round details and admissions links."
@@ -1331,16 +1444,17 @@ def generate_index_pages(
                 "for current dates and entry requirements."
             )
             scope = items[0]["school"] if len(items) == 1 else "QS Top 200 universities"
-            description = f"Find official master's admissions information for {scope} in {country}. {summary}"
+            description = f"Find official master's admissions information for {scope} in {location}. {summary}"
         body = (
             '<p class="back"><a href="../../">Back to tracker</a></p>'
-            f"<p>{html.escape(summary)} {guidance}</p>"
+            f"<p>{html.escape(summary)}</p>"
             f'<p class="trust-note">As of {human_date(today.isoformat())}</p>'
+            f'{timeline}<h2 id="university-directory">University directory</h2><p>{guidance}</p>'
             f'<ul class="country-schools">{rows}</ul>'
         )
         (country_dir / "index.html").write_text(
             render_static_page(
-                f"QS Top 200 master's applications in {country}",
+                f"QS Top 200 master's applications in {location}",
                 trim_description(description),
                 body,
                 canonical,
@@ -1621,6 +1735,53 @@ def subject_directory(cards: dict[str, str], cache_key: str) -> str:
     )
 
 
+def generate_application_guides(
+    output: Path, base: str, asset_version: str | None
+) -> list[tuple[str, str | None]]:
+    urls = []
+    for guide in (CHECKLIST, DATA_SCIENCE):
+        folder = output / "guides" / guide.slug
+        folder.mkdir(parents=True, exist_ok=True)
+        canonical = f"{base}/guides/{guide.slug}/"
+        reviewed = (
+            '<p class="trust-note">Official guidance checked on '
+            f'<time datetime="{guide.reviewed}">{human_date(guide.reviewed)}</time>. '
+            "Recheck the linked instructions for your intake.</p>"
+        )
+        (folder / "index.html").write_text(
+            render_static_page(
+                guide.title,
+                guide.description,
+                reviewed + guide.body,
+                canonical,
+                [("GradWindow", f"{base}/"), (guide.label, canonical)],
+                page_type="WebPage",
+                asset_version=asset_version,
+                date_modified=guide.reviewed,
+            ),
+            encoding="utf-8",
+        )
+        urls.append((canonical, guide.reviewed))
+    return urls
+
+
+def subject_preparation(slug: str) -> str:
+    question, advice = PREPARATION[slug]
+    example = (
+        f'<p><a href="../../guides/{DATA_SCIENCE.slug}/">'
+        "Compare prerequisites at Helsinki, ETH Zurich and UCL</a></p>"
+        if slug == "data-science"
+        else ""
+    )
+    return (
+        f'{example}<details class="subject-preparation">'
+        f"<summary>{html.escape(question)}</summary>"
+        f"<p>{html.escape(advice)}</p>"
+        f'<p><a href="../../guides/{CHECKLIST.slug}/">Prepare transcripts and references</a></p>'
+        "</details>"
+    )
+
+
 def generate_subject_pages(
     output: Path,
     base: str,
@@ -1778,6 +1939,7 @@ def generate_subject_pages(
             f"{count} universities · {len(rows)} verified windows</span></p>"
             f'<p class="trust-note">Applicant groups use each university’s rules. '
             f'<a href="../../{guide}/">Check eligibility and local cutoff times</a>.</p>'
+            + subject_preparation(slug)
             + subject_filters(rows, schools, categories)
             + f'<div class="subject-highlights">{"".join(highlights)}</div>'
             + "".join(sections)
@@ -1797,7 +1959,8 @@ def generate_subject_pages(
             "<p>Fewer than three universities have verified, unexpired windows "
             "for this subject. Applications may still be open.</p>"
             f'<p><a href="../../?q={quote(name)}#application-board">Search the tracker for {name}</a>'
-            ' · <a href="../">Browse available comparisons</a></p>',
+            ' · <a href="../">Browse available comparisons</a></p>'
+            + subject_preparation(slug),
             [],
             indexable=False,
         )
@@ -1812,6 +1975,8 @@ def generate_subject_pages(
         f"{len(subjects)} subjects and {len({r['universityId'] for r in all_rows})} universities.</p>"
         '<p class="trust-note">Each subject includes matching programme titles at three or more '
         "universities. Combined titles are listed separately. Estimates are excluded.</p>"
+        + f'<p><a href="../guides/{DATA_SCIENCE.slug}/">Data science prerequisites</a>'
+        + f' · <a href="../guides/{CHECKLIST.slug}/">Application checklist</a></p>'
         + subject_directory(cards, cache_key)
         + '<p>For other titles, <a href="../#application-board">search all programmes</a>.</p>',
         all_rows,
@@ -2829,6 +2994,7 @@ def render_static_page(
     <a href="{asset_root}calendar.html">Application calendar</a>
     <a href="{asset_root}subjects/">Deadlines by subject</a>
     <a href="{asset_root}guides/masters-application-deadlines/">Application window guide</a>
+    <a href="{asset_root}guides/{CHECKLIST.slug}/">Application checklist</a>
     <a href="{asset_root}sources.html">Sources and coverage</a>
   </nav>
 </main></div>{analytics_script()}</body>

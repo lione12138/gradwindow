@@ -78,6 +78,59 @@ html:has(.static-page) { scroll-behavior: auto; }
   border-top: 1px solid var(--line);
 }
 .static-page .country-schools { margin-top: 20px; }
+.static-page .country-timeline details,
+.static-page .subject-preparation { border-top: 1px solid var(--line); }
+.static-page .subject-preparation { margin-top: 14px; }
+.static-page :is(.country-timeline, .subject-preparation) summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+}
+.static-page .country-timeline > details:last-child { border-bottom: 1px solid var(--line); }
+.static-page .country-timeline [data-event] { margin: 0 0 16px 18px; }
+.static-page .country-timeline summary strong { font-weight: 600; }
+.static-page .country-timeline .timeline-schools {
+  margin-left: 18px;
+  border: 0;
+}
+.static-page .timeline-schools p { color: var(--muted); }
+.static-page .timeline-schools ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 14px 24px;
+  margin: 12px 0 20px;
+}
+.static-page .timeline-schools b { display: block; font-weight: 600; }
+.static-page .guide-nav { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 12px; }
+.static-page .guide-nav a { padding-block: 10px; }
+.static-page main > :is(section, h2)[id] { scroll-margin-top: 18px; }
+.static-page .guide-checks label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  max-width: 74ch;
+  cursor: pointer;
+}
+.static-page .guide-checks input {
+  margin: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  accent-color: var(--accent);
+}
+.static-page :is(.guide-sources, .guide-checks .trust-note) { margin-top: 12px; }
+.static-page .study-requirements li strong { display: inline-block; min-width: 10ch; }
+.static-page blockquote {
+  border-left: 2px solid var(--accent);
+  margin: 16px 0;
+  max-width: 70ch;
+  padding-left: 16px;
+}
+.static-page main ol { padding-left: 1.5em; max-width: 72ch; }
+.static-page main ol li { padding-bottom: 6px; }
 .static-page .country-schools li { display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: baseline; }
 .static-page .country-schools strong { color: var(--muted); font-weight: 400; }
 .static-page :is(.country-schools, .month-deadlines) a { font-size: var(--type-lead); line-height: 1.5; font-weight: 600; }
