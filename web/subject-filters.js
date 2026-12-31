@@ -9,6 +9,8 @@
   const intake = form.elements.namedItem("intake");
   const applicant = form.elements.namedItem("applicant");
   const result = form.querySelector("output");
+  const counts = document.querySelector(".subject-counts");
+  const highlights = document.querySelector(".subject-highlights");
   const choose = document.createElement("button");
   choose.type = "button";
   choose.className = "choose-comparison";
@@ -27,6 +29,29 @@
     return summary;
   }
 
+  function showNext(kind, row) {
+    const next = highlights?.querySelector(`[data-next="${kind}"]`);
+    if (!next) return;
+    next.hidden = !row;
+    if (!row) return;
+    const link = next.querySelector("a");
+    if (link.getAttribute("href") === "#" + row.id) return;
+    link.href = "#" + row.id;
+    const course = row.querySelector(".subject-programme");
+    link.textContent = course.querySelector("a").textContent;
+    next.querySelector("span").textContent =
+      course.querySelector("strong").textContent;
+    next.querySelector("small").textContent =
+      course.querySelector("span").textContent +
+      (row.dataset.requirement
+        ? ` · Requirement: ${row.dataset.requirement}`
+        : "");
+    // Copy the exact date label, including "Before" when the day is excluded.
+    const selector = kind === "deadline" ? "b time" : "span time";
+    const date = row.querySelector(".subject-dates " + selector);
+    next.querySelector("time").replaceWith(date.cloneNode(true));
+  }
+
   function update() {
     if (!university.value || compare.value === university.value)
       compare.value = "";
@@ -36,9 +61,13 @@
     }
     const first = [];
     const second = [];
+    const schools = new Set();
+    const programmes = new Set();
+    let open = 0;
     let total = 0;
     for (const section of sections) {
       let count = 0;
+      let next;
       for (const row of section.querySelectorAll("li[data-university]")) {
         const data = row.dataset;
         // "all" is an explicit category, distinct from leaving the filter empty.
@@ -51,6 +80,9 @@
             data.applicants.split(" ").includes(applicant.value));
         row.hidden = !matches;
         if (!row.hidden) {
+          next ??= row;
+          schools.add(data.university);
+          programmes.add(JSON.stringify([data.university, data.programme]));
           count++;
           if (compare.value) {
             (data.university === university.value ? first : second).push(row);
@@ -59,10 +91,19 @@
       }
       section.hidden = !count;
       section.querySelector("h2 span").textContent = String(count);
+      showNext(section.dataset.rounds, next);
+      if (section.dataset.rounds === "deadline") open = count;
       total += count;
     }
+    if (counts && highlights) {
+      counts.hidden = highlights.hidden = !total;
+      counts.querySelector("span").textContent =
+        `${programmes.size} ${programmes.size === 1 ? "programme" : "programmes"} · ` +
+        `${schools.size} ${schools.size === 1 ? "university" : "universities"} · ` +
+        `${total} verified ${total === 1 ? "window" : "windows"}`;
+    }
     result.textContent = total
-      ? `Showing ${total} of ${rows.length} windows`
+      ? `${open} open now · ${total - open} opening later`
       : "No matching windows. Change a filter or clear all filters.";
     if (compare.value) {
       result.append(

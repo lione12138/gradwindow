@@ -336,6 +336,8 @@ def build_site(output_dir: Path = SITE_DIR, *, bundle: bool = False) -> Path:
         build_date,
         asset_version=asset_version,
         quarantined_record_ids=excluded_ids,
+        # Use the board's de-duplicated, trust-filtered rows and reviewed times.
+        reviewed_deadlines=read_json(data_dir / "reviewed-deadlines.json")["deadlines"],
     )
     data_lastmod = public_data_lastmod()
     sitemap_urls: list[str | tuple[str, str | None]] = [
@@ -942,6 +944,32 @@ def deadline_navigation(month: str, active_months: list[str]) -> str:
     )
 
 
+def active_school_deadlines(
+    deadlines: list[dict], programs: list[dict], today: date
+) -> dict[str, list[dict]]:
+    """Keep partial dates separate from the calendar and full window indexes."""
+    if not deadlines:
+        return {}
+    eligible = {
+        (p["universityId"], p["id"])
+        for p in programs
+        if p.get("admissionStatus") != "paused"
+    }
+    result = defaultdict(list)
+    day = today.isoformat()
+    for row in sorted(deadlines, key=_deadline_sort_key):
+        if (
+            row.get("dataStatus") != "deadline-only"
+            or row.get("opensAt")
+            or (row["universityId"], row["programmeId"]) not in eligible
+            or row["closesAt"] < day
+            or (row["closesAt"] == day and row.get("deadlineSemantics") == "before")
+        ):
+            continue
+        result[row["universityId"]].append(row)
+    return result
+
+
 def generate_index_pages(
     output_dir: Path,
     public_site_url: str,
@@ -949,6 +977,7 @@ def generate_index_pages(
     *,
     asset_version: str | None = None,
     quarantined_record_ids: set[str] | None = None,
+    reviewed_deadlines: list[dict] | None = None,
 ) -> list[tuple[str, str | None]]:
     today = today or date.today()
     universities = read_json(UNIVERSITIES_PATH)["universities"]
@@ -1028,6 +1057,8 @@ def generate_index_pages(
     official_by_university: dict[str, list[dict]] = defaultdict(list)
     recurring_by_university: dict[str, list[dict]] = defaultdict(list)
     predicted_by_university: dict[str, list[dict]] = defaultdict(list)
+    partials = active_school_deadlines(reviewed_deadlines or [], programs, today)
+    programme_links = {p["id"]: p.get("applicationUrl") for p in programs}
     for item in aggregate_applications:
         official_by_university[item["universityId"]].append(item)
     for item in recurring_windows:
@@ -1043,7 +1074,18 @@ def generate_index_pages(
         official = official_by_university[university_id]
         estimated = predicted_by_university[university_id]
         recurring = recurring_by_university[university_id]
+        deadlines = partials.get(university_id, [])
         all_records = [*official, *recurring, *estimated]
+        sources = {
+            key
+            for key, rows in (
+                ("official", official),
+                ("deadline-only", deadlines),
+                ("recurring", recurring),
+                ("predicted", estimated),
+            )
+            if rows
+        }
         calendar_records = [
             item
             for item in [*official, *recurring]
@@ -1118,6 +1160,7 @@ def generate_index_pages(
                 group_names,
                 applicant_category_names,
                 prerequisites,
+                deadlines=deadlines,
             )
             + (
                 '<p class="intake-links"><strong>Compare deadlines</strong>'
@@ -1126,7 +1169,11 @@ def generate_index_pages(
                 if university_id in comparisons
                 else ""
             )
-            + (university_window_finder(asset_version) if len(all_records) > 1 else "")
+            + (
+                university_window_finder(asset_version, sources, today)
+                if len(all_records) + len(deadlines) > 1
+                else ""
+            )
             + render_window_list(
                 official,
                 "Verified official windows",
@@ -1137,6 +1184,9 @@ def generate_index_pages(
                 prerequisites=prerequisites,
                 today=today,
                 round_topics=round_topics,
+            )
+            + render_school_deadlines(
+                deadlines, program_names, applicant_category_names, programme_links
             )
             + render_window_list(
                 recurring,
@@ -1163,7 +1213,18 @@ def generate_index_pages(
             school_year = university_cycle_year(all_records, target_cycle_year, today)
             title = university_page_title(university["school"], school_year)
             description = university_meta_description(
-                university["school"], official, recurring, estimated, school_year
+                university["school"],
+                official,
+                recurring,
+                estimated,
+                school_year,
+                deadline_count=len(deadlines),
+            )
+        elif deadlines:
+            title = university_page_title(university["school"], None)
+            description = trim_description(
+                f"Check master's deadlines and applicant requirements for {university['school']}. "
+                "Confirm opening dates with the university."
             )
         else:
             title = f"{university['school']} Admissions Sources"
@@ -1172,7 +1233,9 @@ def generate_index_pages(
                 "Check the university website for current requirements, application routes and deadlines."
             )
         modified = latest_date(
-            records_lastmod(all_records), monitor_item.get("checkedAt")
+            records_lastmod(all_records),
+            records_lastmod(deadlines),
+            monitor_item.get("checkedAt"),
         )
         (university_dir / "index.html").write_text(
             render_static_page(
@@ -1607,6 +1670,23 @@ def generate_subject_pages(
         if indexable:
             urls.append((canonical, modified))
 
+    def highlight(item: dict, kind: str) -> str:
+        deadline = kind == "deadline"
+        value = item["closesAt" if deadline else "opensAt"]
+        label = deadline_text(item, human=True) if deadline else human_date(value)
+        context = window_context(item, categories)
+        if condition := prerequisites.get(item["id"]):
+            context += f" · Requirement: {html.escape(condition['text'])}"
+        return (
+            f'<p data-next="{kind}"><b>Next {kind} · '
+            f'<time datetime="{value}">{label}</time></b>'
+            f'<a href="#round-{html.escape(item["id"], quote=True)}">'
+            f"{html.escape(programmes[item['scopeId']])}</a>"
+            f"<span>{html.escape(schools[item['universityId']])} · "
+            f"{html.escape(item['intake'])}</span>"
+            f"<small>{context}</small></p>"
+        )
+
     def entry(item: dict, *, filterable: bool = False) -> str:
         school = html.escape(schools[item["universityId"]])
         name = html.escape(programmes[item["scopeId"]])
@@ -1614,15 +1694,21 @@ def generate_subject_pages(
         link = html.escape(
             f"../../university/{item['universityId']}/#window-{item['id']}", quote=True
         )
-        evidence = window_evidence(item, "official", prerequisites.get(item["id"]))
+        condition = prerequisites.get(item["id"])
+        evidence = window_evidence(item, "official", condition)
         attributes = ""
         if filterable:
             attributes = (
                 f' id="round-{html.escape(item["id"], quote=True)}"'
                 f' data-university="{html.escape(item["universityId"], quote=True)}"'
+                f' data-programme="{html.escape(item["scopeId"], quote=True)}"'
                 f' data-intake="{html.escape(item["intake"], quote=True)}"'
                 f' data-applicants="{html.escape(" ".join(item["applicantCategories"]), quote=True)}"'
             )
+            if condition:
+                attributes += (
+                    f' data-requirement="{html.escape(condition["text"], quote=True)}"'
+                )
             application = item.get("applicationUrl")
             if application and application != item["sourceUrl"]:
                 evidence += f' · <a href="{html.escape(application, quote=True)}">Application page</a>'
@@ -1631,7 +1717,7 @@ def generate_subject_pages(
             f'<li class="subject-entry"{attributes}><div class="subject-programme">'
             f"<strong>{school} · {html.escape(item['intake'])}</strong>"
             f'<a href="{link}">{name}</a>'
-            f"<br>{window_context(item, categories)}</div>"
+            f"<br><span>{window_context(item, categories)}</span></div>"
             '<div class="subject-dates">'
             f'<b>Deadline · <time datetime="{item["closesAt"]}">{deadline_text(item, human=True)}</time></b>'
             f'<span>{opening} <time datetime="{item["opensAt"]}">{human_date(item["opensAt"])}</time></span></div>'
@@ -1645,6 +1731,7 @@ def generate_subject_pages(
         name = TOPICS[slug]
         all_rows.extend(rows)
         count = len({row["universityId"] for row in rows})
+        courses = len({(row["universityId"], row["scopeId"]) for row in rows})
         opened = [r for r in rows if application_status(r, today) == "open"]
         later = sorted(
             (r for r in rows if r["opensAt"] > today.isoformat()),
@@ -1658,16 +1745,23 @@ def generate_subject_pages(
         )
         cards[slug] = (
             f'<article class="landing-card"><h3><a href="./{slug}/">{name}</a></h3>'
-            f"<p>{count} universities · {len(opened)} of {len(rows)} windows open</p>"
+            f"<p>{count} universities · {courses} programmes · "
+            f"{len(opened)} of {len(rows)} windows open</p>"
             f'<p><a href="./{slug}/#round-{html.escape(featured["id"], quote=True)}">{action}</a>'
             f"<br>{html.escape(schools[featured['universityId']])} · {html.escape(featured['intake'])}"
             f"<br><small>{window_context(featured, categories)}</small></p></article>"
         )
         sections = []
-        for label, items in (("Open now", opened), ("Opening later", later)):
+        highlights = []
+        for kind, label, items in (
+            ("deadline", "Open now", opened),
+            ("opening", "Opening later", later),
+        ):
             if items:
+                # Use the order of the list itself, including exclusive deadlines.
+                highlights.append(highlight(items[0], kind))
                 sections.append(
-                    f"<section data-rounds><h2>{label} (<span>{len(items)}</span>)</h2>"
+                    f'<section data-rounds="{kind}"><h2>{label} (<span>{len(items)}</span>)</h2>'
                     f'<ul class="month-deadlines">{"".join(entry(row, filterable=True) for row in items)}</ul></section>'
                 )
         years = subject_entry_years(rows)
@@ -1680,11 +1774,12 @@ def generate_subject_pages(
                 f"Compare verified {heading} master's deadlines{years.lower()} at {count} universities. "
                 "Check each intake, round, applicant group and official source."
             ),
-            f"<p>As of {stamp}, {len(opened)} of {len(rows)} verified windows are open "
-            f"across {count} universities offering {name}.</p>"
+            f'<p class="subject-counts">As of {stamp} · <span>{courses} programmes · '
+            f"{count} universities · {len(rows)} verified windows</span></p>"
             f'<p class="trust-note">Applicant groups use each university’s rules. '
             f'<a href="../../{guide}/">Check eligibility and local cutoff times</a>.</p>'
             + subject_filters(rows, schools, categories)
+            + f'<div class="subject-highlights">{"".join(highlights)}</div>'
             + "".join(sections)
             + f'<script defer src="../../subject-filters.js{cache_key}"></script>',
             rows,
@@ -1800,7 +1895,14 @@ def university_meta_description(
     recurring: list[dict],
     estimated: list[dict],
     target_cycle_year: int | None,
+    *,
+    deadline_count: int = 0,
 ) -> str:
+    if deadline_count:
+        return trim_description(
+            f"Check master's deadlines at {school}, including {deadline_count} "
+            "with no confirmed opening date. Compare rounds, eligibility and official sources."
+        )
     cycle = (
         f"including {target_cycle_year} intake dates"
         if target_cycle_year
@@ -1966,9 +2068,11 @@ def render_university_summary(
     group_names: dict[str, str],
     applicant_category_names: dict[str, str],
     prerequisites: dict[str, dict],
+    *,
+    deadlines: list[dict],
 ) -> str:
     all_records = [*official, *recurring, *estimated]
-    if not all_records:
+    if not all_records and not deadlines:
         checked_at = iso_date(monitor_item.get("checkedAt"))
         checked_note = (
             f" The official admissions route was last checked on {human_date(checked_at)}."
@@ -1979,24 +2083,17 @@ def render_university_summary(
             '<section class="record-summary"><h2>Application-window coverage</h2>'
             "<p>GradWindow has no verified, recurring-policy, or estimated application "
             f"windows for this university yet.{checked_note}</p>"
-            "<p>Use the official links above for current admissions information. This "
-            "directory page remains available for discovery but is excluded from search indexing.</p>"
+            "<p>Use the official links above to check the application route and dates for your intake.</p>"
             "</section>"
         )
 
     official_status_rows = [*official, *recurring]
-    open_now = sum(
-        application_status(item, today) == "open" for item in official_status_rows
-    )
-    opening_soon = sum(
-        application_status(item, today) == "upcoming" for item in official_status_rows
-    )
-    future_official = [
+    active = [
         item
         for item in official_status_rows
-        if application_status(item, today) != "closed"
+        if application_status(item, today) == "open"
     ]
-    next_deadline = min(future_official, key=_deadline_sort_key, default=None)
+    next_deadline = min(active, key=_deadline_sort_key, default=None)
     next_opening = min(
         (
             item
@@ -2015,6 +2112,7 @@ def render_university_summary(
     checked_at = latest_date(
         monitor_item.get("checkedAt"),
         records_lastmod(all_records),
+        records_lastmod(deadlines),
     )
     intake_slugs = sorted(
         {
@@ -2047,36 +2145,74 @@ def render_university_summary(
             if event == "deadline"
             else human_date(row["opensAt"])
         )
+        if event == "deadline":
+            tied = sum(_deadline_sort_key(r) == _deadline_sort_key(row) for r in active)
+        else:
+            pool = estimated if status == "predicted" else official_status_rows
+            tied = sum(r["opensAt"] == row["opensAt"] for r in pool)
+        shared = f" · {tied} rounds share this date" if tied > 1 else ""
         condition = prerequisites.get(row["id"])
         evidence = window_evidence(row, status, condition)
         return (
-            f'<li class="window-highlight">Next {event} ({basis}): <strong>{html.escape(value)}</strong> '
+            f'<li class="window-highlight">Next {event} ({basis}) · <strong>{html.escape(value)}</strong> '
             f'for <a href="#window-{html.escape(row["id"], quote=True)}">{scope}</a> · '
-            f"{html.escape(row['intake'])} · {window_context(row, applicant_category_names)}"
+            f"{html.escape(row['intake'])} · {window_context(row, applicant_category_names)}{shared}"
             f"<br><small>{evidence}</small></li>"
         )
 
-    facts = [
-        f"<li><strong>{len(all_records)}</strong> tracked windows: "
-        f"{len(official)} verified, {len(recurring)} recurring-policy, "
-        f"{len(estimated)} estimated.</li>",
-        f"<li>As of {human_date(today.isoformat())}, <strong>{open_now}</strong> official or recurring-policy windows open, "
-        f"<strong>{opening_soon}</strong> opening within {UPCOMING_WINDOW_DAYS} days.</li>",
-    ]
+    facts = []
+    if all_records:
+        verified_now = sum(application_status(r, today) == "open" for r in official)
+        estimated_now = sum(application_status(r, today) == "open" for r in estimated)
+        facts.extend(
+            [
+                f"<li><strong>{len(all_records)}</strong> tracked windows · "
+                f"{len(official)} verified · {len(recurring)} recurring · {len(estimated)} estimated</li>",
+                f"<li>Date ranges including {human_date(today.isoformat())} · "
+                f"<strong>{verified_now}</strong> verified · "
+                f"<strong>{len(active) - verified_now}</strong> recurring · "
+                f"<strong>{estimated_now}</strong> estimated</li>",
+            ]
+        )
+        if estimated_now and not active:
+            first = min(
+                (r for r in estimated if application_status(r, today) == "open"),
+                key=_deadline_sort_key,
+            )
+            facts.append(
+                "<li>Only estimates include this date. "
+                f'<a href="#window-{html.escape(first["id"], quote=True)}">'
+                "Check the earliest estimate</a> against the university website.</li>"
+            )
+        elif estimated_now or len(active) > verified_now:
+            facts.append(
+                "<li>Confirm estimates and recurring dates with the university before applying.</li>"
+            )
     if next_deadline:
         facts.append(highlight(next_deadline, "deadline"))
-    elif all(application_status(row, today) == "closed" for row in all_records):
+    elif (
+        all_records
+        and not deadlines
+        and all(application_status(row, today) == "closed" for row in all_records)
+    ):
         facts.append(
             "<li>These windows have closed. Check the university for the next cycle.</li>"
         )
-    else:
-        facts.append(
-            "<li>No upcoming verified or recurring-policy deadline is listed. Estimates need confirmation.</li>"
-        )
     if next_opening:
         facts.append(highlight(next_opening, "opening"))
+    if deadlines:
+        row = deadlines[0]
+        label = "deadline" if len(deadlines) == 1 else "deadlines"
+        facts.append(
+            f'<li class="window-highlight"><strong>{len(deadlines)}</strong> verified {label} '
+            f"with no confirmed opening date. Check availability for "
+            f'<a href="#window-{html.escape(row["id"], quote=True)}">'
+            f"{html.escape(program_names[row['programmeId']])}</a> · "
+            f"{reviewed_deadline_details(row, applicant_category_names)}"
+            f"<br><small>{window_evidence(row, 'official')}</small></li>"
+        )
     if checked_at:
-        facts.append(f"<li>Last checked or verified: {human_date(checked_at)}.</li>")
+        facts.append(f"<li>Last checked or verified on {human_date(checked_at)}.</li>")
     intake_html = (
         f'<p class="intake-links"><strong>Browse intakes:</strong> {intake_links}</p>'
         if intake_links
@@ -2374,18 +2510,97 @@ def window_evidence(item: dict, status: str, condition: dict | None = None) -> s
     return link
 
 
-def university_window_finder(asset_version: str | None) -> str:
+def reviewed_deadline_details(item: dict, category_names: dict[str, str]) -> str:
+    date_label = human_date(item["closesAt"])
+    prefix = "Before" if item.get("deadlineSemantics") == "before" else "Due"
+    time = f'<time datetime="{item["closesAt"]}">{date_label}</time>'
+    if cutoff := item.get("cutoffTime"):
+        time += f" at {html.escape(cutoff[:5])} UTC{html.escape(cutoff[5:])}"
+    restriction = item.get("restriction")
+    context = [html.escape(item["intake"]), html.escape(item["round"])]
+    if not restriction or "all" not in item["applicantCategories"]:
+        context.append(applicant_text(item, category_names))
+    if restriction:
+        link = html.escape(restriction["sourceUrl"], quote=True)
+        context.append(f'<a href="{link}">{html.escape(restriction["en"])}</a>')
+    return f"<b>{prefix} {time}</b> · " + " · ".join(context)
+
+
+def render_school_deadlines(
+    deadlines: list[dict],
+    program_names: dict[str, str],
+    category_names: dict[str, str],
+    programme_links: dict[str, str | None],
+) -> str:
+    if not deadlines:
+        return ""
+    groups: dict[str, list[str]] = defaultdict(list)
+    for item in deadlines:
+        pid = item["programmeId"]
+        url = item.get("applicationUrl") or programme_links.get(pid)
+        evidence = window_evidence(item, "official")
+        if url and url != item["sourceUrl"]:
+            evidence = f'<a href="{html.escape(url, quote=True)}">Application page</a> · {evidence}'
+        groups[pid].append(
+            f'<li id="window-{html.escape(item["id"], quote=True)}" data-status="unknown">'
+            f"{reviewed_deadline_details(item, category_names)}"
+            f"<br><small>Opening date unconfirmed · {evidence}</small></li>"
+        )
+    large = len(groups) >= 50
+    rows = []
+    for pid, rounds in groups.items():
+        size = (
+            f' style="--round-count:{len(rounds)}"' if large and len(rounds) > 1 else ""
+        )
+        rows.append(
+            f"<li{size}><strong>{html.escape(program_names[pid])}</strong>"
+            f'<ul class="window-rounds">{"".join(rounds)}</ul></li>'
+        )
+    layout = " data-long-list" if large else ""
+    return (
+        f'<section id="reviewed-deadlines" data-windows="deadline-only"{layout}>'
+        "<h2>Verified deadlines · opening date unconfirmed</h2>"
+        "<p>Check the official source to see if you can apply. "
+        "Some programmes close early. These dates are excluded from the calendar.</p>"
+        f"<ul>{''.join(rows)}</ul></section>"
+    )
+
+
+def university_window_finder(
+    asset_version: str | None, sources: set[str], today: date
+) -> str:
     version = f"?v={asset_version}" if asset_version else ""
+    options = "".join(
+        f'<option value="{key}">{label}</option>'
+        for key, label in (
+            ("official", "Verified windows"),
+            ("deadline-only", "Deadline only"),
+            ("recurring", "Recurring policy"),
+            ("predicted", "Estimates"),
+        )
+        if key in sources
+    )
+    unknown = (
+        '<option value="unknown">Start unknown</option>'
+        if "deadline-only" in sources
+        else ""
+    )
+    single = " hidden" if len(sources) == 1 else ""
+    partial_only = " hidden" if sources == {"deadline-only"} else ""
+    day = f"{MONTH_NAMES[today.month - 1][:3]} {today.day}"
     return (
         '<form class="window-finder" role="search" hidden>'
         '<label for="find-window">Find a programme or route</label>'
         '<input id="find-window" type="search" autocomplete="off">'
-        '<label for="filter-window-status">Window status</label>'
-        '<select id="filter-window-status" name="status">'
-        '<option value="">All windows</option>'
-        '<option value="open">Open now</option>'
-        '<option value="future">Opening later</option>'
-        '<option value="closed">Closed</option></select>'
+        f'<label for="filter-window-status"{partial_only}>Date range</label>'
+        f'<select id="filter-window-status" name="status"{partial_only}>'
+        '<option value="">All dates</option>'
+        f'<option value="open">Includes {day}</option>'
+        '<option value="future">Starts later</option>'
+        f'<option value="closed">Ended</option>{unknown}</select>'
+        f'<label for="filter-window-source"{single}>Source</label>'
+        f'<select id="filter-window-source" name="source"{single}>'
+        f'<option value="">All sources</option>{options}</select>'
         '<button type="reset">Clear</button>'
         '<output aria-live="polite"></output></form>'
         f'<script type="module" src="../../university-windows.js{version}"></script>'
