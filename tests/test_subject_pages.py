@@ -89,6 +89,7 @@ def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
             assert page.select_one('script[src="../subject-directory.js?v=abc123"]')
             jump = page.select_one('a[href="./data-science/#round-c"]')
             assert "Before February 12, 2030" in jump.get_text()
+            assert "3 programmes" in jump.find_parent("article").get_text()
             assert "Applicants: International" in jump.parent.get_text()
             assert "c & College" in jump.parent.get_text()
         else:
@@ -97,6 +98,20 @@ def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
                 for a in page.select('a[href*="#window-"]')
             ] == ["c", "b", "a"]
             item = page.select_one(".month-deadlines li")
+            deadline = page.select_one('[data-next="deadline"]')
+            assert deadline.a["href"] == "#round-c"
+            assert deadline.a.get_text() == PROGRAMMES["p"]
+            assert deadline.time["datetime"] == "2030-02-12"
+            assert deadline.time.get_text() == "Before February 12, 2030"
+            assert "c & College · Fall 2030" in deadline.get_text()
+            assert "Round: Main · Applicants: International" in deadline.get_text()
+            assert "Requirement: Form & fee" in deadline.small.get_text()
+            assert item["data-requirement"] == "Form & fee"
+            opening = page.select_one('[data-next="opening"]')
+            assert opening.a["href"] == "#round-b"
+            assert opening.time["datetime"] == "2030-01-10"
+            assert opening.time.get_text() == "January 10, 2030"
+            assert item["data-programme"] == "p"
             assert item["id"] == "round-c"
             tracking = item.select_one("a.track-round")
             assert tracking["href"] == "../../#round-c"
@@ -164,6 +179,8 @@ def test_subject_filters_preserve_sessions_categories_and_verified_links(tmp_pat
         (folder / "data-science/index.html").read_text(encoding="utf8"), "html.parser"
     )
     assert "2030 and 2031 Entry" in page.h1.get_text()
+    assert not page.select_one('[data-next="deadline"]')
+    assert page.select_one('[data-next="opening"] a')["href"] == "#round-a"
     assert (
         "2030 and 2031 entry" in page.select_one('meta[name="description"]')["content"]
     )
@@ -195,6 +212,37 @@ def test_subject_filters_preserve_sessions_categories_and_verified_links(tmp_pat
         len(page.select('#round-a a[href="https://example.edu/source?a=1&b=2"]')) == 1
     )
     assert site.subject_entry_years([*rows, window("unknown")]) == ""
+
+
+def test_subject_counts_separate_programmes_from_rounds_and_eligibility(tmp_path):
+    rows = [
+        window("a"),
+        window("second", universityId="a", round="Round 2", closesAt="2030-04-02"),
+        window("other", universityId="a", applicantCategories=["domestic"]),
+        window("b"),
+        window("c", deadlineSemantics="before"),
+    ]
+    site.generate_subject_pages(
+        tmp_path,
+        BASE,
+        site.subject_windows(rows, PROGRAMMES, DAY),
+        {k: k.upper() for k in "abc"},
+        PROGRAMMES,
+        {"abroad": "International", "domestic": "Domestic"},
+        {},
+        DAY,
+        None,
+    )
+    page = BeautifulSoup(
+        (tmp_path / "subjects/data-science/index.html").read_text(encoding="utf8"),
+        "html.parser",
+    )
+    assert page.select_one(".subject-counts span").get_text() == (
+        "3 programmes · 3 universities · 5 verified windows"
+    )
+    assert page.select_one('[data-next="deadline"] a')["href"] == "#round-c"
+    assert not page.select_one('[data-next="opening"]')
+    assert len(page.select("section[data-rounds] li[data-programme]")) == 5
 
 
 def test_empty_subject_directory_stays_out_of_sitemap(tmp_path):

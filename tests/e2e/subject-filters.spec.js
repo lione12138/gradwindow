@@ -23,6 +23,9 @@ test("subject filters match the exact group, school and intake locally", async (
   const records = await rows.evaluateAll((nodes) =>
     nodes.map((row) => ({
       university: row.dataset.university,
+      programme: row.dataset.programme,
+      id: row.id,
+      kind: row.closest("section").dataset.rounds,
       intake: row.dataset.intake,
       groups: row.dataset.applicants.split(" "),
       link: row.querySelector('a[href*="#window-"]').href,
@@ -36,6 +39,50 @@ test("subject filters match the exact group, school and intake locally", async (
     expect(
       await visible.evaluateAll((links) => links.map((link) => link.href)),
     ).toEqual(expected.map((r) => r.link));
+    const summary = page.locator(".subject-highlights");
+    const counts = page.locator(".subject-counts");
+    if (!expected.length) {
+      await expect(summary).toBeHidden();
+      await expect(counts).toBeHidden();
+      return;
+    }
+    const courses = new Set(
+      expected.map((r) => JSON.stringify([r.university, r.programme])),
+    );
+    await expect(counts).toBeVisible();
+    await expect(counts).toContainText(`${courses.size} programme`);
+    await expect(counts).toContainText(`${expected.length} verified window`);
+    for (const kind of ["deadline", "opening"]) {
+      const first = expected.find((r) => r.kind === kind);
+      const next = summary.locator(`[data-next="${kind}"]`);
+      if (!first) {
+        await expect(next).toBeHidden();
+        continue;
+      }
+      await expect(next).toBeVisible();
+      await expect(next.locator("a")).toHaveAttribute("href", "#" + first.id);
+      const row = page.locator(`li[id="${first.id}"]`);
+      const date = row.locator(
+        kind === "deadline"
+          ? ".subject-dates b time"
+          : ".subject-dates span time",
+      );
+      await expect(next.locator("time")).toHaveText(await date.innerText());
+      const course = row.locator(".subject-programme");
+      for (const [tag, source] of [
+        ["a", "a"],
+        ["span", "strong"],
+      ]) {
+        await expect(next.locator(tag)).toHaveText(
+          await course.locator(source).innerText(),
+        );
+      }
+      const requirement = await row.getAttribute("data-requirement");
+      await expect(next.locator("small")).toHaveText(
+        (await course.locator("span").innerText()) +
+          (requirement ? ` · Requirement: ${requirement}` : ""),
+      );
+    }
   }
 
   const requests = [];
@@ -94,6 +141,10 @@ test.describe("without JavaScript", () => {
     page,
   }) => {
     await expect(page.locator("form.subject-filters")).toBeHidden();
+    const highlights = page.locator(".subject-highlights a");
+    await expect(highlights.first()).toBeVisible();
+    await highlights.first().click();
+    await expect(page.locator("li.subject-entry:target")).toBeInViewport();
     const rows = page.locator(".month-deadlines li");
     const total = await rows.count();
     expect(total).toBeGreaterThan(0);

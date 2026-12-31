@@ -1,7 +1,14 @@
 const form = document.querySelector(".window-finder");
 const search = form.querySelector("input");
-const status = form.querySelector("select");
+const status = form.querySelector("#filter-window-status");
+const source = form.querySelector("#filter-window-source");
 const result = form.querySelector("output");
+const labels = {
+  official: "verified",
+  recurring: "recurring",
+  predicted: "estimated",
+  "deadline-only": "deadline only",
+};
 
 function normalize(value) {
   return value
@@ -30,8 +37,15 @@ const sections = [...document.querySelectorAll("[data-windows]")].map(
 function update() {
   const words = normalize(search.value).split(/\s+/);
   const filter = status.value;
+  const kind = source.value;
+  const counts = [];
   let count = 0;
   for (const { section, groups } of sections) {
+    const basis = section.dataset.windows;
+    if (kind && kind !== basis) {
+      section.hidden = true;
+      continue;
+    }
     const before = count;
     for (const entry of groups) {
       const { group, name, rounds } = entry;
@@ -55,10 +69,20 @@ function update() {
       if (group.hidden !== hideGroup) group.hidden = hideGroup;
     }
     section.hidden = count === before;
+    if (count > before) counts.push(`${count - before} ${labels[basis]}`);
   }
-  result.textContent = count
-    ? "Showing " + count + " of " + total + " windows"
-    : "No matching windows. Change the search or clear the filters.";
+  if (count) {
+    result.textContent = [
+      `Showing ${count} of ${total} rounds`,
+      ...counts,
+    ].join(" · ");
+  } else if (kind === "deadline-only" && filter && filter !== "unknown") {
+    result.textContent =
+      "No matching rounds. These deadlines have no confirmed opening date. Clear the status filter.";
+  } else {
+    result.textContent =
+      "No matching rounds. Change the search or clear the filters.";
+  }
 }
 
 function reveal(hash) {
@@ -67,6 +91,7 @@ function reveal(hash) {
   if (!row?.closest("[hidden]")) return;
   search.value = "";
   status.value = "";
+  source.value = "";
   update();
   row.scrollIntoView();
 }
@@ -78,6 +103,7 @@ form.addEventListener("reset", () => {
 });
 search.addEventListener("input", update);
 status.addEventListener("change", update);
+source.addEventListener("change", update);
 // Activating the current fragment again does not trigger hashchange.
 document.addEventListener("click", (event) => {
   const link = event.target.closest('a[href^="#window-"]');
