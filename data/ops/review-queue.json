@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-31T14:35:50.541194+00:00",
+    "generatedAt": "2026-12-31T15:01:15.311499+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -54,6 +54,30 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "deadline",
       "detectedAt": "2026-12-29T12:37:15.671598+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:peking-university:b5ec2dbe85f8",
+      "type": "content-change",
+      "universityId": "peking-university",
+      "school": "Peking University",
+      "qsRank": 13,
+      "url": "https://admission.pku.edu.cn/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-31T14:56:17.649501+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:tsinghua-university:4e95421e2332",
+      "type": "content-change",
+      "universityId": "tsinghua-university",
+      "school": "Tsinghua University",
+      "qsRank": 14,
+      "url": "https://yz.tsinghua.edu.cn/en/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-31T14:56:17.649989+00:00",
       "status": "pending"
     },
     {
@@ -610,6 +634,18 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2026-12-31T12:24:24.855195+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:union-college:dff2d166b8c2",
+      "type": "content-change",
+      "universityId": "union-college",
+      "school": "Union College",
+      "qsRank": null,
+      "url": "https://www.union.edu/admissions/apply/international",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-31T14:57:05.320643+00:00",
       "status": "pending"
     },
     {
@@ -4482,6 +4518,32 @@
       "status": "pending"
     },
     {
+      "id": "window-source-change:ubc-master-of-arts-in-philosophy-ma-2027-application-deadline:1e9cfa80066a",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-philosophy-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-philosophy",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-31T14:58:25.369846+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-global-health-mgh-2027-application-deadline:d65efe4cfb89",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-global-health-mgh-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-global-health",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2026-12-31T14:58:25.571755+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline:e7c8b187c47d",
       "type": "window-source-change",
       "universityId": "delft-university-of-technology",
@@ -5881,6 +5943,17 @@
       "reason": "Server disconnected without sending a response.",
       "detectedAt": "2026-12-31T12:23:42.079361+00:00",
       "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-roehampton",
+      "type": "monitor-error",
+      "universityId": "university-of-roehampton",
+      "school": "University of Roehampton",
+      "qsRank": null,
+      "url": "https://www.roehampton.ac.uk/be-roehampton/",
+      "reason": "The read operation timed out",
+      "detectedAt": "2026-12-31T14:57:13.509455+00:00",
+      "status": "pending"
     }
   ],
   "forecastWatches": [
@@ -6184,8 +6257,8 @@
     {
       "url": "https://admission-global.skku.edu/eng/",
       "status": "http-error",
-      "checkedAt": "2026-12-28T13:23:05.917458+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2026-12-31T15:00:38.099957+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-skku-graduate-fall-2026-round-3-next-cycle"
       ]
@@ -7886,9 +7959,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/mathematical-modelling-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-31",
+      "status": "blocked",
+      "checkedAt": "2026-12-31T14:58:18.111530+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-ucl-mathematical-modelling-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-mathematical-modelling-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7896,9 +7969,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/mathematics-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-31",
+      "status": "blocked",
+      "checkedAt": "2026-12-31T14:58:18.112493+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-ucl-mathematics-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-mathematics-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7906,9 +7979,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/mechanical-engineering-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-31",
+      "status": "blocked",
+      "checkedAt": "2026-12-31T14:58:18.112727+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-ucl-mechanical-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-mechanical-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7916,9 +7989,9 @@
     },
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/medical-anthropology-msc",
-      "status": "missing",
-      "checkedAt": null,
-      "recheckOn": "2026-12-31",
+      "status": "blocked",
+      "checkedAt": "2026-12-31T14:58:18.113089+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-ucl-medical-anthropology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-medical-anthropology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -9035,6 +9108,15 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-philosophy",
+      "status": "changed",
+      "checkedAt": "2026-12-31T14:58:25.369846+00:00",
+      "recheckOn": "2027-01-02",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-philosophy-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-french",
       "status": "changed",
       "checkedAt": "2026-12-31T12:26:51.470628+00:00",
@@ -9077,6 +9159,15 @@
       "recheckOn": "2027-01-02",
       "predictionIds": [
         "prediction-ubc-master-of-arts-in-linguistics-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-global-health",
+      "status": "changed",
+      "checkedAt": "2026-12-31T14:58:25.571755+00:00",
+      "recheckOn": "2027-01-02",
+      "predictionIds": [
+        "prediction-ubc-master-of-global-health-mgh-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9438,8 +9529,8 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/ededmpepp",
       "status": "blocked",
-      "checkedAt": "2026-12-27T13:04:55.823432+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-31T14:58:19.671474+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-cambridge-education-psychology-and-education-part-time-mphil-2026-main-deadline-next-cycle"
       ]
@@ -9447,8 +9538,8 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/cvmdstmic/apply",
       "status": "http-error",
-      "checkedAt": "2026-12-27T13:04:59.297862+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-31T14:58:22.424378+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-cambridge-clinical-medicine-mst-2026-main-deadline-next-cycle"
       ]
@@ -9456,8 +9547,8 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/egfesthci/apply",
       "status": "http-error",
-      "checkedAt": "2026-12-27T13:04:59.559590+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-31T14:58:22.716400+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-cambridge-mst-healthcare-innovation-mst-2026-main-deadline-next-cycle"
       ]
@@ -9465,10 +9556,19 @@
     {
       "url": "https://www.postgraduate.study.cam.ac.uk/courses/directory/hihisthsx/apply",
       "status": "http-error",
-      "checkedAt": "2026-12-27T13:04:59.778368+00:00",
-      "recheckOn": "2027-01-03",
+      "checkedAt": "2026-12-31T14:58:22.801769+00:00",
+      "recheckOn": "2027-01-07",
       "predictionIds": [
         "prediction-cambridge-history-edx-mst-2027-main-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.otago.ac.nz/international/future-students/prepare-for-otago/key-dates-for-new-international-students",
+      "status": "blocked",
+      "checkedAt": "2026-12-31T14:59:40.859994+00:00",
+      "recheckOn": "2027-01-07",
+      "predictionIds": [
+        "prediction-otago-communications-master-semester-2-2027-international-students-next-cycle"
       ]
     },
     {
