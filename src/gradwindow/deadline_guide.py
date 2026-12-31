@@ -24,6 +24,9 @@ accepts your application and what the university must receive by the cutoff.</p>
   <p><strong>Verified official window.</strong> Open the linked source and check the
   intake and round against the university's latest instructions. The verification date
   tells you when GradWindow checked the information.</p>
+  <p><strong>Deadline only.</strong> The university gives a closing date but we have
+  no verified opening date for this round. Check the application portal for availability.
+  These dates stay out of open counts and calendar downloads.</p>
   <p><strong>Official recurring policy.</strong> The university gives a repeating rule.
   GradWindow applies it to a calendar year. Check for exceptions for your intake.</p>
   <p><strong>Unofficial estimate.</strong> GradWindow projects a previous cycle forward.
@@ -42,6 +45,10 @@ accepts your application and what the university must receive by the cutoff.</p>
   <p>Check whether the university requires a submitted form or a complete file.
   Look for separate deadlines for fee payment, references, transcripts and test scores.
   If the fee must clear by the cutoff, allow time for processing.</p>
+  <p><a href="../masters-application-checklist/">Check when referees receive invitations
+  and which transcript to upload</a>. For an example of how coursework affects
+  eligibility, <a href="../data-science-masters-prerequisites/">compare three
+  data science programmes</a>.</p>
   <p>A decision date tells you when to expect a result. An offer acceptance deadline
   tells you when to respond. Neither extends the time to submit your application.</p>
 </section>
