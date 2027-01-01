@@ -1,10 +1,18 @@
 import json
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
 from gradwindow import site
-from gradwindow.application_guides import CHECKLIST, DATA_SCIENCE, school_guide_link
+from gradwindow.application_guides import (
+    CHECKLIST,
+    DATA_SCIENCE,
+    comparison_guide,
+    school_guide_link,
+)
+from gradwindow.io import read_json
+from gradwindow.paths import UNIVERSITIES_PATH
+from gradwindow.programme_guides import COMPARISONS
 from gradwindow.subject_preparation import PREPARATION
 from gradwindow.subject_topics import TOPICS
 
@@ -12,9 +20,23 @@ from gradwindow.subject_topics import TOPICS
 def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path):
     base = "https://example.org"
     urls = dict(site.generate_application_guides(tmp_path, base, "abcd"))
-    assert len(urls) == 2
+    guides = [CHECKLIST, DATA_SCIENCE, *map(comparison_guide, COMPARISONS)]
+    hub = f"{base}/guides/"
+    assert set(urls) == {hub, *(f"{hub}{g.slug}/" for g in guides)}
+    assert urls[hub] == max(g.reviewed for g in guides)
+    directory = BeautifulSoup(
+        (tmp_path / "guides/index.html").read_text(encoding="utf8"), "html.parser"
+    )
+    assert directory.select_one('link[rel="canonical"]')["href"] == hub
+    assert (
+        directory.select_one('link[rel="stylesheet"]')["href"] == "../styles.css?v=abcd"
+    )
+    destinations = [urljoin(hub, a["href"]) for a in directory.select(".guide-list a")]
+    assert sorted(destinations) == sorted(
+        (urls.keys() - {hub}) | {f"{hub}masters-application-deadlines/"}
+    )
     pages = {}
-    for guide in (CHECKLIST, DATA_SCIENCE):
+    for guide in guides:
         path = f"guides/{guide.slug}/"
         url = f"{base}/{path}"
         page = BeautifulSoup(
@@ -33,11 +55,12 @@ def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path
         graph = json.loads(page.select_one('script[type="application/ld+json"]').string)
         assert graph[0]["@type"] == "WebPage"
         assert graph[0]["dateModified"] == guide.reviewed
+        assert graph[1]["itemListElement"][-2]["item"] == hub
         assert graph[1]["itemListElement"][-1]["item"] == url
         assert not page.select("script[src], [data-rounds], [data-windows]")
         ids = [element["id"] for element in page.select("[id]")]
         assert len(ids) == len(set(ids))
-        for link in page.select(".guide-nav a"):
+        for link in page.select(".guide-nav a, .guide-options a"):
             assert page.select_one(link["href"]).name == "section"
 
     for school, guide, fragment, domain in (
@@ -59,6 +82,37 @@ def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path
         section = pages[guide.slug].select_one("#" + fragment)
         assert section.select_one(f'.guide-sources a[href^="https://{domain}/"]')
     assert not school_guide_link("university-of-the-arts-helsinki")
+
+
+def test_comparisons_cite_official_domains_and_link_back_to_each_programme():
+    domains = {
+        row["id"]: row["officialDomains"]
+        for row in read_json(UNIVERSITIES_PATH)["universities"]
+    }
+    for item in COMPARISONS:
+        page = BeautifulSoup(comparison_guide(item).body, "html.parser")
+        assert page.select_one(".guide-example h2").text == item.question
+        assert not page.select('a[href*="#round-"], a[href*="#window-"], time')
+        assert [a["href"] for a in page.select(".guide-options a")] == [
+            f"#{p.anchor}" for p in item.programmes
+        ]
+        for course in item.programmes:
+            school = course.university
+            section = page.select_one(f"#{course.anchor}")
+            assert section.h2.text == course.name
+            assert section.select_one(f'a[href="../../university/{school}/"]')
+            sources = section.select('.guide-sources a[href^="https://"]')
+            assert len(sources) == len(course.sources) > 0
+            for link in sources:
+                host = urlsplit(link["href"]).hostname
+                assert any(host == d or host.endswith("." + d) for d in domains[school])
+            target = f"../../guides/{item.slug}/#{course.anchor}"
+            links = BeautifulSoup(school_guide_link(school), "html.parser")
+            assert len(links.select(f'a[href="{target}"]')) == 1
+        for slug in item.subjects:
+            assert page.select_one(f'a[href="../../subjects/{slug}/"]')
+            subject = BeautifulSoup(site.subject_preparation(slug), "html.parser")
+            assert subject.select_one(f'a[href="../../guides/{item.slug}/"]')
 
 
 def test_examples_preserve_scope_and_never_become_application_deadlines():

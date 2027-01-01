@@ -104,6 +104,32 @@ html:has(.static-page) { scroll-behavior: auto; }
 .static-page .timeline-schools b { display: block; font-weight: 600; }
 .static-page .guide-nav { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 12px; }
 .static-page .guide-nav a { padding-block: 10px; }
+.static-page .guide-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+.static-page .guide-list a { font-size: var(--type-lead); font-weight: 600; }
+.static-page .guide-list p { margin-bottom: 0; }
+.static-page .guide-options { margin-block: 20px 32px; }
+.static-page .guide-options a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: baseline;
+  gap: 4px 24px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.static-page .guide-options a:last-child { border-bottom: 1px solid var(--line); }
+.static-page .guide-options strong { text-decoration: underline; text-underline-offset: 3px; }
+.static-page .guide-options span { color: var(--ink); }
+.static-page .guide-programme:target h2 { color: var(--accent); }
+.static-page .guide-example { padding-block: 20px; border-block: 1px solid var(--line); }
+@media (max-width: 680px) {
+  .static-page .guide-list,
+  .static-page .guide-options a { grid-template-columns: minmax(0, 1fr); }
+}
 .static-page main > :is(section, h2)[id] { scroll-margin-top: 18px; }
 .static-page .guide-checks label {
   display: flex;

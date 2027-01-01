@@ -1,6 +1,10 @@
 """Editorial guidance. Examples never supply tracker dates or eligibility flags."""
 
+import html
 from dataclasses import dataclass
+
+from .programme_guides import COMPARISONS, Comparison
+from .subject_topics import TOPICS
 
 
 @dataclass(frozen=True)
@@ -206,6 +210,84 @@ programming experience. These examples cover the named programmes for 2027 entry
 )
 
 
+def comparison_guide(item: Comparison) -> Guide:
+    """Only link to live dates on the tracker. Examples describe admissions rules."""
+    jump = []
+    sections = []
+    for course in item.programmes:
+        name = html.escape(course.name)
+        anchor = html.escape(course.anchor, quote=True)
+        jump.append(
+            f'<a href="#{anchor}"><strong>{name}</strong>'
+            f"<span>{html.escape(course.distinction)}</span></a>"
+        )
+        sources = " · ".join(
+            f'<a href="{html.escape(url, quote=True)}">{html.escape(label)}</a>'
+            for label, url in course.sources
+        )
+        school = html.escape(course.university, quote=True)
+        sections.append(
+            f'<section id="{anchor}" class="guide-programme"><h2>{name}</h2>'
+            f"<p>{html.escape(course.rule)}</p><p>{html.escape(course.action)}</p>"
+            f'<p class="guide-sources">{sources} · '
+            f'<a href="../../university/{school}/">School deadlines</a></p></section>'
+        )
+    subjects = " · ".join(
+        f'<a href="../../subjects/{slug}/">{html.escape(TOPICS[slug])}</a>'
+        for slug in item.subjects
+    )
+    body = (
+        f"<p>{html.escape(item.introduction)}</p>"
+        '<nav class="guide-options" aria-label="Compare programmes">'
+        + "".join(jump)
+        + "</nav>"
+        + "".join(sections)
+        + f'<section class="guide-example"><h2>{html.escape(item.question)}</h2>'
+        f"<p>{html.escape(item.example)}</p><p>{html.escape(item.takeaway)}</p></section>"
+        "<section><h2>Check dates and prepare your file</h2>"
+        f"<p>Browse deadlines by subject · {subjects}</p>"
+        "<p>The tracker lists verified rounds for matching programme titles. "
+        "For other titles or intakes, use the university sources above.</p>"
+        f'<p><a href="../{CHECKLIST.slug}/">Prepare transcripts and references</a>'
+        ' · <a href="../">All application guides</a></p></section>'
+    )
+    return Guide(
+        item.slug, item.title, item.label, item.description, item.reviewed, body
+    )
+
+
+def guide_directory() -> str:
+    def entry(slug: str, name: str, detail: str) -> str:
+        return (
+            f'<li><a href="./{slug}/">{html.escape(name)}</a>'
+            f"<p>{html.escape(detail)}</p></li>"
+        )
+
+    basics = entry(
+        "masters-application-deadlines",
+        "Which round can I use?",
+        "Read opening dates, applicant groups, estimates and local cutoff times.",
+    ) + entry(
+        CHECKLIST.slug,
+        "Has my complete application arrived?",
+        "Check references and transcripts at Stanford, Oxford and UBC Vancouver.",
+    )
+    subjects = entry(
+        DATA_SCIENCE.slug,
+        "Data science",
+        "Map course credits and programming experience for Helsinki, ETH Zurich and UCL.",
+    ) + "".join(entry(item.slug, item.label, item.question) for item in COMPARISONS)
+    return (
+        "<p>Choose a subject to compare the background each programme expects. "
+        "If you already have a shortlist, start with the application checks below.</p>"
+        "<section><h2>Compare entry requirements</h2>"
+        f'<ul class="guide-list">{subjects}</ul></section>'
+        f'<section><h2>Before submitting</h2><ul class="guide-list">{basics}</ul></section>'
+        '<p><a href="../subjects/">Compare verified deadlines by subject</a>'
+        ' · <a href="../sources.html">Find a university or country</a></p>'
+    )
+
+
 def school_guide_link(school: str) -> str:
     anchors = {
         "stanford-university": (CHECKLIST, "stanford"),
@@ -215,12 +297,21 @@ def school_guide_link(school: str) -> str:
         "ucl-university-college-london": (DATA_SCIENCE, "ucl"),
         "university-of-helsinki": (DATA_SCIENCE, "helsinki"),
     }
-    if school not in anchors:
-        return ""
-    guide, fragment = anchors[school]
-    label = {
-        "stanford": "When Stanford needs your letters and transcripts",
-        "oxford": "Oxford references and interim transcripts",
-        "ubc": "When UBC Vancouver contacts your referees",
-    }.get(fragment, "Data Science MSc prerequisites for 2027 entry")
-    return f'<p><a href="../../guides/{guide.slug}/#{fragment}">{label}</a></p>'
+    links = []
+    if school in anchors:
+        guide, fragment = anchors[school]
+        label = {
+            "stanford": "When Stanford needs your letters and transcripts",
+            "oxford": "Oxford references and interim transcripts",
+            "ubc": "When UBC Vancouver contacts your referees",
+        }.get(fragment, "Data Science MSc prerequisites for 2027 entry")
+        links.append(f'<a href="../../guides/{guide.slug}/#{fragment}">{label}</a>')
+    for item in COMPARISONS:
+        for course in item.programmes:
+            if course.university == school:
+                title = html.escape(course.name.split(" · ", 1)[-1])
+                links.append(
+                    f'<a href="../../guides/{item.slug}/#{course.anchor}">'
+                    f"{title} requirements</a>"
+                )
+    return '<p class="school-guides">' + " · ".join(links) + "</p>" if links else ""
