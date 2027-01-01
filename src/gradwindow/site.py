@@ -16,6 +16,7 @@ from urllib.parse import quote
 from .application_guides import (
     CHECKLIST,
     DATA_SCIENCE,
+    PROGRAMME_GUIDE_LINKS,
     comparison_guide,
     guide_directory,
     school_guide_link,
@@ -1911,6 +1912,11 @@ def generate_subject_pages(
             if application and application != item["sourceUrl"]:
                 evidence += f' · <a href="{html.escape(application, quote=True)}">Application page</a>'
             evidence += track_round_link(item["id"])
+            guide_link = PROGRAMME_GUIDE_LINKS.get(
+                (item["universityId"], item["scopeId"])
+            )
+            if guide_link:
+                evidence += f" · {guide_link}"
         return (
             f'<li class="subject-entry"{attributes}><div class="subject-programme">'
             f"<strong>{school} · {html.escape(item['intake'])}</strong>"
