@@ -3,7 +3,8 @@
 import html
 from dataclasses import dataclass
 
-from .programme_guides import COMPARISONS, Comparison, Programme
+from .guide_content import Comparison, Programme
+from .programme_guides import COMPARISONS
 from .subject_topics import SUBJECT_AREAS, TOPICS
 
 
@@ -236,13 +237,15 @@ def comparison_guide(item: Comparison) -> Guide:
         f'<a href="../../subjects/{slug}/">{html.escape(TOPICS[slug])}</a>'
         for slug in item.subjects
     )
+    question = html.escape(item.question)
     body = (
         f"<p>{html.escape(item.introduction)}</p>"
+        f'<p>Worked example · <a href="#example">{question}</a></p>'
         '<nav class="guide-options" aria-label="Compare programmes">'
         + "".join(jump)
         + "</nav>"
         + "".join(sections)
-        + f'<section class="guide-example"><h2>{html.escape(item.question)}</h2>'
+        + f'<section class="guide-example" id="example"><h2>{question}</h2>'
         f"<p>{html.escape(item.example)}</p><p>{html.escape(item.takeaway)}</p></section>"
         "<section><h2>Check dates and prepare your file</h2>"
         f"<p>Browse deadlines by subject · {subjects}</p>"
@@ -257,10 +260,11 @@ def comparison_guide(item: Comparison) -> Guide:
 
 
 def guide_directory() -> str:
-    def entry(slug: str, name: str, detail: str) -> str:
+    def entry(slug: str, name: str, detail: str, schools: str = "") -> str:
+        byline = f"<small>{html.escape(schools)}</small>" if schools else ""
         return (
             f'<li><a href="./{slug}/">{html.escape(name)}</a>'
-            f"<p>{html.escape(detail)}</p></li>"
+            f"<p>{html.escape(detail)}</p>{byline}</li>"
         )
 
     basics = entry(
@@ -273,14 +277,17 @@ def guide_directory() -> str:
         "Check references and transcripts at Stanford, Oxford and UBC Vancouver.",
     )
     # A guide can cover several subject pages. List it under its primary subject.
-    subjects = {
-        item.subjects[0]: entry(item.slug, item.label, item.question)
-        for item in COMPARISONS
-    }
+    subjects = {}
+    for item in COMPARISONS:
+        schools = dict.fromkeys(course.school_label for course in item.programmes)
+        subjects[item.subjects[0]] = entry(
+            item.slug, item.label, item.question, " · ".join(schools)
+        )
     subjects["data-science"] = entry(
         DATA_SCIENCE.slug,
         "Data science",
-        "Map course credits and programming experience for Helsinki, ETH Zurich and UCL.",
+        "How do I check course credits and programming experience?",
+        "Helsinki · ETH Zurich · UCL",
     )
     sections = []
     jumps = []
@@ -309,7 +316,7 @@ def guide_directory() -> str:
 
 
 def _requirements_link(item: Comparison, course: Programme) -> str:
-    title = html.escape(course.name.split(" · ", 1)[-1])
+    title = html.escape(course.degree_label)
     return (
         f'<a href="../../guides/{item.slug}/#{course.anchor}">{title} requirements</a>'
     )

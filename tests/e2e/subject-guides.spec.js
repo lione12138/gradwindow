@@ -8,6 +8,29 @@ async function fits(page) {
   ).toBeLessThanOrEqual(page.viewportSize().width);
 }
 
+test("the architecture guide separates Berkeley degrees and links to the portfolio example", async ({
+  page,
+}) => {
+  await page.goto("/guides/");
+  await page.locator('.subject-areas a[href="#area-engineering"]').click();
+  const item = page.locator("#area-engineering li").filter({
+    has: page.getByRole("link", { name: "Architecture", exact: true }),
+  });
+  await expect(item.locator("small")).toHaveText(
+    "UC Berkeley · UBC Vancouver · Lund",
+  );
+  await item.getByRole("link").click();
+  const jump = page.locator(".guide-options");
+  for (const id of ["berkeley-march", "berkeley-ms"]) {
+    await jump.locator('a[href="#' + id + '"]').click();
+    await expect(page.locator("#" + id + " h2")).toBeInViewport();
+  }
+  await page.locator('a[href="#example"]').click();
+  await expect(page.locator("#example h2")).toBeInViewport();
+  await expect(page.locator("#example")).toContainText("below 10 MB");
+  await fits(page);
+});
+
 test("the health section leads to the online MPH experience rule", async ({
   page,
 }) => {
