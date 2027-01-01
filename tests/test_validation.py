@@ -33,6 +33,24 @@ def test_current_public_data_is_valid() -> None:
     )
 
 
+def test_validation_rejects_a_stale_estimate_after_source_review(tmp_path, monkeypatch):
+    # Simulate a snapshot generated before the historical session was reviewed.
+    old_id = "ip-paris-computer-science-2026-session-1"
+
+    def earlier_reviews(applications):
+        reviews = validation.window_reviews(applications)
+        del reviews[old_id]
+        return reviews
+
+    monkeypatch.setattr("gradwindow.predictions.window_reviews", earlier_reviews)
+    output = tmp_path / "predictions.json"
+    generate_predictions(output)
+    errors, _ = validate_data(predictions_path=output)
+    assert errors == [
+        f"prediction-{old_id}-next-cycle: source review blocks prediction (no-prediction)"
+    ]
+
+
 def test_http_url_validation() -> None:
     assert valid_http_url("https://example.edu/admissions")
     assert not valid_http_url("javascript:alert(1)")
