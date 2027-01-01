@@ -7,14 +7,15 @@ from gradwindow import site
 from gradwindow.application_guides import (
     CHECKLIST,
     DATA_SCIENCE,
+    PROGRAMME_GUIDE_LINKS,
     comparison_guide,
     school_guide_link,
 )
 from gradwindow.io import read_json
-from gradwindow.paths import UNIVERSITIES_PATH
+from gradwindow.paths import PROGRAMS_PATH, UNIVERSITIES_PATH
 from gradwindow.programme_guides import COMPARISONS
 from gradwindow.subject_preparation import PREPARATION
-from gradwindow.subject_topics import TOPICS
+from gradwindow.subject_topics import TOPICS, topic_for_programme
 
 
 def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path):
@@ -28,6 +29,11 @@ def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path
         (tmp_path / "guides/index.html").read_text(encoding="utf8"), "html.parser"
     )
     assert directory.select_one('link[rel="canonical"]')["href"] == hub
+    jumps = directory.select('nav[aria-label="Browse guides"] a')
+    groups = directory.select("section[id]:has(.guide-list)")
+    assert [a["href"] for a in jumps] == ["#" + group["id"] for group in groups]
+    assert directory.select_one('#area-engineering a[href*="civil-engineering-"]')
+    assert directory.select_one('#area-health a[href*="public-health-"]')
     assert (
         directory.select_one('link[rel="stylesheet"]')["href"] == "../styles.css?v=abcd"
     )
@@ -113,6 +119,24 @@ def test_comparisons_cite_official_domains_and_link_back_to_each_programme():
             assert page.select_one(f'a[href="../../subjects/{slug}/"]')
             subject = BeautifulSoup(site.subject_preparation(slug), "html.parser")
             assert subject.select_one(f'a[href="../../guides/{item.slug}/"]')
+
+
+def test_tracker_links_identify_the_specific_programme_and_school():
+    catalog = {p["id"]: p for p in read_json(PROGRAMS_PATH)["programs"]}
+    matched = set()
+    for guide in COMPARISONS:
+        for course in guide.programmes:
+            if not course.tracker_id:
+                continue
+            key = (course.university, course.tracker_id)
+            assert key not in matched
+            matched.add(key)
+            programme = catalog[course.tracker_id]
+            assert programme["universityId"] == course.university
+            assert topic_for_programme(programme["name"]) in guide.subjects
+            link = BeautifulSoup(PROGRAMME_GUIDE_LINKS[key], "html.parser").a
+            assert link["href"] == f"../../guides/{guide.slug}/#{course.anchor}"
+    assert matched == PROGRAMME_GUIDE_LINKS.keys()
 
 
 def test_examples_preserve_scope_and_never_become_application_deadlines():

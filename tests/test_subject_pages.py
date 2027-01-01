@@ -43,6 +43,36 @@ def test_subject_comparison_requires_distinct_schools_and_live_programme_rounds(
     assert [r["id"] for r in topics["data-science"]] == ["c", "a", "b", "repeat"]
 
 
+def test_same_title_only_links_to_its_own_entry_guide(tmp_path):
+    school = "mcmaster-university"
+    rows = [
+        window("masc", universityId=school, scopeId="mcmaster-civil-engineering-masc"),
+        window("meng", universityId=school, scopeId="mcmaster-civil-engineering-meng"),
+        window("other", universityId=school, scopeId="different-degree"),
+        window("a", scopeId="mcmaster-civil-engineering-masc"),
+        window("b"),
+    ]
+    programmes = {row["scopeId"]: "Civil Engineering" for row in rows}
+    site.generate_subject_pages(
+        tmp_path,
+        BASE,
+        site.subject_windows(rows, programmes, DAY),
+        {school: "McMaster", "a": "A", "b": "B"},
+        programmes,
+        {"abroad": "International"},
+        {},
+        DAY,
+        None,
+    )
+    doc = tmp_path / "subjects/civil-engineering/index.html"
+    page = BeautifulSoup(doc.read_text(encoding="utf8"), "html.parser")
+    for degree in ("masc", "meng"):
+        link = page.select_one(f'#round-{degree} a[href*="/guides/"]')
+        assert link["href"].endswith(f"/#mcmaster-{degree}")
+    for key in ("other", "a", "b"):
+        assert not page.select(f'#round-{key} a[href*="/guides/"]')
+
+
 def test_subject_pages_link_rounds_and_keep_evidence(tmp_path):
     rows = [
         window("a", opensAt="2030-01-20", closesAt="2030-01-24"),

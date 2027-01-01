@@ -3,8 +3,8 @@
 import html
 from dataclasses import dataclass
 
-from .programme_guides import COMPARISONS, Comparison
-from .subject_topics import TOPICS
+from .programme_guides import COMPARISONS, Comparison, Programme
+from .subject_topics import SUBJECT_AREAS, TOPICS
 
 
 @dataclass(frozen=True)
@@ -272,20 +272,56 @@ def guide_directory() -> str:
         "Has my complete application arrived?",
         "Check references and transcripts at Stanford, Oxford and UBC Vancouver.",
     )
-    subjects = entry(
+    # A guide can cover several subject pages. List it under its primary subject.
+    subjects = {
+        item.subjects[0]: entry(item.slug, item.label, item.question)
+        for item in COMPARISONS
+    }
+    subjects["data-science"] = entry(
         DATA_SCIENCE.slug,
         "Data science",
         "Map course credits and programming experience for Helsinki, ETH Zurich and UCL.",
-    ) + "".join(entry(item.slug, item.label, item.question) for item in COMPARISONS)
+    )
+    sections = []
+    jumps = []
+    for area, (heading, topics) in SUBJECT_AREAS.items():
+        entries = "".join(subjects[s] for s in topics if s in subjects)
+        if not entries:
+            continue
+        label = html.escape(heading)
+        jumps.append(f'<a href="#area-{area}">{label}</a>')
+        sections.append(
+            f'<section id="area-{area}"><h2>{label}</h2>'
+            f'<ul class="guide-list">{entries}</ul></section>'
+        )
     return (
-        "<p>Choose a subject to compare the background each programme expects. "
-        "If you already have a shortlist, start with the application checks below.</p>"
-        "<section><h2>Compare entry requirements</h2>"
-        f'<ul class="guide-list">{subjects}</ul></section>'
-        f'<section><h2>Before submitting</h2><ul class="guide-list">{basics}</ul></section>'
+        "<p>Compare entry requirements using your degree, transcript and work history. "
+        "Each guide includes a worked example and links to the universities’ own rules.</p>"
+        '<nav class="subject-areas" aria-label="Browse guides">'
+        + "".join(jumps)
+        + '<a href="#submission">Before submitting</a></nav>'
+        + "".join(sections)
+        + '<section id="submission"><h2>Before submitting</h2>'
+        f'<ul class="guide-list">{basics}</ul></section>'
         '<p><a href="../subjects/">Compare verified deadlines by subject</a>'
         ' · <a href="../sources.html">Find a university or country</a></p>'
     )
+
+
+def _requirements_link(item: Comparison, course: Programme) -> str:
+    title = html.escape(course.name.split(" · ", 1)[-1])
+    return (
+        f'<a href="../../guides/{item.slug}/#{course.anchor}">{title} requirements</a>'
+    )
+
+
+# Similar titles can have different rules, including different degrees at one school.
+PROGRAMME_GUIDE_LINKS = {
+    (course.university, course.tracker_id): _requirements_link(item, course)
+    for item in COMPARISONS
+    for course in item.programmes
+    if course.tracker_id
+}
 
 
 def school_guide_link(school: str) -> str:
@@ -309,9 +345,5 @@ def school_guide_link(school: str) -> str:
     for item in COMPARISONS:
         for course in item.programmes:
             if course.university == school:
-                title = html.escape(course.name.split(" · ", 1)[-1])
-                links.append(
-                    f'<a href="../../guides/{item.slug}/#{course.anchor}">'
-                    f"{title} requirements</a>"
-                )
+                links.append(_requirements_link(item, course))
     return '<p class="school-guides">' + " · ".join(links) + "</p>" if links else ""

@@ -8,6 +8,26 @@ async function fits(page) {
   ).toBeLessThanOrEqual(page.viewportSize().width);
 }
 
+test("the health section leads to the online MPH experience rule", async ({
+  page,
+}) => {
+  await page.goto("/guides/");
+  await page.locator('.subject-areas a[href="#area-health"]').click();
+  await expect(page.locator("#area-health h2")).toBeInViewport();
+  await page
+    .locator("#area-health")
+    .getByRole("link", { name: "Public health", exact: true })
+    .click();
+  await page.locator('.guide-options a[href="#brown"]').click();
+  const brown = page.locator("#brown");
+  await expect(brown.locator("h2")).toBeInViewport();
+  await expect(brown).toContainText("one year of work experience");
+  await expect(brown.locator('.guide-sources a[href^="https://"]')).toHaveCount(
+    2,
+  );
+  await fits(page);
+});
+
 test("the guide directory keeps both LSE economics routes distinct", async ({
   page,
 }) => {
