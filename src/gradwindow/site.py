@@ -13,7 +13,13 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import quote
 
-from .application_guides import CHECKLIST, DATA_SCIENCE, school_guide_link
+from .application_guides import (
+    CHECKLIST,
+    DATA_SCIENCE,
+    comparison_guide,
+    guide_directory,
+    school_guide_link,
+)
 from .business_schools import render_business_schools
 from .deadline_guide import render_deadline_guide
 from .frontend import (
@@ -45,6 +51,7 @@ from .paths import (
     WEB_DIR,
     WINDOW_POLICIES_PATH,
 )
+from .programme_guides import COMPARISONS
 from .published_data_audit import audit_published_data
 from .refresh_status import published_refresh_status
 from .reviewed_deadlines import deadline_only_records, load_reviewed_deadlines
@@ -1739,7 +1746,13 @@ def generate_application_guides(
     output: Path, base: str, asset_version: str | None
 ) -> list[tuple[str, str | None]]:
     urls = []
-    for guide in (CHECKLIST, DATA_SCIENCE):
+    guides = (
+        CHECKLIST,
+        DATA_SCIENCE,
+        *(comparison_guide(item) for item in COMPARISONS),
+    )
+    hub = ("Application guides", f"{base}/guides/")
+    for guide in guides:
         folder = output / "guides" / guide.slug
         folder.mkdir(parents=True, exist_ok=True)
         canonical = f"{base}/guides/{guide.slug}/"
@@ -1754,7 +1767,7 @@ def generate_application_guides(
                 guide.description,
                 reviewed + guide.body,
                 canonical,
-                [("GradWindow", f"{base}/"), (guide.label, canonical)],
+                [("GradWindow", f"{base}/"), hub, (guide.label, canonical)],
                 page_type="WebPage",
                 asset_version=asset_version,
                 date_modified=guide.reviewed,
@@ -1762,6 +1775,22 @@ def generate_application_guides(
             encoding="utf-8",
         )
         urls.append((canonical, guide.reviewed))
+    modified = max(guide.reviewed for guide in guides)
+    (output / "guides" / "index.html").write_text(
+        render_static_page(
+            "Master’s Application Guides by Subject",
+            "Compare master’s entry requirements by subject, check prior coursework and work "
+            "experience, then prepare your references and transcripts for the right round.",
+            guide_directory(),
+            hub[1],
+            [("GradWindow", f"{base}/"), hub],
+            asset_root="../",
+            asset_version=asset_version,
+            date_modified=modified,
+        ),
+        encoding="utf-8",
+    )
+    urls.append((hub[1], modified))
     return urls
 
 
@@ -1773,6 +1802,12 @@ def subject_preparation(slug: str) -> str:
         if slug == "data-science"
         else ""
     )
+    for item in COMPARISONS:
+        if slug in item.subjects:
+            example += (
+                f'<p><a href="../../guides/{item.slug}/">'
+                f"{html.escape(item.label)} · {html.escape(item.question)}</a></p>"
+            )
     return (
         f'{example}<details class="subject-preparation">'
         f"<summary>{html.escape(question)}</summary>"
@@ -1814,6 +1849,8 @@ def generate_subject_pages(
         folder = output / path
         folder.mkdir(parents=True, exist_ok=True)
         parents = [root, hub] if path.startswith("subjects/") else [root]
+        if path == guide:
+            parents.append(("Application guides", f"{base}/guides/"))
         modified = records_lastmod(records)
         page = render_static_page(
             title,
@@ -1975,7 +2012,7 @@ def generate_subject_pages(
         f"{len(subjects)} subjects and {len({r['universityId'] for r in all_rows})} universities.</p>"
         '<p class="trust-note">Each subject includes matching programme titles at three or more '
         "universities. Combined titles are listed separately. Estimates are excluded.</p>"
-        + f'<p><a href="../guides/{DATA_SCIENCE.slug}/">Data science prerequisites</a>'
+        + '<p><a href="../guides/">Compare entry requirements by subject</a>'
         + f' · <a href="../guides/{CHECKLIST.slug}/">Application checklist</a></p>'
         + subject_directory(cards, cache_key)
         + '<p>For other titles, <a href="../#application-board">search all programmes</a>.</p>',
@@ -2993,6 +3030,7 @@ def render_static_page(
     <a href="{asset_root}">Application tracker</a>
     <a href="{asset_root}calendar.html">Application calendar</a>
     <a href="{asset_root}subjects/">Deadlines by subject</a>
+    <a href="{asset_root}guides/">Application guides</a>
     <a href="{asset_root}guides/masters-application-deadlines/">Application window guide</a>
     <a href="{asset_root}guides/{CHECKLIST.slug}/">Application checklist</a>
     <a href="{asset_root}sources.html">Sources and coverage</a>
