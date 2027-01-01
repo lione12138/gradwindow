@@ -1,34 +1,11 @@
 """Reviewed programme examples for applicants, independent of window publication."""
 
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class Programme:
-    university: str
-    anchor: str
-    name: str
-    distinction: str
-    rule: str
-    action: str
-    sources: tuple[tuple[str, str], ...]
-    tracker_id: str | None = None
-
-
-@dataclass(frozen=True)
-class Comparison:
-    slug: str
-    label: str
-    title: str
-    description: str
-    reviewed: str
-    subjects: tuple[str, ...]
-    introduction: str
-    programmes: tuple[Programme, ...]
-    question: str
-    example: str
-    takeaway: str
-
+from .guide_content import Comparison, Programme
+from .guide_content.architecture import ARCHITECTURE
+from .guide_content.cybersecurity import CYBERSECURITY
+from .guide_content.physics import PHYSICS
+from .guide_content.public_policy import PUBLIC_POLICY
+from .guide_content.statistics import STATISTICS
 
 COMPUTER_SCIENCE = Comparison(
     slug="computer-science-masters-conversion-or-advanced",
@@ -1212,4 +1189,9 @@ COMPARISONS = (
     CIVIL_ENGINEERING,
     BIOMEDICAL_ENGINEERING,
     PUBLIC_HEALTH,
+    ARCHITECTURE,
+    STATISTICS,
+    CYBERSECURITY,
+    PUBLIC_POLICY,
+    PHYSICS,
 )

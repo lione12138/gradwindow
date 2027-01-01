@@ -111,6 +111,7 @@ html:has(.static-page) { scroll-behavior: auto; }
 }
 .static-page .guide-list a { font-size: var(--type-lead); font-weight: 600; }
 .static-page .guide-list p { margin-bottom: 0; }
+.static-page .guide-list small { display: block; margin-top: 4px; }
 .static-page .guide-options { margin-block: 20px 32px; }
 .static-page .guide-options a {
   display: grid;

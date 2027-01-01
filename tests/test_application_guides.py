@@ -34,6 +34,12 @@ def test_guides_are_standalone_and_school_links_reach_the_right_section(tmp_path
     assert [a["href"] for a in jumps] == ["#" + group["id"] for group in groups]
     assert directory.select_one('#area-engineering a[href*="civil-engineering-"]')
     assert directory.select_one('#area-health a[href*="public-health-"]')
+    assert directory.select_one('#area-science a[href*="statistics-"]')
+    assert directory.select_one('#area-society a[href*="public-policy-"]')
+    for item in COMPARISONS:
+        card = directory.select_one(f'.guide-list a[href="./{item.slug}/"]').parent
+        names = dict.fromkeys(course.school_label for course in item.programmes)
+        assert card.small.get_text() == " · ".join(names)
     assert (
         directory.select_one('link[rel="stylesheet"]')["href"] == "../styles.css?v=abcd"
     )
@@ -97,7 +103,10 @@ def test_comparisons_cite_official_domains_and_link_back_to_each_programme():
     }
     for item in COMPARISONS:
         page = BeautifulSoup(comparison_guide(item).body, "html.parser")
-        assert page.select_one(".guide-example h2").text == item.question
+        link = page.select_one('a[href="#example"]')
+        assert link.text == item.question
+        assert page.select_one(link["href"] + " h2").text == item.question
+        assert page.select_one("#example p").text == item.example
         assert not page.select('a[href*="#round-"], a[href*="#window-"], time')
         assert [a["href"] for a in page.select(".guide-options a")] == [
             f"#{p.anchor}" for p in item.programmes
@@ -137,6 +146,20 @@ def test_tracker_links_identify_the_specific_programme_and_school():
             link = BeautifulSoup(PROGRAMME_GUIDE_LINKS[key], "html.parser").a
             assert link["href"] == f"../../guides/{guide.slug}/#{course.anchor}"
     assert matched == PROGRAMME_GUIDE_LINKS.keys()
+
+
+def test_berkeley_architecture_routes_have_distinct_materials_and_sources():
+    school = "university-of-california-berkeley-ucb"
+    march = PROGRAMME_GUIDE_LINKS[school, "berkeley-20342-architecture-march"]
+    ms = PROGRAMME_GUIDE_LINKS[school, "berkeley-40604-architecture-ms"]
+    assert "#berkeley-march" in march
+    assert "#berkeley-ms" in ms
+    item = next(g for g in COMPARISONS if g.subjects == ("architecture",))
+    page = BeautifulSoup(comparison_guide(item).body, "html.parser")
+    assert "15 MB" in page.select_one("#berkeley-march").text
+    assert "writing sample" in page.select_one("#berkeley-ms").text
+    assert page.select_one('#berkeley-ms a[href$="/master-of-science"]')
+    assert page.select_one('#berkeley-march a[href$="/master-of-architecture"]')
 
 
 def test_examples_preserve_scope_and_never_become_application_deadlines():
