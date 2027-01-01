@@ -45,6 +45,10 @@ class ObservationReview(DataModel):
     prerequisite: Prerequisite | None = None
     replacement: Replacement | None = None
 
+    @property
+    def blocks_prediction(self) -> bool:
+        return self.action in {"hold", "no-prediction"}
+
 
 def window_reviews(applications: list[dict], path=PATH) -> dict[str, ObservationReview]:
     payload = read_json(path, {"reviews": []})

@@ -165,7 +165,7 @@ def generate_predictions(
         if "configured cycle-default" in source.get("evidence", ""):
             continue
         review = reviews.get(source["id"])
-        if review and review.action in {"hold", "no-prediction"}:
+        if review and review.blocks_prediction:
             continue
         confidence, confidence_reason = prediction_confidence(
             history_by_signature[window_signature(source)]

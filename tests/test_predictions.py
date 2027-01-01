@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 
 from gradwindow.catalogue_reviews import catalogue_reviews
 from gradwindow.intakes import intake_identity
-from gradwindow.paths import APPLICATIONS_PATH
+from gradwindow.io import read_json
+from gradwindow.paths import APPLICATIONS_PATH, PREDICTIONS_PATH, PROGRAMS_PATH
 from gradwindow.predictions import (
     generate_predictions,
     official_cycle_key,
@@ -151,6 +153,93 @@ def test_current_windows_generate_next_cycle_predictions(tmp_path) -> None:
     assert kth["opensAt"] == "2027-10-16"
     assert kth["closesAt"] == "2028-01-15"
     assert payload["meta"]["official"] is False
+
+
+def test_reviewed_route_changes_keep_history_and_drop_only_old_projections():
+    windows = {r["id"]: r for r in read_json(APPLICATIONS_PATH)["applications"]}
+    sources = {p["basedOnRecordId"] for p in read_json(PREDICTIONS_PATH)["predictions"]}
+    reviews = window_reviews(list(windows.values()))
+    for old, current in (
+        (
+            "ip-paris-computer-science-2026-session-1",
+            "ip-paris-computer-science-master-2027-portal-round-1",
+        ),
+        (
+            "ip-paris-computer-science-2026-session-2",
+            "ip-paris-computer-science-master-2027-portal-round-2",
+        ),
+        (
+            "ntu-international-september-2026-round-1",
+            "ntu-computer-science-information-engineering-master-2027-"
+            "international-applications-round-1-international-students",
+        ),
+        (
+            "ntu-international-september-2026-round-2",
+            "ntu-computer-science-information-engineering-master-2027-international-round-2",
+        ),
+        (
+            "ucl-machine-learning-2026-visa",
+            "ucl-machine-learning-msc-2027-application-period-requires-uk-study-visa",
+        ),
+        (
+            "ucl-machine-learning-2026-nonvisa",
+            "ucl-machine-learning-msc-2027-application-period-does-not-require-uk-study-visa",
+        ),
+    ):
+        assert (
+            shift_intake_one_year(windows[old]["intake"]) == windows[current]["intake"]
+        )
+        assert reviews[old].action == "no-prediction"
+        assert old not in sources
+        # A later intake can itself be superseded. Do not require a perpetual estimate.
+        assert windows[current]["universityId"] == windows[old]["universityId"]
+
+
+def test_group_estimates_do_not_duplicate_official_programme_rounds():
+    # Flag overlapping routes for evidence review. Never infer new dates or
+    # merge separate channels just because the school and cycle match.
+    groups = {
+        p["id"]: p["programmeGroupId"]
+        for p in read_json(PROGRAMS_PATH)["programs"]
+        if p.get("programmeGroupId")
+    }
+    official = {}
+    for row in read_json(APPLICATIONS_PATH)["applications"]:
+        if row["scopeType"] != "programme" or row["scopeId"] not in groups:
+            continue
+        key = (
+            row["universityId"],
+            groups[row["scopeId"]],
+            intake_identity(row),
+            row["sourceUrl"],
+        )
+        official.setdefault(key, []).append(row)
+    conflicts = []
+    for estimate in read_json(PREDICTIONS_PATH)["predictions"]:
+        if estimate["scopeType"] != "programme-group":
+            continue
+        key = (
+            estimate["universityId"],
+            estimate["scopeId"],
+            intake_identity(estimate),
+            estimate["sourceUrl"],
+        )
+        for row in official.get(key, []):
+            same_route = estimate["round"] == row["round"] and set(
+                estimate["applicantCategories"]
+            ) == set(row["applicantCategories"])
+            session = re.search(r"\b(?:session|round) (\d+)$", estimate["round"], re.I)
+            same_portal = (
+                session
+                and estimate["applicantCategories"] == ["all"]
+                and row["applicationUrl"] == estimate["applicationUrl"]
+                and row["round"].casefold() == f"round {session[1]}"
+            )
+            if same_route or same_portal:
+                conflicts.append((estimate["basedOnRecordId"], row["id"]))
+    assert not conflicts, (
+        f"Review group projections against official rounds: {conflicts}"
+    )
 
 
 def test_deadline_only_supersedes_only_the_exact_programme_route(tmp_path):

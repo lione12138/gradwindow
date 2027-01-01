@@ -43,6 +43,7 @@ from .programme_guidance import load_programme_guidance
 from .reviewed_deadlines import load_reviewed_deadlines
 from .reviewed_observations import joint_source, observation_fingerprint
 from .undergraduate import load_undergraduate_guides, load_undergraduate_windows
+from .window_reviews import window_reviews
 
 APPLICATION_FIELDS = {
     "id",
@@ -314,6 +315,7 @@ def validate_data(
             errors.append(f"{label}: duplicate recurring target window")
         recurring_keys.add(recurring_key)
 
+    reviews = window_reviews(applications)
     prediction_ids: set[str] = set()
     prediction_keys: set[tuple] = set()
     for item in predictions:
@@ -327,6 +329,9 @@ def validate_data(
         if source is None:
             errors.append(f"{label}: basedOnRecordId references an unknown window")
             continue
+        review = reviews.get(source["id"])
+        if review and review.blocks_prediction:
+            errors.append(f"{label}: source review blocks prediction ({review.action})")
         for field in (
             "universityId",
             "scopeType",
