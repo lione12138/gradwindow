@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2027-01-01T14:37:29.871092+00:00",
+    "generatedAt": "2027-01-02T13:29:42.386902+00:00",
     "description": "Automatic findings require maintainer review before publication."
   },
   "items": [
@@ -93,6 +93,18 @@
       "status": "pending"
     },
     {
+      "id": "content-change:mcgill-university:3632bd32a10c",
+      "type": "content-change",
+      "universityId": "mcgill-university",
+      "school": "McGill University",
+      "qsRank": 30,
+      "url": "https://www.mcgill.ca/gradapplicants/how-apply",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2027-01-02T13:25:40.095406+00:00",
+      "status": "pending"
+    },
+    {
       "id": "content-change:the-university-of-manchester:3b1f01801f4b",
       "type": "content-change",
       "universityId": "the-university-of-manchester",
@@ -105,6 +117,30 @@
       "status": "pending"
     },
     {
+      "id": "content-change:university-of-british-columbia:ca7586993318",
+      "type": "content-change",
+      "universityId": "university-of-british-columbia",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/application-admission",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:25:41.259867+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:the-hong-kong-polytechnic-university:0e514266957e",
+      "type": "content-change",
+      "universityId": "the-hong-kong-polytechnic-university",
+      "school": "The Hong Kong Polytechnic University",
+      "qsRank": 50,
+      "url": "https://www.polyu.edu.hk/study/pg/taught-postgraduate",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:25:41.714690+00:00",
+      "status": "pending"
+    },
+    {
       "id": "content-change:king-fahd-university-of-petroleum-and-minerals:07d31b2fdb6b",
       "type": "content-change",
       "universityId": "king-fahd-university-of-petroleum-and-minerals",
@@ -114,6 +150,18 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2026-12-30T13:54:07.813737+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:nanjing-university:3ae4a4c318c4",
+      "type": "content-change",
+      "universityId": "nanjing-university",
+      "school": "Nanjing University",
+      "qsRank": 90,
+      "url": "https://istudy.nju.edu.cn/en/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "generic",
+      "detectedAt": "2027-01-02T13:25:45.566956+00:00",
       "status": "pending"
     },
     {
@@ -227,6 +275,18 @@
           "https://cpk.msu.ru/"
         ]
       }
+    },
+    {
+      "id": "content-change:lomonosov-moscow-state-university:1f84fbcf1454",
+      "type": "content-change",
+      "universityId": "lomonosov-moscow-state-university",
+      "school": "Lomonosov Moscow State University",
+      "qsRank": 115,
+      "url": "https://cpk.msu.ru/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "generic",
+      "detectedAt": "2027-01-02T13:25:48.270153+00:00",
+      "status": "pending"
     },
     {
       "id": "content-change:indian-institute-of-technology-delhi-iitd:d712c2efac11",
@@ -658,6 +718,54 @@
       "reason": "Official page content changed consistently in two consecutive checks.",
       "severity": "application",
       "detectedAt": "2027-01-01T14:34:46.612272+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:bryant-university:8410c4fb631a",
+      "type": "content-change",
+      "universityId": "bryant-university",
+      "school": "Bryant University",
+      "qsRank": null,
+      "url": "https://www.bryant.edu/undergraduate/undergraduate-admission/applying-bryant/first-year-students",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2027-01-02T13:26:29.272475+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:rutgers-university-new-brunswick:0ea5e1845923",
+      "type": "content-change",
+      "universityId": "rutgers-university-new-brunswick",
+      "school": "Rutgers University–New Brunswick",
+      "qsRank": null,
+      "url": "https://grad.admissions.rutgers.edu/GraduateProgram/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2027-01-02T13:26:11.193474+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:university-of-california-san-francisco:11ae7bd67e59",
+      "type": "content-change",
+      "universityId": "university-of-california-san-francisco",
+      "school": "University of California, San Francisco",
+      "qsRank": null,
+      "url": "https://gradapp.ucsf.edu/register/apply",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2027-01-02T13:25:59.023135+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "content-change:universite-paris-cite:06a462bdcaa6",
+      "type": "content-change",
+      "universityId": "universite-paris-cite",
+      "school": "Université Paris Cité",
+      "qsRank": null,
+      "url": "https://u-paris.fr/language/en/admission-as-an-independent-international-student/",
+      "reason": "Official page content changed consistently in two consecutive checks.",
+      "severity": "application",
+      "detectedAt": "2027-01-02T13:25:59.927188+00:00",
       "status": "pending"
     },
     {
@@ -3278,6 +3386,1033 @@
       "status": "pending"
     },
     {
+      "id": "window-source-change:manchester-msc-mathematical-finance-2027-stage-2:ab010e1ef50b",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-mathematical-finance-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02250/msc-mathematical-finance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.885289+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-statistics-2027-stage-2:2332a418479c",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-statistics-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02362/msc-statistics/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.990511+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-advanced-engineering-materials-2027-stage-3:e13102f33a5d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-advanced-engineering-materials-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04169/msc-advanced-engineering-materials/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.126743+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-commercial-project-management-2027-stage-3:1c4eb3000940",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-commercial-project-management-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04201/msc-commercial-project-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.319530+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-construction-project-management-2027-stage-3:f86bcd143a00",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-construction-project-management-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04218/msc-construction-project-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.872701+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-engineering-project-management-2027-stage-3:fc2a7f49e26e",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-engineering-project-management-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04259/msc-engineering-project-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.995305+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-international-fashion-retailing-2027-stage-3:fa663b934db4",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-international-fashion-retailing-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04317/msc-international-fashion-retailing/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:51.265427+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-management-of-projects-2027-stage-3:8e78f9918817",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-management-of-projects-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04332/msc-management-of-projects/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:51.946760+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-polymer-materials-science-and-engineering-2027-stage-3:c99be8204045",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-polymer-materials-science-and-engineering-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04380/msc-polymer-materials-science-and-engineering/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.466825+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-advanced-control-and-systems-engineering-2027-stage-3:0709ee93ac23",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-advanced-control-and-systems-engineering-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04166/msc-advanced-control-and-systems-engineering/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.100610+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-2:55d60ab35fce",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04172/msc-advanced-manufacturing-technology-and-systems-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.164374+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-mathematical-finance-2027-stage-3:ab010e1ef50b",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-mathematical-finance-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02250/msc-mathematical-finance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.885289+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-mechanical-engineering-design-2027-stage-2:affed918d23b",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-mechanical-engineering-design-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04342/msc-mechanical-engineering-design/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.064330+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-statistics-2027-stage-3:2332a418479c",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-statistics-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02362/msc-statistics/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.990511+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-structural-engineering-2027-stage-2:e21c598f7b69",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-structural-engineering-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04410/msc-structural-engineering/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.565395+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-corporate-governance-2027-stage-2:4d5ce664dcc7",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-corporate-governance-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/05861/llm-corporate-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.602372+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-intellectual-property-law-2027-stage-2:4567de08ec68",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-intellectual-property-law-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01061/llm-intellectual-property-law/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.239427+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-international-financial-law-2027-stage-2:686f4473449d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-international-financial-law-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01060/llm-international-financial-law/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.101622+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-digital-technologies-communication-and-education-2027-stage-2:f8f535f2f632",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-digital-technologies-communication-and-education-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07022/ma-digital-technologies-communication-and-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.959451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-political-economy-standard-route-2027-stage-2:287bc67e36b1",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-political-economy-standard-route-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06969/ma-political-economy-standard-route/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.246451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-translation-and-interpreting-studies-2027-stage-2:e0e0a5efbc9f",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-translation-and-interpreting-studies-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07006/ma-translation-and-interpreting-studies/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.564656+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-med-psychology-of-education-2027-stage-2:f69b597a3b4d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-med-psychology-of-education-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01527/med-psychology-of-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.318725+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-development-economics-and-policy-2027-stage-2:42a8f7ca568d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-development-economics-and-policy-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06012/msc-development-economics-and-policy/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.816054+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-economics-2027-stage-2:a65fd787d636",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-economics-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01380/msc-economics/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.196561+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-environmental-governance-2027-stage-2:5dcdb78b6eb6",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-environmental-governance-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06967/msc-environmental-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.822650+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-geographical-information-science-2027-stage-2:0a98d71446a9",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-geographical-information-science-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07053/msc-geographical-information-science/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:54.022848+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-international-development-public-policy-and-management-2027-stage-2:c3c47bc818cf",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-international-development-public-policy-and-management-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01211/msc-international-development-public-policy-and-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.391050+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-management-and-implementation-of-development-projects-2027-stage-2:56f705f3f3df",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-management-and-implementation-of-development-projects-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02242/msc-management-and-implementation-of-development-projects/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.339248+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-organisational-change-and-development-2027-stage-2:1798b8fa2e29",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-organisational-change-and-development-2027-stage-2",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02303/msc-organisational-change-and-development/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.822410+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-advanced-control-and-systems-engineering-2027-stage-4:0709ee93ac23",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-advanced-control-and-systems-engineering-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04166/msc-advanced-control-and-systems-engineering/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.100610+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-advanced-engineering-materials-2027-stage-4:e13102f33a5d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-advanced-engineering-materials-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04169/msc-advanced-engineering-materials/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.126743+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-3:55d60ab35fce",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04172/msc-advanced-manufacturing-technology-and-systems-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.164374+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-international-fashion-retailing-2027-stage-4:fa663b934db4",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-international-fashion-retailing-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04317/msc-international-fashion-retailing/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:51.265427+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-mechanical-engineering-design-2027-stage-3:affed918d23b",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-mechanical-engineering-design-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04342/msc-mechanical-engineering-design/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.064330+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-polymer-materials-science-and-engineering-2027-stage-4:c99be8204045",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-polymer-materials-science-and-engineering-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04380/msc-polymer-materials-science-and-engineering/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.466825+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-structural-engineering-2027-stage-3:e21c598f7b69",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-structural-engineering-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04410/msc-structural-engineering/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.565395+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-translation-and-interpreting-studies-2027-stage-3:e0e0a5efbc9f",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-translation-and-interpreting-studies-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07006/ma-translation-and-interpreting-studies/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.564656+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-corporate-governance-2027-stage-3:4d5ce664dcc7",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-corporate-governance-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/05861/llm-corporate-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.602372+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-intellectual-property-law-2027-stage-3:4567de08ec68",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-intellectual-property-law-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01061/llm-intellectual-property-law/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.239427+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-international-financial-law-2027-stage-3:686f4473449d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-international-financial-law-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01060/llm-international-financial-law/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.101622+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-digital-technologies-communication-and-education-2027-stage-3:f8f535f2f632",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-digital-technologies-communication-and-education-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07022/ma-digital-technologies-communication-and-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.959451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-political-economy-standard-route-2027-stage-3:287bc67e36b1",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-political-economy-standard-route-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06969/ma-political-economy-standard-route/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.246451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-med-psychology-of-education-2027-stage-3:f69b597a3b4d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-med-psychology-of-education-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01527/med-psychology-of-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.318725+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-development-economics-and-policy-2027-stage-3:42a8f7ca568d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-development-economics-and-policy-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06012/msc-development-economics-and-policy/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.816054+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-economics-2027-stage-3:a65fd787d636",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-economics-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01380/msc-economics/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.196561+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-environmental-governance-2027-stage-3:5dcdb78b6eb6",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-environmental-governance-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06967/msc-environmental-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.822650+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-geographical-information-science-2027-stage-3:0a98d71446a9",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-geographical-information-science-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07053/msc-geographical-information-science/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:54.022848+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-international-development-public-policy-and-management-2027-stage-3:c3c47bc818cf",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-international-development-public-policy-and-management-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01211/msc-international-development-public-policy-and-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.391050+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-management-and-implementation-of-development-projects-2027-stage-3:56f705f3f3df",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-management-and-implementation-of-development-projects-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02242/msc-management-and-implementation-of-development-projects/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.339248+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-organisational-change-and-development-2027-stage-3:1798b8fa2e29",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-organisational-change-and-development-2027-stage-3",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02303/msc-organisational-change-and-development/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.822410+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-mathematical-finance-2027-stage-4:ab010e1ef50b",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-mathematical-finance-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02250/msc-mathematical-finance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.885289+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-statistics-2027-stage-4:2332a418479c",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-statistics-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02362/msc-statistics/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.990511+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-commercial-project-management-2027-stage-4:1c4eb3000940",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-commercial-project-management-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04201/msc-commercial-project-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.319530+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-construction-project-management-2027-stage-4:f86bcd143a00",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-construction-project-management-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04218/msc-construction-project-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.872701+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-engineering-project-management-2027-stage-4:fc2a7f49e26e",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-engineering-project-management-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04259/msc-engineering-project-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:50.995305+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-management-of-projects-2027-stage-4:8e78f9918817",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-management-of-projects-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04332/msc-management-of-projects/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:51.946760+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-corporate-governance-2027-stage-4:4d5ce664dcc7",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-corporate-governance-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/05861/llm-corporate-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.602372+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-intellectual-property-law-2027-stage-4:4567de08ec68",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-intellectual-property-law-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01061/llm-intellectual-property-law/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.239427+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-llm-international-financial-law-2027-stage-4:686f4473449d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-llm-international-financial-law-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01060/llm-international-financial-law/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.101622+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-digital-technologies-communication-and-education-2027-stage-4:f8f535f2f632",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-digital-technologies-communication-and-education-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07022/ma-digital-technologies-communication-and-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.959451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-political-economy-standard-route-2027-stage-4:287bc67e36b1",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-political-economy-standard-route-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06969/ma-political-economy-standard-route/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.246451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-translation-and-interpreting-studies-2027-stage-4:e0e0a5efbc9f",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-translation-and-interpreting-studies-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07006/ma-translation-and-interpreting-studies/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.564656+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-med-psychology-of-education-2027-stage-4:f69b597a3b4d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-med-psychology-of-education-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01527/med-psychology-of-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.318725+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-development-economics-and-policy-2027-stage-4:42a8f7ca568d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-development-economics-and-policy-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06012/msc-development-economics-and-policy/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.816054+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-economics-2027-stage-4:a65fd787d636",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-economics-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01380/msc-economics/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.196561+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-environmental-governance-2027-stage-4:5dcdb78b6eb6",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-environmental-governance-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06967/msc-environmental-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.822650+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-geographical-information-science-2027-stage-4:0a98d71446a9",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-geographical-information-science-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07053/msc-geographical-information-science/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:54.022848+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-international-development-public-policy-and-management-2027-stage-4:c3c47bc818cf",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-international-development-public-policy-and-management-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01211/msc-international-development-public-policy-and-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.391050+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-management-and-implementation-of-development-projects-2027-stage-4:56f705f3f3df",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-management-and-implementation-of-development-projects-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02242/msc-management-and-implementation-of-development-projects/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.339248+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-organisational-change-and-development-2027-stage-4:1798b8fa2e29",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-organisational-change-and-development-2027-stage-4",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02303/msc-organisational-change-and-development/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.822410+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-digital-technologies-communication-and-education-2027-stage-5:f8f535f2f632",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-digital-technologies-communication-and-education-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07022/ma-digital-technologies-communication-and-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.959451+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-ma-translation-and-interpreting-studies-2027-stage-5:e0e0a5efbc9f",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-ma-translation-and-interpreting-studies-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07006/ma-translation-and-interpreting-studies/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:53.564656+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-med-psychology-of-education-2027-stage-5:f69b597a3b4d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-med-psychology-of-education-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01527/med-psychology-of-education/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.318725+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-development-economics-and-policy-2027-stage-5:42a8f7ca568d",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-development-economics-and-policy-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06012/msc-development-economics-and-policy/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.816054+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-environmental-governance-2027-stage-5:5dcdb78b6eb6",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-environmental-governance-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06967/msc-environmental-governance/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:52.822650+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-geographical-information-science-2027-stage-5:0a98d71446a9",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-geographical-information-science-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07053/msc-geographical-information-science/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:54.022848+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-international-development-public-policy-and-management-2027-stage-5:c3c47bc818cf",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-international-development-public-policy-and-management-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01211/msc-international-development-public-policy-and-management/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:47.391050+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-management-and-implementation-of-development-projects-2027-stage-5:56f705f3f3df",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-management-and-implementation-of-development-projects-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02242/msc-management-and-implementation-of-development-projects/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:48.339248+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:manchester-msc-organisational-change-and-development-2027-stage-5:1798b8fa2e29",
+      "type": "window-source-change",
+      "universityId": "the-university-of-manchester",
+      "recordId": "manchester-msc-organisational-change-and-development-2027-stage-5",
+      "school": "The University of Manchester",
+      "qsRank": 40,
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02303/msc-organisational-change-and-development/",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:49.822410+00:00",
+      "status": "pending"
+    },
+    {
       "id": "monitor-error:yonsei-university",
       "type": "monitor-error",
       "universityId": "yonsei-university",
@@ -4686,6 +5821,292 @@
       "status": "pending"
     },
     {
+      "id": "window-source-change:ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2027-canadian-applicant-deadline-domestic-students-95ed66e3:ca21fa15166e",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2027-canadian-applicant-deadline-domestic-students-95ed66e3",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-women-children-health-sciences",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:38.361999+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-physical-therapy-mpt-2027-canadian-applicant-deadline-domestic-students:0101dd4e6832",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-physical-therapy-mpt-2027-canadian-applicant-deadline-domestic-students",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-physical-therapy",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:15.856566+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-political-science-ma-2027-application-deadline:ab97cc96ef60",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-political-science-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:14.213456+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-planning-map-2027-application-deadline:76413647daa1",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-planning-map-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-planning",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:25.927665+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-science-and-technology-studies-ma-2027-application-deadline:6925e03b3a71",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-science-and-technology-studies-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-science-technology-studies",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:15.780983+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-planning-mscp-2027-application-deadline:4c96a202c851",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-planning-mscp-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-planning",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:28.085692+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-applied-science-in-biomedical-engineering-masc-2027-application-deadline:eeb04e7b45da",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-applied-science-in-biomedical-engineering-masc-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-biomedical-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:16.334278+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-arts-in-theatre-ma-2027-application-deadline:f2f20967b8a9",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-arts-in-theatre-ma-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-theatre",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:28.639639+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-engineering-in-biomedical-engineering-meng-2027-application-deadline:2ef2e1ca7092",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-engineering-in-biomedical-engineering-meng-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-biomedical-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:28.815617+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-urban-design-mud-2027-application-deadline:a965180155b5",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-urban-design-mud-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-urban-design",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:15.215798+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-engineering-in-civil-engineering-meng-2027-application-deadline:d6cae123e490",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-engineering-in-civil-engineering-meng-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-civil-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:14.879529+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-engineering-in-mechanical-engineering-meng-2027-application-deadline:6d360f657caf",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-engineering-in-mechanical-engineering-meng-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-mechanical-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:14.913252+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-journalism-mj-2027-application-deadline:a1ba39c0a0d7",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-journalism-mj-2027-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-journalism",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:36.819023+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-materials-engineering-msc-2027-application-deadline-41ef3b58:8788dd7a2224",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-materials-engineering-msc-2027-application-deadline-41ef3b58",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-materials-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:45.710896+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2027-international-applicant-deadline-international-students-59c43706:ca21fa15166e",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2027-international-applicant-deadline-international-students-59c43706",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-women-children-health-sciences",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:38.361999+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-llm-master-of-laws-common-law-llmcl-2027-application-deadline-2f9452cb:1f06806c2fbe",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-llm-master-of-laws-common-law-llmcl-2027-application-deadline-2f9452cb",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:14.049411+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2027-canadian-applicant-deadline-domestic-students-9c331fb2:ca21fa15166e",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2027-canadian-applicant-deadline-domestic-students-9c331fb2",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-women-children-health-sciences",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:38.361999+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2028-international-applicant-deadline-international-students:ca21fa15166e",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2028-international-applicant-deadline-international-students",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-women-children-health-sciences",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:38.361999+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-materials-engineering-msc-2028-application-deadline-ad446d7d:8788dd7a2224",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-materials-engineering-msc-2028-application-deadline-ad446d7d",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-materials-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:45.710896+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2028-canadian-applicant-deadline-domestic-students:ca21fa15166e",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2028-canadian-applicant-deadline-domestic-students",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-women-children-health-sciences",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:38.361999+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline:1f06806c2fbe",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:14.049411+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:ubc-master-of-science-in-materials-engineering-msc-2028-application-deadline:8788dd7a2224",
+      "type": "window-source-change",
+      "universityId": "university-of-british-columbia",
+      "recordId": "ubc-master-of-science-in-materials-engineering-msc-2028-application-deadline",
+      "school": "University of British Columbia",
+      "qsRank": 45,
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-materials-engineering",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:45.710896+00:00",
+      "status": "pending"
+    },
+    {
       "id": "window-source-change:tu-delft-aerospace-engineering-msc-2027-non-eu-efta-early-msc-deadline:e7c8b187c47d",
       "type": "window-source-change",
       "universityId": "delft-university-of-technology",
@@ -5834,17 +7255,6 @@
       }
     },
     {
-      "id": "monitor-error:kaist",
-      "type": "monitor-error",
-      "universityId": "kaist",
-      "school": "KAIST",
-      "qsRank": 65,
-      "url": "https://admission.kaist.ac.kr/intl-graduate/",
-      "reason": "timed out",
-      "detectedAt": "2027-01-01T14:33:46.392183+00:00",
-      "status": "pending"
-    },
-    {
       "id": "window-source-change:lund-allm-molecular-biology-general-master-programme-master-2027-first-admissions-round-international-students:ab11f528c7b5",
       "type": "window-source-change",
       "universityId": "lund-university",
@@ -6082,14 +7492,16 @@
       }
     },
     {
-      "id": "monitor-error:universiti-sains-malaysia-usm",
-      "type": "monitor-error",
-      "universityId": "universiti-sains-malaysia-usm",
-      "school": "Universiti Sains Malaysia (USM)",
-      "qsRank": 128,
-      "url": "https://admission.usm.my/index.php/postgraduate/programmes",
-      "reason": "HTTP 404",
-      "detectedAt": "2026-12-31T12:23:27.824520+00:00",
+      "id": "window-source-change:helsinki-master-s-programme-in-international-food-business-and-gastronomy-master-2027-international-master-s-application-period:d4f7ee9e64b7",
+      "type": "window-source-change",
+      "universityId": "university-of-helsinki",
+      "recordId": "helsinki-master-s-programme-in-international-food-business-and-gastronomy-master-2027-international-master-s-application-period",
+      "school": "University of Helsinki",
+      "qsRank": 123,
+      "url": "https://www.helsinki.fi/en/degree-programmes/international-food-business-and-gastronomy-masters-programme",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:14.724230+00:00",
       "status": "pending"
     },
     {
@@ -6101,6 +7513,45 @@
       "url": "https://oia.hanyang.ac.kr/admission",
       "reason": "HTTP 404",
       "detectedAt": "2027-01-01T14:33:56.994135+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:hanyang-gsis-east-asian-studies-northeast-master-2027-domestic:382da735e2ae",
+      "type": "window-source-change",
+      "universityId": "hanyang-university",
+      "recordId": "hanyang-gsis-east-asian-studies-northeast-master-2027-domestic",
+      "school": "Hanyang University",
+      "qsRank": 155,
+      "url": "https://gsis.hanyang.ac.kr/documents/11028975/0/%EA%B5%AD%EC%A0%9C%EB%8C%80%ED%95%99%EC%9B%90%2B2027%ED%95%99%EB%85%84%EB%8F%84%2B%EC%A0%84%EA%B8%B0%2B2%EC%B0%A8%2B%EC%8B%A0%EC%9E%85%EC%83%9D%2B%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95%2B%283%29.pdf/5b211433-d48b-91d4-f309-eff51bca4a7e?download=true&t=1797921001207",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:31.400529+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:hanyang-gsis-global-strategy-intelligence-master-2027-domestic:382da735e2ae",
+      "type": "window-source-change",
+      "universityId": "hanyang-university",
+      "recordId": "hanyang-gsis-global-strategy-intelligence-master-2027-domestic",
+      "school": "Hanyang University",
+      "qsRank": 155,
+      "url": "https://gsis.hanyang.ac.kr/documents/11028975/0/%EA%B5%AD%EC%A0%9C%EB%8C%80%ED%95%99%EC%9B%90%2B2027%ED%95%99%EB%85%84%EB%8F%84%2B%EC%A0%84%EA%B8%B0%2B2%EC%B0%A8%2B%EC%8B%A0%EC%9E%85%EC%83%9D%2B%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95%2B%283%29.pdf/5b211433-d48b-91d4-f309-eff51bca4a7e?download=true&t=1797921001207",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:31.400529+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "window-source-change:hanyang-gsis-sustainable-economy-master-2027-domestic:382da735e2ae",
+      "type": "window-source-change",
+      "universityId": "hanyang-university",
+      "recordId": "hanyang-gsis-sustainable-economy-master-2027-domestic",
+      "school": "Hanyang University",
+      "qsRank": 155,
+      "url": "https://gsis.hanyang.ac.kr/documents/11028975/0/%EA%B5%AD%EC%A0%9C%EB%8C%80%ED%95%99%EC%9B%90%2B2027%ED%95%99%EB%85%84%EB%8F%84%2B%EC%A0%84%EA%B8%B0%2B2%EC%B0%A8%2B%EC%8B%A0%EC%9E%85%EC%83%9D%2B%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95%2B%283%29.pdf/5b211433-d48b-91d4-f309-eff51bca4a7e?download=true&t=1797921001207",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:31.400529+00:00",
       "status": "pending"
     },
     {
@@ -6123,6 +7574,19 @@
           "https://www.unige.ch/immatriculations/en/"
         ]
       }
+    },
+    {
+      "id": "window-source-change:hokkaido-information-science-and-technology-master-2027-general:d772021e51f6",
+      "type": "window-source-change",
+      "universityId": "hokkaido-university",
+      "recordId": "hokkaido-information-science-and-technology-master-2027-general",
+      "school": "Hokkaido University",
+      "qsRank": 179,
+      "url": "https://www.ist.hokudai.ac.jp/eng/examinfo/files/R09_Apr_master_Adm_2nd_En.pdf",
+      "reason": "A published application-window source changed consistently in two consecutive checks.",
+      "severity": "deadline",
+      "detectedAt": "2027-01-02T13:28:31.432528+00:00",
+      "status": "pending"
     },
     {
       "id": "monitor-error:university-of-arizona",
@@ -6232,14 +7696,36 @@
       "status": "pending"
     },
     {
-      "id": "monitor-error:graz-university-of-technology",
+      "id": "monitor-error:beihang-university",
       "type": "monitor-error",
-      "universityId": "graz-university-of-technology",
-      "school": "Graz University of Technology",
+      "universityId": "beihang-university",
+      "school": "Beihang University",
       "qsRank": null,
-      "url": "https://www.tugraz.at/en/studying-and-teaching/studying-at-tu-graz/prospective-students/admission/bachelors-programme-with-an-international-university-entrance-qualification",
-      "reason": "Server disconnected without sending a response.",
-      "detectedAt": "2027-01-01T14:34:45.685557+00:00",
+      "url": "https://is.buaa.edu.cn/en/lxsq/yjs/ssyjs.htm",
+      "reason": "[Errno 101] Network is unreachable",
+      "detectedAt": "2027-01-02T13:26:05.828019+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:hebrew-university-of-jerusalem",
+      "type": "monitor-error",
+      "universityId": "hebrew-university-of-jerusalem",
+      "school": "Hebrew University of Jerusalem",
+      "qsRank": null,
+      "url": "https://registration.huji.ac.il/en/",
+      "reason": "[Errno 104] Connection reset by peer",
+      "detectedAt": "2027-01-02T13:26:03.531301+00:00",
+      "status": "pending"
+    },
+    {
+      "id": "monitor-error:university-of-gothenburg",
+      "type": "monitor-error",
+      "universityId": "university-of-gothenburg",
+      "school": "University of Gothenburg",
+      "qsRank": null,
+      "url": "https://www.gu.se/en/study-in-gothenburg/apply/apply-for-masters-program",
+      "reason": "[Errno 111] Connection refused",
+      "detectedAt": "2027-01-02T13:26:02.427499+00:00",
       "status": "pending"
     }
   ],
@@ -6247,8 +7733,8 @@
     {
       "url": "https://iso.fudan.edu.cn/_upload/article/files/5c/08/7c2e06274636a28c0c6051e4c488/5fdca305-7249-4bc5-9c11-d7b5c292dbca.pdf",
       "status": "http-error",
-      "checkedAt": "2026-12-28T15:24:45.388577+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:12.763876+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-fudan-cn-master-0760ea05402b-2026-phase-two-international-students-next-cycle",
         "prediction-fudan-cn-master-093cb3c8be71-2026-phase-two-international-students-next-cycle",
@@ -6352,8 +7838,8 @@
     {
       "url": "https://iso.fudan.edu.cn/_upload/article/files/35/40/7741664942a287bb86c6f5770e6d/da3b647f-fe8a-474a-82a9-1a8b68dc500f.pdf",
       "status": "http-error",
-      "checkedAt": "2026-12-28T15:24:45.606482+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:13.101254+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-fudan-elite-master-of-finance-fisf-2026-phase-two-international-students-next-cycle",
         "prediction-fudan-fls-ll-m-program-in-chinese-business-law-2026-phase-two-international-students-next-cycle",
@@ -6383,18 +7869,38 @@
     },
     {
       "url": "https://oia.hanyang.ac.kr/files/attach/filebox/2026/02/24/9e341959d0a28e0c4ee5b3fb53ef287c.pdf",
-      "status": "error",
-      "checkedAt": "2026-12-30T11:59:35.155580+00:00",
-      "recheckOn": "2027-01-01",
+      "status": "http-error",
+      "checkedAt": "2027-01-02T13:28:30.382721+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-hanyang-international-graduate-fall-2026-next-cycle"
       ]
     },
     {
+      "url": "https://gsis.hanyang.ac.kr/documents/11028975/0/%EA%B5%AD%EC%A0%9C%EB%8C%80%ED%95%99%EC%9B%90%2B2027%ED%95%99%EB%85%84%EB%8F%84%2B%EC%A0%84%EA%B8%B0%2B2%EC%B0%A8%2B%EC%8B%A0%EC%9E%85%EC%83%9D%2B%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95%2B%283%29.pdf/5b211433-d48b-91d4-f309-eff51bca4a7e?download=true&t=1797921001207",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:31.400529+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-hanyang-gsis-east-asian-studies-northeast-master-2027-domestic-next-cycle",
+        "prediction-hanyang-gsis-global-strategy-intelligence-master-2027-domestic-next-cycle",
+        "prediction-hanyang-gsis-sustainable-economy-master-2027-domestic-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.ist.hokudai.ac.jp/eng/examinfo/files/R09_Apr_master_Adm_2nd_En.pdf",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:31.432528+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-hokkaido-information-science-and-technology-master-2027-general-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2026/applied-paediatrics/",
       "status": "http-error",
-      "checkedAt": "2026-12-28T15:24:45.641705+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:13.306996+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-imperial-applied-paediatrics-msc-msc-2026-round-2-next-cycle",
         "prediction-imperial-applied-paediatrics-msc-msc-2026-round-3-next-cycle",
@@ -6589,8 +8095,8 @@
     {
       "url": "https://oge.mit.edu/graduate-admissions/programs/masters-degrees/",
       "status": "blocked",
-      "checkedAt": "2026-12-29T15:04:04.356099+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:28:15.389542+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-mit-aeronautics-and-astronautics-masters-2027-main-deadline-next-cycle",
         "prediction-mit-chemical-engineering-masters-2027-main-deadline-next-cycle",
@@ -6619,27 +8125,341 @@
     {
       "url": "https://portal.hku.hk/tpg-admissions/programme-details?programme=msc-in-the-field-of-applied-geosciences-sci&mode=FT",
       "status": "error",
-      "checkedAt": "2026-12-30T11:59:50.801959+00:00",
-      "recheckOn": "2027-01-01",
+      "checkedAt": "2027-01-02T13:28:30.549731+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-hku-the-field-of-applied-geosciences-msc-2027-round-1-next-cycle",
         "prediction-hku-the-field-of-applied-geosciences-msc-2027-round-2-next-cycle"
       ]
     },
     {
-      "url": "https://www.i.u-tokyo.ac.jp/edu/entra/entra_e.shtml",
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04166/msc-advanced-control-and-systems-engineering/",
       "status": "changed",
-      "checkedAt": "2026-12-31T12:25:54.777210+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2027-01-02T13:28:50.100610+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-utokyo-computer-science-master-2027-summer-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-creative-informatics-master-2027-summer-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-information-and-communication-engineering-master-2027-summer-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-information-physics-and-computing-master-2027-summer-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-mathematical-informatics-master-2027-summer-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-mechano-informatics-master-2027-summer-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-creative-informatics-master-2027-winter-entrance-examination-next-cycle",
-        "prediction-utokyo-graduate-school-of-information-science-and-technology-information-physics-and-computing-master-2027-winter-entrance-examination-next-cycle"
+        "prediction-manchester-msc-advanced-control-and-systems-engineering-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-advanced-control-and-systems-engineering-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-advanced-control-and-systems-engineering-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-advanced-control-and-systems-engineering-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04169/msc-advanced-engineering-materials/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:50.126743+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-advanced-engineering-materials-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-advanced-engineering-materials-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-advanced-engineering-materials-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-advanced-engineering-materials-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04201/msc-commercial-project-management/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:50.319530+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-commercial-project-management-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-commercial-project-management-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-commercial-project-management-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-commercial-project-management-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04218/msc-construction-project-management/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:50.872701+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-construction-project-management-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-construction-project-management-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-construction-project-management-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-construction-project-management-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04259/msc-engineering-project-management/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:50.995305+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-engineering-project-management-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-engineering-project-management-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-engineering-project-management-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-engineering-project-management-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04317/msc-international-fashion-retailing/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:51.265427+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-international-fashion-retailing-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-international-fashion-retailing-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-international-fashion-retailing-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-international-fashion-retailing-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04332/msc-management-of-projects/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:51.946760+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-management-of-projects-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-management-of-projects-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-management-of-projects-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-management-of-projects-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04380/msc-polymer-materials-science-and-engineering/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:52.466825+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-polymer-materials-science-and-engineering-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-polymer-materials-science-and-engineering-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-polymer-materials-science-and-engineering-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-polymer-materials-science-and-engineering-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02250/msc-mathematical-finance/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:48.885289+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-mathematical-finance-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-mathematical-finance-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-mathematical-finance-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-mathematical-finance-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02362/msc-statistics/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:49.990511+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-statistics-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-statistics-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-statistics-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-statistics-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/05861/llm-corporate-governance/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:52.602372+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-llm-corporate-governance-2027-stage-1-next-cycle",
+        "prediction-manchester-llm-corporate-governance-2027-stage-2-next-cycle",
+        "prediction-manchester-llm-corporate-governance-2027-stage-3-next-cycle",
+        "prediction-manchester-llm-corporate-governance-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01061/llm-intellectual-property-law/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:47.239427+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-llm-intellectual-property-law-2027-stage-1-next-cycle",
+        "prediction-manchester-llm-intellectual-property-law-2027-stage-2-next-cycle",
+        "prediction-manchester-llm-intellectual-property-law-2027-stage-3-next-cycle",
+        "prediction-manchester-llm-intellectual-property-law-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01060/llm-international-financial-law/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:47.101622+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-llm-international-financial-law-2027-stage-1-next-cycle",
+        "prediction-manchester-llm-international-financial-law-2027-stage-2-next-cycle",
+        "prediction-manchester-llm-international-financial-law-2027-stage-3-next-cycle",
+        "prediction-manchester-llm-international-financial-law-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07022/ma-digital-technologies-communication-and-education/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:53.959451+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-ma-digital-technologies-communication-and-education-2027-stage-1-next-cycle",
+        "prediction-manchester-ma-digital-technologies-communication-and-education-2027-stage-2-next-cycle",
+        "prediction-manchester-ma-digital-technologies-communication-and-education-2027-stage-3-next-cycle",
+        "prediction-manchester-ma-digital-technologies-communication-and-education-2027-stage-4-next-cycle",
+        "prediction-manchester-ma-digital-technologies-communication-and-education-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06969/ma-political-economy-standard-route/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:53.246451+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-ma-political-economy-standard-route-2027-stage-1-next-cycle",
+        "prediction-manchester-ma-political-economy-standard-route-2027-stage-2-next-cycle",
+        "prediction-manchester-ma-political-economy-standard-route-2027-stage-3-next-cycle",
+        "prediction-manchester-ma-political-economy-standard-route-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07006/ma-translation-and-interpreting-studies/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:53.564656+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-ma-translation-and-interpreting-studies-2027-stage-1-next-cycle",
+        "prediction-manchester-ma-translation-and-interpreting-studies-2027-stage-2-next-cycle",
+        "prediction-manchester-ma-translation-and-interpreting-studies-2027-stage-3-next-cycle",
+        "prediction-manchester-ma-translation-and-interpreting-studies-2027-stage-4-next-cycle",
+        "prediction-manchester-ma-translation-and-interpreting-studies-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01527/med-psychology-of-education/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:48.318725+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-med-psychology-of-education-2027-stage-1-next-cycle",
+        "prediction-manchester-med-psychology-of-education-2027-stage-2-next-cycle",
+        "prediction-manchester-med-psychology-of-education-2027-stage-3-next-cycle",
+        "prediction-manchester-med-psychology-of-education-2027-stage-4-next-cycle",
+        "prediction-manchester-med-psychology-of-education-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06012/msc-development-economics-and-policy/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:52.816054+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-development-economics-and-policy-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-development-economics-and-policy-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-development-economics-and-policy-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-development-economics-and-policy-2027-stage-4-next-cycle",
+        "prediction-manchester-msc-development-economics-and-policy-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01380/msc-economics/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:48.196561+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-economics-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-economics-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-economics-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-economics-2027-stage-4-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/06967/msc-environmental-governance/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:52.822650+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-environmental-governance-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-environmental-governance-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-environmental-governance-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-environmental-governance-2027-stage-4-next-cycle",
+        "prediction-manchester-msc-environmental-governance-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/07053/msc-geographical-information-science/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:54.022848+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-geographical-information-science-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-geographical-information-science-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-geographical-information-science-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-geographical-information-science-2027-stage-4-next-cycle",
+        "prediction-manchester-msc-geographical-information-science-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/01211/msc-international-development-public-policy-and-management/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:47.391050+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-international-development-public-policy-and-management-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-international-development-public-policy-and-management-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-international-development-public-policy-and-management-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-international-development-public-policy-and-management-2027-stage-4-next-cycle",
+        "prediction-manchester-msc-international-development-public-policy-and-management-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02242/msc-management-and-implementation-of-development-projects/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:48.339248+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-management-and-implementation-of-development-projects-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-management-and-implementation-of-development-projects-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-management-and-implementation-of-development-projects-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-management-and-implementation-of-development-projects-2027-stage-4-next-cycle",
+        "prediction-manchester-msc-management-and-implementation-of-development-projects-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/02303/msc-organisational-change-and-development/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:49.822410+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-organisational-change-and-development-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-organisational-change-and-development-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-organisational-change-and-development-2027-stage-3-next-cycle",
+        "prediction-manchester-msc-organisational-change-and-development-2027-stage-4-next-cycle",
+        "prediction-manchester-msc-organisational-change-and-development-2027-stage-5-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04172/msc-advanced-manufacturing-technology-and-systems-management/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:50.164374+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-advanced-manufacturing-technology-systems-management-2027-stage-3-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04342/msc-mechanical-engineering-design/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:52.064330+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-mechanical-engineering-design-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-mechanical-engineering-design-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-mechanical-engineering-design-2027-stage-3-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.manchester.ac.uk/study/masters/courses/list/04410/msc-structural-engineering/",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:52.565395+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-manchester-msc-structural-engineering-2027-stage-1-next-cycle",
+        "prediction-manchester-msc-structural-engineering-2027-stage-2-next-cycle",
+        "prediction-manchester-msc-structural-engineering-2027-stage-3-next-cycle"
       ]
     },
     {
@@ -6713,8 +8533,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/dietetics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:24:46.326372+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.119873+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-dietetics-msc-2027-application-period-next-cycle"
       ]
@@ -6740,8 +8560,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/developmental-neuroscience-and-psychopathology-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:24:46.037296+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.118868+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-developmental-neuroscience-and-psychopathology-mres-2027-application-period-next-cycle"
       ]
@@ -6749,8 +8569,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/developmental-psychology-and-clinical-practice-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:24:46.188058+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.119118+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-developmental-psychology-and-clinical-practice-msc-2027-application-period-next-cycle"
       ]
@@ -6956,8 +8776,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/disability-design-and-innovation-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:38:33.015517+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:16.228791+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-disability-design-and-innovation-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-disability-design-and-innovation-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7006,8 +8826,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/information-security-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:22.756166+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.565502+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-information-security-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-information-security-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7016,8 +8836,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/integrated-machine-learning-systems-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:23.218937+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.718605+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-integrated-machine-learning-systems-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-integrated-machine-learning-systems-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7026,8 +8846,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/internet-engineering-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:26.425775+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:15.314368+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-internet-engineering-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-internet-engineering-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7055,8 +8875,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/international-public-policy-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:24.533844+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:15.017607+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-international-public-policy-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-international-public-policy-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7634,8 +9454,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/design-and-management-sustainable-education-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:24:45.859565+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:13.740485+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-design-and-management-sustainable-education-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-design-and-management-sustainable-education-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7644,8 +9464,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/designing-audio-experiences-art-science-and-production-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:24:45.891225+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.097738+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-designing-audio-experiences-art-science-and-production-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-designing-audio-experiences-art-science-and-production-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7654,8 +9474,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/development-technology-and-innovation-policy-mpa",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:24:45.924619+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.113111+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-development-technology-and-innovation-policy-mpa-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-development-technology-and-innovation-policy-mpa-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7664,8 +9484,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/digital-anthropology-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:38:33.013925+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:15.825647+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-digital-anthropology-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-digital-anthropology-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7674,8 +9494,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/digital-innovation-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:38:33.014707+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:15.985371+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-digital-innovation-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-digital-innovation-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7684,8 +9504,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/digital-manufacturing-advanced-materials-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:38:33.014977+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:16.001263+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-digital-manufacturing-advanced-materials-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-digital-manufacturing-advanced-materials-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -7694,8 +9514,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/digital-technologies-and-policy-mpa",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:38:33.015254+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:16.079167+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-digital-technologies-and-policy-mpa-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-digital-technologies-and-policy-mpa-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8074,8 +9894,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-rights-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:19.228762+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.138813+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-human-rights-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-human-rights-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8084,8 +9904,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-tissue-repair-mres",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:19.229832+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.204368+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-human-tissue-repair-mres-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-human-tissue-repair-mres-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8094,8 +9914,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-tissue-repair-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:19.229832+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.266513+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-human-tissue-repair-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-human-tissue-repair-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8104,8 +9924,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/immersive-factual-storytelling-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:21.221723+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.415403+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-immersive-factual-storytelling-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-immersive-factual-storytelling-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8114,8 +9934,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/implant-dentistry-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:22.696982+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.471303+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-implant-dentistry-msc-2027-application-period-next-cycle"
       ]
@@ -8123,8 +9943,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/international-development-americas-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:24.224992+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:14.866215+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-international-development-americas-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-international-development-americas-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8133,8 +9953,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/international-relations-americas-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:25.215954+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:15.171550+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-international-relations-americas-msc-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-international-relations-americas-msc-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8451,8 +10271,8 @@
     {
       "url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/jewish-studies-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-28T15:59:26.981463+00:00",
-      "recheckOn": "2027-01-04",
+      "checkedAt": "2027-01-02T13:27:15.468125+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-ucl-jewish-studies-ma-2027-application-period-requires-uk-study-visa-next-cycle",
         "prediction-ucl-jewish-studies-ma-2027-application-period-does-not-require-uk-study-visa-next-cycle"
@@ -8465,6 +10285,16 @@
       "recheckOn": "2027-01-06",
       "predictionIds": [
         "prediction-ucl-major-infrastructure-delivery-mba-2027-application-period-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/engineering-management-courses/advanced-engineering-management-project-msc",
+      "status": "blocked",
+      "checkedAt": "2027-01-02T13:27:28.281957+00:00",
+      "recheckOn": "2027-01-09",
+      "predictionIds": [
+        "prediction-birmingham-advanced-engineering-management-project-management-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
+        "prediction-birmingham-advanced-engineering-management-project-management-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
@@ -8490,11 +10320,21 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/physics-and-astronomy-courses/applications-data-science-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:14.136255+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:30.919868+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-applications-of-data-science-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-applications-of-data-science-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/medicine-courses/biomedical-innovation-msc",
+      "status": "blocked",
+      "checkedAt": "2027-01-02T13:27:29.612591+00:00",
+      "recheckOn": "2027-01-09",
+      "predictionIds": [
+        "prediction-birmingham-biomedical-innovation-msc-diploma-2027-visa-applicants-requires-uk-study-visa-next-cycle",
+        "prediction-birmingham-biomedical-innovation-msc-diploma-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
@@ -8528,30 +10368,10 @@
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/psychology-courses/cognitive-neuroimaging-and-data-science-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:19.895068+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-cognitive-neuroimaging-and-data-science-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-cognitive-neuroimaging-and-data-science-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/psychology-courses/developmental-science-and-neurodiversity-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:19.895871+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-developmental-science-and-neurodiversity-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-developmental-science-and-neurodiversity-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/sexuality-and-gender-courses/gender-and-sexuality-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:23.431063+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:37.284516+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-gender-and-sexuality-ma-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-gender-and-sexuality-ma-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8598,6 +10418,16 @@
       ]
     },
     {
+      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/medicine-courses/health-economics-and-health-policy-msc",
+      "status": "blocked",
+      "checkedAt": "2027-01-02T13:27:29.984360+00:00",
+      "recheckOn": "2027-01-09",
+      "predictionIds": [
+        "prediction-birmingham-health-economics-and-health-policy-msc-pgdip-2027-visa-applicants-requires-uk-study-visa-next-cycle",
+        "prediction-birmingham-health-economics-and-health-policy-msc-pgdip-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/medicine-courses/health-research-methods-msc",
       "status": "blocked",
       "checkedAt": "2027-01-01T14:37:21.276695+00:00",
@@ -8627,60 +10457,30 @@
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/education-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:27.900070+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-ma-education-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-ma-education-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/social-policy-and-social-work-courses/global-criminology-and-criminal-justice-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:23.739911+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:37.570785+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-ma-global-criminology-and-criminal-justice-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-ma-global-criminology-and-criminal-justice-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/social-policy-and-social-work-courses/mapgdip-global-public-policy",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:24.247171+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-ma-pgdip-global-public-policy-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-ma-pgdip-global-public-policy-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/international-political-economy-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:16.884887+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:34.512323+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-ma-pgdip-international-political-economy-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-ma-pgdip-international-political-economy-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/international-relations-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:17.316061+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-ma-pgdip-international-relations-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-ma-pgdip-international-relations-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/international-security-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:18.359601+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:34.720998+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-ma-pgdip-international-security-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-ma-pgdip-international-security-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8689,8 +10489,8 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/social-policy-and-social-work-courses/social-policy-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:24.368009+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:38.238242+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-ma-social-policy-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-ma-social-policy-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8699,8 +10499,8 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/social-policy-and-social-work-courses/sociology-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:24.852473+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:38.402314+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-ma-sociology-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-ma-sociology-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8709,8 +10509,8 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/psychology-courses/mental-health-youth-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:20.454065+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:36.061303+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-mental-health-youth-interdisciplinary-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-mental-health-youth-interdisciplinary-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8719,8 +10519,8 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/ai-and-sustainable-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:15.448836+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:32.002120+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-msc-ai-and-sustainable-development-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-msc-ai-and-sustainable-development-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8729,8 +10529,8 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/conflict-security-and-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:15.449646+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:32.144442+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-msc-conflict-security-and-development-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-msc-conflict-security-and-development-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8739,48 +10539,28 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/development-policy-and-politics-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:16.032901+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:32.881633+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-msc-development-policy-and-politics-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-msc-development-policy-and-politics-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/environment-development-and-politics-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:16.404810+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-msc-environment-development-and-politics-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-msc-environment-development-and-politics-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/sport-and-exercise-sciences-courses/high-performance-sport-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:25.455222+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:39.677121+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-msc-high-performance-sport-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-msc-high-performance-sport-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/international-development-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:16.688179+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-msc-international-development-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-msc-international-development-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/politics-development-and-international-relations-courses/poverty-inequality-and-development-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:19.638930+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:35.368932+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-msc-poverty-inequality-and-development-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-msc-poverty-inequality-and-development-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
@@ -8789,61 +10569,11 @@
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/urban-and-regional-planning-courses/msc-sustainable-urban-planning-and-design",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:31.256188+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:43.187622+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-msc-sustainable-urban-planning-and-design-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-msc-sustainable-urban-planning-and-design-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/tesol-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:30.771702+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-msc-tesol-education-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-msc-tesol-education-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/nuclear-and-energy-courses/nuclear-decommissioning-waste-management-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:12.604370+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-nuclear-decommissioning-and-waste-management-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-nuclear-decommissioning-and-waste-management-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/nuclear-and-energy-courses/physics-technology-nuclear-reactors-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:13.035816+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-physics-and-technology-of-nuclear-reactors-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-physics-and-technology-of-nuclear-reactors-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/psychology-courses/psychology-conversion-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:20.849852+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-psychology-conversion-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-psychology-conversion-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/psychology-courses/psychology-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:20.998052+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-psychology-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-psychology-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
@@ -8854,26 +10584,6 @@
       "predictionIds": [
         "prediction-birmingham-public-health-mph-pgdip-pgcert-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-public-health-mph-pgdip-pgcert-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/railway-engineering-courses/railway-safety-control-systems-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:21.443991+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-railway-safety-and-control-systems-msc-diploma-certificate-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-railway-safety-and-control-systems-msc-diploma-certificate-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/railway-engineering-courses/railway-systems-engineering-integration-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:22.328910+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-railway-systems-engineering-and-integration-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-railway-systems-engineering-and-integration-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
@@ -8897,125 +10607,40 @@
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/sport-and-exercise-sciences-courses/exercise-and-sports-medicine-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:25.141594+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-sports-and-exercise-medicine-msc-pgdip-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-sports-and-exercise-medicine-msc-pgdip-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/nuclear-and-energy-courses/sustainable-energy-engineering-msc",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:13.509547+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:30.684434+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-sustainable-energy-engineering-msc-2027-visa-applicants-requires-uk-study-visa-next-cycle",
         "prediction-birmingham-sustainable-energy-engineering-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/urban-and-regional-planning-courses/urban-and-regional-planning-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:31.978166+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-urban-and-regional-planning-with-rtpi-accreditation-msc-pg-diploma-2027-visa-applicants-requires-uk-study-visa-next-cycle",
-        "prediction-birmingham-urban-and-regional-planning-with-rtpi-accreditation-msc-pg-diploma-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/character-education-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:26.886036+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-character-education-ma-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/deaf-education-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:27.269593+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:41.018230+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-deaf-education-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/dyslexia-and-literacy-difficulties",
+      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/inclusion-autism-children-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:27.742167+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:42.084785+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
-        "prediction-birmingham-dyslexia-and-literacy-difficulties-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/inclusion-autism-adults-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:28.593868+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-ma-inclusion-autism-adults-online-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/inclusion-social-emotional-and-behavioural-difficulties-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:29.377007+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-ma-inclusion-social-emotional-and-behavioural-difficulties-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/teaching-studies-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:30.216521+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-ma-teaching-studies-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/vision-impairments-ma",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:30.950280+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-mandatory-qualification-for-teachers-of-children-and-young-people-with-vision-impairments-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/physiotherapy-and-rehabilitation-courses/physiotherapy-pre-reg-msc",
-      "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:14.276745+00:00",
-      "recheckOn": "2027-01-05",
-      "predictionIds": [
-        "prediction-birmingham-physiotherapy-pre-registration-msc-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
+        "prediction-birmingham-ma-inclusion-autism-children-online-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
       ]
     },
     {
       "url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/teacher-education-courses/multi-sensory-impairment-ma",
       "status": "blocked",
-      "checkedAt": "2026-12-29T12:39:30.056272+00:00",
-      "recheckOn": "2027-01-05",
+      "checkedAt": "2027-01-02T13:27:42.457626+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-birmingham-teachers-of-children-and-young-people-with-multi-sensory-impairment-deafblindness-2027-non-visa-applicants-does-not-require-uk-study-visa-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-educational-administration-leadership",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:25:58.883182+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-education-in-educational-administration-and-leadership-med-2027-international-applicant-deadline-international-students-next-cycle",
-        "prediction-ubc-master-of-education-in-educational-administration-and-leadership-med-2027-canadian-applicant-deadline-domestic-students-next-cycle",
-        "prediction-ubc-master-of-education-in-educational-administration-and-leadership-med-2027-application-deadline-0be3cebd-next-cycle"
       ]
     },
     {
@@ -9025,42 +10650,6 @@
       "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ubc-master-of-applied-science-in-engineering-physics-masc-2028-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-music-historical-musicology",
-      "status": "changed",
-      "checkedAt": "2026-12-30T11:59:22.698922+00:00",
-      "recheckOn": "2027-01-01",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-music-emphasis-in-historical-musicology-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-music-music-theory",
-      "status": "changed",
-      "checkedAt": "2026-12-30T11:59:22.762585+00:00",
-      "recheckOn": "2027-01-01",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-music-emphasis-in-music-theory-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-curriculum-studies",
-      "status": "changed",
-      "checkedAt": "2026-12-30T11:59:21.006451+00:00",
-      "recheckOn": "2027-01-01",
-      "predictionIds": [
-        "prediction-ubc-master-of-education-in-curriculum-studies-med-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-health-outdoor-physical-education",
-      "status": "changed",
-      "checkedAt": "2026-12-30T13:56:31.591445+00:00",
-      "recheckOn": "2027-01-01",
-      "predictionIds": [
-        "prediction-ubc-master-of-education-in-health-outdoor-and-physical-education-med-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9079,6 +10668,16 @@
       "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ubc-master-of-arts-in-classics-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-physical-therapy",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:15.856566+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-physical-therapy-mpt-2027-international-applicant-deadline-international-students-next-cycle",
+        "prediction-ubc-master-of-physical-therapy-mpt-2027-canadian-applicant-deadline-domestic-students-next-cycle"
       ]
     },
     {
@@ -9138,21 +10737,21 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-english",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:11.144768+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-arts-in-english-ma-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-philosophy",
       "status": "changed",
       "checkedAt": "2026-12-31T14:58:25.369846+00:00",
       "recheckOn": "2027-01-02",
       "predictionIds": [
         "prediction-ubc-master-of-arts-in-philosophy-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-political-science",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:14.213456+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-political-science-ma-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9192,6 +10791,33 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-planning",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:25.927665+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-planning-map-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-science-technology-studies",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:15.780983+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-arts-in-science-and-technology-studies-ma-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-planning",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:28.085692+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-planning-mscp-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-germanic-studies",
       "status": "changed",
       "checkedAt": "2027-01-01T14:36:47.809610+00:00",
@@ -9228,6 +10854,15 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-biomedical-engineering",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:16.334278+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-applied-science-in-biomedical-engineering-masc-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-electrical-computer-engineering",
       "status": "changed",
       "checkedAt": "2026-12-31T12:27:15.028967+00:00",
@@ -9246,21 +10881,21 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-archival-studies-library-information-studies",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-theatre",
       "status": "changed",
-      "checkedAt": "2026-12-31T12:26:06.613716+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2027-01-02T13:28:28.639639+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-ubc-master-of-archival-studies-and-master-of-library-and-information-studies-maslis-2027-application-deadline-next-cycle"
+        "prediction-ubc-master-of-arts-in-theatre-ma-2027-application-deadline-next-cycle"
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-childrens-literature",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-biomedical-engineering",
       "status": "changed",
-      "checkedAt": "2026-12-31T12:26:10.740829+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2027-01-02T13:28:28.815617+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-ubc-master-of-arts-in-children-s-literature-ma-2027-application-deadline-next-cycle"
+        "prediction-ubc-master-of-engineering-in-biomedical-engineering-meng-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9270,15 +10905,6 @@
       "recheckOn": "2027-01-03",
       "predictionIds": [
         "prediction-ubc-master-of-landscape-architecture-mla-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-library-information-studies",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:12.349333+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-library-and-information-studies-mlis-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9309,15 +10935,6 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-oceans-fisheries",
-      "status": "changed",
-      "checkedAt": "2026-12-30T13:57:03.913041+00:00",
-      "recheckOn": "2027-01-01",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-oceans-and-fisheries-msc-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-pharmaceutical-sciences",
       "status": "changed",
       "checkedAt": "2026-12-31T12:27:22.748389+00:00",
@@ -9327,12 +10944,12 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-public-policy-global-affairs",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-urban-design",
       "status": "changed",
-      "checkedAt": "2026-12-30T11:59:21.111063+00:00",
-      "recheckOn": "2027-01-01",
+      "checkedAt": "2027-01-02T13:28:15.215798+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-ubc-master-of-public-policy-and-global-affairs-mppga-2027-application-deadline-next-cycle"
+        "prediction-ubc-master-of-urban-design-mud-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9345,12 +10962,39 @@
       ]
     },
     {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-civil-engineering",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:14.879529+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-engineering-in-civil-engineering-meng-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-mechanical-engineering",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:14.913252+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-engineering-in-mechanical-engineering-meng-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-food-resource-economics",
       "status": "changed",
       "checkedAt": "2026-12-31T12:27:26.866953+00:00",
       "recheckOn": "2027-01-02",
       "predictionIds": [
         "prediction-ubc-master-of-food-and-resource-economics-mfre-2027-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-journalism",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:36.819023+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-journalism-mj-2027-application-deadline-next-cycle"
       ]
     },
     {
@@ -9381,15 +11025,6 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-chemical-biological-engineering",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:06.353923+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-chemical-and-biological-engineering-msc-2027-application-deadline-1cbe26d4-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-integrated-studies-land-food-systems",
       "status": "changed",
       "checkedAt": "2026-12-31T12:26:42.751449+00:00",
@@ -9405,25 +11040,6 @@
       "recheckOn": "2027-01-02",
       "predictionIds": [
         "prediction-ubc-master-of-sustainable-forest-management-msfm-2027-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-chemistry",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:04.582147+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-chemistry-msc-2027-application-deadline-4a155b7e-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-pharmacology",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:25:58.299071+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-pharmacology-msc-2027-international-applicant-deadline-international-students-d8c098b1-next-cycle",
-        "prediction-ubc-master-of-science-in-pharmacology-msc-2027-canadian-applicant-deadline-domestic-students-d991ae70-next-cycle"
       ]
     },
     {
@@ -9445,16 +11061,6 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-chemical-biological-engineering",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:12.091558+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-engineering-in-chemical-and-biological-engineering-meng-2027-international-applicant-deadline-international-students-next-cycle",
-        "prediction-ubc-master-of-engineering-in-chemical-and-biological-engineering-meng-2027-canadian-applicant-deadline-domestic-students-next-cycle"
-      ]
-    },
-    {
       "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-experimental-medicine",
       "status": "changed",
       "checkedAt": "2026-12-31T12:26:42.036601+00:00",
@@ -9462,15 +11068,6 @@
       "predictionIds": [
         "prediction-ubc-master-of-science-in-experimental-medicine-msc-2027-international-applicant-deadline-international-students-45ddcd62-next-cycle",
         "prediction-ubc-master-of-science-in-experimental-medicine-msc-2027-canadian-applicant-deadline-domestic-students-4c331627-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-science-craniofacial-science-diploma-orthodontics",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:05.360151+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-craniofacial-science-and-diploma-in-orthodontics-msc-dip-orthodontics-2028-application-deadline-next-cycle"
       ]
     },
     {
@@ -9519,30 +11116,13 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-science-craniofacial-science-diploma-prosthodontics",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-women-children-health-sciences",
       "status": "changed",
-      "checkedAt": "2026-12-31T12:26:14.042022+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2027-01-02T13:28:38.361999+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-ubc-master-of-science-in-craniofacial-science-and-diploma-in-prosthodontics-msc-dip-prosthodontics-2028-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-botany",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:03.428992+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-botany-msc-2028-application-deadline-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-science-craniofacial-science-diploma-endodontics",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:04.769484+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-science-in-craniofacial-science-and-diploma-in-endodontics-msc-dip-endodontics-2028-application-deadline-next-cycle"
+        "prediction-ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2028-international-applicant-deadline-international-students-next-cycle",
+        "prediction-ubc-master-of-science-in-women-and-children-s-health-sciences-msc-2028-canadian-applicant-deadline-domestic-students-next-cycle"
       ]
     },
     {
@@ -9564,12 +11144,21 @@
       ]
     },
     {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-materials-engineering",
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/llm-master-of-laws-common-law",
       "status": "changed",
-      "checkedAt": "2026-12-31T12:26:06.217865+00:00",
-      "recheckOn": "2027-01-02",
+      "checkedAt": "2027-01-02T13:28:14.049411+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
-        "prediction-ubc-master-of-applied-science-in-materials-engineering-masc-2028-application-deadline-next-cycle"
+        "prediction-ubc-llm-master-of-laws-common-law-llmcl-2028-application-deadline-next-cycle"
+      ]
+    },
+    {
+      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-materials-engineering",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:45.710896+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-ubc-master-of-science-in-materials-engineering-msc-2028-application-deadline-next-cycle"
       ]
     },
     {
@@ -9580,16 +11169,6 @@
       "predictionIds": [
         "prediction-ubc-llm-in-taxation-llmt-2028-international-applicant-deadline-international-students-next-cycle",
         "prediction-ubc-llm-in-taxation-llmt-2028-canadian-applicant-deadline-domestic-students-next-cycle"
-      ]
-    },
-    {
-      "url": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-mining-engineering",
-      "status": "changed",
-      "checkedAt": "2026-12-31T12:26:04.546701+00:00",
-      "recheckOn": "2027-01-02",
-      "predictionIds": [
-        "prediction-ubc-master-of-applied-science-in-mining-engineering-masc-2028-international-applicant-deadline-international-students-next-cycle",
-        "prediction-ubc-master-of-applied-science-in-mining-engineering-masc-2028-canadian-applicant-deadline-domestic-students-next-cycle"
       ]
     },
     {
@@ -9613,8 +11192,8 @@
     {
       "url": "https://www.ischool.berkeley.edu/programs/mims/admissions",
       "status": "blocked",
-      "checkedAt": "2026-12-30T13:55:31.497733+00:00",
-      "recheckOn": "2027-01-06",
+      "checkedAt": "2027-01-02T13:28:31.056409+00:00",
+      "recheckOn": "2027-01-09",
       "predictionIds": [
         "prediction-berkeley-20400-information-management-and-systems-mims-2027-application-deadline-next-cycle"
       ]
@@ -9665,6 +11244,15 @@
       ]
     },
     {
+      "url": "https://www.helsinki.fi/en/degree-programmes/international-food-business-and-gastronomy-masters-programme",
+      "status": "changed",
+      "checkedAt": "2027-01-02T13:28:14.724230+00:00",
+      "recheckOn": "2027-01-04",
+      "predictionIds": [
+        "prediction-helsinki-master-s-programme-in-international-food-business-and-gastronomy-master-2027-international-master-s-application-period-next-cycle"
+      ]
+    },
+    {
       "url": "https://www.otago.ac.nz/international/future-students/prepare-for-otago/key-dates-for-new-international-students",
       "status": "blocked",
       "checkedAt": "2026-12-31T14:59:40.859994+00:00",
@@ -9676,8 +11264,8 @@
     {
       "url": "https://graduate.yonsei.ac.kr/graduate/admission/schedule.do",
       "status": "error",
-      "checkedAt": "2026-12-30T11:59:50.791569+00:00",
-      "recheckOn": "2027-01-01",
+      "checkedAt": "2027-01-02T13:28:30.405635+00:00",
+      "recheckOn": "2027-01-04",
       "predictionIds": [
         "prediction-yonsei-international-campus-industrial-pharmaceutical-sciences-master-2027-international-student-track-international-students-next-cycle",
         "prediction-yonsei-international-campus-innovation-master-2027-international-student-track-international-students-next-cycle",
